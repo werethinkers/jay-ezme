@@ -125,6 +125,15 @@ final class KeyDoVoice: ObservableObject {
     func armWatchdog() {
         if !observingEngine {
             observingEngine = true
+            NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+                Task { @MainActor in
+                    guard let self else { return }
+                    // Auto-retry after the user may have granted mic/speech permission in System Settings
+                    if !self.errorMessage.isEmpty && (self.errorMessage.contains("Microphone") || self.errorMessage.contains("Speech Recognition")) {
+                        self.start(self.context)
+                    }
+                }
+            }
             NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.phase != .off else { return }
@@ -1027,7 +1036,10 @@ struct VoiceSearchAssistant: View {
         return Button {
             if form.active { form.stop(message: nil); return }
             withAnimation(.spring(response: 0.3, dampingFraction: 0.82)) {
-                if expanded {
+                if expanded && !voice.errorMessage.isEmpty {
+                    // Error is showing — retry instead of collapsing
+                    voice.start(.app)
+                } else if expanded {
                     expanded = false
                     if voice.context == .app && !voice.continuous { voice.rest() }
                 } else {
@@ -1067,6 +1079,16 @@ struct VoiceSearchAssistant: View {
                     .font(.system(size: 12)).foregroundStyle(.secondary)
             } else {
                 VoiceControlBar(voice: voice, context: .app, onSettings: { withAnimation(.easeInOut(duration: 0.18)) { showSettings.toggle() } })
+                if !voice.errorMessage.isEmpty && (voice.errorMessage.contains("Microphone") || voice.errorMessage.contains("Speech")) {
+                    Button {
+                        NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Microphone")!)
+                    } label: {
+                        Label("Open System Settings", systemImage: "gear")
+                            .font(.system(size: 11.5, weight: .medium))
+                    }
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                }
                 if showSettings { ScrollView { VoiceSettingsPanel(voice: voice) }.frame(maxHeight: 260) }
                 if !model.query.isEmpty {
                     Text("Search · \(model.query)")
