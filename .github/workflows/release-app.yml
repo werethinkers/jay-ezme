@@ -4,15 +4,6 @@ name: Build and release EzMe for Mac
 # and updates update/latest.json on the website. Installed copies pick it up through
 # "Check for updates". Pull requests only build the app (no release) so changes are checked first.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "app/**"
-      - ".github/workflows/release-app.yml"
-  pull_request:
-    paths:
-      - "app/**"
-      - ".github/workflows/release-app.yml"
   workflow_dispatch:
 
 permissions:
