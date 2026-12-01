@@ -25,8 +25,8 @@ final class EzMeUpdater: ObservableObject {
     nonisolated static let feedURL = URL(string: "https://ezme.ezyourlife.com/update/latest.json")!
     // Lovable Cloud (Supabase) project "EzMe Marketing Backend". The publishable key is public by design:
     // it can only read app_releases and add rows to app_events (row level security).
-    nonisolated static let supabaseURL = "https://vfmuqfbmklupzzqfhdjz.supabase.co"
-    nonisolated static let supabaseKey = "sb_publishable_tiCUvyFpz0GgyZJF6Ux4cQ_9LTKN3pq"
+    nonisolated static let supabaseURL = "https://cmwnjexfpcfpoeyemxhb.supabase.co"
+    nonisolated static let supabaseKey = "sb_publishable_0d1Osr0mqhLIlJHUW-nJqQ_g65tRdbr"
 
     enum Phase: Equatable {
         case idle
