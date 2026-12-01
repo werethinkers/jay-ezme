@@ -81,7 +81,9 @@ echo "==> Updated update/latest.json"
 # --- commit + push latest.json ---
 git add update/latest.json
 git commit -m "Publish KeyDo $VERSION build $BUILD"
+git stash --include-untracked 2>/dev/null || true
 for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
+git stash pop 2>/dev/null || true
 
 echo "==> Pushed update/latest.json"
 

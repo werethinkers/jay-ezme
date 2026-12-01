@@ -41,6 +41,21 @@ else
 fi
 codesign --verify --strict --verbose=2 "$APP"
 
+# Notarize and staple when a keychain profile is available (required for Gatekeeper on downloaded apps).
+# One-time setup: xcrun notarytool store-credentials "KeyDoNotarization" --apple-id <email> --team-id PY9D2VJ6VQ --password <app-specific-password>
+if xcrun notarytool history --keychain-profile "KeyDoNotarization" &>/dev/null; then
+  echo "Notarizing $APP..."
+  NOTARIZE_ZIP="$OUT/EzMe-notarize-tmp.zip"
+  ditto -c -k --keepParent "$APP" "$NOTARIZE_ZIP"
+  xcrun notarytool submit "$NOTARIZE_ZIP" --keychain-profile "KeyDoNotarization" --wait
+  rm -f "$NOTARIZE_ZIP"
+  echo "Stapling notarization ticket..."
+  xcrun stapler staple "$APP"
+else
+  echo "WARNING: Keychain profile 'KeyDoNotarization' not found — skipping notarization."
+  echo "  Run: xcrun notarytool store-credentials KeyDoNotarization --apple-id <email> --team-id PY9D2VJ6VQ --password <app-specific-password>"
+fi
+
 ZIP="$OUT/EzMe-$VERSION-macOS.zip"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
