@@ -4,6 +4,7 @@
 import Foundation
 import AVFoundation
 import Speech
+import AppKit
 
 enum SpeechPermission {
     enum Answer { case ready, speechDenied, micDenied }
@@ -24,6 +25,42 @@ enum SpeechPermission {
             default:
                 DispatchQueue.main.async { done(.micDenied) }
             }
+        }
+    }
+
+    private static let noticeKey = "keydoSpeechDeniedNoticeShown"
+
+    /// Asks for Speech Recognition and Microphone access when the app starts, so every voice feature works the first time.
+    /// Only asks while macOS has not been asked yet. If access was refused, explains once how to switch it on.
+    @MainActor static func askAtLaunch() {
+        if UserDefaults.standard.string(forKey: "EzMeUpdateFeed") != nil { return }
+        let speech = SFSpeechRecognizer.authorizationStatus()
+        let mic = AVCaptureDevice.authorizationStatus(for: .audio)
+        if speech == .authorized && mic == .authorized { return }
+        if speech == .notDetermined || mic == .notDetermined {
+            request { answer in
+                if answer != .ready { Task { @MainActor in showDeniedNotice(speechOff: answer == .speechDenied) } }
+            }
+            return
+        }
+        showDeniedNotice(speechOff: speech != .authorized)
+    }
+
+    @MainActor private static func showDeniedNotice(speechOff: Bool) {
+        if UserDefaults.standard.bool(forKey: noticeKey) { return }
+        UserDefaults.standard.set(true, forKey: noticeKey)
+        let alert = NSAlert()
+        alert.messageText = "Turn on voice for KeyDo"
+        alert.informativeText = "KeyDo needs Speech Recognition and Microphone access for dictation, \u{201C}open popup\u{201D} and every voice feature. Open System Settings \u{2192} Privacy & Security and switch both on for KeyDo."
+        alert.addButton(withTitle: speechOff ? "Open Speech Recognition settings" : "Open Microphone settings")
+        alert.addButton(withTitle: speechOff ? "Open Microphone settings" : "Open Speech Recognition settings")
+        alert.addButton(withTitle: "Not now")
+        NSApp.activate(ignoringOtherApps: true)
+        let pane: (Bool) -> String = { speech in "x-apple.systempreferences:com.apple.preference.security?" + (speech ? "Privacy_SpeechRecognition" : "Privacy_Microphone") }
+        switch alert.runModal() {
+        case .alertFirstButtonReturn: if let url = URL(string: pane(speechOff)) { NSWorkspace.shared.open(url) }
+        case .alertSecondButtonReturn: if let url = URL(string: pane(!speechOff)) { NSWorkspace.shared.open(url) }
+        default: break
         }
     }
 }

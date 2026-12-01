@@ -5,5 +5,8 @@
 	<!-- Hardened Runtime: outbound network for Supabase -->
 	<key>com.apple.security.network.client</key>
 	<true/>
+	<!-- Hardened Runtime: the microphone, for voice input and dictation -->
+	<key>com.apple.security.device.audio-input</key>
+	<true/>
 </dict>
 </plist>
