@@ -451,8 +451,20 @@ struct WishSimpleStudio: View {
         refreshPreview()
     }
 
+    /// The page as the picture on screen needs it: the layers are shared by every template, but each background has its own
+    /// size and shape, so the canvas and preview take the pixel size of the background being shown instead of stretching
+    /// it to template 1's size.
+    private var canvasTemplate: ImageTemplate? {
+        guard var page = template else { return nil }
+        if let file = previewLook ?? lookFiles.first, let art = WishLookStore.image(file) {
+            let size = TemplateImages.pixelSize(art)
+            if size.width > 0, size.height > 0 { page.pixelWidth = Int(size.width); page.pixelHeight = Int(size.height) }
+        }
+        return page
+    }
+
     func refreshPreview() {
-        guard let page = template else { preview = nil; return }
+        guard let page = canvasTemplate else { preview = nil; return }
         var base: NSImage?
         if let file = previewLook ?? lookFiles.first, let art = WishLookStore.image(file) {
             base = TemplateBackground.composite(TemplateImages.limited(art, maxSide: 2000), hex: backgroundHex)
@@ -481,7 +493,7 @@ struct WishSimpleStudio: View {
             HStack(alignment: .top, spacing: 19) {
                 SimpleCard(title: "Card canvas", trailing: "Template \((lookFiles.firstIndex(of: previewLook ?? "") ?? 0) + 1) of \(max(1, lookFiles.count))") {
                     VStack(spacing: 0) {
-                        WishCanvas(template: template, preview: preview, selected: $selectedSlot,
+                        WishCanvas(template: canvasTemplate, preview: preview, selected: $selectedSlot,
                                    onMove: { id, x, y in moveSlot(id, x, y) }, onEnd: { if let page = draft { commit(page) } },
                                    onResize: { id, x, y, w, h in resizeSlot(id, x, y, w, h) })
                         backgroundBar

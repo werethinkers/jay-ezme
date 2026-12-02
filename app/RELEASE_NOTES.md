@@ -1,10 +1,7 @@
-# KeyDo 5.08
+# KeyDo 5.09
 
-**My Files and Home in the new clean layout**
-- My Files has a small "YOUR PERSONAL LIBRARY" label, a larger title, a one-line tagline and a flat folder tile. Hover the tagline to see the full description.
-- The My Files tabs (Finder, Organizer, Recent Files, Contacts, Links, Files, Tables, Shortcuts, File Renamer) are now underlined tabs with the active one in the accent colour, instead of pills.
-- The Finder panel has a thin border and softer corners; its sidebar headings (Favourites, My folders, Drives) are quieter.
-- Home: Your apps and links uses a flat panel, small square filter chips and slimmer app tiles with smaller corners.
-- Same colours, same features, same places for everything.
+**Wish Studio shows each background in its own size and shape**
+- Fixed: in the Design, Activate and Use steps, a background was drawn into the size of template 1, so a picture with another shape looked squeezed or disordered. The canvas, the layer handles and the preview now take the real size of the background being shown, so it appears exactly as you imported it.
+- Layers are still shared by every template and stay where you placed them, as a share of the card.
 
-**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched; only layout and styling changed.
+**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched.
