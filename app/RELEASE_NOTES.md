@@ -1,9 +1,14 @@
-# KeyDo 5.06
+# KeyDo 5.07
 
-**A cleaner, calmer look everywhere (Raycast-style)**
-- Same colours, same features, same places for everything. Only the look changed: the standard system font instead of heavy rounded type, flat panels with thin borders, smaller corner radii, no glow or heavy shadows, and quieter step badges, chips and status labels.
-- The Prompt Builder, Collection Builder, Ez Tools, WishStudio pages, Finder, Library and Setup pages all use the same styling, so the whole app reads as one clean product.
-- Exported pictures, cards, gift boxes and video overlays are not changed.
+**Backgrounds keep their own size, and you can crop and resize them**
+- Pictures you import (PNG, JPEG, HEIC and more), paste or take from the Library keep their own size and shape. KeyDo no longer treats backgrounds as a fixed 2160 square, and no longer shrinks large ones (only pictures over 8192 pixels are reduced, to protect memory).
+- New **Crop & resize** button in Wish Studio step 1: choose Original, Free, 1:1, 4:5, 3:4, 9:16, 16:9 or A4, or drag on the picture. It keeps the picture's real pixels unless you tick off Keep original size and type a width. Replace the background or add the result as a new one.
+- Background tiles show each picture's real shape instead of a square.
 
-**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched; only fonts, radii and shadows changed.
+**New apps use the same simple view**
+- Create an app, Blank now asks for a name and opens the same four steps (Prompt, Design, Activate, Use) as your other apps, instead of the old WishBuilder.
 
+**Simpler look in Wish Studio**
+- Sans-serif page headings, flatter cards with thin borders and smaller corners, in the same colours.
+
+**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched.

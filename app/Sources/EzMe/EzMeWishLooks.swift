@@ -17,6 +17,14 @@ import AppKit
         return file
     }
 
+    /// Writes a new picture over an existing look (used by crop and resize). The new size is picked up by the templates.
+    @discardableResult static func replace(_ file: String, with image: NSImage) -> Bool {
+        guard let data = TemplateImages.png(image) else { return false }
+        do { try data.write(to: TemplateStore.shared.logoURL(file), options: .atomic) } catch { return false }
+        cache[file] = nil
+        return true
+    }
+
     static func remove(_ file: String, appID: String) {
         UserDefaults.standard.set(files(appID).filter { $0 != file }, forKey: key(appID))
         try? FileManager.default.removeItem(at: TemplateStore.shared.logoURL(file))

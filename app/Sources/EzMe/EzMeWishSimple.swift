@@ -34,9 +34,9 @@ private struct SimpleCard<Content: View>: View {
             }
             content()
         }
-        .background(RoundedRectangle(cornerRadius: 15).fill(WishSimpleTheme.white))
-        .overlay(RoundedRectangle(cornerRadius: 15).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
-        .clipShape(RoundedRectangle(cornerRadius: 15))
+        .background(RoundedRectangle(cornerRadius: 10).fill(WishSimpleTheme.white))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishSimpleTheme.line, lineWidth: 0.5))
+        .clipShape(RoundedRectangle(cornerRadius: 10))
     }
 }
 
@@ -68,6 +68,7 @@ struct WishSimpleStudio: View {
     @State private var note = ""
     @State private var showPrompt = false
     @State private var showLibrary = false
+    @State private var fitFile: String?
     @State private var selectedSlot: String?
     @State private var draft: ImageTemplate?
     @State private var preview: NSImage?
@@ -110,7 +111,7 @@ struct WishSimpleStudio: View {
                                                onPick: { file, _ in pickLook(file) }, onDesign: { generate() }, onNext: { go(1) }, onSkip: { go(1) }, onLibrary: { showLibrary = true }, onPaste: { pastePicture() },
                                                filterName: WishFilterStore.selection(appID)?.filter.name ?? "", filterRange: WishFilterStore.selection(appID)?.filter.range ?? 0...1,
                                                filterAmount: WishFilterStore.selection(appID)?.amount ?? 0, onFilter: { setFilter($0) }, onAmount: { setFilterAmount($0) },
-                                               onImport: { importPNGs() }, onGreeting: { applyGreeting() })
+                                               onImport: { importPNGs() }, onGreeting: { applyGreeting() }, onCrop: { cropSelected() })
                             case 1: designStep
                             case 2: activateStep
                             default: useStep
@@ -142,6 +143,11 @@ struct WishSimpleStudio: View {
         }
         .onDisappear { model.simpleVoice = nil; republishIfActive() }
         .sheet(isPresented: $showPrompt) { WishPromptSheet(prompt: chatGPTPrompt) }
+        .sheet(isPresented: Binding(get: { fitFile != nil }, set: { if !$0 { fitFile = nil } })) {
+            if let file = fitFile, let image = WishLookStore.image(file) {
+                WishBackgroundFitSheet(image: image) { cropped, replace in useCropped(cropped, replacing: replace ? file : nil) }
+            }
+        }
         .sheet(isPresented: $showLibrary) { WishLibrarySheet(appID: appID) { images in useFromLibrary(images) } }
         .onChange(of: model.appID) { _, _ in
             started = false
@@ -156,7 +162,7 @@ struct WishSimpleStudio: View {
 
     private var chatGPTPrompt: String {
         let brief = UserDefaults.standard.string(forKey: "wishBrief." + appID) ?? "Elegant artwork with celebratory details around the edges. Leave the centre clear for the recipient's name."
-        return "Create 4 different square \(heading) artwork PNGs at 2160 \u{00D7} 2160. Use real alpha transparency throughout the background, with no solid fill or painted checkerboard. Keep the centre and sign-off areas clear so I can place text and a name in KeyDo. Include decorative artwork only: no words and no letters. Creative direction: \(brief)"
+        return "Create 4 different \(heading) artwork PNGs (square, 2160 \u{00D7} 2160, unless I ask for another shape). Use real alpha transparency throughout the background, with no solid fill or painted checkerboard. Keep the centre and sign-off areas clear so I can place text and a name in KeyDo. Include decorative artwork only: no words and no letters. Creative direction: \(brief)"
     }
 
     // MARK: Rail
@@ -225,7 +231,7 @@ struct WishSimpleStudio: View {
     private func header(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
-            Text(title).font(WishSimpleTheme.serif(40)).tracking(-1.4)
+            Text(title).font(.system(size: 28, weight: .semibold)).tracking(-0.5)
             Text(detail).font(.system(size: 14)).foregroundStyle(WishSimpleTheme.muted)
         }
         .padding(.bottom, 24)
@@ -277,14 +283,30 @@ struct WishSimpleStudio: View {
 
     private func importPNGs() {
         let panel = NSOpenPanel()
-        panel.allowedContentTypes = [.png]
+        panel.allowedContentTypes = [.image]
         panel.allowsMultipleSelection = true
-        panel.message = "Choose PNG backgrounds with a transparent background"
+        panel.message = "Choose backgrounds. Each keeps its own size and shape; PNGs can be transparent."
         guard panel.runModal() == .OK else { return }
         var last: String?
         for url in panel.urls { if let image = NSImage(contentsOf: url), let file = WishLookStore.add(image, appID: appID) { last = file } }
         lookFiles = WishLookStore.files(appID)
         afterLooksChanged(select: last)
+    }
+
+    private func cropSelected() {
+        guard let file = previewLook ?? WishLookStore.selectedFile(appID) ?? lookFiles.first, WishLookStore.image(file) != nil else { note = "Add a background first."; return }
+        fitFile = file
+    }
+
+    private func useCropped(_ image: NSImage, replacing file: String?) {
+        if let file, WishLookStore.replace(file, with: image) {
+            afterLooksChanged(select: file)
+            note = "Background cropped. It now keeps its new size."
+        } else if let added = WishLookStore.add(image, appID: appID) {
+            lookFiles = WishLookStore.files(appID)
+            afterLooksChanged(select: added)
+            note = "Added the cropped picture as a new background."
+        }
     }
 
     private func afterLooksChanged(select file: String?) {
@@ -333,7 +355,7 @@ struct WishSimpleStudio: View {
         for (offset, file) in lookFiles.enumerated() {
             guard let original = WishLookStore.image(file) else { continue }
             let art = WishFilterStore.apply(original, appID: appID)
-            let fitted = TemplateImages.limited(art, maxSide: 3200)
+            let fitted = TemplateImages.limited(art, maxSide: 8192)
             let size = TemplateImages.pixelSize(fitted)
             let base = TemplateBackground.composite(fitted, hex: backgroundHex) ?? fitted
             let layers = main.slots
@@ -1039,6 +1061,7 @@ private struct PromptStep: View {
     @State private var amountDraft: Double?
     var onImport: () -> Void
     var onGreeting: () -> Void
+    var onCrop: () -> Void = {}
     @State private var example = ""
     @State private var sender = ""
     @State private var brief = ""
@@ -1049,7 +1072,7 @@ private struct PromptStep: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
-                Text("Start with a wish").font(WishSimpleTheme.serif(40)).tracking(-1.4)
+                Text("Start with a wish").font(.system(size: 28, weight: .semibold)).tracking(-0.5)
                 Text("Fill in the sample wish, then choose how to get your artwork.").font(.system(size: 14)).foregroundStyle(WishSimpleTheme.muted)
             }
             .padding(.bottom, 24)
@@ -1084,7 +1107,7 @@ private struct PromptStep: View {
                     .padding(16)
                     Divider().overlay(WishSimpleTheme.line)
                     HStack {
-                        Text("4 transparent PNGs \u{00B7} 2160 \u{00D7} 2160").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                        Text("Any size or shape \u{00B7} pictures keep their own size").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
                         Spacer()
                         Button { onLibrary() } label: { Label("Library", systemImage: "photo.stack") }.buttonStyle(SimpleQuietButton())
                         Menu {
@@ -1099,7 +1122,8 @@ private struct PromptStep: View {
                                 .frame(width: 90)
                         }
                         Button { onPaste() } label: { Label("Paste picture", systemImage: "doc.on.clipboard") }.buttonStyle(SimpleQuietButton())
-                        Button { onImport() } label: { Label("Import PNGs", systemImage: "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
+                        Button { onCrop() } label: { Label("Crop & resize", systemImage: "crop") }.buttonStyle(SimpleQuietButton()).disabled(lookFiles.isEmpty)
+                        Button { onImport() } label: { Label("Import pictures", systemImage: "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
                     }
                     .padding(.horizontal, 16).padding(.vertical, 10)
                 }
@@ -1134,6 +1158,13 @@ struct LooksStrip: View {
     var columns = 4
     var onSelect: (String) -> Void
 
+    /// Each tile has the shape of its picture (kept between tall and wide limits), so nothing looks squeezed into a square.
+    private func thumbRatio(_ file: String) -> CGFloat {
+        guard let image = WishLookStore.image(file) else { return 1 }
+        let size = TemplateImages.pixelSize(image)
+        return min(max(size.width / max(1, size.height), 0.55), 1.8)
+    }
+
     var body: some View {
         LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
             ForEach(Array(files.enumerated()), id: \.element) { index, file in
@@ -1143,7 +1174,7 @@ struct LooksStrip: View {
                             RoundedRectangle(cornerRadius: 5).fill(Color(wishHex: "#FFF4DC"))
                             if let image = WishLookStore.image(file) { Image(nsImage: image).resizable().scaledToFit() }
                         }
-                        .aspectRatio(1, contentMode: .fit)
+                        .aspectRatio(thumbRatio(file), contentMode: .fit)
                         Text("\(index + 1)").font(.system(size: 12, weight: .semibold)).lineLimit(1)
                     }
                     .padding(5)

@@ -10,6 +10,7 @@ struct WishCreateChoiceSheet: View {
     @State private var baseID = ""
     @State private var copyID = ""
     @State private var busy = false
+    @State private var blankName = ""
     @State private var message = ""
 
     private var bases: [WishApp] { store.apps }
@@ -48,14 +49,29 @@ struct WishCreateChoiceSheet: View {
                 Button { duplicate() } label: { Label("Duplicate", systemImage: "doc.on.doc") }
                     .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(copyID.isEmpty)
             default:
-                Text("Open the WishBuilder and set up an app yourself. The four default designs are ready, so you can skip step 1.")
+                Text("Start an empty app and set it up in four simple steps: Prompt, Design, Activate, Use.")
                     .font(.callout).foregroundStyle(WishTheme.muted)
-                Button { dismiss(); model.openBuilder() } label: { Label("Open WishBuilder", systemImage: "square.and.pencil") }
+                TextField("App name, for example Happy Onam", text: $blankName).textFieldStyle(.roundedBorder)
+                    .onSubmit { createBlank() }
+                Button { createBlank() } label: { Label("Create app", systemImage: "plus") }
                     .buttonStyle(.borderedProminent).tint(Butter.coral)
             }
             if !message.isEmpty { Text(message).font(.caption).foregroundStyle(WishTheme.muted) }
         }
         .padding(22).frame(width: 540)
+    }
+
+    /// A new app that opens in the same four-step view as every other app.
+    private func createBlank() {
+        let typed = blankName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = DesignNames.unique(typed.isEmpty ? "New wish" : typed, taken: store.apps.map { $0.name })
+        var fresh = WishApp(name: name)
+        fresh.kind = .greeting
+        store.apps.append(fresh)
+        UserDefaults.standard.set(name, forKey: "wishHeading." + fresh.id)
+        model.status = "Made \(name)."
+        dismiss()
+        model.openApp(fresh.id)
     }
 
     private func duplicate() {
