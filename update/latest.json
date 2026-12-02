@@ -1,9 +1,9 @@
 {
   "version": "5.02",
-  "build": 496,
-  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.02-build496/EzMe-5.02-macOS.zip",
-  "sha256": "180dc3d0c69fe3aaae43d6c95571caf78c72c9580d3f0687d7e4b04cb0dcc8c7",
+  "build": 497,
+  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.02-build497/EzMe-5.02-macOS.zip",
+  "sha256": "c401a19625fad0ea70908897f27bfd8a717f80a31308778c5515dbbfecb6e731",
   "notes": "# KeyDo 5.02\n\n**Small test release**\n- The Ez Tools Home header now reads \"Your creative toolbox: draw, fix, resize, edit video and make fonts.\"\n- This release also checks that the GitHub build signs, notarizes and publishes on its own.\n\n**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched.",
-  "published": "2026-12-02T06:27:43Z",
+  "published": "2026-12-02T07:27:06Z",
   "minimumSystemVersion": "14.0"
 }
