@@ -1,9 +1,9 @@
 {
   "version": "5.01",
-  "build": 493,
-  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.01-build493/EzMe-5.01-macOS.zip",
-  "sha256": "350519d5ad502f8b0327c6c5f09aee9745be040097c9bb9515d2a6560898a15a",
+  "build": 494,
+  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.01-build494/EzMe-5.01-macOS.zip",
+  "sha256": "4febb40aff2a35615a6f05329f04573ac0fd0c8d2f12a8164e7fbd73d83de8cd",
   "notes": "# KeyDo 5.01\n\n**Voice permissions are asked for when KeyDo starts**\n- KeyDo now asks macOS for Speech Recognition and Microphone access as soon as it opens, one after the other, so dictation, \"open popup\" and every other voice feature work the first time.\n- The microphone permission was missing from the app's signing settings, which could stop macOS from ever showing the Microphone question. It is added.\n- If you said No before, KeyDo shows one message with buttons that open the right System Settings page. macOS never lets an app switch these on by itself, so you press the switch once.\n\n**Keyboard safety:** checked. The key tap, popup, voice recognition and every mode that swallows keys are untouched. Only the permission request at start is new.",
-  "published": "2026-12-01T17:55:39Z",
+  "published": "2026-12-02T05:17:30Z",
   "minimumSystemVersion": "14.0"
 }
