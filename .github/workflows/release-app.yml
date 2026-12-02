@@ -19,6 +19,7 @@ jobs:
     timeout-minutes: 60
     env:
       HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
+      HAS_NOTARIZATION: ${{ secrets.APPLE_ID != '' && secrets.NOTARIZATION_PASSWORD != '' }}
       HAS_RELEASE_TOKEN: ${{ secrets.EZME_RELEASE_TOKEN != '' }}
       SUPABASE_URL: https://vfmuqfbmklupzzqfhdjz.supabase.co
       SUPABASE_KEY: sb_publishable_tiCUvyFpz0GgyZJF6Ux4cQ_9LTKN3pq
@@ -53,6 +54,21 @@ jobs:
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
           ID="$(security find-identity -p codesigning "$KC" | awk '/\)/ {print $2; exit}')"
           echo "SIGN_IDENTITY=$ID" >> "$GITHUB_ENV"
+          echo "KC=$KC" >> "$GITHUB_ENV"
+          echo "KCPASS=$KCPASS" >> "$GITHUB_ENV"
+
+      - name: Store notarization credentials
+        if: env.HAS_NOTARIZATION == 'true' && env.HAS_CERT == 'true' && github.event_name != 'pull_request'
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          NOTARIZATION_PASSWORD: ${{ secrets.NOTARIZATION_PASSWORD }}
+        run: |
+          xcrun notarytool store-credentials "KeyDoNotarization" \
+            --apple-id "$APPLE_ID" \
+            --team-id "PY9D2VJ6VQ" \
+            --password "$NOTARIZATION_PASSWORD" \
+            --keychain "$KC"
+          echo "NOTARIZATION_PROFILE=KeyDoNotarization" >> "$GITHUB_ENV"
 
       - name: Build
         env:
