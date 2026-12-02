@@ -1,31 +1,41 @@
 #!/bin/bash
 # release.sh — build and sign locally, then publish to GitHub and update the feed.
 #
-# Prerequisites:
-#   brew install gh
-#   gh auth login
+# Prerequisites (one-time per machine — see docs/RELEASING.md):
+#   1. Xcode Command Line Tools installed
+#   2. Developer ID Application cert imported into your keychain
+#   3. xcrun notarytool store-credentials "KeyDoNotarization" ...
+#   4. brew install gh && gh auth login
 #
 # Usage:
 #   ./release.sh
 #
-# Optional env vars:
+# Configurable env vars (override defaults without editing this file):
+#   SIGN_IDENTITY        — codesign identity (default: team Developer ID cert)
+#   NOTARIZATION_PROFILE — keychain profile for notarytool (default: KeyDoNotarization)
 #   EZME_RELEASE_TOKEN   — if set, records the release in the Supabase database
 set -euo pipefail
 cd "$(dirname "$0")"
 
 REPO="werethinkers/jay-ezme"
-SIGN_IDENTITY="Developer ID Application: abhijay jain (PY9D2VJ6VQ)"
+SIGN_IDENTITY="${SIGN_IDENTITY:-Developer ID Application: abhijay jain (PY9D2VJ6VQ)}"
+NOTARIZATION_PROFILE="${NOTARIZATION_PROFILE:-KeyDoNotarization}"
 SUPABASE_URL="https://cmwnjexfpcfpoeyemxhb.supabase.co"
 SUPABASE_KEY="sb_publishable_0d1Osr0mqhLIlJHUW-nJqQ_g65tRdbr"
 
-# --- check gh is available ---
+# --- preflight checks ---
 if ! command -v gh &>/dev/null; then
-  echo "ERROR: gh CLI not found. Install with:"
-  echo "  brew install gh && gh auth login"
+  echo "ERROR: gh CLI not found. Run: brew install gh && gh auth login"
   exit 1
 fi
 
-# --- version + build number (auto-increment from last release) ---
+# --- pull latest to avoid build-number collisions when multiple devs release ---
+echo "==> Syncing with origin..."
+git stash --include-untracked 2>/dev/null || true
+git pull --rebase origin main
+git stash pop 2>/dev/null || true
+
+# --- version + build number (auto-increment from last published release) ---
 VERSION="$(tr -d '[:space:]' < app/VERSION)"
 LAST_BUILD="$(python3 -c "import json; print(json.load(open('update/latest.json'))['build'])")"
 BUILD=$((LAST_BUILD + 1))
@@ -36,7 +46,8 @@ echo ""
 
 # --- build + sign locally ---
 OUT="$(mktemp -d)"
-BUILD_NUMBER="$BUILD" OUT_DIR="$OUT" SIGN_IDENTITY="$SIGN_IDENTITY" ./app/build.sh
+BUILD_NUMBER="$BUILD" OUT_DIR="$OUT" SIGN_IDENTITY="$SIGN_IDENTITY" \
+  NOTARIZATION_PROFILE="$NOTARIZATION_PROFILE" ./app/build.sh
 
 ZIP="$OUT/EzMe-${VERSION}-macOS.zip"
 [ -f "$ZIP" ] || { echo "ERROR: zip not found at $ZIP"; exit 1; }
