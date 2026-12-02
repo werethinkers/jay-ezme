@@ -1,9 +1,9 @@
 {
-  "version": "5.04",
-  "build": 499,
-  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.04-build499/EzMe-5.04-macOS.zip",
-  "sha256": "e66656defcef95eafec0f7874d78f9eba5abaa70618df101f8b648b2d85791c1",
-  "notes": "# KeyDo 5.04\n\n**Updating no longer fails when KeyDo was opened from Downloads**\n- If KeyDo is running from a temporary or read-only place (opened straight from Downloads or a zip, or from a disk image), **Check for updates** now installs the new version into Applications and opens it. Before, it stopped with \"KeyDo can't write to ...\".\n- If Applications is not writable for your account, it installs into the Applications folder in your home folder.\n- If it still cannot install, it opens the new version in Finder with a short message.\n- An old copy left in Downloads is not touched. You can delete it.\n\n**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched. Only the updater changed.",
-  "published": "2026-12-02T09:36:27Z",
+  "version": "5.06",
+  "build": 500,
+  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.06-build500/EzMe-5.06-macOS.zip",
+  "sha256": "6d3e6a3007f1b7eaecbcde2c25451ef19c8b2e5c65df5eaf4bcc8c0923396f9b",
+  "notes": "# KeyDo 5.06\n\n**A cleaner, calmer look everywhere (Raycast-style)**\n- Same colours, same features, same places for everything. Only the look changed: the standard system font instead of heavy rounded type, flat panels with thin borders, smaller corner radii, no glow or heavy shadows, and quieter step badges, chips and status labels.\n- The Prompt Builder, Collection Builder, Ez Tools, WishStudio pages, Finder, Library and Setup pages all use the same styling, so the whole app reads as one clean product.\n- Exported pictures, cards, gift boxes and video overlays are not changed.\n\n**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched; only fonts, radii and shadows changed.",
+  "published": "2026-12-02T16:46:49Z",
   "minimumSystemVersion": "14.0"
 }
