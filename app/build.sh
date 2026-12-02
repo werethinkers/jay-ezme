@@ -51,7 +51,12 @@ if xcrun notarytool history --keychain-profile "$NOTARIZATION_PROFILE" &>/dev/nu
   xcrun notarytool submit "$NOTARIZE_ZIP" --keychain-profile "$NOTARIZATION_PROFILE" --wait
   rm -f "$NOTARIZE_ZIP"
   echo "Stapling notarization ticket..."
-  xcrun stapler staple "$APP"
+  # Ticket propagation to Apple's CDN can lag a few seconds after --wait returns.
+  for i in 1 2 3 4 5; do
+    xcrun stapler staple "$APP" && break
+    echo "Staple attempt $i failed (CDN not ready), retrying in 15s..."
+    sleep 15
+  done
 else
   echo "WARNING: Keychain profile '$NOTARIZATION_PROFILE' not found — skipping notarization."
   echo "  Run: xcrun notarytool store-credentials \"$NOTARIZATION_PROFILE\" --apple-id <email> --team-id PY9D2VJ6VQ --password <app-specific-password>"
