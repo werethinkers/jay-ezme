@@ -34,7 +34,7 @@ plutil -lint "$APP/Contents/Info.plist"
 
 if [ -n "${SIGN_IDENTITY:-}" ]; then
   echo "Signing with $SIGN_IDENTITY (hardened runtime)"
-  codesign --force --options runtime --entitlements "EzMe.entitlements" --sign "$SIGN_IDENTITY" "$APP"
+  codesign --force --timestamp --options runtime --entitlements "EzMe.entitlements" --sign "$SIGN_IDENTITY" "$APP"
 else
   echo "Signing ad-hoc (set SIGN_IDENTITY for a stable identity)"
   codesign --force --options runtime --entitlements "EzMe.entitlements" --sign - "$APP"
@@ -48,7 +48,14 @@ if xcrun notarytool history --keychain-profile "$NOTARIZATION_PROFILE" &>/dev/nu
   echo "Notarizing $APP..."
   NOTARIZE_ZIP="$OUT/EzMe-notarize-tmp.zip"
   ditto -c -k --keepParent "$APP" "$NOTARIZE_ZIP"
-  xcrun notarytool submit "$NOTARIZE_ZIP" --keychain-profile "$NOTARIZATION_PROFILE" --wait
+  xcrun notarytool submit "$NOTARIZE_ZIP" --keychain-profile "$NOTARIZATION_PROFILE" --wait | tee "$OUT/notarize.txt"
+  if ! grep -q "status: Accepted" "$OUT/notarize.txt"; then
+    SUB_ID="$(awk '/id:/ {print $2; exit}' "$OUT/notarize.txt")"
+    echo "Apple's notarization log:"
+    xcrun notarytool log "$SUB_ID" --keychain-profile "$NOTARIZATION_PROFILE" || true
+    echo "ERROR: notarization was not accepted, so this build is not released."
+    exit 1
+  fi
   rm -f "$NOTARIZE_ZIP"
   echo "Stapling notarization ticket..."
   # Ticket propagation to Apple's CDN can lag a few seconds after --wait returns.
