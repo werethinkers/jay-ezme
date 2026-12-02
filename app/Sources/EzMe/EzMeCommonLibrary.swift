@@ -108,7 +108,7 @@ struct CommonLibrarySheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Library").font(.system(size: 22, weight: .bold, design: .rounded))
+                Text("Library").font(.system(size: 22, weight: .semibold))
                 Spacer()
                 Button("Close") { dismiss() }.buttonStyle(.bordered)
             }

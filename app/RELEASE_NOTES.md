@@ -1,9 +1,9 @@
-# KeyDo 5.05
+# KeyDo 5.06
 
-**KeyDo moves itself into Applications**
-- If KeyDo is opened from Downloads, a zip or a disk image, it asks "Move KeyDo to Applications?". Press **Move to Applications** and it copies itself there and reopens. Updates then install by themselves. If you choose Not now, it asks again the next day.
-- If Applications is not writable for your account, it uses the Applications folder in your home folder.
-- If the move fails, it opens the folder and asks you to drag KeyDo into Applications.
-- An old copy in Downloads is left where it is. You can delete it.
+**A cleaner, calmer look everywhere (Raycast-style)**
+- Same colours, same features, same places for everything. Only the look changed: the standard system font instead of heavy rounded type, flat panels with thin borders, smaller corner radii, no glow or heavy shadows, and quieter step badges, chips and status labels.
+- The Prompt Builder, Collection Builder, Ez Tools, WishStudio pages, Finder, Library and Setup pages all use the same styling, so the whole app reads as one clean product.
+- Exported pictures, cards, gift boxes and video overlays are not changed.
 
-**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched.
+**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched; only fonts, radii and shadows changed.
+

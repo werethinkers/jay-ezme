@@ -169,7 +169,7 @@ struct AppPromptBar: View {
                     Label("No app found for this yet. Keep typing, or browse below.", systemImage: "questionmark.circle").font(.caption).foregroundStyle(.secondary)
                 } else {
                     HStack(spacing: 8) {
-                        Text("WILL USE").font(.system(size: 10, weight: .heavy)).foregroundStyle(.tertiary)
+                        Text("WILL USE").font(.system(size: 10, weight: .semibold)).foregroundStyle(.tertiary)
                         ForEach(Array(ordered.prefix(4).enumerated()), id: \.element.id) { index, choice in
                             Button { picked = choice.id } label: {
                                 HStack(spacing: 5) {

@@ -110,7 +110,7 @@ struct PopupModeBanner: View {
         if mode != .none {
             HStack(spacing: 8) {
                 Image(systemName: mode.symbol).foregroundStyle(Butter.coral)
-                Text("\\\(mode.sigil)  \(mode.title)").font(.system(size: 12, weight: .heavy)).foregroundStyle(Butter.cocoa)
+                Text("\\\(mode.sigil)  \(mode.title)").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa)
                 Text(mode.hint).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                 Spacer(minLength: 0)
             }

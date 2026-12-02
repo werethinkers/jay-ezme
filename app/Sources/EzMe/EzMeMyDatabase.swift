@@ -409,7 +409,7 @@ struct MyDatabaseView: View {
                 .font(.system(size: 24)).foregroundStyle(.white).frame(width: 48, height: 48)
                 .background(LinearGradient(colors: [Butter.cocoa, Butter.coral], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 14))
             VStack(alignment: .leading, spacing: 3) {
-                Text("My Files").font(.system(size: 23, weight: .bold, design: .rounded))
+                Text("My Files").font(.system(size: 23, weight: .semibold))
                 Text("Browse and manage every folder on your Mac like Finder, and organize, search and analyze your files, contacts, links and tables. Open PDF and Word documents with notes, highlights and tags.")
                     .font(.subheadline).foregroundStyle(.secondary)
             }
@@ -1142,7 +1142,7 @@ struct DBMakeShortcutsSheet: View {
     var body: some View {
         let preview = build()
         return VStack(alignment: .leading, spacing: 12) {
-            Text("Make shortcuts").font(.system(size: 22, weight: .bold, design: .rounded))
+            Text("Make shortcuts").font(.system(size: 22, weight: .semibold))
             Text("\(count) row(s) become shortcuts. The collection name below is used for all of them. You can change it.")
                 .font(.subheadline).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             HStack {
@@ -1248,7 +1248,7 @@ struct DBBulkRenameSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Bulk rename").font(.system(size: 22, weight: .bold, design: .rounded))
+            Text("Bulk rename").font(.system(size: 22, weight: .semibold))
             Text("One rule is applied to the names of all \(records.count) chosen rows.").font(.subheadline).foregroundStyle(.secondary)
             Picker("Rule", selection: $mode) { ForEach(modes, id: \.self) { Text($0).tag($0) } }
             if needsFind { TextField(mode.hasPrefix("Add") ? "Text to add" : "Find", text: $find).textFieldStyle(.roundedBorder) }

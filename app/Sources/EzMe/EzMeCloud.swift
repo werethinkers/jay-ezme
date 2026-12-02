@@ -835,7 +835,7 @@ struct EzMeCloudOTPView: View {
                 Image(nsImage: logo).resizable().scaledToFit().frame(width: 150, height: 100)
             }
             Image(systemName: "envelope.badge.fill").font(.system(size: 48)).foregroundStyle(.purple)
-            Text("Check your email").font(.system(size: 26, weight: .bold, design: .rounded))
+            Text("Check your email").font(.system(size: 26, weight: .semibold))
             Text("We sent a 6-digit code to **\(email)**.\nEnter it below to verify your account.")
                 .font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 400)
             TextField("6-digit code", text: $code)
@@ -884,7 +884,7 @@ struct EzMeCloudSignInView: View {
             if let logo = ezMeBrandImage() {
                 Image(nsImage: logo).resizable().scaledToFit().frame(width: 150, height: 100)
             }
-            Text("Welcome to KeyDo").font(.system(size: 30, weight: .bold, design: .rounded))
+            Text("Welcome to KeyDo").font(.system(size: 30, weight: .semibold))
             Text("Sign in to use your shortcuts, collections and media on every Mac.")
                 .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460)
             Picker("", selection: $creating) {

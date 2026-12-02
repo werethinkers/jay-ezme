@@ -109,7 +109,7 @@ struct HomeAppsStrip: View {
         let list = visible(all)
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Your apps and links", systemImage: "square.grid.2x2.fill").font(.system(size: 16, weight: .heavy, design: .rounded)).foregroundStyle(Butter.cocoa)
+                Label("Your apps and links", systemImage: "square.grid.2x2.fill").font(.system(size: 16, weight: .semibold)).foregroundStyle(Butter.cocoa)
                 Spacer()
                 Button { onOpenDesigner() } label: { Label("AppDesigner", systemImage: "wand.and.stars") }.buttonStyle(.bordered).controlSize(.small)
             }
@@ -151,7 +151,7 @@ struct HomeAppsStrip: View {
         return Button { withAnimation(.easeInOut(duration: 0.15)) { filter = title } } label: {
             HStack(spacing: 5) {
                 if let kind { Image(systemName: kind.symbol).font(.system(size: 10, weight: .bold)) }
-                Text(title).font(.system(size: 12, weight: .bold, design: .rounded))
+                Text(title).font(.system(size: 12, weight: .semibold))
                 Text("\(count)").font(.system(size: 10, weight: .bold)).opacity(0.7)
             }
             .padding(.horizontal, 11).padding(.vertical, 6)
@@ -175,7 +175,7 @@ struct HomeAppsStrip: View {
                     .frame(width: 36, height: 36)
                     .background(LinearGradient(colors: tile.kind.colors, startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 11))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(tile.title).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                    Text(tile.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                     Text(tile.subtitle).font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)

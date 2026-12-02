@@ -1051,7 +1051,7 @@ struct VoiceSearchAssistant: View {
             ZStack(alignment: .bottomTrailing) {
                 KeyDoVoiceIcon(kind: .one, size: 58, active: listening || form.active)
                 if paused {
-                    Image(systemName: "pause.fill").font(.system(size: 9, weight: .heavy)).foregroundStyle(.white)
+                    Image(systemName: "pause.fill").font(.system(size: 9, weight: .semibold)).foregroundStyle(.white)
                         .frame(width: 20, height: 20).background(Circle().fill(Color.orange)).overlay(Circle().stroke(.white, lineWidth: 1.5))
                         .offset(x: 4, y: 4)
                 }

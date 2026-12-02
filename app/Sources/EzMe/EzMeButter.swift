@@ -121,14 +121,14 @@ struct ButterTopBar: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: area.icon).font(.system(size: 12, weight: .bold))
-                Text(area.title).font(.system(size: 13, weight: .bold, design: .rounded))
+                Text(area.title).font(.system(size: 13, weight: .semibold))
                 if active, area.items.count > 1, let here, here.title != area.title {
-                    Text(here.title).font(.system(size: 12, weight: .semibold, design: .rounded))
+                    Text(here.title).font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 7).padding(.vertical, 2)
                         .background(Color.white.opacity(0.22), in: Capsule())
                 }
                 if area.items.count > 1 {
-                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .heavy)).opacity(0.7)
+                    Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold)).opacity(0.7)
                 }
             }
             .padding(.horizontal, 13).padding(.vertical, 8)
@@ -156,7 +156,7 @@ struct ButterTopBar: View {
                             .frame(width: 30, height: 30)
                             .background(section == item.id ? AnyShapeStyle(ButterTopBar.pillGradient) : AnyShapeStyle(Butter.coral.opacity(0.75)), in: RoundedRectangle(cornerRadius: 9))
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(item.title).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+                            Text(item.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
                             Text(item.hint).font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.62)).lineLimit(1)
                         }
                         Spacer(minLength: 0)
@@ -351,8 +351,8 @@ struct ButterAccordion<Content: View>: View {
                 content.padding(14).frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .background(Butter.cream, in: RoundedRectangle(cornerRadius: 16))
-        .overlay(RoundedRectangle(cornerRadius: 16).stroke(Butter.honey, lineWidth: 1.5))
+        .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey, lineWidth: 1.5))
     }
 }
 
@@ -494,14 +494,14 @@ struct ButterHitRow: View {
                     Text(subtitle).font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.65)).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 6)
-                Text(badge).font(.system(size: 10, weight: .heavy)).foregroundStyle(Butter.cocoa)
+                Text(badge).font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.cocoa)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Butter.honey.opacity(0.7), in: Capsule())
             }
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(hover ? Butter.honey.opacity(0.45) : Butter.cream, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Butter.honey, lineWidth: 1.2))
+            .background(hover ? Butter.honey.opacity(0.45) : Butter.cream, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey, lineWidth: 1.2))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

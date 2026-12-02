@@ -326,7 +326,7 @@ struct AppDesignRunView: View {
                     .frame(width: 44, height: 44).background(Butter.coral, in: RoundedRectangle(cornerRadius: 12))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(design?.appTitle ?? design?.name ?? "App").font(.system(size: 20, weight: .bold, design: .rounded)).foregroundStyle(Color(red: 0.114, green: 0.125, blue: 0.133))
+                Text(design?.appTitle ?? design?.name ?? "App").font(.system(size: 20, weight: .semibold)).foregroundStyle(Color(red: 0.114, green: 0.125, blue: 0.133))
                 Text("Fill what you like and press Make. Anything left empty uses the last value or a ready one, and you get \(format.title).")
                     .font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.75))
             }
@@ -531,7 +531,7 @@ struct PublishedAppsStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Your apps", systemImage: "paintpalette.fill").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+                Label("Your apps", systemImage: "paintpalette.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa)
                 Spacer()
                 Button { onOpenDesigner() } label: { Label("AppDesigner", systemImage: "wand.and.stars") }.buttonStyle(.bordered).controlSize(.small)
             }

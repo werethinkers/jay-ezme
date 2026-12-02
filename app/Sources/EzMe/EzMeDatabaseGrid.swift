@@ -124,7 +124,7 @@ struct DBGridCard: View {
                         .onExitCommand { finishRename(save: false) }
                 } else {
                     Text(record.title.isEmpty ? "Untitled" : record.title)
-                        .font(.system(size: 14, weight: .bold, design: .rounded)).lineLimit(1)
+                        .font(.system(size: 14, weight: .semibold)).lineLimit(1)
                         .help("Double-click to rename")
                         .onTapGesture(count: 2) { beginRename() }
                 }
@@ -158,7 +158,7 @@ struct DBGridCard: View {
                     Image(nsImage: image).resizable().scaledToFill().frame(width: 96, height: 96).clipShape(Circle())
                 } else {
                     Circle().fill(Butter.butter).frame(width: 96, height: 96)
-                        .overlay(Text(initials).font(.system(size: 34, weight: .bold, design: .rounded)).foregroundStyle(Butter.coral))
+                        .overlay(Text(initials).font(.system(size: 34, weight: .semibold)).foregroundStyle(Butter.coral))
                 }
             }
         } else if record.kind == "link" {

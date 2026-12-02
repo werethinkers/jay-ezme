@@ -1,5 +1,6 @@
-// One look for the builders (Prompt Builder, Collection Builder): warm cream cards, a coral accent,
-// numbered steps, one header style and tidy chips. Layout only; no behaviour lives here.
+// One look for the builders (Prompt Builder, Collection Builder), in a calm command-palette style:
+// flat panels with hairline borders, small radii, system font, quiet badges and key-cap chips.
+// Colours are the KeyDo palette. Layout only; no behaviour lives here.
 import SwiftUI
 
 struct BuilderHeader<Trailing: View>: View {
@@ -11,13 +12,12 @@ struct BuilderHeader<Trailing: View>: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: symbol)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
-                .frame(width: 40, height: 40)
-                .background(LinearGradient(colors: [Butter.coral, Butter.coral.opacity(0.78)], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .shadow(color: Butter.coral.opacity(0.28), radius: 8, y: 4)
-            VStack(alignment: .leading, spacing: 3) {
-                Text(title).font(.system(size: 21, weight: .heavy, design: .rounded)).foregroundStyle(Butter.cocoa)
+                .frame(width: 30, height: 30)
+                .background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa)
                 Text(subtitle).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 12)
@@ -41,19 +41,19 @@ struct BuilderCard<Content: View, Accessory: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if let step {
-                    Text("\(step)").font(.system(size: 13, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                        .frame(width: 26, height: 26).background(Butter.coral, in: Circle())
+                    Text("\(step)").font(.system(size: 11, weight: .semibold).monospacedDigit()).foregroundStyle(Butter.coral)
+                        .frame(width: 20, height: 20).background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 } else {
-                    Image(systemName: symbol).foregroundStyle(Butter.coral).frame(width: 26, height: 26)
+                    Image(systemName: symbol).font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.coral).frame(width: 20, height: 20)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.system(size: 16, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+                    Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
                     if !hint.isEmpty { Text(hint).font(.system(size: 11.5)).foregroundStyle(.secondary) }
                 }
                 Spacer(minLength: 8)
                 if open || !collapsible { accessory() }
                 if collapsible {
-                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                    Image(systemName: "chevron.down").font(.system(size: 11, weight: .medium)).foregroundStyle(Butter.cocoa.opacity(0.45))
                         .rotationEffect(.degrees(open ? 0 : -90))
                 }
             }
@@ -61,11 +61,10 @@ struct BuilderCard<Content: View, Accessory: View>: View {
             .onTapGesture { if collapsible { withAnimation(.easeInOut(duration: 0.18)) { open.toggle() } } }
             if open || !collapsible { content() }
         }
-        .padding(11)
+        .padding(12)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(Butter.cream.opacity(0.62), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Butter.coral.opacity(0.16), lineWidth: 1))
-        .shadow(color: Butter.cocoa.opacity(0.05), radius: 10, y: 4)
+        .background(Butter.cream.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.09), lineWidth: 0.5))
     }
 }
 
@@ -81,17 +80,17 @@ struct BuilderStepPill: View {
     var done = false
 
     var body: some View {
-        HStack(spacing: 7) {
+        HStack(spacing: 6) {
             Image(systemName: done ? "checkmark" : "\(number).circle.fill")
-                .font(.system(size: done ? 10 : 15, weight: .bold))
+                .font(.system(size: done ? 9 : 13, weight: .semibold))
                 .foregroundStyle(done ? .white : Butter.coral)
-                .frame(width: 20, height: 20)
+                .frame(width: 18, height: 18)
                 .background(done ? Butter.coral : Color.clear, in: Circle())
-            Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa)
+            Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa)
         }
-        .padding(.horizontal, 11).padding(.vertical, 6)
-        .background(.white.opacity(0.8), in: Capsule())
-        .overlay(Capsule().stroke(Butter.coral.opacity(0.16)))
+        .padding(.horizontal, 9).padding(.vertical, 5)
+        .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
     }
 }
 
@@ -102,10 +101,10 @@ struct BuilderStatusPill: View {
 
     var body: some View {
         Label(text, systemImage: symbol)
-            .font(.system(size: 11.5, weight: .semibold))
+            .font(.system(size: 11.5, weight: .medium))
             .foregroundStyle(tint)
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(tint.opacity(0.12), in: Capsule())
+            .padding(.horizontal, 8).padding(.vertical, 4)
+            .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
     }
 }
 
@@ -116,13 +115,13 @@ struct BuilderChipLabel: View {
 
     var body: some View {
         HStack(spacing: 5) {
-            if let symbol { Image(systemName: symbol).font(.system(size: 11, weight: .semibold)) }
-            Text(text).font(.system(size: 12, weight: .semibold))
+            if let symbol { Image(systemName: symbol).font(.system(size: 11, weight: .medium)) }
+            Text(text).font(.system(size: 12, weight: .medium))
         }
         .foregroundStyle(Butter.cocoa)
-        .padding(.horizontal, 10).padding(.vertical, 6)
-        .background(.white.opacity(0.85), in: Capsule())
-        .overlay(Capsule().stroke(Butter.coral.opacity(0.22)))
+        .padding(.horizontal, 8).padding(.vertical, 4)
+        .background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
     }
 }
 
@@ -144,19 +143,18 @@ struct BuilderSiteTile: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Text(String(name.prefix(1)).uppercased())
-                    .font(.system(size: 14, weight: .heavy, design: .rounded)).foregroundStyle(.white)
-                    .frame(width: 32, height: 32).background(sending ? Color.green : tint, in: Circle())
+                    .font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 28, height: 28).background(sending ? Color.green : tint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(name).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                    Text(name).font(.system(size: 13, weight: .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
                     Text(sending ? "Sending…" : "Send prompt").font(.system(size: 11)).foregroundStyle(sending ? .green : .secondary)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: sending ? "checkmark.circle.fill" : "arrow.up.right").font(.system(size: 12, weight: .bold)).foregroundStyle(sending ? .green : tint)
+                Image(systemName: sending ? "checkmark.circle.fill" : "arrow.up.right").font(.system(size: 11, weight: .medium)).foregroundStyle(sending ? .green : tint)
             }
-            .padding(.horizontal, 11).padding(.vertical, 9)
-            .background(.white.opacity(hovering && enabled ? 1 : 0.82), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 13, style: .continuous).stroke(hovering && enabled ? tint.opacity(0.7) : Butter.coral.opacity(0.14), lineWidth: hovering && enabled ? 1.5 : 1))
-            .scaleEffect(hovering && enabled ? 1.015 : 1)
+            .padding(.horizontal, 10).padding(.vertical, 8)
+            .background(hovering && enabled ? Butter.cocoa.opacity(0.06) : Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(hovering && enabled ? tint.opacity(0.5) : Butter.cocoa.opacity(0.1), lineWidth: 0.5))
             .opacity(enabled ? 1 : 0.5)
             .animation(.easeOut(duration: 0.14), value: hovering)
         }

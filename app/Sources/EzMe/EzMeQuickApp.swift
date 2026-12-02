@@ -168,7 +168,7 @@ struct QuickCreateAppSheet: View {
     private var describeView: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Create an app").font(.system(size: 23, weight: .bold, design: .rounded))
+                Text("Create an app").font(.system(size: 23, weight: .semibold))
                 Spacer()
                 Button { voice.stop(); onClose() } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary) }.buttonStyle(.plain)
             }
@@ -269,7 +269,7 @@ struct QuickCreateAppSheet: View {
     private func fillView(_ blueprint: AppBlueprint) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Now the details").font(.system(size: 23, weight: .bold, design: .rounded))
+                Text("Now the details").font(.system(size: 23, weight: .semibold))
                 Spacer()
                 Button { finish(generate: false) } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary) }.buttonStyle(.plain)
             }

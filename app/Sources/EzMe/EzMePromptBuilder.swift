@@ -598,7 +598,7 @@ struct PromptBuilderView: View {
         return HStack(spacing: 12) {
             Image(systemName: canSend ? "checkmark.circle.fill" : "circle.dashed").font(.title2).foregroundStyle(canSend ? Butter.coral : .secondary)
             VStack(alignment: .leading, spacing: 2) {
-                Text(canSend ? "Ready to send" : "Start by writing your prompt").font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+                Text(canSend ? "Ready to send" : "Start by writing your prompt").font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.cocoa)
                 Text((hasPrompt ? "Prompt written" : "No prompt yet") + " · " + (fileCount == 0 ? "no media or files" : "\(fileCount) media or file\(fileCount == 1 ? "" : "s")") + " · say “send to \(quickTarget?.name.lowercased() ?? "chatgpt")” to send by voice")
                     .font(.system(size: 11.5)).foregroundStyle(.secondary).lineLimit(1)
             }
@@ -617,8 +617,8 @@ struct PromptBuilderView: View {
             }
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(Butter.coral.opacity(0.08), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Butter.coral.opacity(0.2)))
+        .background(Butter.coral.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.2)))
     }
 
     private var tokenGuide: some View {
@@ -633,7 +633,7 @@ struct PromptBuilderView: View {
     private func guideCard(_ mark: String, _ title: String, _ example: String, _ tint: Color) -> some View {
         Button { startToken(mark) } label: {
             HStack(spacing: 8) {
-                Text(mark).font(.system(size: 18, weight: .heavy, design: .rounded)).foregroundStyle(tint)
+                Text(mark).font(.system(size: 18, weight: .semibold)).foregroundStyle(tint)
                     .frame(width: 30, height: 30).background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.caption.weight(.semibold))
@@ -666,7 +666,7 @@ struct PromptBuilderView: View {
     /// "Skip the blank page": three ways to begin, shown only while the prompt is empty.
     private var starters: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Skip the blank page").font(.system(size: 17, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+            Text("Skip the blank page").font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa)
             HStack(spacing: 10) {
                 starter("pencil", "Write something", "Draft a message, intro or overview.", "Write a friendly, clear message to  about ")
                 starter("calendar", "Make a plan", "Turn ideas into a clear next step.", "Make a simple step-by-step plan for ")
@@ -687,8 +687,8 @@ struct PromptBuilderView: View {
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
             }
             .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Butter.cream, in: RoundedRectangle(cornerRadius: 14))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Butter.coral.opacity(0.15)))
+            .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.coral.opacity(0.15)))
         }.buttonStyle(.plain)
     }
 
@@ -1476,10 +1476,10 @@ struct PromptBuilderView: View {
 
     private func setupStep<Extra: View>(_ number: Int, _ title: String, _ detail: String, @ViewBuilder extra: () -> Extra) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text("\(number)").font(.system(size: 13, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+            Text("\(number)").font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
                 .frame(width: 26, height: 26).background(Butter.coral, in: Circle())
             VStack(alignment: .leading, spacing: 5) {
-                Text(title).font(.system(size: 14, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+                Text(title).font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.cocoa)
                 Text(detail).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 extra()
             }
@@ -1894,10 +1894,10 @@ struct PromptStepper: View {
                     ZStack {
                         Circle().fill(step.3 ? Butter.coral : Butter.coral.opacity(0.12)).frame(width: 34, height: 34)
                         if step.3 { Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white) }
-                        else { Text("\(step.0)").font(.system(size: 14, weight: .heavy, design: .rounded)).foregroundStyle(Butter.coral) }
+                        else { Text("\(step.0)").font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.coral) }
                     }
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(step.1).font(.system(size: 13.5, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+                        Text(step.1).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Butter.cocoa)
                         Text(step.2).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
                     }
                 }
@@ -1907,8 +1907,8 @@ struct PromptStepper: View {
             }
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
-        .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Butter.coral.opacity(0.14)))
+        .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.14)))
         .transaction { $0.animation = nil }
     }
 }

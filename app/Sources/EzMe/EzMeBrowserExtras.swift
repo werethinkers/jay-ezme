@@ -270,7 +270,7 @@ struct BrowserHomeFolders: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Folders", systemImage: "folder.fill").font(.system(size: 16, weight: .bold, design: .rounded))
+                Label("Folders", systemImage: "folder.fill").font(.system(size: 16, weight: .semibold))
                 Spacer()
                 if !folderNames.isEmpty || !groups.isEmpty {
                     Button(expanded.isEmpty ? "Expand all" : "Collapse all") {
@@ -287,7 +287,7 @@ struct BrowserHomeFolders: View {
             ForEach(folderNames, id: \.self) { folder in folderSection(folder) }
 
             if !groups.isEmpty {
-                Label("Tab groups", systemImage: "square.stack.3d.up.fill").font(.system(size: 16, weight: .bold, design: .rounded)).padding(.top, 10)
+                Label("Tab groups", systemImage: "square.stack.3d.up.fill").font(.system(size: 16, weight: .semibold)).padding(.top, 10)
                 ForEach(groups, id: \.self) { group in groupSection(group) }
             }
         }
@@ -309,7 +309,7 @@ struct BrowserHomeFolders: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: open ? "folder.fill" : "folder").foregroundStyle(Butter.coral).frame(width: 20)
-                        Text(folder).font(.system(size: 14, weight: .semibold, design: .rounded)).lineLimit(1)
+                        Text(folder).font(.system(size: 14, weight: .semibold)).lineLimit(1)
                         Text("\(links.count)").font(.caption2.weight(.semibold)).foregroundStyle(.secondary).padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.12), in: Capsule())
                         Spacer(minLength: 0)
                     }.contentShape(Rectangle())
@@ -375,7 +375,7 @@ struct BrowserHomeFolders: View {
                 } label: {
                     HStack(spacing: 8) {
                         Circle().fill(color(group)).frame(width: 9, height: 9).frame(width: 20)
-                        Text(group).font(.system(size: 14, weight: .semibold, design: .rounded)).lineLimit(1)
+                        Text(group).font(.system(size: 14, weight: .semibold)).lineLimit(1)
                         Text("\(tabs.count) open").font(.caption2.weight(.semibold)).foregroundStyle(.secondary).padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.12), in: Capsule())
                         Spacer(minLength: 0)
                     }.contentShape(Rectangle())

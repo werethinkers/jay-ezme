@@ -227,7 +227,7 @@ struct CollectionLiveUpdatesBox: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(source.collection).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                    Text(source.frequency.short.uppercased()).font(.system(size: 9, weight: .heavy)).foregroundStyle(.white).padding(.horizontal, 5).padding(.vertical, 1).background(Butter.coral, in: Capsule())
+                    Text(source.frequency.short.uppercased()).font(.system(size: 9, weight: .semibold)).foregroundStyle(.white).padding(.horizontal, 5).padding(.vertical, 1).background(Butter.coral, in: Capsule())
                 }
                 Text(source.lastStatus.isEmpty ? "Not updated yet" : source.lastStatus + (source.lastRun.map { " " + $0.formatted(date: .abbreviated, time: .shortened) } ?? ""))
                     .font(.caption2).foregroundStyle(.secondary).lineLimit(2)

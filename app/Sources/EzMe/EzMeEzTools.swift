@@ -79,7 +79,7 @@ struct EzToolTabs: View {
             HStack(spacing: 10) {
                 toolIcon(tool)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(tool.title).font(.system(size: 13, weight: .bold, design: .rounded)).lineLimit(1)
+                    Text(tool.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
                     Text(tool.hint).font(.system(size: 10, weight: .medium)).lineLimit(1).opacity(0.7)
                 }
             }
@@ -168,7 +168,7 @@ struct EzToolsBanner: View {
                     Image(systemName: tool?.symbol ?? "wrench.and.screwdriver.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
                         .frame(width: 46, height: 46).background(Color.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 14))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tool?.title ?? "Ez Tools").font(.system(size: 28, weight: .heavy, design: .rounded)).foregroundStyle(.white)
+                        Text(tool?.title ?? "Ez Tools").font(.system(size: 28, weight: .semibold)).foregroundStyle(.white)
                         Text(tool.map { EzTools.details[$0.id]?.text ?? $0.hint } ?? "Pick a tool below. Draw, fix, resize, edit video and make fonts.")
                             .font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
                     }
@@ -216,7 +216,7 @@ struct EzToolsHeader: View {
                 .frame(width: 48, height: 48)
                 .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Color(red: 0.98, green: 0.50, blue: 0.35), Color(red: 0.92, green: 0.30, blue: 0.55), Color(red: 0.50, green: 0.36, blue: 0.92)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             VStack(alignment: .leading, spacing: 3) {
-                Text("Ez Tools").font(.system(size: 23, weight: .bold, design: .rounded))
+                Text("Ez Tools").font(.system(size: 23, weight: .semibold))
                 Text("Your creative toolbox: draw, fix, resize, edit video and make fonts. Pick a tool to begin.").font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
@@ -235,7 +235,7 @@ struct EzToolsHome: View {
             VStack(alignment: .leading, spacing: 22) {
                 EzToolsBanner(showsTitle: false).frame(height: 124).clipShape(RoundedRectangle(cornerRadius: 18))
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Choose a tool to get started").font(.system(size: 25, weight: .bold, design: .rounded))
+                    Text("Choose a tool to get started").font(.system(size: 25, weight: .semibold))
                     Text("Each tool opens in its own tab. Use the picture button on a card to give it your own picture, GIF or video.")
                         .foregroundStyle(.secondary).frame(maxWidth: 780, alignment: .leading)
                 }

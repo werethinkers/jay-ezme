@@ -80,7 +80,7 @@ struct KeyDoAskCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "bubble.left.and.text.bubble.right.fill").foregroundStyle(Butter.coral)
-                Text("Ask KeyDo").font(.system(size: 17, weight: .bold, design: .rounded))
+                Text("Ask KeyDo").font(.system(size: 17, weight: .semibold))
                 Text("Say what you want to do. KeyDo shows which app helps and opens it.").font(.caption).foregroundStyle(.secondary)
             }
             HStack(spacing: 8) {
@@ -158,7 +158,7 @@ struct KeyDoFeatureGuide: View {
             ForEach(KeyDoTopics.all) { topic in
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
-                        Text(topic.title).font(.system(size: 16, weight: .bold, design: .rounded))
+                        Text(topic.title).font(.system(size: 16, weight: .semibold))
                         Spacer()
                         Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.bordered).controlSize(.small)
                     }
@@ -203,7 +203,7 @@ struct KeyDoChatPage: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 12)], spacing: 12) {
                     ForEach(KeyDoTopics.all) { topic in
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(topic.title).font(.system(size: 15, weight: .bold, design: .rounded))
+                            Text(topic.title).font(.system(size: 15, weight: .semibold))
                             Text(topic.line).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                             Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.bordered).controlSize(.small)
                         }

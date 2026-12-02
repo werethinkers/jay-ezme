@@ -131,7 +131,7 @@ struct ChallengeStreakPill: View {
         if mgr.hasStarted && !mgr.isComplete {
             HStack(spacing: 6) {
                 Image(systemName: "flame.fill").foregroundStyle(.orange)
-                Text("\(mgr.streak) / 7 days").font(.system(size: 12, weight: .semibold, design: .rounded))
+                Text("\(mgr.streak) / 7 days").font(.system(size: 12, weight: .semibold))
                 if let next = mgr.nextDay {
                     Text("· Day \(next.id): \(next.title)").font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
                 }
@@ -141,7 +141,7 @@ struct ChallengeStreakPill: View {
         } else if mgr.isComplete {
             HStack(spacing: 6) {
                 Image(systemName: "rosette").foregroundStyle(Butter.coral)
-                Text("7-Day Challenge Complete!").font(.system(size: 12, weight: .semibold, design: .rounded)).foregroundStyle(Butter.coral)
+                Text("7-Day Challenge Complete!").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.coral)
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(Butter.coral.opacity(0.12), in: Capsule())
@@ -183,7 +183,7 @@ struct ChallengeView: View {
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(mgr.streak)").font(.system(size: 32, weight: .bold, design: .rounded)).foregroundStyle(.orange)
+                    Text("\(mgr.streak)").font(.system(size: 32, weight: .semibold)).foregroundStyle(.orange)
                     Text("/ 7 done").font(.caption2).foregroundStyle(.secondary)
                 }
             }
@@ -248,7 +248,7 @@ struct BadgeView: View {
                     .frame(width: 120, height: 120)
                 VStack(spacing: 4) {
                     Image(systemName: "rosette").font(.system(size: 42)).foregroundStyle(.white)
-                    Text("PRO").font(.system(size: 11, weight: .black)).foregroundStyle(.white)
+                    Text("PRO").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
                 }
             }
             .shadow(color: Butter.coral.opacity(0.4), radius: 20, x: 0, y: 8)

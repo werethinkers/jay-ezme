@@ -332,7 +332,7 @@ struct CreditChip: View {
                 Text("\(credits.balance) credits")
             }
         }
-        .font(.system(size: 11, weight: .semibold, design: .rounded))
+        .font(.system(size: 11, weight: .semibold))
         .foregroundStyle(Butter.coral)
         .padding(.horizontal, 9).padding(.vertical, 4)
         .background(Butter.coral.opacity(0.12), in: Capsule())
@@ -372,7 +372,7 @@ struct CreditsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Credit balance").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(credits.balance.formatted()).font(.system(size: 38, weight: .bold, design: .rounded)).foregroundStyle(Butter.coral)
+                    Text(credits.balance.formatted()).font(.system(size: 38, weight: .semibold)).foregroundStyle(Butter.coral)
                     Text("credits").foregroundStyle(.secondary)
                 }
                 Text("\(credits.usedThisMonth.formatted()) used this month").font(.caption).foregroundStyle(.secondary)

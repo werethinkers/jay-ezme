@@ -579,7 +579,7 @@ struct DocumentViewerView: View {
         HStack(spacing: 10) {
             Button { onClose() } label: { Label("Back", systemImage: "chevron.left") }.buttonStyle(.bordered)
             Image(systemName: model.isPDF ? "doc.richtext.fill" : "doc.text.fill").foregroundStyle(Butter.coral)
-            Text(model.url.lastPathComponent).font(.system(size: 14, weight: .bold, design: .rounded)).lineLimit(1)
+            Text(model.url.lastPathComponent).font(.system(size: 14, weight: .semibold)).lineLimit(1)
             Spacer(minLength: 8)
             TextField("Find in document", text: $model.query)
                 .textFieldStyle(.roundedBorder).frame(width: 190)

@@ -863,7 +863,7 @@ struct FormVoicePanelView: View {
         HStack(spacing: 10) {
             KeyDoVoiceIcon(kind: .fill, size: 34, active: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Fill by voice").font(.system(size: 15, weight: .heavy, design: .rounded)).foregroundStyle(Butter.cocoa)
+                Text("Fill by voice").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa)
                 if form.items.isEmpty {
                     Text("No boxes found").font(.system(size: 12)).foregroundStyle(FormVoiceInk.soft)
                 } else {
@@ -887,7 +887,7 @@ struct FormVoicePanelView: View {
     @ViewBuilder private var currentBox: some View {
         if let item = form.current {
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.label).font(.system(size: 17, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa).lineLimit(2)
+                Text(item.label).font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(2)
                 Text(item.isChoice ? "Say an option, or say \u{201C}options\u{201D} to see the list." : "Say the answer. It goes straight into the box.")
                     .font(.system(size: 12)).foregroundStyle(FormVoiceInk.soft)
             }
@@ -899,7 +899,7 @@ struct FormVoicePanelView: View {
         let end = min(top + FormVoice.pageSize, item.options.count)
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Choose: \(item.label)").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                Text("Choose: \(item.label)").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer()
                 Text("\(top + 1)\u{2013}\(end) of \(item.options.count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(FormVoiceInk.soft)
             }

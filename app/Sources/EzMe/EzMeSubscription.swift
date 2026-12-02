@@ -309,7 +309,7 @@ struct SubscriptionUpgradeView: View {
                 if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(tier.badgeColor) }
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("$\(String(format: "%.2f", price))").font(.system(size: 26, weight: .bold, design: .rounded)).foregroundStyle(tier.badgeColor)
+                Text("$\(String(format: "%.2f", price))").font(.system(size: 26, weight: .semibold)).foregroundStyle(tier.badgeColor)
                 Text(label).font(.caption).foregroundStyle(.secondary)
             }
             Divider()

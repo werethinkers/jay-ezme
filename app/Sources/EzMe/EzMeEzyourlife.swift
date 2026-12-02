@@ -1048,7 +1048,7 @@ struct EzyAppsView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Ezyourlife apps").font(.system(size: 26, weight: .heavy))
+                    Text("Ezyourlife apps").font(.system(size: 26, weight: .semibold))
                     Text("\(api.catalogue.filter { $0.runnable }.count) apps you can run from KeyDo. Pick one, fill the boxes, and paste or save the result.")
                         .font(.system(size: 13)).foregroundStyle(EzyColor.muted)
                 }
@@ -1157,7 +1157,7 @@ struct EzyCreditsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Ezyourlife credits").font(.system(size: 26, weight: .heavy))
+            Text("Ezyourlife credits").font(.system(size: 26, weight: .semibold))
             if !api.isConnected {
                 EzyConnectCard()
             } else {
@@ -1165,7 +1165,7 @@ struct EzyCreditsView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         if let w = api.wallet {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("\(w.balance)").font(.system(size: 40, weight: .heavy))
+                                Text("\(w.balance)").font(.system(size: 40, weight: .semibold))
                                 Text("credits, the same as on ezyourlife.com").foregroundStyle(EzyColor.muted)
                             }
                             HStack { EzyBadge(text: "Free \(w.free)", fill: EzyColor.lime); EzyBadge(text: "Bought \(w.paid)", fill: EzyColor.sand) }

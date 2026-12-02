@@ -275,7 +275,7 @@ struct LibraryGridCard: View {
                     .font(.system(.caption, design: .monospaced).weight(.semibold))
                     .foregroundStyle(Butter.coral).lineLimit(1)
                 Text(clip.name.isEmpty ? "Untitled" : clip.name)
-                    .font(.system(size: 14, weight: .bold, design: .rounded)).lineLimit(1)
+                    .font(.system(size: 14, weight: .semibold)).lineLimit(1)
                 TagStrip(tags: clip.tags ?? []).lineLimit(1)
             }
             .padding(.horizontal, 12).padding(.vertical, 10)

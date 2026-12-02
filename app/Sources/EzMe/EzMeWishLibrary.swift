@@ -137,7 +137,7 @@ struct WishLibrarySheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Background library").font(.system(size: 22, weight: .bold, design: .rounded))
+                Text("Background library").font(.system(size: 22, weight: .semibold))
                 Spacer()
                 Button("Close") { dismiss() }.buttonStyle(.bordered)
             }

@@ -347,7 +347,7 @@ struct RecentFilesView: View {
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Image(systemName: left == 0 && !today.isEmpty ? "checkmark.circle.fill" : "checklist").foregroundStyle(Butter.coral)
-                Text("Today's task: organize your files").font(.system(size: 16, weight: .bold, design: .rounded))
+                Text("Today's task: organize your files").font(.system(size: 16, weight: .semibold))
                 Spacer()
                 if done { Text("Marked done for today").font(.caption).foregroundStyle(.secondary) }
                 else { Button("Mark today done") { reviewedDay = Self.dayKey.string(from: Date()) }.buttonStyle(.bordered) }

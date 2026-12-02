@@ -26,7 +26,7 @@ struct HoverInfoPopover: ViewModifier {
             }
             .popover(isPresented: $shown, arrowEdge: edge) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text(title).font(.system(size: 15, weight: .bold, design: .rounded)).fixedSize(horizontal: false, vertical: true)
+                    Text(title).font(.system(size: 15, weight: .semibold)).fixedSize(horizontal: false, vertical: true)
                     if !detail.isEmpty {
                         Text(detail).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }

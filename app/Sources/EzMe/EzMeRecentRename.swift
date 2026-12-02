@@ -42,7 +42,7 @@ struct RecentRenameSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(single ? "Rename file" : "Rename \(files.count) files").font(.system(size: 22, weight: .bold, design: .rounded))
+                Text(single ? "Rename file" : "Rename \(files.count) files").font(.system(size: 22, weight: .semibold))
                 Spacer()
                 Button("Cancel") { dismiss() }.buttonStyle(.bordered)
             }

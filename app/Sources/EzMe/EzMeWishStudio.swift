@@ -1326,7 +1326,7 @@ struct WishHeader: View {
                 .frame(width: 48, height: 48)
                 .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Butter.coral.opacity(0.9), Color.pink.opacity(0.8), Color.orange.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             VStack(alignment: .leading, spacing: 3) {
-                Text("WishStudio").font(.system(size: 23, weight: .bold, design: .rounded))
+                Text("WishStudio").font(.system(size: 23, weight: .semibold))
                 Text("Greetings and infographics that open like a web page, with photos, GIFs and video.")
                     .font(.subheadline)
                     .foregroundStyle(WishTheme.muted)
@@ -1390,7 +1390,7 @@ struct WishHeader: View {
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.name)
-                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                        .font(.system(size: 12, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
                     Text(item.kind.title.uppercased())
@@ -1433,7 +1433,7 @@ struct WishHeader: View {
                 .frame(width: 64, height: 48)
                 .clipShape(RoundedRectangle(cornerRadius: 10))
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("WishBuilder").font(.system(size: 12, weight: .bold, design: .rounded)).lineLimit(1)
+                    Text("WishBuilder").font(.system(size: 12, weight: .semibold)).lineLimit(1)
                     Text("CREATE APPS").font(.system(size: 8, weight: .bold)).foregroundStyle(active ? Butter.coral : Color.secondary)
                     HStack(spacing: 3) {
                         Image(systemName: "sparkles")
@@ -1464,7 +1464,7 @@ struct WishHomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Choose an app to get started").font(.system(size: 25, weight: .bold, design: .rounded))
+                    Text("Choose an app to get started").font(.system(size: 25, weight: .semibold))
                     Text("Each app is a small web page you fill in, restyle and save as a template. Or describe a new one and WishBuilder makes it.")
                         .foregroundStyle(WishTheme.muted)
                         .frame(maxWidth: 780, alignment: .leading)
@@ -1541,7 +1541,7 @@ struct WishHomeView: View {
                 Image(systemName: "wand.and.stars")
                     .font(.system(size: 34))
                     .foregroundStyle(WishTheme.accent)
-                Text("Create an app").font(.system(size: 16, weight: .bold, design: .rounded))
+                Text("Create an app").font(.system(size: 16, weight: .semibold))
                 Text("Describe it in a prompt, start blank, or duplicate an app you already have.")
                     .font(.system(size: 12))
                     .foregroundStyle(WishTheme.muted)

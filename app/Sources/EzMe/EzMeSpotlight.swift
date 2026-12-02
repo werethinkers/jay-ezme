@@ -165,7 +165,7 @@ struct SpotlightResults: View {
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 5) {
                             Text(entry.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Self.isApp(entry) ? Self.appColor : Butter.cocoa).lineLimit(1)
-                            if Self.isApp(entry) { Text("APP").font(.system(size: 8.5, weight: .heavy)).foregroundStyle(.white).padding(.horizontal, 5).padding(.vertical, 1).background(Self.appColor, in: Capsule()) }
+                            if Self.isApp(entry) { Text("APP").font(.system(size: 8.5, weight: .semibold)).foregroundStyle(.white).padding(.horizontal, 5).padding(.vertical, 1).background(Self.appColor, in: Capsule()) }
                         }
                         if !entry.hint.isEmpty {
                             Text(entry.hint).font(.system(size: 11.5)).foregroundStyle(Butter.cocoa.opacity(0.6)).lineLimit(1)
@@ -204,7 +204,7 @@ struct SpotlightResults: View {
             Text(entry.detail).font(.system(size: 12.5)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(9).padding(.top, 4)
             Spacer(minLength: 8)
             HStack {
-                Text(entry.badge).font(.system(size: 10, weight: .heavy)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(1)
+                Text(entry.badge).font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(1)
                 Spacer(minLength: 8)
                 if let key = entry.keyLabel {
                     Text(key).font(.system(size: 10.5, design: .monospaced)).lineLimit(1).truncationMode(.middle).padding(.horizontal, 6).padding(.vertical, 2)
