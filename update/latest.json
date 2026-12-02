@@ -1,9 +1,9 @@
 {
-  "version": "5.02",
-  "build": 497,
-  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.02-build497/EzMe-5.02-macOS.zip",
-  "sha256": "c401a19625fad0ea70908897f27bfd8a717f80a31308778c5515dbbfecb6e731",
-  "notes": "# KeyDo 5.02\n\n**Small test release**\n- The Ez Tools Home header now reads \"Your creative toolbox: draw, fix, resize, edit video and make fonts.\"\n- This release also checks that the GitHub build signs, notarizes and publishes on its own.\n\n**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched.",
-  "published": "2026-12-02T07:27:06Z",
+  "version": "5.03",
+  "build": 498,
+  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.03-build498/EzMe-5.03-macOS.zip",
+  "sha256": "c901405e8fea7ad4e5c2ba9179292ac9ed8c52524db50e13fc675b4fb698cb04",
+  "notes": "# KeyDo 5.03\n\n**My Files Finder: bigger text and Select all**\n- The sidebar, toolbar buttons, path bar, column headings and status bar are about 20% larger, so they are easier to read and click. The toolbar scrolls sideways when the window is narrow.\n- New **Select all** button in the toolbar and in the selection bar. Cmd+A and the right-click menu on empty space still work.\n- The right-click menu text is drawn by macOS and keeps its system size. File names keep their size.\n\n**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched.",
+  "published": "2026-12-02T08:14:52Z",
   "minimumSystemVersion": "14.0"
 }
