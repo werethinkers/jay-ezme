@@ -123,7 +123,7 @@ struct FinderView: View {
                 }
                 sectionTitle("My folders")
                 if model.pinned.isEmpty {
-                    Text("Drop a folder here, or press Add folder.").font(.caption).foregroundStyle(.secondary).padding(.horizontal, 10).padding(.bottom, 4)
+                    Text("Drop a folder here, or press Add folder.").font(.system(size: 13)).foregroundStyle(.secondary).padding(.horizontal, 10).padding(.bottom, 4)
                 }
                 ForEach(model.pinned, id: \.self) { url in
                     sidebarRow(url.lastPathComponent, "folder.fill", url, removable: true)
@@ -131,7 +131,7 @@ struct FinderView: View {
                 Button {
                     model.chooseFolder("Add") { model.pin($0); model.go($0) }
                 } label: {
-                    Label("Add folder", systemImage: "plus.circle.fill").font(.system(size: 12, weight: .semibold))
+                    Label("Add folder", systemImage: "plus.circle.fill").font(.system(size: 14.5, weight: .semibold))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10).padding(.vertical, 6)
                         .foregroundStyle(Butter.coral)
                 }
@@ -144,13 +144,14 @@ struct FinderView: View {
             }
             .padding(10)
         }
-        .frame(width: 210)
+        .font(.system(size: 15.5))
+        .frame(width: 250)
         .background(Butter.coral.opacity(0.04))
         .onDrop(of: [UTType.fileURL], isTargeted: nil) { providers in pinDropped(providers) }
     }
 
     private func sectionTitle(_ text: String) -> some View {
-        Text(text.uppercased()).font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary).padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 2)
+        Text(text.uppercased()).font(.system(size: 12, weight: .bold)).foregroundStyle(.secondary).padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 2)
     }
 
     private func sidebarRow(_ title: String, _ symbol: String, _ url: URL, removable: Bool) -> some View {
@@ -163,6 +164,7 @@ struct FinderView: View {
 
     private var toolbar: some View {
         VStack(spacing: 8) {
+            ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 Button { model.goBack() } label: { Image(systemName: "chevron.left") }
                     .disabled(!model.canGoBack).keyboardShortcut("[", modifiers: .command).help("Back")
@@ -197,9 +199,11 @@ struct FinderView: View {
                 } label: { Label("Sort: \(model.sortKey)", systemImage: "arrow.up.arrow.down") }
                     .menuStyle(.borderlessButton).fixedSize()
                 Toggle(isOn: $model.showHidden) { Text("Hidden files") }
-                    .toggleStyle(.checkbox).controlSize(.small)
+                    .toggleStyle(.checkbox).controlSize(.regular)
                     .onChange(of: model.showHidden) { _ in model.reload() }
                 Spacer()
+                Button { model.selection = Set(model.visible.map { $0.url }) } label: { Label("Select all", systemImage: "checkmark.circle") }
+                    .help("Select every item in this folder (\u{2318}A)")
                 Button { makeFolder() } label: { Label("New folder", systemImage: "folder.badge.plus") }
                     .keyboardShortcut("n", modifiers: [.command, .shift])
                 Button { model.paste() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.disabled(!model.canPaste)
@@ -209,7 +213,8 @@ struct FinderView: View {
                 Button { model.reload() } label: { Image(systemName: "arrow.clockwise") }.help("Refresh")
                 Button { NSWorkspace.shared.open(model.current) } label: { Label("Open in Finder", systemImage: "folder") }
             }
-            .controlSize(.small)
+            }
+            .controlSize(.regular)
             if !model.selection.isEmpty { selectionBar }
         }
         .padding(10)
@@ -220,9 +225,9 @@ struct FinderView: View {
             HStack(spacing: 2) {
                 let crumbs = model.crumbs()
                 ForEach(Array(crumbs.enumerated()), id: \.offset) { index, crumb in
-                    if index > 0 { Image(systemName: "chevron.right").font(.system(size: 9, weight: .bold)).foregroundStyle(.secondary) }
+                    if index > 0 { Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(.secondary) }
                     Button { model.go(crumb.url) } label: {
-                        Text(crumb.title).font(.system(size: 13, weight: index == crumbs.count - 1 ? .bold : .medium)).lineLimit(1)
+                        Text(crumb.title).font(.system(size: 15.5, weight: index == crumbs.count - 1 ? .bold : .medium)).lineLimit(1)
                             .padding(.horizontal, 6).padding(.vertical, 3)
                             .background(index == crumbs.count - 1 ? Butter.coral.opacity(0.14) : Color.clear, in: Capsule())
                     }
@@ -236,7 +241,7 @@ struct FinderView: View {
     private var selectionBar: some View {
         let urls = Array(model.selection)
         return HStack(spacing: 8) {
-            Text("\(urls.count) selected").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text("\(urls.count) selected").font(.system(size: 13.5, weight: .semibold)).foregroundStyle(.secondary)
             Button("Open") { model.open(urls) }
             Button("Copy") { model.copy(urls) }
             Button("Cut") { model.cut(urls) }
@@ -247,11 +252,12 @@ struct FinderView: View {
             Button("Add to My Files library") { model.addToLibrary(urls) }
             if urls.contains(where: { model.isHidden($0) }) { Button("Put back") { model.unhide(urls) } } else { Button("Move to secure vault") { model.hide(urls) } }
             Spacer()
+            Button("Select all") { model.selection = Set(model.visible.map { $0.url }) }
             Button("Select none") { model.selection = [] }
             Button(role: .destructive) { model.trash(urls) } label: { Label("Trash", systemImage: "trash") }
                 .keyboardShortcut(.delete, modifiers: .command)
         }
-        .controlSize(.small)
+        .controlSize(.regular)
         .padding(8)
         .background(Butter.coral.opacity(0.08), in: RoundedRectangle(cornerRadius: 10))
     }
@@ -454,8 +460,8 @@ struct FinderView: View {
     private func headerCell(_ title: String, width: CGFloat?) -> some View {
         Button { model.setSort(title) } label: {
             HStack(spacing: 4) {
-                Text(title).font(.system(size: 11, weight: .bold))
-                if model.sortKey == title { Image(systemName: model.ascending ? "chevron.up" : "chevron.down").font(.system(size: 9, weight: .bold)) }
+                Text(title).font(.system(size: 13, weight: .bold))
+                if model.sortKey == title { Image(systemName: model.ascending ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .bold)) }
                 Spacer(minLength: 0)
             }
             .foregroundStyle(model.sortKey == title ? Butter.coral : Color.secondary)
@@ -580,13 +586,13 @@ struct FinderView: View {
 
     private var statusBar: some View {
         HStack(spacing: 8) {
-            Text(model.selection.isEmpty ? "\(model.visible.count) items" : "\(model.selection.count) of \(model.visible.count) selected").font(.caption).foregroundStyle(.secondary)
+            Text(model.selection.isEmpty ? "\(model.visible.count) items" : "\(model.selection.count) of \(model.visible.count) selected").font(.system(size: 13)).foregroundStyle(.secondary)
             if !model.message.isEmpty {
                 Text("·").foregroundStyle(.secondary)
-                Text(model.message).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                Text(model.message).font(.system(size: 13)).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer()
-            Text("Click to select · Shift or \u{2318} click for more · drag a box to select · double-click a name to rename").font(.system(size: 10)).foregroundStyle(.tertiary)
+            Text("Click to select · Shift or \u{2318} click for more · drag a box to select · double-click a name to rename").font(.system(size: 12)).foregroundStyle(.tertiary)
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
         .background(Butter.coral.opacity(0.04))
