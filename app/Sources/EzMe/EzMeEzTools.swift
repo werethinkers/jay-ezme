@@ -217,7 +217,7 @@ struct EzToolsHeader: View {
                 .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Color(red: 0.98, green: 0.50, blue: 0.35), Color(red: 0.92, green: 0.30, blue: 0.55), Color(red: 0.50, green: 0.36, blue: 0.92)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             VStack(alignment: .leading, spacing: 3) {
                 Text("Ez Tools").font(.system(size: 23, weight: .bold, design: .rounded))
-                Text("Draw, fix, resize, edit video and make fonts. Pick a tool to begin.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Your creative toolbox: draw, fix, resize, edit video and make fonts. Pick a tool to begin.").font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
         }
