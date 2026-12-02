@@ -1,9 +1,9 @@
 {
-  "version": "5.03",
-  "build": 498,
-  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.03-build498/EzMe-5.03-macOS.zip",
-  "sha256": "c901405e8fea7ad4e5c2ba9179292ac9ed8c52524db50e13fc675b4fb698cb04",
-  "notes": "# KeyDo 5.03\n\n**My Files Finder: bigger text and Select all**\n- The sidebar, toolbar buttons, path bar, column headings and status bar are about 20% larger, so they are easier to read and click. The toolbar scrolls sideways when the window is narrow.\n- New **Select all** button in the toolbar and in the selection bar. Cmd+A and the right-click menu on empty space still work.\n- The right-click menu text is drawn by macOS and keeps its system size. File names keep their size.\n\n**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched.",
-  "published": "2026-12-02T08:14:52Z",
+  "version": "5.04",
+  "build": 499,
+  "url": "https://github.com/werethinkers/jay-ezme/releases/download/v5.04-build499/EzMe-5.04-macOS.zip",
+  "sha256": "e66656defcef95eafec0f7874d78f9eba5abaa70618df101f8b648b2d85791c1",
+  "notes": "# KeyDo 5.04\n\n**Updating no longer fails when KeyDo was opened from Downloads**\n- If KeyDo is running from a temporary or read-only place (opened straight from Downloads or a zip, or from a disk image), **Check for updates** now installs the new version into Applications and opens it. Before, it stopped with \"KeyDo can't write to ...\".\n- If Applications is not writable for your account, it installs into the Applications folder in your home folder.\n- If it still cannot install, it opens the new version in Finder with a short message.\n- An old copy left in Downloads is not touched. You can delete it.\n\n**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched. Only the updater changed.",
+  "published": "2026-12-02T09:36:27Z",
   "minimumSystemVersion": "14.0"
 }
