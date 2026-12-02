@@ -207,13 +207,19 @@ final class EzMeUpdater: ObservableObject {
 
             let current = Bundle.main.bundleURL
             let parent = current.deletingLastPathComponent()
-            guard fm.isWritableFile(atPath: parent.path) else {
-                NSWorkspace.shared.activateFileViewerSelecting([newApp])
-                throw EzMeUpdateError.message("KeyDo can't write to \(parent.path). The new version is open in Finder: drag it into Applications to finish.")
-            }
-            // Use a clean "EzMe.app" name when possible, so "EzMe 3.38.app" does not keep an old version in its name.
             var destination = parent.appendingPathComponent("EzMe.app")
-            if destination.standardizedFileURL != current.standardizedFileURL && fm.fileExists(atPath: destination.path) {
+            var currentArgument = current.path
+            if Self.needsRelocation(current) || !fm.isWritableFile(atPath: parent.path) {
+                // Running from a temporary or read-only place (a download, a disk image, a folder we cannot write to):
+                // install into Applications instead, and leave the old copy where it is.
+                guard let target = Self.applicationsTarget() else {
+                    NSWorkspace.shared.activateFileViewerSelecting([newApp])
+                    throw EzMeUpdateError.message("The new version is ready and open in Finder. Drag it into Applications to finish.")
+                }
+                destination = target
+                currentArgument = "-"
+            } else if destination.standardizedFileURL != current.standardizedFileURL && fm.fileExists(atPath: destination.path) {
+                // Use a clean "EzMe.app" name when possible, so "EzMe 3.38.app" does not keep an old version in its name.
                 destination = current
             }
 
@@ -221,7 +227,7 @@ final class EzMeUpdater: ObservableObject {
             try Self.installScript.write(to: script, atomically: true, encoding: .utf8)
             let process = Process()
             process.executableURL = URL(fileURLWithPath: "/bin/sh")
-            process.arguments = [script.path, String(ProcessInfo.processInfo.processIdentifier), newApp.path, current.path, destination.path, work.path]
+            process.arguments = [script.path, String(ProcessInfo.processInfo.processIdentifier), newApp.path, currentArgument, destination.path, work.path]
             process.standardOutput = FileHandle.nullDevice
             process.standardError = FileHandle.nullDevice
             try process.run()
@@ -422,7 +428,11 @@ final class EzMeUpdater: ObservableObject {
     if kill -0 "$PID" 2>/dev/null; then kill -TERM "$PID" 2>/dev/null; sleep 3; fi
     if kill -0 "$PID" 2>/dev/null; then kill -KILL "$PID" 2>/dev/null; sleep 1; fi
     BACKUP="$WORK/EzMe-previous.app"
-    if ! mv "$CURRENT" "$BACKUP"; then open "$CURRENT"; exit 1; fi
+    OLD="$CURRENT"
+    if [ "$CURRENT" = "-" ]; then OLD="$DEST"; fi
+    if [ -e "$OLD" ]; then
+      if ! mv "$OLD" "$BACKUP"; then open "$OLD"; exit 1; fi
+    fi
     if ditto "$NEW" "$DEST"; then
       xattr -dr com.apple.quarantine "$DEST" 2>/dev/null
       open "$DEST"
@@ -430,12 +440,27 @@ final class EzMeUpdater: ObservableObject {
       rm -rf "$WORK"
     else
       rm -rf "$DEST"
-      mv "$BACKUP" "$CURRENT"
-      open "$CURRENT"
+      if [ -e "$BACKUP" ]; then mv "$BACKUP" "$OLD"; open "$OLD"; else open "$NEW"; fi
     fi
     """
 
     // MARK: - Helpers
+
+    /// True when the running copy sits somewhere temporary or read-only: macOS App Translocation (opened straight from
+    /// Downloads or a zip) or a mounted disk image.
+    private static func needsRelocation(_ app: URL) -> Bool {
+        let path = app.standardizedFileURL.path
+        return path.contains("/AppTranslocation/") || path.hasPrefix("/Volumes/")
+    }
+
+    /// Where to install when the running copy cannot be replaced: /Applications, or ~/Applications when that is not writable.
+    private static func applicationsTarget() -> URL? {
+        let fm = FileManager.default
+        if fm.isWritableFile(atPath: "/Applications") { return URL(fileURLWithPath: "/Applications/EzMe.app") }
+        let home = fm.homeDirectoryForCurrentUser.appendingPathComponent("Applications", isDirectory: true)
+        try? fm.createDirectory(at: home, withIntermediateDirectories: true)
+        return fm.isWritableFile(atPath: home.path) ? home.appendingPathComponent("EzMe.app") : nil
+    }
 
     nonisolated private static func run(_ tool: String, _ arguments: [String]) throws {
         let process = Process()

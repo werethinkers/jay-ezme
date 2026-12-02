@@ -1,8 +1,9 @@
-# KeyDo 5.03
+# KeyDo 5.04
 
-**My Files Finder: bigger text and Select all**
-- The sidebar, toolbar buttons, path bar, column headings and status bar are about 20% larger, so they are easier to read and click. The toolbar scrolls sideways when the window is narrow.
-- New **Select all** button in the toolbar and in the selection bar. Cmd+A and the right-click menu on empty space still work.
-- The right-click menu text is drawn by macOS and keeps its system size. File names keep their size.
+**Updating no longer fails when KeyDo was opened from Downloads**
+- If KeyDo is running from a temporary or read-only place (opened straight from Downloads or a zip, or from a disk image), **Check for updates** now installs the new version into Applications and opens it. Before, it stopped with "KeyDo can't write to ...".
+- If Applications is not writable for your account, it installs into the Applications folder in your home folder.
+- If it still cannot install, it opens the new version in Finder with a short message.
+- An old copy left in Downloads is not touched. You can delete it.
 
-**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched.
+**Keyboard safety:** checked. The key tap, popup, voice and every mode that swallows keys are untouched. Only the updater changed.
