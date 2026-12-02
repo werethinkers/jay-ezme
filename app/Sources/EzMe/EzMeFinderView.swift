@@ -151,7 +151,7 @@ struct FinderView: View {
     }
 
     private func sectionTitle(_ text: String) -> some View {
-        Text(text.uppercased()).font(.system(size: 12, weight: .bold)).foregroundStyle(.secondary).padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 2)
+        Text(text.uppercased()).font(.system(size: 11.5, weight: .semibold)).tracking(0.8).foregroundStyle(.secondary).padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 2)
     }
 
     private func sidebarRow(_ title: String, _ symbol: String, _ url: URL, removable: Bool) -> some View {

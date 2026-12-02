@@ -311,7 +311,7 @@ struct MyDatabaseView: View {
             } else if tab == "Finder" {
                 VStack(alignment: .leading, spacing: 10) {
                     tabBar
-                    FinderView().clipShape(RoundedRectangle(cornerRadius: 12)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey, lineWidth: 1))
+                    FinderView().clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
                 }
                 .padding(18)
             } else {
@@ -405,18 +405,21 @@ struct MyDatabaseView: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            Image(systemName: "externaldrive.fill.badge.person.crop")
-                .font(.system(size: 24)).foregroundStyle(.white).frame(width: 48, height: 48)
-                .background(LinearGradient(colors: [Butter.cocoa, Butter.coral], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 14))
-            VStack(alignment: .leading, spacing: 3) {
-                Text("My Files").font(.system(size: 23, weight: .semibold))
-                Text("Browse and manage every folder on your Mac like Finder, and organize, search and analyze your files, contacts, links and tables. Open PDF and Word documents with notes, highlights and tags.")
-                    .font(.subheadline).foregroundStyle(.secondary)
+            Image(systemName: "folder.fill")
+                .font(.system(size: 18, weight: .medium)).foregroundStyle(Butter.coral).frame(width: 44, height: 44)
+                .background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(Butter.coral.opacity(0.25), lineWidth: 0.5))
+            VStack(alignment: .leading, spacing: 2) {
+                Text("YOUR PERSONAL LIBRARY").font(.system(size: 10.5, weight: .semibold)).tracking(0.9).foregroundStyle(.secondary)
+                Text("My Files").font(.system(size: 26, weight: .semibold)).tracking(-0.4)
+                Text("A little less searching. A lot more doing.")
+                    .font(.system(size: 13)).foregroundStyle(.secondary)
+                    .help("Browse every folder on your Mac like Finder, and organize, search and analyze your files, contacts, links and tables. Open PDF and Word documents with notes, highlights and tags.")
             }
             Spacer()
-            Text("\(store.records.count) saved · \(store.tables.count) tables").font(.caption).foregroundStyle(.secondary)
+            Text("\(store.records.count) saved · \(store.tables.count) tables").font(.system(size: 12)).foregroundStyle(.secondary)
         }
-        .padding(18)
+        .padding(.horizontal, 22).padding(.vertical, 16)
     }
 
     /// Recent Files used to hide in the tab row, so the Organizer says where it is.
@@ -437,22 +440,24 @@ struct MyDatabaseView: View {
 
     private var tabBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: 8) {
+            HStack(spacing: 4) {
                 ForEach(tabs, id: \.0) { item in
                     Button {
                         tab = item.0; selection = []; search = ""; openTableID = nil; page = 0
                     } label: {
-                        Label(item.0, systemImage: item.1)
-                            .font(.system(size: 13, weight: .semibold))
-                            .lineLimit(1).fixedSize()
-                            .padding(.horizontal, 12).padding(.vertical, 8)
-                            .foregroundStyle(tab == item.0 ? Butter.cream : Butter.cocoa)
-                            .background(tab == item.0 ? Butter.cocoa : Butter.cream, in: Capsule())
-                            .overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
+                        VStack(spacing: 7) {
+                            Label(item.0, systemImage: item.1)
+                                .font(.system(size: 13, weight: tab == item.0 ? .semibold : .medium))
+                                .lineLimit(1).fixedSize()
+                                .foregroundStyle(tab == item.0 ? Butter.coral : Butter.cocoa.opacity(0.7))
+                                .padding(.horizontal, 10).padding(.top, 6)
+                            Rectangle().fill(tab == item.0 ? Butter.coral : Color.clear).frame(height: 2)
+                        }
                     }
                     .buttonStyle(.plain)
                 }
             }
+            .overlay(alignment: .bottom) { Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5) }
         }
         .voiceChoices("Tab", options: tabs.map { $0.0 }, selected: tabs.firstIndex { $0.0 == tab }) { position in
             guard position >= 0, position < tabs.count else { return }

@@ -139,7 +139,8 @@ struct HomeAppsStrip: View {
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18).fill(Butter.cream))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Butter.cream))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.cocoa.opacity(0.09), lineWidth: 0.5))
         .onAppear { sync(); wishApps = WishAppIndex.read() }
         .sheet(item: Binding(get: { running.map { HomeRunID(id: $0) } }, set: { running = $0?.id })) { item in
             AppDesignRunView(designID: item.id, onClose: { running = nil }).frame(minWidth: 940, minHeight: 640)
@@ -154,10 +155,10 @@ struct HomeAppsStrip: View {
                 Text(title).font(.system(size: 12, weight: .semibold))
                 Text("\(count)").font(.system(size: 10, weight: .bold)).opacity(0.7)
             }
-            .padding(.horizontal, 11).padding(.vertical, 6)
+            .padding(.horizontal, 9).padding(.vertical, 5)
             .foregroundStyle(on ? Color.white : Butter.cocoa)
-            .background(chipFill(on: on, kind: kind), in: Capsule())
-            .overlay(Capsule().stroke(Butter.honey.opacity(on ? 0 : 0.9), lineWidth: 1))
+            .background(chipFill(on: on, kind: kind), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Butter.cocoa.opacity(on ? 0 : 0.12), lineWidth: 0.5))
         }
         .buttonStyle(.plain)
     }
@@ -171,9 +172,9 @@ struct HomeAppsStrip: View {
     private func tileView(_ tile: HomeAppTile) -> some View {
         Button { open(tile) } label: {
             HStack(spacing: 10) {
-                Image(systemName: tile.symbol).font(.system(size: 15, weight: .bold)).foregroundStyle(.white)
-                    .frame(width: 36, height: 36)
-                    .background(LinearGradient(colors: tile.kind.colors, startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 11))
+                Image(systemName: tile.symbol).font(.system(size: 14, weight: .medium)).foregroundStyle(.white)
+                    .frame(width: 32, height: 32)
+                    .background(LinearGradient(colors: tile.kind.colors, startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(tile.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                     Text(tile.subtitle).font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
@@ -182,8 +183,8 @@ struct HomeAppsStrip: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color.white))
-            .overlay(RoundedRectangle(cornerRadius: 14).stroke(Butter.honey.opacity(0.7), lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
         }
         .buttonStyle(.plain)
         .help("Open \(tile.title)")
