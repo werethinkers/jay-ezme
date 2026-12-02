@@ -52,7 +52,13 @@ jobs:
           rm -f "$RUNNER_TEMP/cert.p12"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KCPASS" "$KC"
           security list-keychains -d user -s "$KC" $(security list-keychains -d user | tr -d '"')
-          ID="$(security find-identity -p codesigning "$KC" | awk '/\)/ {print $2; exit}')"
+          echo "Identities in the certificate file:"
+          security find-identity -p codesigning "$KC"
+          ID="$(security find-identity -p codesigning "$KC" | grep "Developer ID Application" | awk '{print $2; exit}')"
+          if [ -z "$ID" ]; then
+            echo "::error::No 'Developer ID Application' certificate found in MAC_CERT_P12. Export that certificate (with its private key) and update the secret."
+            exit 1
+          fi
           echo "SIGN_IDENTITY=$ID" >> "$GITHUB_ENV"
           echo "KC=$KC" >> "$GITHUB_ENV"
           echo "KCPASS=$KCPASS" >> "$GITHUB_ENV"
