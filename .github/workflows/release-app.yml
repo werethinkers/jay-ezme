@@ -29,7 +29,8 @@ jobs:
         id: v
         run: |
           VERSION="$(tr -d '[:space:]' < app/VERSION)"
-          BUILD=$((168 + GITHUB_RUN_NUMBER))
+          LAST_BUILD="$(python3 -c "import json; print(json.load(open('update/latest.json'))['build'])")"
+          BUILD=$((LAST_BUILD + 1))
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build=$BUILD" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION-build$BUILD" >> "$GITHUB_OUTPUT"
