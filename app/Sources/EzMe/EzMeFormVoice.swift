@@ -270,6 +270,8 @@ struct FormItem: Identifiable {
 
     func start() {
         guard !active else { return }
+        // A web page has its own boxes: type into them through the one KeyDo microphone, not a second form listener.
+        if BrowserVoice.pageHasFocus { BrowserVoice.startDictation(); return }
         guard let target = FormScanner.targetWindow() else { return }
         NotificationCenter.default.post(name: .keydoVoiceTakeover, object: self)
         window = target

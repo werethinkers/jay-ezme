@@ -1,5 +1,9 @@
 # KeyDo 5.17
 
+**Voice in the browser: steadier**
+- **Fill by voice on a web page** no longer starts a second listener. When the cursor is in a page, it uses the same single KeyDo microphone that types into the page, so two recognisers never fight over the mic or with Apple's own dictation.
+- **Crash hardening.** Every microphone listener now takes the microphone's own current format instead of a fixed one, a known cause of "quit unexpectedly" when the input device changes or another dictation starts. A listener also stops cleanly, with a message, if the microphone changes while it listens, and each only reacts to its own audio engine.
+
 **Browser window**
 - **Options** at the top right was white on cream and could not be read. It is now a dark button with a clear label.
 

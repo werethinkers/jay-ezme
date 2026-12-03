@@ -55,6 +55,23 @@ enum BrowserVoice {
     // MARK: Hearing
 
     /// Returns true when the words were typed or acted on in a page text box. False means "not mine": the normal voice handling goes on.
+    /// True when the cursor is inside a web page, so voice should type into the page.
+    static var pageHasFocus: Bool {
+        var view = NSApp.keyWindow?.firstResponder as? NSView
+        while let current = view {
+            if current is WKWebView { return true }
+            view = current.superview
+        }
+        return false
+    }
+
+    /// Starts the one KeyDo microphone for typing into the page. It never opens a second recogniser.
+    static func startDictation() {
+        let voice = KeyDoVoice.shared
+        voice.suspended = false
+        if voice.phase == .off { voice.start(.app, yielding: false) }
+    }
+
     static func handle(_ words: [String]) async -> Bool {
         guard let ops = parse(words), !ops.isEmpty else { return false }
         var target: WKWebView?

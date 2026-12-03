@@ -134,7 +134,7 @@ final class KeyDoVoice: ObservableObject {
                     }
                 }
             }
-            NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: nil, queue: .main) { [weak self] _ in
+            NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
                 Task { @MainActor in
                     guard let self, self.phase != .off else { return }
                     self.recycle(after: 0.3)
@@ -378,7 +378,7 @@ final class KeyDoVoice: ObservableObject {
             fail("No microphone was found.")
             return
         }
-        Self.installTap(on: input, format: format, request: audioRequest) { [weak self] value in
+        Self.installTap(on: input, request: audioRequest) { [weak self] value in
             DispatchQueue.main.async { self?.pushLevel(value) }
         }
         engine.prepare()
@@ -395,9 +395,10 @@ final class KeyDoVoice: ObservableObject {
         }
     }
 
-    nonisolated private static func installTap(on input: AVAudioInputNode, format: AVAudioFormat, request: SFSpeechAudioBufferRecognitionRequest, onLevel: @escaping @Sendable (Float) -> Void) {
+    /// The tap takes the microphone's own current format (nil), so a device change or another app's dictation can never make it mismatch.
+    nonisolated private static func installTap(on input: AVAudioInputNode, request: SFSpeechAudioBufferRecognitionRequest, onLevel: @escaping @Sendable (Float) -> Void) {
         var counter = 0
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+        input.installTap(onBus: 0, bufferSize: 1024, format: nil) { buffer, _ in
             request.append(buffer)
             counter += 1
             if counter % 4 == 0 { onLevel(rms(buffer)) }
