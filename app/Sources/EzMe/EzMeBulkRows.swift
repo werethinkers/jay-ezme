@@ -1,5 +1,6 @@
 // Smarter bulk shortcut paste, app-made collections, and contacts from the Mac's Contacts app (which holds Google contacts too).
 import Foundation
+import AppKit
 import Contacts
 
 enum BulkRows {
