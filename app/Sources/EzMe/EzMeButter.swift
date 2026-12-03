@@ -19,21 +19,27 @@ struct ButterArea: Identifiable {
     var title: String
     var icon: String
     var items: [EzMeNavigation.Item]
+    /// Shown as a round icon with no words (Setup).
+    var iconOnly = false
 }
 
 enum ButterNav {
     static let areas: [ButterArea] = {
         let src = EzMeNavigation.areas
         func items(_ i: Int) -> [EzMeNavigation.Item] { i < src.count ? src[i].items : [] }
+        let collectionBuilder = EzMeNavigation.Item(id: "Collection Builder", title: "Collection Builder", hint: "Make a whole collection of shortcuts with AI.")
+        let myFiles = EzMeNavigation.Item(id: "My Files", title: "My Files", hint: "Browse every folder like Finder, and organize files, contacts, links and tables.")
+        let ezTools = EzMeNavigation.Item(id: "Ez Studio", title: "Ez Tools", hint: "Draw and fix pictures, resize media, edit video and more.")
+        let appItems = items(3).filter { $0.id != "Browser" }
+        let browser = items(3).filter { $0.id == "Browser" }
+        // Home, Create, Manage, Browse, Setup. Collection Builder is in both Create and Manage; Ez Tools, My Files and the apps
+        // and web links live in Manage; the browser is Browse; Setup is the last, icon-only tab.
         return [
             ButterArea(id: "Home", title: "Home", icon: "house", items: items(0)),
-            ButterArea(id: "Library", title: "Library", icon: "books.vertical", items: items(1)),
-            ButterArea(id: "Create", title: "Create", icon: "wand.and.stars", items: items(2).filter { $0.id != "Ez Studio" }),
-            ButterArea(id: "MyFiles", title: "My Files", icon: "folder.fill", items: [EzMeNavigation.Item(id: "My Files", title: "My Files", hint: "Browse every folder like Finder, and organize files, contacts, links and tables.")]),
-            ButterArea(id: "CollectionBuilder", title: "Collection Builder", icon: "square.stack.3d.up.fill", items: [EzMeNavigation.Item(id: "Collection Builder", title: "Collection Builder", hint: "Make a whole collection of shortcuts with AI.")]),
-            ButterArea(id: "EzTools", title: "Ez Tools", icon: "wrench.and.screwdriver.fill", items: [EzMeNavigation.Item(id: "Ez Studio", title: "Ez Tools", hint: "Draw and fix pictures, resize media, edit video and more.")]),
-            ButterArea(id: "Apps", title: "Apps & web", icon: "globe", items: items(3)),
-            ButterArea(id: "Setup", title: "Setup", icon: "gearshape", items: items(4)),
+            ButterArea(id: "Create", title: "Create", icon: "wand.and.stars", items: items(2).filter { $0.id != "Ez Studio" } + [collectionBuilder]),
+            ButterArea(id: "Manage", title: "Manage", icon: "books.vertical", items: items(1) + [myFiles, collectionBuilder, ezTools] + appItems),
+            ButterArea(id: "Browse", title: "Browse", icon: "globe", items: browser),
+            ButterArea(id: "Setup", title: "Setup", icon: "gearshape", items: items(4), iconOnly: true),
         ]
     }()
 
@@ -59,6 +65,9 @@ struct ButterTopBar: View {
     var onOpen: (String) -> Void
     /// The row of sub-menus and the tip row under the top bar can each be hidden to give the page more room. Remembered across launches.
     @AppStorage("keydoHideTipRow") private var hideTipRow = false
+    /// Where the browser opens: a new window (default), this KeyDo window or the side panel.
+    @AppStorage("keydoBrowserOpens") private var browserOpens = "window"
+    @Environment(\.openWindow) private var openWindow
     /// Width of the bar. Below about 1,000 points the logo is shown as its icon only, to leave room for the tabs.
     @State private var barWidth: CGFloat = 1400
 
@@ -98,6 +107,7 @@ struct ButterTopBar: View {
         case "Apps & links": return "link"
         case "Desktop apps": return "macwindow"
         case "Browser": return "globe"
+        case "Connectors": return "puzzlepiece.extension.fill"
         case "API configuration": return "key.fill"
         case "KeyDo credits": return "bolt.circle.fill"
         case "Ezyourlife credits": return "leaf.fill"
@@ -120,18 +130,18 @@ struct ButterTopBar: View {
             }
         } label: {
             HStack(spacing: 6) {
-                Image(systemName: area.icon).font(.system(size: 12, weight: .bold))
-                Text(area.title).font(.system(size: 13, weight: .semibold))
-                if active, area.items.count > 1, let here, here.title != area.title {
+                Image(systemName: area.icon).font(.system(size: area.iconOnly ? 14 : 12, weight: .bold))
+                if !area.iconOnly { Text(area.title).font(.system(size: 13, weight: .semibold)) }
+                if active, !area.iconOnly, area.items.count > 1, let here, here.title != area.title {
                     Text(here.title).font(.system(size: 12, weight: .semibold))
                         .padding(.horizontal, 7).padding(.vertical, 2)
                         .background(Color.white.opacity(0.22), in: Capsule())
                 }
-                if area.items.count > 1 {
+                if area.items.count > 1 && !area.iconOnly {
                     Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold)).opacity(0.7)
                 }
             }
-            .padding(.horizontal, 13).padding(.vertical, 8)
+            .padding(.horizontal, area.iconOnly ? 11 : 13).padding(.vertical, 8)
             .foregroundStyle(active ? Color.white : Butter.cocoa)
             .background(active ? AnyShapeStyle(ButterTopBar.pillGradient) : AnyShapeStyle(Color.white.opacity(0.55)), in: Capsule())
             .overlay(Capsule().stroke(active ? Color.clear : Butter.honey.opacity(0.8), lineWidth: 1))
@@ -139,6 +149,7 @@ struct ButterTopBar: View {
             .contentShape(Capsule())
         }
         .buttonStyle(.plain)
+        .help(area.iconOnly ? area.title : "")
         .popover(isPresented: Binding(get: { openArea == area.id }, set: { on in if !on && openArea == area.id { openArea = nil } }), arrowEdge: .bottom) {
             areaMenu(area)
         }
@@ -163,11 +174,21 @@ struct ButterTopBar: View {
                         if section == item.id { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.coral) }
                     }
                     .padding(.horizontal, 8).padding(.vertical, 5)
+                    .padding(.trailing, AppWindowView.supported.contains(item.id) ? 28 : 0)
                     .frame(width: 300, alignment: .leading)
                     .background(section == item.id ? Butter.honey.opacity(0.35) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .overlay(alignment: .trailing) {
+                    if AppWindowView.supported.contains(item.id) {
+                        Button { openArea = nil; openWindow(id: "app", value: item.id) } label: {
+                            Image(systemName: "macwindow.badge.plus").font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa.opacity(0.7))
+                                .frame(width: 24, height: 24).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain).padding(.trailing, 6).help("Open \(item.title) in a new window")
+                    }
+                }
             }
         }
         .padding(10)
@@ -215,6 +236,12 @@ struct ButterTopBar: View {
                 .help("Hide or show the tip row (\u{21E7}\u{2318}M)")
                 ButterUpdateButton()
                 Menu {
+                    Picker("Browser opens in", selection: $browserOpens) {
+                        Text("New window").tag("window")
+                        Text("This KeyDo window").tag("here")
+                        Text("Side panel").tag("panel")
+                    }
+                    Divider()
                     Button(browserPanelVisible ? "Hide browser panel" : "Show browser panel", action: onToggleBrowser)
                     Divider()
                     Button("Small panel") { onPanelSize(360) }
@@ -528,9 +555,29 @@ struct EzMeOpenRequests: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: .ezmeOpenSite)) { note in
                 if let url = note.userInfo?["url"] as? String {
                     openSite(url)
-                    section = "Browser"
                     NSApp.activate(ignoringOtherApps: true)
                 }
             }
+    }
+}
+
+/// A small menu in the browser header: where the browser opens (new window by default, this KeyDo window or the side panel).
+struct BrowserOpensMenu: View {
+    @AppStorage(BrowserOpenMode.key) private var opens = "window"
+
+    var body: some View {
+        Menu {
+            Picker("Browser opens in", selection: $opens) {
+                Text("New window").tag("window")
+                Text("This KeyDo window").tag("here")
+                Text("Side panel").tag("panel")
+            }
+        } label: {
+            Image(systemName: "slider.horizontal.3").font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa)
+                .frame(width: 26, height: 26)
+                .background(Butter.cocoa.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        }
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .help("Where the browser opens")
     }
 }

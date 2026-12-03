@@ -169,7 +169,8 @@ struct WishSimpleStudio: View {
 
     private var rail: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(model.app.name).font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted).padding(.leading, 10).padding(.bottom, 10)
+            Text("YOUR NEXT LITTLE BIG THING").font(.system(size: 10, weight: .semibold)).tracking(0.9).foregroundStyle(WishSimpleTheme.muted).padding(.leading, 10)
+            Text(model.app.name).font(.system(size: 15, weight: .semibold)).padding(.leading, 10).padding(.bottom, 10)
             ForEach(Array(steps.enumerated()), id: \.offset) { index, item in
                 let done = index == 0 ? designID != nil : index == 1 ? !(template?.slots.isEmpty ?? true) : index == 2 ? active : false
                 Button { go(index) } label: {
@@ -228,9 +229,21 @@ struct WishSimpleStudio: View {
         if index >= 1 { draft = workingTemplate; refreshPreview() }
     }
 
+    private func stepPill(_ number: Int) -> some View {
+        Text("Step \(number) of 4").font(.system(size: 11.5, weight: .medium)).foregroundStyle(WishSimpleTheme.muted)
+            .padding(.horizontal, 10).padding(.vertical, 4)
+            .background(Capsule().fill(WishSimpleTheme.white))
+            .overlay(Capsule().strokeBorder(WishSimpleTheme.line, lineWidth: 0.5))
+    }
+
     private func header(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+            HStack {
+                Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                Spacer()
+                stepPill(step + 1)
+            }
+            Text("A SMALL IDEA. SO MANY POSSIBILITIES.").font(.system(size: 10.5, weight: .semibold)).tracking(0.9).foregroundStyle(WishSimpleTheme.accent).padding(.top, 4)
             Text(title).font(.system(size: 28, weight: .semibold)).tracking(-0.5)
             Text(detail).font(.system(size: 14)).foregroundStyle(WishSimpleTheme.muted)
         }
@@ -1083,7 +1096,15 @@ private struct PromptStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                HStack {
+                    Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                    Spacer()
+                    Text("Step 1 of 4").font(.system(size: 11.5, weight: .medium)).foregroundStyle(WishSimpleTheme.muted)
+                        .padding(.horizontal, 10).padding(.vertical, 4)
+                        .background(Capsule().fill(WishSimpleTheme.white))
+                        .overlay(Capsule().strokeBorder(WishSimpleTheme.line, lineWidth: 0.5))
+                }
+                Text("A SMALL IDEA. SO MANY POSSIBILITIES.").font(.system(size: 10.5, weight: .semibold)).tracking(0.9).foregroundStyle(WishSimpleTheme.accent).padding(.top, 4)
                 Text("Start with a wish").font(.system(size: 28, weight: .semibold)).tracking(-0.5)
                 Text("Fill in the sample wish, then choose how to get your artwork.").font(.system(size: 14)).foregroundStyle(WishSimpleTheme.muted)
             }
