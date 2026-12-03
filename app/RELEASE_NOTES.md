@@ -1,5 +1,9 @@
 # KeyDo 5.17
 
+**WishStudio: delete an app, more windows**
+- **Delete an app.** Every app card in WishStudio has a trash button (and a right-click Delete), and every app tab has a right-click Delete. KeyDo asks "Delete this app?" first, and nothing is removed until you press Delete. Cancel keeps it.
+- **Open in a new window** is now offered for more of the Setup menu: AI keys, Credits, Connectors, Learn and Guide (Account & settings and Ezyourlife coins need the main window and stay there).
+
 **Browser: cleaner top**
 - The extra strip under the KeyDo logo is gone. Its two left buttons only hid a side menu that the Browser does not have. The bookmarks-and-tools arrow and the browser options (...) menu now sit in the top row, next to Check for updates, giving the tabs and address bar more room.
 

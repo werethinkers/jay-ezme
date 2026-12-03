@@ -33,12 +33,33 @@ extension WishStudioModel {
     }
 }
 
+extension WishStudioModel {
+    /// Removes an app and its cards after the person confirmed. Built-in apps are remembered as deleted so they do not come back.
+    func deleteApp(_ item: WishApp) {
+        var gone = Set(UserDefaults.standard.stringArray(forKey: "ezmeDeletedWishApps") ?? [])
+        gone.insert(item.name)
+        UserDefaults.standard.set(Array(gone), forKey: "ezmeDeletedWishApps")
+        let wasOpen = (appID == item.id)
+        store.apps.removeAll { $0.id == item.id }
+        store.cards[item.id] = nil
+        deleteCandidate = nil
+        if wasOpen { goHome() }
+        status = "Deleted \(item.name)."
+    }
+}
+
 /// Lets Wish Studio react to a request that arrives while it is already open, or just before it opens.
 struct WishNewRequestModifier: ViewModifier {
     @ObservedObject var model: WishStudioModel
 
     func body(content: Content) -> some View {
         content
+            .alert("Delete this app?", isPresented: Binding(get: { model.deleteCandidate != nil }, set: { if !$0 { model.deleteCandidate = nil } }), presenting: model.deleteCandidate) { item in
+                Button("Delete \(item.name)", role: .destructive) { model.deleteApp(item) }
+                Button("Cancel", role: .cancel) { model.deleteCandidate = nil }
+            } message: { item in
+                Text("\u{201C}\(item.name)\u{201D} and its saved cards will be removed. This cannot be undone.")
+            }
             .onAppear { DispatchQueue.main.async { model.startPendingNewWish() } }
             .onReceive(NotificationCenter.default.publisher(for: .keydoNewWishApp)) { _ in
                 DispatchQueue.main.async { model.startPendingNewWish() }

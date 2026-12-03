@@ -81,6 +81,8 @@ final class WishStudioModel: ObservableObject {
     let gifting = GiftingState()
 
     @Published var page: WishPage = .home
+    /// The app the person asked to delete; the confirmation asks before it goes (see EzMeWishNew.swift).
+    @Published var deleteCandidate: WishApp? = nil
     @Published var appID: String = ""
     @Published var card = WishCard(appID: "", designID: "g-lavender") {
         didSet { persistCard() }
@@ -1416,6 +1418,7 @@ struct WishHeader: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
+        .contextMenu { Button("Delete\u{2026}", role: .destructive) { model.deleteCandidate = item } }
         .hoverInfo(title: item.name, detail: item.kind.title, footnote: "Click to open", symbol: "arrow.up.right", edge: .bottom)
     }
 
@@ -1512,8 +1515,16 @@ struct WishHomeView: View {
             showsCredits: false,
             badge: "WISH"
         )
+        .overlay(alignment: .topTrailing) {
+            Button { model.deleteCandidate = item } label: {
+                Image(systemName: "trash").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color.white)
+                    .frame(width: 26, height: 26).background(Color.black.opacity(0.55), in: Circle())
+            }
+            .buttonStyle(.plain).padding(8).help("Delete this app")
+        }
         .contextMenu {
             Button("Duplicate") { if let id = store.duplicateApp(item.id) { model.status = "Made a copy: \(store.app(id: id)?.name ?? "")." } }
+            Button("Delete\u{2026}", role: .destructive) { model.deleteCandidate = item }
         }
     }
 

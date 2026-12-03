@@ -10,7 +10,7 @@ struct AppWindowView: View {
     @State private var db: DB? = AppDesignContext.shared.db
 
     /// The pages that can open in their own window.
-    static let supported: Set<String> = ["WishStudio", "AppDesigner", "Ask KeyDo", "AppBuilder", "Collection Builder", "Marketplace", "Ezyourlife apps", "My Files", "Ez Studio", "Apps & links", "Desktop apps"]
+    static let supported: Set<String> = ["WishStudio", "AppDesigner", "Ask KeyDo", "AppBuilder", "Collection Builder", "Marketplace", "Ezyourlife apps", "My Files", "Ez Studio", "Apps & links", "Desktop apps", "API configuration", "KeyDo credits", "Connectors", "Learn", "User guide"]
 
     var body: some View {
         Group {
@@ -53,6 +53,16 @@ private struct AppWindowBody: View {
                     pinned: section == "My Files" ? "MyDatabase" : (section == "Collection Builder" ? "Collection Builder" : ""))
                 if section == "AppBuilder" { ProLockOverlay(feature: .appBuilder) }
             }
+        case "API configuration":
+            APIConfigurationView()
+        case "KeyDo credits":
+            ScrollView { CreditsView().padding(24) }
+        case "Connectors":
+            ConnectorsView(onImport: { clips, name in KeyDoWindowBridge.shared.commit?(clips, name, nil, 0) })
+        case "Learn":
+            LearnView(open: { target in KeyDoWindowBridge.shared.goto?(target) })
+        case "User guide":
+            HelpGuideView(showTour: {}, addShortcut: { KeyDoWindowBridge.shared.goto?("My shortcuts") }, showIdeas: { KeyDoWindowBridge.shared.goto?("Shortcut ideas") })
         case "Ez Studio":
             let bridge = KeyDoWindowBridge.shared
             ZStack(alignment: .topLeading) {
