@@ -120,7 +120,45 @@ struct ButterTopBar: View {
 
     private static let pillGradient = LinearGradient(colors: [Color(red: 0.98, green: 0.45, blue: 0.35), Color(red: 0.92, green: 0.30, blue: 0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
 
-    private func areaPill(_ area: ButterArea, current: ButterArea) -> some View {
+    /// One Browse button holds every browser choice: open it, where it opens, the side panel and its size, full screen.
+    private func browsePill(_ area: ButterArea, active: Bool) -> some View {
+        Menu {
+            Button("Open browser") { onOpen("Browser") }
+            Button("New browser window") { openWindow(id: "browser") }
+            Divider()
+            Picker("Browser opens in", selection: $browserOpens) {
+                Text("New window").tag("window")
+                Text("This KeyDo window").tag("here")
+                Text("Side panel").tag("panel")
+            }
+            Divider()
+            Button(browserPanelVisible ? "Hide browser panel" : "Show browser panel", action: onToggleBrowser)
+            Button("Small panel") { onPanelSize(360) }
+            Button("Medium panel") { onPanelSize(560) }
+            Button("Large panel") { onPanelSize(820) }
+            Button("Huge panel") { onPanelSize(1100) }
+            Divider()
+            Button("Full screen browser") { onFullScreen() }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: area.icon).font(.system(size: 12, weight: .bold))
+                Text(browserPanelVisible ? "Browse \u{00B7} panel" : "Browse").font(.system(size: 13, weight: .semibold))
+                Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold)).opacity(0.7)
+            }
+            .padding(.horizontal, 13).padding(.vertical, 8)
+            .foregroundStyle(active ? Color.white : Butter.cocoa)
+            .background(active ? AnyShapeStyle(ButterTopBar.pillGradient) : AnyShapeStyle(Color.white.opacity(0.55)), in: Capsule())
+            .overlay(Capsule().stroke(active ? Color.clear : Butter.honey.opacity(0.8), lineWidth: 1))
+            .contentShape(Capsule())
+        }
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+    }
+
+    @ViewBuilder private func areaPill(_ area: ButterArea, current: ButterArea) -> some View {
+        if area.id == "Browse" { browsePill(area, active: area.id == current.id) } else { regularAreaPill(area, current: current) }
+    }
+
+    private func regularAreaPill(_ area: ButterArea, current: ButterArea) -> some View {
         let active = area.id == current.id
         let here = ButterNav.item(for: section)
         return Button {
@@ -236,34 +274,6 @@ struct ButterTopBar: View {
                 .fixedSize()
                 .help("Hide or show the tip row (\u{21E7}\u{2318}M)")
                 ButterUpdateButton()
-                Menu {
-                    Picker("Browser opens in", selection: $browserOpens) {
-                        Text("New window").tag("window")
-                        Text("This KeyDo window").tag("here")
-                        Text("Side panel").tag("panel")
-                    }
-                    Divider()
-                    Button(browserPanelVisible ? "Hide browser panel" : "Show browser panel", action: onToggleBrowser)
-                    Divider()
-                    Button("Small panel") { onPanelSize(360) }
-                    Button("Medium panel") { onPanelSize(560) }
-                    Button("Large panel") { onPanelSize(820) }
-                    Button("Huge panel") { onPanelSize(1100) }
-                    Divider()
-                    Button("Full screen browser") { onFullScreen() }
-                } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "sidebar.right")
-                        Text(browserPanelVisible ? "Browser panel" : "Browser")
-                    }
-                    .font(.system(size: 12, weight: .semibold))
-                    .padding(.horizontal, 11).padding(.vertical, 6)
-                    .foregroundStyle(Butter.cocoa)
-                    .overlay(Capsule().stroke(Butter.honey, lineWidth: 1.5))
-                }
-                .menuStyle(.borderlessButton)
-                .menuIndicator(.hidden)
-                .fixedSize()
             }
             .padding(.horizontal, 18).padding(.vertical, 10)
 

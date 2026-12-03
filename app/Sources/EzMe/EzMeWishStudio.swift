@@ -1020,6 +1020,7 @@ struct WishStudioWorkspace: View {
         .tint(WishTheme.accent)
         .foregroundStyle(WishTheme.ink)
         .onAppear {
+            if !UserDefaults.standard.bool(forKey: "keydoOldWishStudio") { model.simple = true }
             model.records = records
             model.clips = clips
             model.collections = collections

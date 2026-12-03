@@ -1,3 +1,23 @@
+# KeyDo 5.15
+
+**A new first launch**
+- KeyDo now opens with a short seven-step welcome in KeyDo's own colours: welcome, what works out of the box, what Pro adds, permissions, connectors, learning, and **Try it now**.
+- The permissions step lists **Open at login**, **Accessibility** (required), **Input Monitoring**, **Files and Folders**, **Contacts** and **Microphone**, each with a **Grant Access** button and a tick when done. **Skip for now** is there if you want to do it later. Show it again any time from Settings.
+
+**Open KeyDo with ⌘K or the backslash**
+- **⌘K** now opens the KeyDo popup from any app. The backslash works exactly as before. Turn ⌘K off in Settings > Launch, ⌘K and old Wish Studio if another app needs the key.
+
+**Old Wish Studio is off by default**
+- WishStudio opens in the simple four-step view. The **Advanced tools** button (templates and the full designer) only appears after you switch on Old Wish Studio in Settings.
+
+**Create menu: open any page in its own window**
+- Every Create menu entry (AppBuilder, Shortcut Builder, Marketplace, Ezyourlife apps, plus WishStudio, AppDesigner and Ask KeyDo) now has the small new-window button, and the File menu lists them. What you save in a window goes into the same library as the main window. Shortcut ideas stays in the main window.
+
+**One Browse button**
+- Browse and Browser are now one **Browse** button. Its menu has Open browser, New browser window, where it opens, the side panel (show, hide, sizes) and Full screen browser.
+
+**Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched. ⌘K is a registered system hot key: it never swallows a key, it only opens the popup (a second press closes it), and the tap's release guard and heartbeat watchdog are unchanged.
+
 # KeyDo 5.14
 
 **Mac Contacts access fixed**

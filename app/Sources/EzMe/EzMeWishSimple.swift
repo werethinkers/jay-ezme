@@ -196,9 +196,11 @@ struct WishSimpleStudio: View {
             }
             Spacer()
             Text(voiceHint).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted).padding(.horizontal, 10)
-            Button { model.simple = false } label: { Label("Advanced tools", systemImage: "slider.horizontal.3").font(.system(size: 12)) }
-                .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.muted).padding(10)
-                .help("Templates, credits and the full designer.")
+            if UserDefaults.standard.bool(forKey: "keydoOldWishStudio") {
+                Button { model.simple = false } label: { Label("Advanced tools", systemImage: "slider.horizontal.3").font(.system(size: 12)) }
+                    .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.muted).padding(10)
+                    .help("Templates, credits and the full designer.")
+            }
         }
         .padding(.top, 28).padding(.horizontal, 14).padding(.bottom, 14)
         .frame(width: 210)
