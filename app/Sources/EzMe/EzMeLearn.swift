@@ -23,7 +23,7 @@ private let learnLessons: [LearnLesson] = [
     LearnLesson(id: "collection", title: "Turn a list into a collection", summary: "People, products, verses, customers: one place, with fields.", symbol: "square.stack.3d.up",
         steps: ["Pick a list you keep in your head or in scattered notes: clients, gift items, sootras, recipes.",
                 "Open Collections and tap +. Name it, then add the fields each item has (name, phone, verse, meaning).",
-                "Add items by typing, by voice, or let the Collection Builder suggest the fields for you.",
+                "Add items by typing, by voice, or use the Shortcut Builder (People, Pic, Past, Present) to put each person or thing in four parts.",
                 "Each item can have its own short word, so a whole list is one backslash away."],
         target: "Collections", targetTitle: "Open Collections"),
     LearnLesson(id: "wish", title: "Turn a collection into designs", summary: "Cards, quotes, sootras, morning messages, business cards.", symbol: "wand.and.stars",

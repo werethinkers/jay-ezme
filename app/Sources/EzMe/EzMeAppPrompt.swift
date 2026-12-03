@@ -29,7 +29,7 @@ struct AppPromptPlan {
 @MainActor
 enum AppPromptResolver {
     private static let builtIns: [(name: String, words: [String])] = [
-        ("Collection Builder", ["collection builder", "build a collection", "new collection"]),
+        ("Collection Builder", ["shortcut builder", "collection builder", "build a collection", "new collection"]),
         ("MyDatabase", ["mydatabase", "my database", "database"]),
         ("Prompt Builder", ["prompt builder"]),
     ]

@@ -1,3 +1,17 @@
+# KeyDo 5.13
+
+**Collection Builder is now Shortcut Builder**
+- New look, taken from the Memory World design: start with **What are you remembering?** (People, or Property & things), then fill the **four-part pattern: People, Pic, Past, Present**. A name is enough to begin; the shortcut follows the name.
+- Each person or thing becomes a main shortcut (for example /rahul, with the picture), plus **.past** and **.present** shortcuts, so what came before stays separate from what is true now.
+- **Shortcut Category**: choose the category the shortcuts are saved in. It is the same as a collection, so everything already in Collections keeps working.
+- **Already have the details?** Paste notes with Name, Pic, Past and Present, or import a text or CSV file, and press Organise. Nothing is added until you review it.
+- **Sources**: Google Contacts, Google Maps, Zoho CRM, Zoho Contacts and every other connector are listed. Tap one to open it in the KeyDo browser; the entries you add are tagged with that source. Reading an account directly still needs each provider's sign-in key, so typing, pasting and file import are what work today.
+- **Live preview** with Patterns and The full picture, and a box to try a pattern.
+- The original AI research builder is still here, unchanged, under **Research with AI**. Its default is no longer Accounting Standards: it starts with "My people" and people examples, and has a new "People I know" template.
+- Voice and typing "collection builder" still work; "shortcut builder" works too.
+
+**Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched.
+
 # KeyDo 5.12
 
 **Wish Studio is for more than greeting cards**

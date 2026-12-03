@@ -36,6 +36,7 @@ enum ConnectorCatalogue {
         ConnectorTool(id: "google-slides", provider: "Google", name: "Google Slides", symbol: "rectangle.on.rectangle", url: "https://docs.google.com/presentation", detail: "Presentations"),
         ConnectorTool(id: "google-contacts", provider: "Google", name: "Google Contacts", symbol: "person.crop.circle.fill", url: "https://contacts.google.com", detail: "People and groups"),
         ConnectorTool(id: "google-meet", provider: "Google", name: "Google Meet", symbol: "video.fill", url: "https://meet.google.com", detail: "Video meetings"),
+        ConnectorTool(id: "google-maps", provider: "Google", name: "Google Maps", symbol: "mappin.circle.fill", url: "https://maps.google.com", detail: "Places and directions"),
         ConnectorTool(id: "google-photos", provider: "Google", name: "Google Photos", symbol: "photo.fill", url: "https://photos.google.com", detail: "Pictures and videos"),
         ConnectorTool(id: "zoho-crm", provider: "Zoho", name: "Zoho CRM", symbol: "person.3.fill", url: "https://crm.zoho.com", detail: "Leads, deals and accounts"),
         ConnectorTool(id: "zoho-contacts", provider: "Zoho", name: "Zoho Contacts", symbol: "person.crop.rectangle.stack.fill", url: "https://contacts.zoho.com", detail: "Your contact book"),

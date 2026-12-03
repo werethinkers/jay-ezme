@@ -69,7 +69,7 @@ struct HomeAppsStrip: View {
         let custom = ((try? JSONDecoder().decode([String].self, from: Data(customJSON.utf8))) ?? []).filter { !AppDeletion.isDeleted($0) }
         var seen = Set<String>()
         for name in HomeAppsStrip.builtInBuilders + PhotoApps.names + custom where seen.insert(name).inserted {
-            let shown = name == "MyDatabase" ? "My Files" : name
+            let shown = builderDisplayName(name)
             out.append(HomeAppTile(id: "b-" + name, kind: .builder, title: shown, subtitle: "AppBuilder", symbol: name == "MyDatabase" ? "folder.fill" : "wand.and.stars"))
         }
         for app in wishApps {
