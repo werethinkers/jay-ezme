@@ -927,7 +927,7 @@ struct PromptMicButton: View {
                 }
             }
             .buttonStyle(.bordered)
-            .help("The mic turns itself off after 10 seconds of silence, with a 3 second countdown. Speaking keeps it on.")
+            .help("The mic turns itself off after 25 seconds of silence, with a 4 second countdown. Speaking keeps it on.")
             Menu {
                 ForEach(Self.languages, id: \.0) { item in
                     Button { voiceLocale = item.0 } label: { Text(item.0 == voiceLocale ? "\u{2713} \(item.1)" : item.1) }
@@ -943,8 +943,8 @@ struct PromptMicButton: View {
         .onReceive(ticker) { _ in
             guard speech.isListening else { countdown = nil; return }
             let idle = Date().timeIntervalSince(lastHeard)
-            if idle >= 10 { stopNow() }
-            else if idle >= 7 { countdown = max(1, Int(ceil(10 - idle))) }
+            if idle >= 25 { stopNow() }
+            else if idle >= 21 { countdown = max(1, Int(ceil(25 - idle))) }
             else { countdown = nil }
         }
         .onChange(of: speech.errorMessage) { value in showError = !value.isEmpty }

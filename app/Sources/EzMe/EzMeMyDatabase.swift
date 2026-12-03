@@ -404,22 +404,11 @@ struct MyDatabaseView: View {
     private var currentCollection: String { collectionFilter == "All collections" ? "General" : collectionFilter }
 
     private var header: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "folder.fill")
-                .font(.system(size: 18, weight: .medium)).foregroundStyle(Butter.coral).frame(width: 44, height: 44)
-                .background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(Butter.coral.opacity(0.25), lineWidth: 0.5))
-            VStack(alignment: .leading, spacing: 2) {
-                Text("YOUR PERSONAL LIBRARY").font(.system(size: 10.5, weight: .semibold)).tracking(0.9).foregroundStyle(.secondary)
-                Text("My Files").font(.system(size: 26, weight: .semibold)).tracking(-0.4)
-                Text("A little less searching. A lot more doing.")
-                    .font(.system(size: 13)).foregroundStyle(.secondary)
-                    .help("Browse every folder on your Mac like Finder, and organize, search and analyze your files, contacts, links and tables. Open PDF and Word documents with notes, highlights and tags.")
-            }
-            Spacer()
-            Text("\(store.records.count) saved · \(store.tables.count) tables").font(.system(size: 12)).foregroundStyle(.secondary)
+        KeyDoSlimHeader(symbol: "folder.fill", title: "My Files",
+                        subtitle: "Browse every folder on your Mac like Finder, and organize, search and analyze your files, contacts, links and tables. Open PDF and Word documents with notes and highlights.",
+                        eyebrow: "Your personal library") {
+            Text("\(store.records.count) saved \u{00B7} \(store.tables.count) tables")
         }
-        .padding(.horizontal, 22).padding(.vertical, 16)
     }
 
     /// Recent Files used to hide in the tab row, so the Organizer says where it is.

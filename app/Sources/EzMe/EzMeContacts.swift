@@ -520,6 +520,8 @@ struct EzAttachmentImportCard: View {
     /// Quick import: start with the kind already chosen, and optionally begin straight away ("mac" reads Mac Contacts, "file" opens the file picker).
     var autoStart: String? = nil
     var preset: String? = nil
+    /// "api" start: reads contacts from a connected account instead of the Mac or a file.
+    var loader: (() async throws -> [EzContact])? = nil
     @State private var kind: EzAttachmentKind?
     @State private var started = false
     @State private var note = ""
@@ -576,7 +578,7 @@ struct EzAttachmentImportCard: View {
             if let preset { kind = preset == "other" ? .other : .contacts }
             guard let autoStart else { return }
             kind = preset == "other" ? .other : .contacts
-            if autoStart == "mac" { fromMac() } else if autoStart == "file" { choose() }
+            if autoStart == "mac" { fromMac() } else if autoStart == "file" { choose() } else if autoStart == "api" { fromAccount() }
         }
         .padding(15).frame(maxWidth: .infinity, alignment: .leading)
         .background(Butter.cream, in: RoundedRectangle(cornerRadius: 17))
@@ -721,6 +723,21 @@ struct EzAttachmentImportCard: View {
 
     private func reset() {
         fileName = ""; contacts = []; headers = []; rows = []; staged = []; selected = []; columns = []; nameColumn = 0; status = ""
+    }
+
+    private func fromAccount() {
+        guard let loader else { return }
+        status = "Reading your account…"
+        Task { @MainActor in
+            do {
+                let found = try await loader()
+                guard !found.isEmpty else { status = "No contacts with a name were found in that account."; return }
+                contacts = found
+                if group == "Contacts" || group.isEmpty { group = "Contacts" }
+                fileName = found.first?.source.isEmpty == false ? (found.first?.source ?? "Account") : "Account"
+                status = ""
+            } catch { status = error.localizedDescription }
+        }
     }
 
     private func fromMac() {

@@ -1514,8 +1514,16 @@ final class PromptDispatchRequest {
 
 @MainActor enum PromptDispatcher {
     /// Opens the site in a new browser tab, then types the prompt, pastes the media and presses send.
-    static func start(_ request: PromptDispatchRequest, browser: EzMeBrowserTabs) {
-        if request.here { Task { await startHere(request, browser: browser) }; return }
+    /// The browser window that is open, when the person keeps the browser in its own window. Prompts then go there instead of the side panel.
+    static func windowBrowser() -> EzMeBrowserTabs? {
+        guard BrowserOpenMode.current == "window" else { return nil }
+        return EzMeBrowserTabs.lastWindow
+    }
+
+    static func start(_ request: PromptDispatchRequest, browser mainBrowser: EzMeBrowserTabs) {
+        if request.here { Task { await startHere(request, browser: mainBrowser) }; return }
+        let browser = windowBrowser() ?? mainBrowser
+        if browser !== mainBrowser { _ = EzMeBrowserTabs.reuseWindow(url: nil) }
         let linked = browser.splitIsLinked
         browser.newTab(request.target.url)
         let tabID = linked ? browser.secondaryID : browser.selectedID
@@ -1548,19 +1556,26 @@ final class PromptDispatchRequest {
     """
 
     /// Sends to the page that is already open. A field the cursor is in comes first; otherwise the page's usual prompt box.
-    private static func startHere(_ request: PromptDispatchRequest, browser: EzMeBrowserTabs) async {
-        var order = [browser.selectedID]
-        if browser.splitEnabled, !browser.secondaryID.isEmpty, browser.secondaryID != browser.selectedID { order.append(browser.secondaryID) }
+    private static func startHere(_ request: PromptDispatchRequest, browser mainBrowser: EzMeBrowserTabs) async {
+        // The panel in this window and any browser window are both looked at; the field the cursor is in wins, then the page last used.
+        var browsers = [mainBrowser]
+        if let other = EzMeBrowserTabs.lastWindow, other !== mainBrowser { browsers = BrowserOpenMode.current == "window" ? [other, mainBrowser] : [mainBrowser, other] }
         var chosen: (id: String, web: WKWebView)?
+        var browser = mainBrowser
         var cursor = false
-        for id in order {
-            guard let web = browser.webViews[id], !web.isLoading else { continue }
-            let state = (try? await web.evaluateJavaScript(tagScript)) as? String
-            if state == "cursor" { chosen = (id, web); cursor = true; break }
-            if chosen == nil { chosen = (id, web) }
+        search: for candidateBrowser in browsers {
+            var order = [candidateBrowser.selectedID]
+            if candidateBrowser.splitEnabled, !candidateBrowser.secondaryID.isEmpty, candidateBrowser.secondaryID != candidateBrowser.selectedID { order.append(candidateBrowser.secondaryID) }
+            for id in order {
+                guard let web = candidateBrowser.webViews[id], !web.isLoading else { continue }
+                if candidateBrowser.tabs.first(where: { $0.id == id })?.url.hasPrefix("ezme://") == true { continue }
+                let state = (try? await web.evaluateJavaScript(tagScript)) as? String
+                if state == "cursor" { chosen = (id, web); browser = candidateBrowser; cursor = true; break search }
+                if chosen == nil { chosen = (id, web); browser = candidateBrowser }
+            }
         }
         guard let chosen, let tab = browser.tabs.first(where: { $0.id == chosen.id }), !tab.url.hasPrefix("ezme://") else {
-            browser.browserMessage = "Open the page you want in the browser panel first (an AI chat, a form, a message box), click where the text should go, then press Send here."
+            browser.browserMessage = "Open the page you want in the browser (panel or window) first: an AI chat, a form, a message box. Click where the text should go, then press Send here."
             return
         }
         let host = URL(string: tab.url)?.host ?? tab.title
@@ -1786,8 +1801,8 @@ final class PromptDispatchRequest {
         // 1. Wait for the page and its prompt box. A page that shows its upload input first is given time to draw the prompt box too.
         var web: WKWebView?
         var fileOnlyRounds = 0
-        for _ in 0..<120 {
-            try? await Task.sleep(nanoseconds: 700_000_000)
+        for _ in 0..<200 {
+            try? await Task.sleep(nanoseconds: 400_000_000)
             guard let candidate = browser.webViews[tabID], !candidate.isLoading else { continue }
             let found = try? await candidate.evaluateJavaScript("(function(){\(findScript)\(anyScript) if(kdFind(\(editors))||kdAny()) return 'editor'; return document.querySelector('input[type=file]')?'file':'no';})()")
             let state = (found as? String) ?? "no"
@@ -1842,7 +1857,7 @@ final class PromptDispatchRequest {
             // Some sites clear the prompt box when a file is added, so put the prompt back if it went.
             if !request.prompt.isEmpty { promptOK = await settlePrompt(request.prompt, in: web, editors: editors, quiet: request.quiet) }
         } else {
-            try? await Task.sleep(nanoseconds: 700_000_000)
+            try? await Task.sleep(nanoseconds: 350_000_000)
         }
 
         // 4. Press send as soon as the site allows it.

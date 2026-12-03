@@ -10,7 +10,7 @@ struct AppWindowView: View {
     @State private var db: DB? = AppDesignContext.shared.db
 
     /// The pages that can open in their own window.
-    static let supported: Set<String> = ["WishStudio", "AppDesigner", "Ask KeyDo", "AppBuilder", "Collection Builder", "Marketplace", "Ezyourlife apps"]
+    static let supported: Set<String> = ["WishStudio", "AppDesigner", "Ask KeyDo", "AppBuilder", "Collection Builder", "Marketplace", "Ezyourlife apps", "My Files", "Ez Studio", "Apps & links", "Desktop apps"]
 
     var body: some View {
         Group {
@@ -39,7 +39,7 @@ private struct AppWindowBody: View {
             AppDesignerView(wishDirectory: db.dir, clips: db.clips, records: db.collectionRecords, collections: db.visibleCollections, definitions: db.collectionDefinitions)
         case "Ask KeyDo":
             KeyDoChatPage()
-        case "AppBuilder", "Collection Builder":
+        case "AppBuilder", "Collection Builder", "My Files":
             let bridge = KeyDoWindowBridge.shared
             ZStack(alignment: .topLeading) {
                 AIBuildersWorkspace(
@@ -50,9 +50,27 @@ private struct AppWindowBody: View {
                     onPublishCollection: { clips, collection, title, price in bridge.commit?(clips, collection, title, price) },
                     onInvoiceSave: { clip in bridge.saveClip?(clip) },
                     onOpenShortcuts: { query in db.search = query; bridge.goto?("My shortcuts") },
-                    pinned: section == "Collection Builder" ? "Collection Builder" : "")
+                    pinned: section == "My Files" ? "MyDatabase" : (section == "Collection Builder" ? "Collection Builder" : ""))
                 if section == "AppBuilder" { ProLockOverlay(feature: .appBuilder) }
             }
+        case "Ez Studio":
+            let bridge = KeyDoWindowBridge.shared
+            ZStack(alignment: .topLeading) {
+                EzStudioWorkspace(clips: db.availableClips,
+                                  attachmentDirectory: db.dir.appendingPathComponent("Attachments", isDirectory: true),
+                                  saveClip: { clip in bridge.saveClip?(clip) },
+                                  replaceMedia: { source, paths in if let index = db.clips.firstIndex(where: { $0.id == source.id }) { db.clips[index].files = paths } },
+                                  exportToDesktop: { source in bridge.exportStudio?(source) })
+                ProLockOverlay(feature: .ezTools)
+            }
+        case "Apps & links":
+            if let links = KeyDoWindowBridge.shared.appLinks {
+                ScrollView { AppsLinksView(store: links, open: { url in KeyDoWindowBridge.shared.openSite?(url) }).padding(24) }
+            } else { Text("Open the main KeyDo window first").padding(40) }
+        case "Desktop apps":
+            if let catalog = KeyDoWindowBridge.shared.desktopApps {
+                DesktopAppsWorkspace(catalog: catalog, open: { app in KeyDoWindowBridge.shared.openDesktopApp?(app) }, refresh: { KeyDoWindowBridge.shared.refreshDesktop?() })
+            } else { Text("Open the main KeyDo window first").padding(40) }
         case "Marketplace":
             let bridge = KeyDoWindowBridge.shared
             if let store = bridge.marketplace {
@@ -84,5 +102,11 @@ private struct AppWindowBody: View {
     var share: ((MarketplaceListing) -> Void)?
     var goto: ((String) -> Void)?
     var marketplace: MarketplaceStore?
+    var appLinks: EzMeAppLinks?
+    var desktopApps: DesktopAppCatalog?
+    var openSite: ((String) -> Void)?
+    var openDesktopApp: ((DesktopApp) -> Void)?
+    var refreshDesktop: (() -> Void)?
+    var exportStudio: ((Clip) -> Void)?
     var sellerName: () -> String = { "" }
 }

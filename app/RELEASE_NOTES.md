@@ -1,3 +1,25 @@
+# KeyDo 5.16
+
+**Slim headers, the same on every page**
+- The tall page banners are now one slim line with a small arrow. Open the arrow to read the tip; the choice is remembered. Browser and My Files use it too.
+- In the Browser, the row of nine icons is now one arrow (show or hide bookmarks and tools) and one **...** menu with the rest (own window, crop, hide tabs, full screen, home). The bookmarks and Research capture row stays hidden until you open it.
+
+**New window for more Manage pages**
+- My Files, Ez Tools, Apps & links and Desktop apps now have the new-window button in the menu, plus the File menu. Shortcuts, Collections, Media and Live values stay in the main window because they edit your one live library.
+
+**Prompt Builder and the browser**
+- Prompts now go to the browser window you have open (when the browser opens in its own window) instead of only the side panel. **Send here** looks at both the panel and the browser window and uses the field your cursor is in.
+- The side panel opens wider and with a smooth slide; waiting for the page and pressing send is quicker.
+- Voice: the mic waits 25 seconds of silence before switching off (was 10), and listening restarts almost at once after each pause, so fewer words fall in the gap.
+
+**Smoother pages**
+- Pages fade in as you move between them.
+
+**Connectors: real sign-in for Google and Zoho**
+- Connect > **Sign in** reads your Google Contacts (People API) or Zoho CRM contacts directly, then you review them before anything is saved. You add your own Client ID once (the sheet shows the three steps; for Zoho, choose your region). Tokens are kept in the Keychain and nothing is read until you press Connect. The Mac and export-file routes still need no setup.
+
+**Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched. Only the speech-listening restart timing and the Prompt Builder mic timeout changed; neither swallows keys.
+
 # KeyDo 5.15
 
 **A new first launch**

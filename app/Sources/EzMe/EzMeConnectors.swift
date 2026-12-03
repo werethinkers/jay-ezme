@@ -237,6 +237,7 @@ struct ConnectorConnectSheet: View {
     var onImport: ([Clip], String) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var route: String?
+    @State private var apiReady = false
 
     private var isGoogle: Bool { tool.provider == "Google" }
 
@@ -255,13 +256,18 @@ struct ConnectorConnectSheet: View {
                 routeCard("file", "square.and.arrow.down", "From an export file",
                           isGoogle ? "In Google Contacts choose Export, then Google CSV or vCard." : "In \(tool.provider) export your contacts as CSV or vCard.")
             }
-            if let route {
-                ScrollView { EzAttachmentImportCard(onCreate: { clips, name in onImport(clips, name); dismiss() }, autoStart: route).id(route) }
+            routeCard("api", "key.horizontal.fill", "Sign in to \(tool.provider)",
+                      "KeyDo reads the account directly through \(tool.provider)'s official API. Needs your own Client ID, set once.")
+            if route == "api" {
+                ConnectorAPISetup(api: ConnectorAPI.forProvider(tool.provider), onReady: { apiReady = true })
             }
-            Text("Signing in to \(tool.provider) directly (so KeyDo reads the account without a file) needs a developer key from \(tool.provider). It is not set up yet, so these two routes are what works today.")
+            if let route, route != "api" || apiReady {
+                ScrollView { EzAttachmentImportCard(onCreate: { clips, name in onImport(clips, name); dismiss() }, autoStart: route, loader: { try await ConnectorAuth.shared.fetchContacts(ConnectorAPI.forProvider(tool.provider)) }).id(route + (apiReady ? "1" : "0")) }
+            }
+            Text("Signing in uses a Client ID from your own \(tool.provider) developer project. Until you add one, the Mac and export-file routes work with no setup.")
                 .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
         }
-        .padding(18).frame(width: 600, height: route == nil ? 330 : 560)
+        .padding(18).frame(width: 640, height: route == nil ? 400 : 640)
     }
 
     private func routeCard(_ id: String, _ symbol: String, _ title: String, _ detail: String) -> some View {
