@@ -876,7 +876,7 @@ struct NewAppWizardView: View {
                                 RoundedRectangle(cornerRadius: 3).stroke(Butter.coral, style: StrokeStyle(lineWidth: logoDrag == nil ? 1.5 : 2.5, dash: [4, 3]))
                                     .background(RoundedRectangle(cornerRadius: 3).fill(Butter.coral.opacity(logoDrag == nil ? 0 : 0.12)))
                                     .frame(width: logo.w * proxy.size.width, height: logo.h * proxy.size.height)
-                                    .position(x: (logoDrag?.x ?? logo.cx) * proxy.size.width, y: (logoDrag?.y ?? logo.cy) * proxy.size.height).allowsHitTesting(false)
+                                    .position(x: CGFloat(logoDrag.map { Double($0.x) } ?? logo.cx) * proxy.size.width, y: CGFloat(logoDrag.map { Double($0.y) } ?? logo.cy) * proxy.size.height).allowsHitTesting(false)
                             }
                         }
                     })
