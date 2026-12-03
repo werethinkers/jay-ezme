@@ -1,3 +1,19 @@
+# KeyDo 5.14
+
+**Mac Contacts access fixed**
+- KeyDo was signed without the Contacts permission, so macOS refused silently and never showed its prompt. The permission is now part of the app. After updating, "From Mac Contacts" asks once; allow it.
+- If you already tapped Don't Allow, the new message has an **Open Contacts settings** button. If KeyDo is not in that list, quit KeyDo, run `tccutil reset AddressBook com.ezme.mac` in Terminal, and open KeyDo again.
+
+**Shortcut Builder**
+- The old builder (**Research with AI**) is the default again. Two other ways in sit beside it: **Quick import** and **People & things**.
+- **Quick import** is the simple screen: pick My Mac Contacts, a Google file, a Zoho file or any CSV list. KeyDo reads all of it, you review, and every person and detail becomes shortcuts.
+- In **People & things**, the first part is now called **Property** when you choose Property & things (Property, Pic, Past, Present).
+
+**Connectors**
+- **Connect** on Google Contacts, Zoho Contacts and Zoho CRM brings contacts in as shortcuts, through your Mac's Contacts (Google accounts added in Internet Accounts are included) or an export file. Signing in to Google or Zoho directly still needs a developer key from them, so it is not available yet.
+
+**Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched.
+
 # KeyDo 5.13
 
 **Collection Builder is now Shortcut Builder**

@@ -104,11 +104,20 @@ enum AppCollections {
 
 /// The Mac's Contacts app. Google contacts show up here once the Google account is added in System Settings, Internet Accounts, with Contacts on.
 enum MacContacts {
+    static func openSettings() {
+        if let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Contacts") { NSWorkspace.shared.open(url) }
+    }
+
     static func fetch() async throws -> [EzContact] {
         let store = CNContactStore()
-        let granted = try await store.requestAccess(for: .contacts)
+        let status = CNContactStore.authorizationStatus(for: .contacts)
+        var granted = status == .authorized
+        if status == .notDetermined { granted = try await store.requestAccess(for: .contacts) }
         guard granted else {
-            throw NSError(domain: "KeyDo", code: 1, userInfo: [NSLocalizedDescriptionKey: "Contacts access was not allowed. Allow KeyDo in System Settings, Privacy and Security, Contacts."])
+            let reason = status == .denied || status == .notDetermined
+                ? "Contacts access is off for KeyDo. Open Contacts settings and switch KeyDo on. If KeyDo is not in the list, quit KeyDo, run  tccutil reset AddressBook com.ezme.mac  in Terminal, open KeyDo and try again."
+                : "Contacts access is restricted on this Mac."
+            throw NSError(domain: "KeyDo", code: 1, userInfo: [NSLocalizedDescriptionKey: reason])
         }
         return try await Task.detached { () -> [EzContact] in
             let keys: [CNKeyDescriptor] = [

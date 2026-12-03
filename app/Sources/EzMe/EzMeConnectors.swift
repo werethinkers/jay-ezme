@@ -61,6 +61,9 @@ struct CustomConnector: Identifiable, Codable, Hashable {
 struct ConnectorsView: View {
     @AppStorage("keydoConnectorsAdded") private var addedJSON = "[]"
     @AppStorage("keydoConnectorsCustom") private var customJSON = "[]"
+    var onImport: ([Clip], String) -> Void = { _, _ in }
+    static let contactTools: Set<String> = ["google-contacts", "zoho-contacts", "zoho-crm"]
+    @State private var connecting: ConnectorTool?
     @State private var showAdd = false
     @State private var newName = ""
     @State private var newURL = ""
@@ -79,12 +82,13 @@ struct ConnectorsView: View {
                 header
                 ForEach(ConnectorCatalogue.providers) { provider in providerCard(provider) }
                 customCard
-                Text("A connector opens its tool in the KeyDo browser, where you are already signed in, and keeps it in your list. Reading and writing your data (for example Zoho CRM contacts into a collection) needs a sign-in key for that provider. That step is not set up yet.")
+                Text("A connector opens its tool in the KeyDo browser, where you are already signed in, and keeps it in your list. Press Connect on Google Contacts, Zoho Contacts or Zoho CRM to bring contacts in as shortcuts, through your Mac's Contacts or an export file. Signing in to the provider directly needs a developer key from it, which is not set up yet.")
                     .font(.system(size: 11.5)).foregroundStyle(.secondary)
             }
             .padding(28).frame(maxWidth: 900, alignment: .leading).frame(maxWidth: .infinity)
         }
         .sheet(isPresented: $showAdd) { addSheet }
+        .sheet(item: $connecting) { tool in ConnectorConnectSheet(tool: tool, onImport: onImport) }
     }
 
     private var header: some View {
@@ -132,6 +136,7 @@ struct ConnectorsView: View {
                 Text(tool.detail).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
+            if Self.contactTools.contains(tool.id) { Button("Connect") { connecting = tool } .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small) }
             Button("Open") { open(tool.url) }.controlSize(.small)
             Button(on ? "Added" : "Add") { toggle(tool.id) }.controlSize(.small).tint(on ? Color.green : Butter.coral)
         }
@@ -223,5 +228,55 @@ struct ConnectorsView: View {
     private func removeCustom(_ id: String) {
         let list = custom.filter { $0.id != id }
         if let data = try? JSONEncoder().encode(list), let text = String(data: data, encoding: .utf8) { customJSON = text }
+    }
+}
+
+/// Connect: the working routes today. The Mac's Contacts app carries Google accounts added in System Settings; export files carry Zoho and everything else.
+struct ConnectorConnectSheet: View {
+    let tool: ConnectorTool
+    var onImport: ([Clip], String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var route: String?
+
+    private var isGoogle: Bool { tool.provider == "Google" }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack {
+                Text("Connect \(tool.name)").font(.system(size: 17, weight: .semibold))
+                Spacer()
+                Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
+            }
+            Text("KeyDo turns what is in \(tool.name) into shortcuts you can review before anything is saved. Pick a route:")
+                .font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.65))
+            HStack(spacing: 10) {
+                routeCard("mac", "person.crop.circle.badge.checkmark", isGoogle ? "Through your Mac" : "Mac Contacts",
+                          isGoogle ? "Add your Google account in System Settings, Internet Accounts, switch Contacts on, then read it here." : "Reads every account in the Mac Contacts app.")
+                routeCard("file", "square.and.arrow.down", "From an export file",
+                          isGoogle ? "In Google Contacts choose Export, then Google CSV or vCard." : "In \(tool.provider) export your contacts as CSV or vCard.")
+            }
+            if let route {
+                ScrollView { EzAttachmentImportCard(onCreate: { clips, name in onImport(clips, name); dismiss() }, autoStart: route).id(route) }
+            }
+            Text("Signing in to \(tool.provider) directly (so KeyDo reads the account without a file) needs a developer key from \(tool.provider). It is not set up yet, so these two routes are what works today.")
+                .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(18).frame(width: 600, height: route == nil ? 330 : 560)
+    }
+
+    private func routeCard(_ id: String, _ symbol: String, _ title: String, _ detail: String) -> some View {
+        Button { route = id } label: {
+            HStack(alignment: .top, spacing: 10) {
+                Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(Butter.coral).frame(width: 30)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                    Text(detail).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(11).frame(maxWidth: .infinity, alignment: .leading)
+            .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.8)))
+            .overlay(RoundedRectangle(cornerRadius: 10).stroke(route == id ? Butter.coral : Butter.cocoa.opacity(0.12), lineWidth: route == id ? 1.2 : 0.5))
+        }.buttonStyle(.plain)
     }
 }

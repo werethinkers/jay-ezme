@@ -8,5 +8,8 @@
 	<!-- Hardened Runtime: the microphone, for voice input and dictation -->
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
+	<!-- Hardened Runtime: Contacts, so macOS can show its permission prompt for "From Mac Contacts" (Google accounts added to the Mac included) -->
+	<key>com.apple.security.personal-information.addressbook</key>
+	<true/>
 </dict>
 </plist>

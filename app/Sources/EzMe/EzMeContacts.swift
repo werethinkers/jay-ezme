@@ -517,7 +517,11 @@ enum EzAttachmentKind: String, CaseIterable, Identifiable {
 
 struct EzAttachmentImportCard: View {
     var onCreate: ([Clip], String) -> Void
+    /// Quick import: start with the kind already chosen, and optionally begin straight away ("mac" reads Mac Contacts, "file" opens the file picker).
+    var autoStart: String? = nil
+    var preset: String? = nil
     @State private var kind: EzAttachmentKind?
+    @State private var started = false
     @State private var note = ""
     @State private var fileName = ""
     @State private var contacts: [EzContact] = []
@@ -563,7 +567,16 @@ struct EzAttachmentImportCard: View {
                 attachedRow
                 if staged.isEmpty { options } else { review }
             }
-            if !status.isEmpty { Text(status).font(.caption).foregroundStyle(.secondary) }
+            if !status.isEmpty { Text(status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            if status.contains("Contacts access") { Button("Open Contacts settings", systemImage: "gearshape") { MacContacts.openSettings() }.controlSize(.small) }
+        }
+        .onAppear {
+            guard !started else { return }
+            started = true
+            if let preset { kind = preset == "other" ? .other : .contacts }
+            guard let autoStart else { return }
+            kind = preset == "other" ? .other : .contacts
+            if autoStart == "mac" { fromMac() } else if autoStart == "file" { choose() }
         }
         .padding(15).frame(maxWidth: .infinity, alignment: .leading)
         .background(Butter.cream, in: RoundedRectangle(cornerRadius: 17))

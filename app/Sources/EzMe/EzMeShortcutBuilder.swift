@@ -20,7 +20,7 @@ struct ShortcutBuilderHost: View {
     var attachmentDirectory: URL
     var onSave: ([Clip], String) -> Void
     var onPublish: ([Clip], String, String, Double) -> Void
-    @AppStorage("keydoShortcutBuilderMode") private var mode = "memory"
+    @AppStorage("keydoShortcutBuilderMode2") private var mode = "ai"
 
     var body: some View {
         VStack(spacing: 0) {
@@ -29,18 +29,21 @@ struct ShortcutBuilderHost: View {
                     .frame(width: 32, height: 32).background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Shortcut Builder").font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                    Text("Type less. Recall more.").font(.system(size: 11.5)).foregroundStyle(Butter.cocoa.opacity(0.55))
+                    Text("Research a topic, import what you already have, or remember people and things.").font(.system(size: 11.5)).foregroundStyle(Butter.cocoa.opacity(0.55))
                 }
                 Spacer()
                 Picker("", selection: $mode) {
-                    Text("Remember people & things").tag("memory")
                     Text("Research with AI").tag("ai")
-                }.pickerStyle(.segmented).labelsHidden().frame(width: 330)
+                    Text("Quick import").tag("simple")
+                    Text("People & things").tag("memory")
+                }.pickerStyle(.segmented).labelsHidden().frame(width: 400)
             }
             .padding(.horizontal, 18).padding(.vertical, 10)
             Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5)
             if mode == "ai" {
                 AICollectionBuilderView(attachmentDirectory: attachmentDirectory, onSave: onSave, onPublish: onPublish)
+            } else if mode == "simple" {
+                QuickImportView(onSave: onSave, openMemory: { mode = "memory" })
             } else {
                 MemoryBuilderView(attachmentDirectory: attachmentDirectory, onSave: onSave)
             }
@@ -63,6 +66,9 @@ struct MemoryEntry: Identifiable, Hashable {
 enum MemoryPattern {
     static let parts = ["People", "Pic", "Past", "Present"]
     static let blurbs = ["Who you know", "What you recognise", "What came before", "What is true now"]
+    /// The first part is called Property when you are remembering things, People when you are remembering people.
+    static func parts(for kind: String) -> [String] { [kind == "People" ? "People" : "Property", "Pic", "Past", "Present"] }
+    static func blurbs(for kind: String) -> [String] { [kind == "People" ? "Who you know" : "What it is", "What you recognise", "What came before", "What is true now"] }
 
     static func slug(_ text: String) -> String {
         let letters = text.lowercased().folding(options: .diacriticInsensitive, locale: .current)
@@ -135,6 +141,7 @@ struct MemoryBuilderView: View {
     @State private var tryText = ""
     @State private var showReview = false
     @AppStorage("keydoConnectorsAdded") private var addedJSON = "[]"
+    @State private var connecting: ConnectorTool?
 
     private var added: Set<String> { Set((try? JSONDecoder().decode([String].self, from: Data(addedJSON.utf8))) ?? []) }
     private var allEntries: [MemoryEntry] { (draft.name.trimmingCharacters(in: .whitespaces).isEmpty ? [] : [draft]) + entries }
@@ -151,6 +158,7 @@ struct MemoryBuilderView: View {
         }
         .background(Butter.cream.opacity(0.35))
         .sheet(isPresented: $showReview) { reviewSheet }
+        .sheet(item: $connecting) { tool in ConnectorConnectSheet(tool: tool, onImport: { clips, name in onSave(clips, name) }) }
     }
 
     // MARK: Main column
@@ -160,7 +168,7 @@ struct MemoryBuilderView: View {
             VStack(alignment: .leading, spacing: 5) {
                 Text("START WITH WHAT YOU KNOW").font(.system(size: 10.5, weight: .semibold)).tracking(0.9).foregroundStyle(Butter.coral)
                 Text("Shortcut Builder").font(.system(size: 28, weight: .semibold)).tracking(-0.5)
-                Text("Put a person or a thing in four parts: who, what they look like, what came before and what is true now. The name becomes the shortcut.")
+                Text("Put a person or a property in four parts: who or what it is, a picture, what came before and what is true now. The name becomes the shortcut.")
                     .font(.system(size: 13)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
             }
             card("1", "What are you remembering?") {
@@ -183,8 +191,8 @@ struct MemoryBuilderView: View {
                     ForEach(0..<4, id: \.self) { index in
                         Button { part = index } label: {
                             VStack(spacing: 1) {
-                                Text(MemoryPattern.parts[index]).font(.system(size: 12.5, weight: .semibold))
-                                Text(MemoryPattern.blurbs[index]).font(.system(size: 10)).opacity(0.65)
+                                Text(MemoryPattern.parts(for: kind)[index]).font(.system(size: 12.5, weight: .semibold))
+                                Text(MemoryPattern.blurbs(for: kind)[index]).font(.system(size: 10)).opacity(0.65)
                             }
                             .foregroundStyle(part == index ? Color.white : Butter.cocoa)
                             .frame(maxWidth: .infinity).padding(.vertical, 7)
@@ -196,7 +204,7 @@ struct MemoryBuilderView: View {
                 HStack {
                     Button { if part > 0 { part -= 1 } } label: { Label("Previous part", systemImage: "chevron.left") }.disabled(part == 0).controlSize(.small)
                     Spacer()
-                    if part < 3 { Button { part += 1 } label: { Label("Continue to \(MemoryPattern.parts[part + 1])", systemImage: "chevron.right") }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty) }
+                    if part < 3 { Button { part += 1 } label: { Label("Continue to \(MemoryPattern.parts(for: kind)[part + 1])", systemImage: "chevron.right") }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty) }
                 }
             }
             card("", "Already have the details?") {
@@ -322,7 +330,7 @@ struct MemoryBuilderView: View {
             FlowChips(tools: people + places, added: added, onTap: useSource)
             Text("Every connector").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(Butter.cocoa.opacity(0.6)).padding(.top, 4)
             FlowChips(tools: ConnectorCatalogue.tools, added: added, onTap: useSource)
-            Text("Tap a source to open it in the KeyDo browser. Copy the details into the notes box above and organise them; the entries are tagged with that source. Reading an account directly needs a sign-in key from the provider, so manual entry and file import are what work today.")
+            Text("Contact sources (Google Contacts, Zoho Contacts, Zoho CRM) import through your Mac's Contacts or an export file. Other sources open in the KeyDo browser: copy the details into the notes box above and organise them. Signing in to a provider directly needs its developer key, which is not set up yet.")
                 .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -331,6 +339,7 @@ struct MemoryBuilderView: View {
         draft.source = tool.name
         for index in entries.indices where entries[index].source.isEmpty { entries[index].source = tool.name }
         message = "Source set to \(tool.name). New entries are tagged with it."
+        if ConnectorsView.contactTools.contains(tool.id) { connecting = tool; return }
         NotificationCenter.default.post(name: .ezmeOpenSite, object: nil, userInfo: ["url": tool.url])
     }
 
@@ -534,5 +543,73 @@ private struct FlowChips: View {
                 }.buttonStyle(.plain)
             }
         }
+    }
+}
+
+
+// MARK: - Quick import (simple)
+
+/// The easy way in: pick where your data is, KeyDo reads all of it, you review, and every item becomes shortcuts.
+struct QuickImportView: View {
+    var onSave: ([Clip], String) -> Void
+    var openMemory: () -> Void
+    @State private var route: String?
+
+    private let tiles: [(id: String, symbol: String, title: String, detail: String)] = [
+        ("mac", "person.crop.circle.badge.checkmark", "My Mac Contacts", "Everyone in Contacts, including Google accounts added to this Mac."),
+        ("gfile", "g.circle", "Google Contacts file", "Export from Google Contacts as CSV or vCard, then pick the file."),
+        ("zfile", "z.circle", "Zoho file", "Export contacts from Zoho CRM or Zoho Contacts, then pick the file."),
+        ("list", "list.bullet.rectangle", "Any list (CSV)", "Products, places, prices: any table with a name column.")
+    ]
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text("QUICK IMPORT").font(.system(size: 10.5, weight: .semibold)).tracking(0.9).foregroundStyle(Butter.coral)
+                    Text("Turn what you already have into shortcuts").font(.system(size: 26, weight: .semibold)).tracking(-0.4)
+                    Text("Pick where your data is. KeyDo reads all of it and makes shortcuts for every person and detail. You review them before anything is saved.")
+                        .font(.system(size: 13)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                }
+                HStack(spacing: 6) {
+                    ForEach(Array(["Pick a source", "Review", "Create"].enumerated()), id: \.offset) { at, label in
+                        HStack(spacing: 5) {
+                            Text("\(at + 1)").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.white).frame(width: 18, height: 18).background(Circle().fill(at == 0 || route != nil ? Butter.coral : Butter.cocoa.opacity(0.25)))
+                            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa.opacity(0.75))
+                        }
+                        if at < 2 { Rectangle().fill(Butter.cocoa.opacity(0.15)).frame(width: 24, height: 1) }
+                    }
+                }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 10)], spacing: 10) {
+                    ForEach(tiles, id: \.id) { tile in
+                        Button { route = nil; DispatchQueue.main.async { route = tile.id } } label: {
+                            HStack(alignment: .top, spacing: 11) {
+                                Image(systemName: tile.symbol).font(.system(size: 17)).foregroundStyle(route == tile.id ? Color.white : Butter.coral)
+                                    .frame(width: 38, height: 38).background(RoundedRectangle(cornerRadius: 9).fill(route == tile.id ? Butter.coral : Butter.coral.opacity(0.12)))
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text(tile.title).font(.system(size: 13.5, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                                    Text(tile.detail).font(.system(size: 11.5)).foregroundStyle(Butter.cocoa.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                                }
+                                Spacer(minLength: 0)
+                            }
+                            .padding(12).frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
+                            .background(RoundedRectangle(cornerRadius: 11).fill(Color.white.opacity(0.8)))
+                            .overlay(RoundedRectangle(cornerRadius: 11).stroke(route == tile.id ? Butter.coral : Butter.cocoa.opacity(0.12), lineWidth: route == tile.id ? 1.2 : 0.5))
+                        }.buttonStyle(.plain)
+                    }
+                }
+                if let route {
+                    EzAttachmentImportCard(onCreate: { clips, name in onSave(clips, name) }, autoStart: route == "mac" ? "mac" : (route == "list" ? nil : "file"), preset: route == "list" ? "other" : "contacts").id(route)
+                }
+                HStack(spacing: 6) {
+                    Image(systemName: "pencil.and.list.clipboard").foregroundStyle(Butter.coral)
+                    Text("Nothing to import? Type or paste notes about a person or a property.").font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.7))
+                    Button("Open People & things") { openMemory() }.controlSize(.small)
+                }
+                .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Butter.coral.opacity(0.07)))
+            }
+            .padding(24).frame(maxWidth: 820, alignment: .leading).frame(maxWidth: .infinity)
+        }
+        .background(Butter.cream.opacity(0.35))
     }
 }

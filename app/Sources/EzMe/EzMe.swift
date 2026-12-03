@@ -496,7 +496,7 @@ struct MainView:View {
    else if section == "Wall" { WallView() }
    else if section == "Challenge" { ChallengeView() }
    else if section == "API configuration" { APIConfigurationView() }
-   else if section == "Connectors" { ConnectorsView() }
+   else if section == "Connectors" { ConnectorsView(onImport:{clips,name in commitGeneratedCollection(clips,collection:name)}) }
    else if section == "Learn" { LearnView(open: { target in section = target }) }
    else if section == "Ezyourlife apps" { EzyAppsView(onSaveShortcut:{clip in saveEzyourlifeShortcut(clip)}).ezyLight() }
    else if section == "Ezyourlife credits" { EzyCreditsView(exportShortcuts:{db.clips.filter{$0.webURL == nil && $0.appBundleIdentifier == nil && $0.appPath == nil && !$0.text.isEmpty}.map{(key:String($0.key.drop(while:{$0=="/" || $0=="\\"})),value:$0.text,category:$0.group)}},importShortcuts:{items in importEzyourlifeShortcuts(items)}).ezyLight() }
