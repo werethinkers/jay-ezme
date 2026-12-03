@@ -6,6 +6,7 @@
 **Cleaner Shortcuts and Collections, one look everywhere**
 - **Shortcuts page:** the big banner, the three info cards and the live-values strip are gone. You get a title, search, **New shortcut**, and one **More** menu (select, share, import CSV, import shared, export CSV, paste many, bulk media, show hidden collections). Category and Collection filters sit in one slim row.
 - **Collections page:** the sidebar's three buttons and the hidden switch moved into one **More** menu (build with AI, find a missing collection, manage categories, manage visibility, show hidden). Rename and Share collection are in a small menu beside **New shortcut**.
+- **Shortcut rows line up.** In Collections and Shortcuts the shortcut code is now a small header line above the name, with the details below it, so long and short codes no longer push the names out of line.
 - **One typeface and one size scale.** The rounded font is gone everywhere, so text is the standard system font. Page titles are one size, section heads one size, and shortcut rows use the same code, name, detail and caption sizes in Shortcuts and Collections.
 
 **One way to make an app**
