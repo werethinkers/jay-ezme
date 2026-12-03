@@ -4,6 +4,7 @@
 - **Options** at the top right was white on cream and could not be read. It is now a dark button with a clear label.
 
 **My Files**
+- **Preview window readable.** The file name, count and buttons in the preview window were brown on a dark grey bar and could not be read. The window now always uses KeyDo's cream background with dark text, even when the Mac is in dark mode.
 - The whole toolbar now fits in one frame, with no sideways dragging. The search box, view switch, sort, **New folder**, refresh and a **More** menu (select all, paste, go to folder, open in Finder, hidden files, protected files) are always in view. The selected-files bar shows Open, Copy, Cut, Rename and Trash, with the rest under **More**.
 - Colours fixed across My Files, the Organizer and the other tabs: KeyDo's butter background with dark cocoa text, in any theme, so nothing turns white on cream. The rename box is a white box with a coral border and dark text, and the search box is white with a visible border.
 

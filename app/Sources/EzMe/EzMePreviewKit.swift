@@ -230,6 +230,8 @@ struct FinderPreviewSheet: View {
             .background(Color.black.opacity(0.04))
         }
         .frame(minWidth: 480, maxWidth: .infinity, minHeight: 360, maxHeight: .infinity)
+        .background(Butter.cream)
+        .environment(\.colorScheme, .light)
         .onChange(of: voice.errorMessage) { _, message in if !message.isEmpty, voice.phase != .off { KeyDoVoice.shared.stop() } }
         .onAppear { registerVoice() }
         .onDisappear { KeyDoVoice.shared.screenVoice = nil; if voice.phase != .off { KeyDoVoice.shared.stop() } }
@@ -249,7 +251,7 @@ struct FinderPreviewSheet: View {
                 Text(current?.lastPathComponent ?? "").font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
                 PreviewBarButton(symbol: "pencil", help: "Rename this file", enabled: current != nil) { startRename() }
             }
-            if !error.isEmpty { Text(error).font(.system(size: 12)).foregroundStyle(.orange).lineLimit(1) }
+            if !error.isEmpty { Text(error).font(.system(size: 12)).foregroundStyle(Color(red: 0.70, green: 0.12, blue: 0.10)).lineLimit(1) }
             Spacer(minLength: 8)
             PreviewBarButton(symbol: "minus.magnifyingglass", help: "Zoom out (\u{2318}\u{2212})", enabled: zoom > 0.26) { setZoom(zoom / 1.25) }
             Button("\(Int((zoom * 100).rounded()))%") { setZoom(1) }
@@ -318,6 +320,7 @@ final class FinderPreviewWindow: NSObject, NSWindowDelegate {
                            backing: .buffered, defer: false)
         win.contentViewController = controller
         win.title = "Preview"
+        win.appearance = NSAppearance(named: .aqua)
         win.minSize = NSSize(width: 480, height: 360)
         win.isReleasedWhenClosed = false
         win.isMovableByWindowBackground = true
