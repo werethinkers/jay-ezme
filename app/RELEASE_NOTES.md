@@ -1,5 +1,8 @@
 # KeyDo 5.17
 
+**My Files: renaming a video no longer freezes the preview**
+- After you rename a video or sound in the preview window, the player now pauses, loads the renamed file and carries on from the same moment. Before, it could stay frozen on the old name until you closed the window.
+
 **WishStudio: delete an app, more windows**
 - **Delete an app.** Every app card in WishStudio has a trash button (and a right-click Delete), and every app tab has a right-click Delete. KeyDo asks "Delete this app?" first, and nothing is removed until you press Delete. Cancel keeps it.
 - **Open in a new window** is now offered for more of the Setup menu: AI keys, Credits, Connectors, Learn and Guide (Account & settings and Ezyourlife coins need the main window and stay there).

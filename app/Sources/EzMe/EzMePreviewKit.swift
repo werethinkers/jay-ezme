@@ -357,10 +357,18 @@ private struct FinderPreviewContent: View {
                 .onDisappear { player.pause() }
                 // Renaming moves the file: point the player at the new name and carry on from the same moment, without restarting.
                 .onChange(of: url.path) { _ in
+                    // Take the moment and state from the old item first, then load the new file. A seek with zero tolerance on an item that
+                    // has not loaded yet (or an invalid time from a file that never started) used to leave the player frozen after a rename.
                     let time = player.currentTime()
                     let wasPlaying = player.rate > 0
-                    player.replaceCurrentItem(with: AVPlayerItem(url: url))
-                    player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero) { _ in if wasPlaying { player.play() } }
+                    player.pause()
+                    let item = AVPlayerItem(url: url)
+                    player.replaceCurrentItem(with: item)
+                    if time.isValid, time.isNumeric, time.seconds > 0.5 {
+                        player.seek(to: time) { _ in if wasPlaying { player.play() } }
+                    } else if wasPlaying || time.seconds.isNaN {
+                        player.play()
+                    }
                 }
         } else {
             FinderQLView(url: url)
