@@ -85,6 +85,7 @@ struct ButterTopBar: View {
     }
 
     @State private var openArea: String?
+    @ObservedObject private var history = KeyDoNavHistory.shared
 
     /// One round icon per page, so the drop-down menus read at a glance.
     static func symbol(for id: String) -> String {
@@ -248,6 +249,7 @@ struct ButterTopBar: View {
                     .buttonStyle(.plain)
                     .help("Toggle side menu")
                 }
+                KeyDoBackForward(history: history, section: $section)
                 topBarLogo
                     .padding(.trailing, 10)
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -300,6 +302,8 @@ struct ButterTopBar: View {
                 .onChange(of: proxy.size.width) { barWidth = $0 }
         })
         .animation(.easeInOut(duration: 0.18), value: hideTipRow)
+        .onAppear { history.visited(section) }
+        .onChange(of: section) { _, value in history.visited(value) }
     }
 }
 

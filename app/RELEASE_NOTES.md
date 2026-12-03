@@ -10,6 +10,10 @@
 - **Renaming no longer restarts the video.** Rename and save in the preview and the video carries on from the same moment.
 - **Hover preview is bigger and richer**, like the Collections tiles: rest the pointer on a video and it plays (muted, looping) in a large card; pictures and GIFs fill the card; documents show their first page. The card shows the name, type and size and fades in softly.
 
+**Back and Forward in the KeyDo window**
+- Two arrows at the left of the top bar take you back to the page you were on (and forward again). Hover to see which page. Each page you open is remembered, so a wrong click is one press away.
+- Keyboard: Option-Command-Left arrow for Back, Option-Command-Right arrow for Forward.
+
 **Wish Studio, Design: Choice and Shortcuts SubCategory**
 - The **Collection** layer button is now called **Choice** (a short list of options you type, like Option A, Option B).
 - New **Shortcuts SubCategory** button under the layer buttons: pick a category, then a subcategory (for example Swadhyay). The new box takes its text from that subcategory.
