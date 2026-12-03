@@ -3,6 +3,12 @@
 **Browser window**
 - **Options** at the top right was white on cream and could not be read. It is now a dark button with a clear label.
 
+**One way to make an app**
+- **Every "New app" button now opens Wish Studio's four steps** (Prompt, Design, Activate, Use): AppBuilder's + and Create app, AppDesigner's New app (the other starters were removed from its header) and Template Designer's New template. The old builders are no longer offered for new apps, and the setting that brought back the old Wish Studio is gone. Apps you already made still open.
+- **Output file** in Activate. Image (PNG) is the default; choose GIF, PDF, Word or HTML and Download in Use gives that file.
+- **Shortcuts work for pictures and videos too.** Shortcuts SubCategory now lists media subcategories (marked with a picture icon). Add one and its box takes a picture or video when you type its letters (like lg1), as text boxes already take expanded text.
+- **Dragging a text box is smooth.** The box and a preview of its text follow the pointer, and the card is redrawn once when you let go.
+
 **Wish Studio**
 - **Blank template is the default.** Step 1 now leads with **Blank template**: only a background, with no heading, name, sign-off or pictures. Add just the layers you want in Design. Pressing Continue with no artwork also starts from Blank.
 - **Filter is in Design** now, under the card (menu and Strength slider), so you see its effect on the card straight away. It is gone from step 1, which is shorter and neater.
