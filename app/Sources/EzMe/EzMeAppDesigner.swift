@@ -813,33 +813,9 @@ struct AppDesignerView: View {
             VStack(alignment: .leading, spacing: 18) {
                 BuilderHeader(symbol: "paintpalette.fill", title: "AppDesigner",
                               subtitle: "Design apps by voice. Start from a picture, a bill, or an NDA or agreement, then put variables, shortcuts, collections, functions and media in its boxes.") {
-                    HStack(spacing: 8) {
-                        Button { showWizard = true } label: { Label("New app", systemImage: "wand.and.stars") }
-                            .buttonStyle(.borderedProminent).tint(Butter.coral)
-                        Menu {
-                            ForEach(StarterLayouts.Kind.allCases) { kind in
-                                Button { startLayout(kind) } label: { Label(kind.title + ": " + kind.detail, systemImage: kind.symbol) }
-                            }
-                            Divider()
-                            ForEach(StarterPack.entries) { entry in
-                                Button { startPack(entry) } label: { Label(entry.title + ": " + entry.detail, systemImage: entry.symbol) }
-                            }
-                            Divider()
-                            Button { message = "Added \(StarterPack.installAll()) templates." } label: { Label("Add the whole pack again", systemImage: "square.stack.3d.up.fill") }
-                        } label: { Label("Ready layouts", systemImage: "sparkles.rectangle.stack") }
-                            .menuStyle(.borderlessButton).fixedSize()
-                        Button { fromDocument() } label: { Label("From document", systemImage: "doc.text") }
-                            .buttonStyle(.borderedProminent).tint(Butter.coral)
-                        Button { fromPicture() } label: { Label("From picture", systemImage: "photo") }.buttonStyle(.bordered)
-                        Menu {
-                            Button("A4 page") { blank("New design", 1654, 2339) }
-                            Button("Invoice") { blank("Invoice", 1654, 2339) }
-                            Button("Square post") { blank("Post", 1080, 1080) }
-                            Button("Story") { blank("Story", 1080, 1920) }
-                            Button("Wide certificate") { blank("Certificate", 2000, 1414) }
-                        } label: { Label("Blank", systemImage: "doc") }
-                            .menuStyle(.borderlessButton).fixedSize()
-                    }
+                    Button { WishNewRequest.ask() } label: { Label("New app", systemImage: "wand.and.stars") }
+                        .buttonStyle(.borderedProminent).tint(Butter.coral)
+                        .help("Make an app in Wish Studio: four simple steps.")
                 }
                 if !message.isEmpty { Text(message).font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
                 if designs.designs.isEmpty {

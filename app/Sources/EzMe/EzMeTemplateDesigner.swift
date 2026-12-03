@@ -291,7 +291,7 @@ struct WishTemplatePicker: View {
                     .buttonStyle(.bordered)
             }
             HStack(spacing: 8) {
-                Button { showNew = true } label: { Label("New template", systemImage: "plus.rectangle.on.rectangle") }
+                Button { WishNewRequest.ask() } label: { Label("New template", systemImage: "plus.rectangle.on.rectangle") }
                     .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
                 if selected.hasPrefix("design:") {
                     Button { redesignID = String(selected.dropFirst("design:".count)) } label: { Label("Redesign this template", systemImage: "paintbrush") }

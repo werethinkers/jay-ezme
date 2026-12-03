@@ -684,6 +684,8 @@ enum TemplateFill {
                 } else if given.isEmpty, let content = slot.content, !content.isEmpty { texts[key] = DesignContent.resolve(content, values: lookup, designing: designing) }
             } else if slot.kind == .image {
                 var source = given
+                // A shortcuts picture box: the letters typed (like lg1) become that shortcut's picture or video.
+                if !given.isEmpty, let sub = WishShortcutLayer.subcategory(of: slot), let clip = WishPick.findStrict(given, in: sub) { source = clip.files.first ?? clip.text }
                 if source.isEmpty, let content = slot.content, !content.isEmpty { source = DesignContent.resolve(content, values: lookup, designing: designing) }
                 if !source.isEmpty, let found = picture(for: source, clips: clips) { images[key] = found }
             }

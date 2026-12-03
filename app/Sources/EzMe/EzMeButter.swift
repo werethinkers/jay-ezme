@@ -564,6 +564,10 @@ struct EzMeOpenRequests: ViewModifier {
                 UserDefaults.standard.set(true, forKey: "ezmeAppBuilderHasSeenHome")
                 NSApp.activate(ignoringOtherApps: true)
             }
+            .onReceive(NotificationCenter.default.publisher(for: .keydoNewWishApp)) { _ in
+                section = "WishStudio"
+                NSApp.activate(ignoringOtherApps: true)
+            }
             .onReceive(NotificationCenter.default.publisher(for: .keydoSendPrompt)) { note in
                 if let request = note.object as? PromptDispatchRequest { sendPrompt(request) }
             }

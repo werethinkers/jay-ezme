@@ -200,11 +200,6 @@ struct WishSimpleStudio: View {
             }
             Spacer()
             Text(voiceHint).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted).padding(.horizontal, 10)
-            if UserDefaults.standard.bool(forKey: "keydoOldWishStudio") {
-                Button { model.simple = false } label: { Label("Advanced tools", systemImage: "slider.horizontal.3").font(.system(size: 12)) }
-                    .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.muted).padding(10)
-                    .help("Templates, credits and the full designer.")
-            }
         }
         .padding(.top, 28).padding(.horizontal, 14).padding(.bottom, 14)
         .frame(width: 210)
@@ -782,7 +777,7 @@ struct WishSimpleStudio: View {
             let base = String(TemplateFill.normal(sub).prefix(14))
             let key = unique(base.isEmpty ? "shortcut" : base)
             let first = WishPick.clips(in: sub).first
-            slot = TemplateSlot(key: key, kind: .text); slot.content = WishShortcutLayer.token(sub, key: key); slot.sample = first?.text ?? "Shortcut text"
+            slot = TemplateSlot(key: key, kind: MediaFinder.isMediaCollection(sub) ? .image : .text); slot.content = WishShortcutLayer.token(sub, key: key); slot.sample = slot.kind == .image ? "" : (first?.text ?? "Shortcut text")
             var field = WishField(key: key, label: WishLayerOps.label(key)); field.placeholder = first.map { WishShortcutLayer.typedKey($0) } ?? "ss1"
             app.fields.append(field)
         case "function":
@@ -803,7 +798,8 @@ struct WishSimpleStudio: View {
             slot.colorHex = page.slots.first(where: { $0.kind == .text })?.colorHex ?? "#26221F"
         }
         slot.cx = 0.5; slot.cy = min(0.9, 0.34 + 0.07 * Double(page.slots.count % 6))
-        if kind == "shortcuts" { slot.w = 0.8; slot.h = 0.34; slot.fontSize = 0.045; slot.cy = 0.6 }
+        if kind == "shortcuts" && slot.kind == .image { slot.w = 0.4; slot.h = 0.4 * aspect; slot.cy = 0.5 }
+        else if kind == "shortcuts" { slot.w = 0.8; slot.h = 0.34; slot.fontSize = 0.045; slot.cy = 0.6 }
         page.slots.append(slot)
         model.store.updateApp(app)
         selectedSlot = slot.id
@@ -832,11 +828,62 @@ struct WishSimpleStudio: View {
                     }
                 }
                 VStack(spacing: 19) {
+                    outputCard
                     shortcutCard
                     voiceCard
                 }
                 .frame(width: 340)
             }
+        }
+    }
+
+    // MARK: Output file
+
+    /// The file a card is delivered as. Image (PNG) unless the person picks another.
+    private var outputFormat: DesignFormat { DesignFormat.from(design?.outputFormat) ?? .png }
+
+    private func setOutputFormat(_ format: DesignFormat) {
+        guard var current = design else { return }
+        current.outputFormat = format.rawValue
+        current.formatPinned = true
+        designs.save(current)
+        note = "Cards are delivered as \(format.title)."
+        model.objectWillChange.send()
+    }
+
+    private var outputCard: some View {
+        SimpleCard(title: "Output file") {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("What a finished card is saved as.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                Picker("Output", selection: Binding(get: { outputFormat }, set: { setOutputFormat($0) })) {
+                    ForEach(DesignFormat.allCases) { item in Label(item.title, systemImage: item.symbol).tag(item) }
+                }
+                .labelsHidden().pickerStyle(.menu)
+                Text(outputFormat == .png ? "Image (PNG) is the default." : "Download in the Use step gives a \(outputFormat.title) file.").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+            }
+            .padding(16)
+        }
+    }
+
+    /// Saves the card in the chosen file type (anything but PNG).
+    private func exportChosen(_ format: DesignFormat) {
+        guard let id = designID else { return }
+        let pages = TemplateLinks.pages(for: "design:" + id)
+        let values = DesignFill.merge(TemplateLinks.variables(for: TemplateStore.wishTemplateID(appID: model.app.id)), model.context.variables.filter { !$0.value.isEmpty })
+        let panel = NSSavePanel()
+        panel.nameFieldStringValue = "\(model.app.name) card." + format.fileExtension
+        guard panel.runModal() == .OK, let url = panel.url else { model.status = "Download cancelled."; return }
+        guard let spent = model.chargeUse("Download card") else { return }
+        do {
+            let file = try DesignOutput.write(format: format, pages: pages, values: values, clips: AppDesignContext.shared.clips,
+                                              title: model.app.name, directory: FileManager.default.temporaryDirectory, stem: "keydo-" + UUID().uuidString)
+            try? FileManager.default.removeItem(at: url)
+            try FileManager.default.copyItem(at: file, to: url)
+            try? FileManager.default.removeItem(at: file)
+            model.status = "Saved \(url.lastPathComponent). \(model.useCost) credits used."
+        } catch {
+            model.refundUse(spent, reason: "The card could not be saved.")
+            model.status = "Could not save: \(error.localizedDescription)"
         }
     }
 
@@ -1064,7 +1111,11 @@ struct WishSimpleStudio: View {
                         }
                         Divider().overlay(WishSimpleTheme.line)
                         HStack(spacing: 8) {
-                            Button { make { model.exportPNG() } } label: { Label("Download PNG", systemImage: "arrow.down.to.line") }.buttonStyle(SimplePrimaryButton())
+                            if outputFormat == .png {
+                                Button { make { model.exportPNG() } } label: { Label("Download PNG", systemImage: "arrow.down.to.line") }.buttonStyle(SimplePrimaryButton())
+                            } else {
+                                Button { make { exportChosen(outputFormat) } } label: { Label("Download \(outputFormat.title)", systemImage: "arrow.down.to.line") }.buttonStyle(SimplePrimaryButton())
+                            }
                             Button { make { model.copyImage() } } label: { Label("Copy", systemImage: "doc.on.doc") }.buttonStyle(SimpleQuietButton())
                             Button { make { model.shareImage() } } label: { Image(systemName: "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
                         }

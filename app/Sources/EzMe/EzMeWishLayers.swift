@@ -8,10 +8,10 @@ enum WishLayerKind {
 
     @MainActor static func of(_ slot: TemplateSlot, app: WishApp) -> WishLayerKind {
         if slot.kind == .logo { return .logo }
+        if WishShortcutLayer.subcategory(of: slot) != nil { return .shortcuts }
         if slot.kind == .image { return .image }
         let content = slot.content ?? ""
         if content.hasPrefix("{=") { return .function }
-        if WishShortcutLayer.subcategory(of: slot) != nil { return .shortcuts }
         if content.contains("{{") { return (app.field(slot.key)?.choices ?? []).isEmpty ? .variable : .collection }
         return .text
     }
@@ -48,6 +48,8 @@ struct WishCanvas: View {
     /// Resize from a handle: id, centre x, centre y, width, height (all as fractions of the card).
     var onResize: (String, Double, Double, Double, Double) -> Void = { _, _, _, _, _ in }
     @State private var origin: [String: CGPoint] = [:]
+    /// Where a box being dragged is right now. Only this small view redraws while dragging; the studio is told once, on release.
+    @State private var live: [String: CGPoint] = [:]
     @State private var sizeStart: [String: [Double]] = [:]
     private static let corners: [(Double, Double)] = [(-1, -1), (0, -1), (1, -1), (1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0)]
 
@@ -71,26 +73,39 @@ struct WishCanvas: View {
                             .onTapGesture { selected = nil }
                         ForEach(template.slots) { slot in
                             let boxW = max(46, w * slot.w), boxH = max(28, h * slot.h)
+                            let dragging = live[slot.id] != nil
+                            let spot = live[slot.id] ?? CGPoint(x: slot.cx, y: slot.cy)
                             RoundedRectangle(cornerRadius: 5)
                                 .strokeBorder(slot.id == selected ? WishSimpleTheme.accent : Color.clear, style: StrokeStyle(lineWidth: 1.3, dash: [4, 3]))
-                                .background(RoundedRectangle(cornerRadius: 5).fill(slot.id == selected ? Color.white.opacity(0.12) : Color.clear))
+                                .background(RoundedRectangle(cornerRadius: 5).fill(dragging ? Color.white.opacity(0.55) : (slot.id == selected ? Color.white.opacity(0.12) : Color.clear)))
+                                .overlay {
+                                    if dragging && slot.kind == .text {
+                                        Text(slot.sample).font(.custom(slot.fontName, size: max(9, h * slot.fontSize * 0.9))).foregroundStyle(Color(wishHex: slot.colorHex))
+                                            .multilineTextAlignment(.center).minimumScaleFactor(0.3).lineLimit(4).padding(2).allowsHitTesting(false)
+                                    }
+                                }
                                 .frame(width: boxW, height: boxH)
                                 .contentShape(Rectangle())
                                 .rotationEffect(.degrees(slot.angle))
-                                .position(x: w * slot.cx, y: h * slot.cy)
+                                .position(x: w * spot.x, y: h * spot.y)
                                 .gesture(
                                     DragGesture(minimumDistance: 1, coordinateSpace: .named("wishCanvas"))
                                         .onChanged { value in
-                                            selected = slot.id
+                                            if selected != slot.id { selected = slot.id }
                                             let start = origin[slot.id] ?? CGPoint(x: slot.cx, y: slot.cy)
                                             origin[slot.id] = start
-                                            onMove(slot.id, Double(start.x + value.translation.width / w), Double(start.y + value.translation.height / h))
+                                            live[slot.id] = CGPoint(x: min(0.98, max(0.02, start.x + value.translation.width / w)),
+                                                                    y: min(0.98, max(0.02, start.y + value.translation.height / h)))
                                         }
-                                        .onEnded { _ in origin[slot.id] = nil; onEnd() }
+                                        .onEnded { _ in
+                                            if let end = live[slot.id] { onMove(slot.id, Double(end.x), Double(end.y)) }
+                                            origin[slot.id] = nil; live[slot.id] = nil; onEnd()
+                                        }
                                 )
                                 .onTapGesture { selected = slot.id }
                         }
-                        if let chosen = template.slots.first(where: { $0.id == selected }) {
+                        if let picked = template.slots.first(where: { $0.id == selected }) {
+                            let chosen = { () -> TemplateSlot in var copy = picked; if let spot = live[picked.id] { copy.cx = Double(spot.x); copy.cy = Double(spot.y) }; return copy }()
                             ForEach(0..<Self.corners.count, id: \.self) { number in
                                 let dir = Self.corners[number]
                                 Circle().fill(Color.white).overlay(Circle().strokeBorder(WishSimpleTheme.accent, lineWidth: 2)).frame(width: 12, height: 12)

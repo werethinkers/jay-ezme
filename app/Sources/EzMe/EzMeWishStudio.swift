@@ -1019,8 +1019,9 @@ struct WishStudioWorkspace: View {
         .environment(\.colorScheme, .light)
         .tint(WishTheme.accent)
         .foregroundStyle(WishTheme.ink)
+        .modifier(WishNewRequestModifier(model: model))
         .onAppear {
-            if !UserDefaults.standard.bool(forKey: "keydoOldWishStudio") { model.simple = true }
+            model.simple = true
             model.records = records
             model.clips = clips
             model.collections = collections

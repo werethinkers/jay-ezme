@@ -14,7 +14,7 @@ struct WishShortcutGroup: Identifiable {
 @MainActor enum WishShortcutLayer {
     /// The subcategory a layer draws from, or nil when the layer is not a shortcuts layer.
     static func subcategory(of slot: TemplateSlot) -> String? {
-        guard slot.kind == .text, let content = slot.content, content.lowercased().hasPrefix("{{wish:") else { return nil }
+        guard slot.kind == .text || slot.kind == .image, let content = slot.content, content.lowercased().hasPrefix("{{wish:") else { return nil }
         return WishPick.parse(content.trimmingCharacters(in: CharacterSet(charactersIn: "{} ")))?.collection
     }
 
@@ -23,10 +23,10 @@ struct WishShortcutGroup: Identifiable {
     /// The shortcut key as the person types it: "ss1", not "\ss1".
     static func typedKey(_ clip: Clip) -> String { clip.key.replacingOccurrences(of: "\\", with: "") }
 
-    /// Subcategories that hold text shortcuts (not pictures or videos), grouped by category.
+    /// Subcategories that hold shortcuts, text or pictures and videos, grouped by category.
     static func textGroups() -> [WishShortcutGroup] {
         AppDesignContext.shared.collectionTree.compactMap { group in
-            let names = group.names.filter { !WishPick.clips(in: $0).isEmpty && !MediaFinder.isMediaCollection($0) }
+            let names = group.names.filter { !WishPick.clips(in: $0).isEmpty }
             return names.isEmpty ? nil : WishShortcutGroup(category: group.category, names: names)
         }
     }
@@ -99,6 +99,7 @@ struct WishShortcutsMenu<Label: View>: View {
                                 ForEach(current?.names ?? [], id: \.self) { name in
                                     Button { onPick(name); open = false } label: {
                                         HStack {
+                                            if MediaFinder.isMediaCollection(name) { Image(systemName: "photo").font(.system(size: 10)).foregroundStyle(.secondary) }
                                             Text(name).lineLimit(1)
                                             Spacer()
                                             Text(CollectionCounts.note(forSub: name)).font(.system(size: 11)).foregroundStyle(.secondary)
@@ -145,7 +146,7 @@ struct WishShortcutRow: View {
             if let chosen {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
-                    Text(chosen.text).font(.system(size: 12)).lineLimit(4).foregroundStyle(WishSimpleTheme.ink)
+                    Text(chosen.text.isEmpty ? (chosen.files.first.map { URL(fileURLWithPath: $0).lastPathComponent } ?? chosen.name) : chosen.text).font(.system(size: 12)).lineLimit(4).foregroundStyle(WishSimpleTheme.ink)
                 }
                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
                 .background(RoundedRectangle(cornerRadius: 8).fill(Color.green.opacity(0.08)))

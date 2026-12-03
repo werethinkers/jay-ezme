@@ -335,15 +335,13 @@ private struct KDQuietButton: ButtonStyle {
 /// Settings: how KeyDo is invoked, the old Wish Studio switch and the welcome tour.
 struct KeyDoLaunchSettings: View {
     @AppStorage(KeyDoCommandK.key) private var commandK = true
-    @AppStorage("keydoOldWishStudio") private var oldWish = false
     var replayWelcome: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle("Open KeyDo with ⌘K in any app (the backslash always works)", isOn: $commandK)
                 .onChange(of: commandK) { _ in KeyDoCommandK.apply() }
-            Toggle("Old Wish Studio: show \"Advanced tools\" (templates and the full designer)", isOn: $oldWish)
-            Text("Off by default. WishStudio opens in its simple four-step view.").font(.caption).foregroundStyle(.secondary)
+            Text("Every app is made in WishStudio's four steps: Prompt, Design, Activate, Use.").font(.caption).foregroundStyle(.secondary)
             Button("Show the welcome tour again", action: replayWelcome).buttonStyle(.bordered)
         }
         .toggleStyle(.switch).tint(Butter.coral).padding(8)
