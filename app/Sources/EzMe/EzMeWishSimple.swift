@@ -76,6 +76,7 @@ struct WishSimpleStudio: View {
     @State private var lookFiles: [String] = []
     @State private var previewLook: String?
     @State private var phrases = ""
+    @State private var drawing = false
 
     private var appID: String { model.appID }
     /// The template a card starts with: set in Activate, used in Use. Saved per app.
@@ -108,10 +109,11 @@ struct WishSimpleStudio: View {
                         Group {
                             switch step {
                             case 0: PromptStep(model: model, heading: headingBinding, lookFiles: $lookFiles, note: $note, showPrompt: $showPrompt,
-                                               onPick: { file, _ in pickLook(file) }, onDesign: { generate() }, onNext: { go(1) }, onSkip: { go(1) }, onLibrary: { showLibrary = true }, onPaste: { pastePicture() },
+                                               onPick: { file, _ in pickLook(file) }, onDesign: { designWithKeyDo() }, onNext: { go(1) }, onSkip: { go(1) }, onBlank: { useBlank() }, busy: drawing, onLibrary: { showLibrary = true }, onPaste: { pastePicture() },
                                                filterName: WishFilterStore.selection(appID)?.filter.name ?? "", filterRange: WishFilterStore.selection(appID)?.filter.range ?? 0...1,
                                                filterAmount: WishFilterStore.selection(appID)?.amount ?? 0, onFilter: { setFilter($0) }, onAmount: { setFilterAmount($0) },
                                                onImport: { importPNGs() }, onGreeting: { applyGreeting() }, onCrop: { cropSelected() })
+                                .padding(.bottom, 90)
                             case 1: designStep
                             case 2: activateStep
                             default: useStep
@@ -253,6 +255,28 @@ struct WishSimpleStudio: View {
     }
 
     // MARK: Templates (looks), numbered 1, 2, 3 ...
+
+    /// The button: lets the screen show "Drawing..." first, so the window never looks frozen while the four backgrounds are painted.
+    private func designWithKeyDo() {
+        guard !drawing else { return }
+        drawing = true
+        note = "Drawing four backgrounds\u{2026}"
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            generate()
+            drawing = false
+        }
+    }
+
+    /// A plain card with no artwork, so the design can start at once. Colour and layers are chosen in the next step.
+    private func useBlank() {
+        guard !drawing else { return }
+        guard let image = WishLookMaker.blank(hex: backgroundHex), let file = WishLookStore.add(image, appID: appID) else { note = "Could not make a blank template."; return }
+        lookFiles = WishLookStore.files(appID)
+        afterLooksChanged(select: file)
+        go(1)
+        note = "Blank template added. Place your layers, or go back to add artwork any time."
+    }
 
     private func generate() {
         let made = WishLookMaker.make()
@@ -1118,6 +1142,8 @@ private struct PromptStep: View {
     var onDesign: () -> Void
     var onNext: () -> Void
     var onSkip: () -> Void
+    var onBlank: () -> Void = {}
+    var busy = false
     var onLibrary: () -> Void
     var onPaste: () -> Void = {}
     var filterName: String = ""
@@ -1135,6 +1161,21 @@ private struct PromptStep: View {
     @State private var styleTick = 0
 
     private var appID: String { model.appID }
+
+    private func labelled(_ label: String, _ prompt: String, _ text: Binding<String>, lead: String = "") -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
+            HStack(spacing: 6) {
+                if !lead.isEmpty { Text(lead).font(.system(size: 14)).foregroundStyle(WishSimpleTheme.ink) }
+                TextField(prompt, text: text).textFieldStyle(.roundedBorder).font(.system(size: 14))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func toolLabel(_ title: String, _ symbol: String) -> some View {
+        Label(title, systemImage: symbol).lineLimit(1).frame(maxWidth: .infinity)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -1154,69 +1195,77 @@ private struct PromptStep: View {
             .padding(.bottom, 24)
             HStack(alignment: .top, spacing: 19) {
                 SimpleCard(title: WishStyleStore.style(appID).cardTitle) {
-                    VStack(alignment: .leading, spacing: 14) {
+                    VStack(alignment: .leading, spacing: 16) {
                         WishStyleControls(appID: appID, heading: $heading, onChange: { styleTick += 1; onGreeting() }, onStyle: { _ in
                             example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? ""
                             sender = UserDefaults.standard.string(forKey: "wishSender." + appID) ?? ""
                             brief = UserDefaults.standard.string(forKey: "wishBrief." + appID) ?? ""
                             styleTick += 1; onGreeting()
                         })
-                        VStack(alignment: .leading, spacing: 8) {
-                            HStack(spacing: 8) {
-                                TextField(WishStyleStore.style(appID).sampleHeading, text: $heading).textFieldStyle(.roundedBorder).font(WishSimpleTheme.serif(20)).frame(maxWidth: 230)
-                                TextField(WishStyleStore.style(appID).sampleValue, text: $example).textFieldStyle(.roundedBorder).font(WishSimpleTheme.serif(20)).frame(maxWidth: 150)
+                        VStack(alignment: .leading, spacing: 10) {
+                            HStack(alignment: .top, spacing: 10) {
+                                labelled("Heading", WishStyleStore.style(appID).sampleHeading, $heading)
+                                labelled(WishStyleStore.valueLabel(appID), WishStyleStore.style(appID).sampleValue, $example)
                                     .onChange(of: example) { _, value in UserDefaults.standard.set(value, forKey: "wishExample." + appID); onGreeting() }
                             }
                             if WishStyleStore.showSign(appID) {
-                                HStack(spacing: 8) {
-                                    let prefix = WishStyleStore.signPrefix(appID)
-                                    if !prefix.trimmingCharacters(in: .whitespaces).isEmpty { Text(prefix.trimmingCharacters(in: .whitespaces)).font(WishSimpleTheme.serif(20)) }
-                                    TextField(WishStyleStore.style(appID).sampleSign, text: Binding(get: { sender.hasPrefix(prefix) ? String(sender.dropFirst(prefix.count)) : sender }, set: { sender = prefix + $0 }))
-                                        .textFieldStyle(.roundedBorder).font(WishSimpleTheme.serif(20)).frame(maxWidth: 300)
-                                        .onChange(of: sender) { _, value in UserDefaults.standard.set(value, forKey: "wishSender." + appID); onGreeting() }
-                                }
+                                let prefix = WishStyleStore.signPrefix(appID)
+                                labelled("Sign-off", WishStyleStore.style(appID).sampleSign, Binding(get: { sender.hasPrefix(prefix) ? String(sender.dropFirst(prefix.count)) : sender }, set: { sender = prefix + $0 }), lead: prefix.trimmingCharacters(in: .whitespaces))
+                                    .onChange(of: sender) { _, value in UserDefaults.standard.set(value, forKey: "wishSender." + appID); onGreeting() }
+                            }
+                            Text("\(WishStyleStore.valueLabel(appID)) changes each time you make one. The rest is saved with the template.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                        }
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Artwork prompt").font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
+                            TextEditor(text: $brief).font(.system(size: 13)).frame(height: 72).padding(6)
+                                .scrollContentBackground(.hidden)
+                                .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
+                                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
+                                .onChange(of: brief) { _, value in UserDefaults.standard.set(value, forKey: "wishBrief." + appID) }
+                        }
+                        HStack(spacing: 8) {
+                            Button { onDesign() } label: { Label(busy ? "Drawing\u{2026}" : "Design with KeyDo", systemImage: "wand.and.stars") }.buttonStyle(SimplePrimaryButton()).disabled(busy)
+                            Button { onBlank() } label: { Label("Blank template", systemImage: "square") }.buttonStyle(SimpleQuietButton()).disabled(busy)
+                                .help("Start with a plain card and no artwork. Add layers in the next step.")
+                            Button { showPrompt = true } label: { Label("Send to ChatGPT", systemImage: "paperplane") }.buttonStyle(SimpleQuietButton())
+                        }
+                    }
+                    .padding(18)
+                    Divider().overlay(WishSimpleTheme.line)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Add your own artwork").font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], alignment: .leading, spacing: 8) {
+                            Button { onLibrary() } label: { toolLabel("Library", "photo.stack") }.buttonStyle(SimpleQuietButton())
+                            Button { onImport() } label: { toolLabel("Import PNG", "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
+                            Button { onPaste() } label: { toolLabel("Paste", "doc.on.clipboard") }.buttonStyle(SimpleQuietButton())
+                            Button { onCrop() } label: { toolLabel("Crop & resize", "crop") }.buttonStyle(SimpleQuietButton()).disabled(lookFiles.isEmpty)
+                            Menu {
+                                Button("No filter") { onFilter(nil) }
+                                Divider()
+                                ForEach(PrismFilter.all) { item in Button(item.name) { onFilter(item.id) } }
+                            } label: { toolLabel(filterName.isEmpty ? "Filter" : filterName, "camera.filters") }
+                                .menuStyle(.borderlessButton).menuIndicator(.hidden)
+                                .padding(.vertical, 2)
+                                .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
+                                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
+                        }
+                        if !filterName.isEmpty {
+                            HStack(spacing: 8) {
+                                Text("Filter strength").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                                Slider(value: Binding(get: { amountDraft ?? filterAmount }, set: { amountDraft = $0 }), in: filterRange,
+                                       onEditingChanged: { editing in if !editing, let value = amountDraft { onAmount(value); amountDraft = nil } })
+                                    .frame(maxWidth: 220)
                             }
                         }
-                        Text("\(WishStyleStore.valueLabel(appID)) changes each time you make one. The heading, sign-off and fixed lines are saved with the template.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
-                        Text("Artwork prompt").font(.system(size: 12, weight: .semibold))
-                        TextEditor(text: $brief).font(.system(size: 13)).frame(height: 96).padding(6)
-                            .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
-                            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
-                            .onChange(of: brief) { _, value in UserDefaults.standard.set(value, forKey: "wishBrief." + appID) }
-                        HStack(spacing: 8) {
-                            Button { onDesign() } label: { Label("Design with KeyDo", systemImage: "wand.and.stars") }.buttonStyle(SimplePrimaryButton())
-                            Button { showPrompt = true } label: { Text("Send to ChatGPT") }.buttonStyle(SimpleQuietButton())
-                        }
-                        Button { onSkip() } label: { Label("Skip: use the 4 default designs", systemImage: "forward.end") }.buttonStyle(SimpleQuietButton())
+                        Text("Any size or shape. Pictures keep their own size.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
                     }
-                    .padding(16)
-                    Divider().overlay(WishSimpleTheme.line)
-                    HStack {
-                        Text("Any size or shape \u{00B7} pictures keep their own size").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
-                        Spacer()
-                        Button { onLibrary() } label: { Label("Library", systemImage: "photo.stack") }.buttonStyle(SimpleQuietButton())
-                        Menu {
-                            Button("No filter") { onFilter(nil) }
-                            Divider()
-                            ForEach(PrismFilter.all) { item in Button(item.name) { onFilter(item.id) } }
-                        } label: { Label(filterName.isEmpty ? "Filter" : "Filter: " + filterName, systemImage: "camera.filters") }
-                            .menuStyle(.borderlessButton).fixedSize()
-                        if !filterName.isEmpty {
-                            Slider(value: Binding(get: { amountDraft ?? filterAmount }, set: { amountDraft = $0 }), in: filterRange,
-                                   onEditingChanged: { editing in if !editing, let value = amountDraft { onAmount(value); amountDraft = nil } })
-                                .frame(width: 90)
-                        }
-                        Button { onPaste() } label: { Label("Paste picture", systemImage: "doc.on.clipboard") }.buttonStyle(SimpleQuietButton())
-                        Button { onCrop() } label: { Label("Crop & resize", systemImage: "crop") }.buttonStyle(SimpleQuietButton()).disabled(lookFiles.isEmpty)
-                        Button { onImport() } label: { Label("Import pictures", systemImage: "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
-                    }
-                    .padding(.horizontal, 16).padding(.vertical, 10)
+                    .padding(.horizontal, 18).padding(.vertical, 14)
                 }
                 SimpleCard(title: "Artwork options", trailing: "\(lookFiles.count) available") {
                     VStack(alignment: .leading, spacing: 12) {
                         if lookFiles.isEmpty {
-                            Text("Nothing yet. Press Design with KeyDo for four starter backgrounds, or send the prompt to ChatGPT and import the PNGs it makes.")
-                                .font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                            Text("Nothing yet. Press Design with KeyDo for four starter backgrounds, start with a Blank template, or add your own pictures.")
+                                .font(.system(size: 13)).foregroundStyle(WishSimpleTheme.muted)
                         } else {
                             LooksStrip(files: lookFiles, selected: WishLookStore.selectedFile(appID), columns: 2) { onPick($0, false) }
                         }

@@ -52,6 +52,19 @@ import AppKit
 
     static func make(size: Int = 1600) -> [NSImage] { (0..<4).compactMap { draw($0, size: size) } }
 
+    /// A plain square card in one colour, with no artwork.
+    static func blank(hex: String, size: Int = 1600) -> NSImage? {
+        guard let rep = TemplateImages.bitmap(width: size, height: size), let context = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
+        NSColor(templateHex: hex).setFill()
+        NSRect(x: 0, y: 0, width: size, height: size).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        let image = NSImage(size: NSSize(width: size, height: size))
+        image.addRepresentation(rep)
+        return image
+    }
+
     private static func color(_ hex: String, _ alpha: CGFloat = 1) -> NSColor { NSColor(templateHex: hex).withAlphaComponent(alpha) }
 
     private static func draw(_ index: Int, size: Int) -> NSImage? {

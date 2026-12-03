@@ -10,6 +10,12 @@
 - **Renaming no longer restarts the video.** Rename and save in the preview and the video carries on from the same moment.
 - **Hover preview is bigger and richer**, like the Collections tiles: rest the pointer on a video and it plays (muted, looping) in a large card; pictures and GIFs fill the card; documents show their first page. The card shows the name, type and size and fades in softly.
 
+**Wish Studio, step 1 (Prompt) is cleaner**
+- New **Blank template** button: start with a plain card and no artwork and go straight to the design step. Nothing to wait for.
+- **Design with KeyDo** now shows "Drawing..." at once and the buttons are locked until it is done, so the window no longer looks frozen.
+- Fewer, calmer controls: small labelled fields (Heading, the middle line, Sign-off) instead of large serif boxes, a shorter prompt box, and three actions in one row: Design with KeyDo, Blank template, Send to ChatGPT. The separate "Skip: use the 4 default designs" button is gone; Design with KeyDo draws those four.
+- The artwork tools (**Library, Import PNG, Paste, Crop & resize, Filter**) are now a visible block under the prompt that wraps to fit any window width, and the page has room at the bottom so the voice bar no longer covers them.
+
 **Voice in the Browser**
 - Click in any text box on a web page (the browser window, this window or the side panel) and speak: the words are typed into that box. It is the same one voice button; it follows the cursor.
 - Say **enter** to press Enter (submits a search or sends a chat), **clear all** to empty the box, **scroll down / scroll up** to move the page, **next field / previous field** to move the cursor. Say comma, full stop, question mark or new line for punctuation; sentences start with a capital letter.
