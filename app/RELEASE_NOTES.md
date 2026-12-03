@@ -12,6 +12,9 @@
 - The side panel opens wider and with a smooth slide; waiting for the page and pressing send is quicker.
 - Voice: the mic waits 25 seconds of silence before switching off (was 10), and listening restarts almost at once after each pause, so fewer words fall in the gap.
 
+**My Files: hover to enlarge**
+- Rest the pointer on a picture, video or document in My Files and a large preview shows in the top corner, with its name. It disappears when you move away. Folders show nothing.
+
 **Smoother pages**
 - Pages fade in as you move between them.
 

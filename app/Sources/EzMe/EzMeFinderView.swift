@@ -82,6 +82,8 @@ struct FinderView: View {
     @State private var dropRow: URL?
     @State private var paneDrop = false
     @State private var hovered: URL?
+    @State private var peek: URL?
+    @State private var peekTask: Task<Void, Never>?
     @State private var frames: [URL: CGRect] = [:]
     @State private var marquee: CGRect?
     @State private var marqueeBase: Set<URL> = []
@@ -102,6 +104,10 @@ struct FinderView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(nsColor: .textBackgroundColor).opacity(0.35))
+        .overlay(alignment: .topTrailing) {
+            if let peek { FinderHoverPeek(url: peek).padding(.top, 58).padding(.trailing, 16).transition(.opacity).allowsHitTesting(false) }
+        }
+        .onChange(of: hovered) { value in schedulePeek(value) }
         .onAppear { model.start() }
         .onDisappear { model.stop() }
         .alert("Go to folder", isPresented: $showGoTo) {
@@ -111,6 +117,19 @@ struct FinderView: View {
         } message: { Text("Type or paste a folder path.") }
         .sheet(item: $infoItem) { item in FinderInfoSheet(url: item.url) { infoItem = nil } }
         .sheet(item: $model.preview) { request in FinderPreviewSheet(request: request, rename: { url, name in model.renameFromPreview(url, to: name) }, onClose: { model.preview = nil }) }
+    }
+
+    /// Rest the pointer on a file for a moment and a larger picture of it shows in the corner. Folders and moving across files show nothing.
+    private func schedulePeek(_ url: URL?) {
+        peekTask?.cancel()
+        guard let url else { withAnimation(.easeOut(duration: 0.12)) { peek = nil }; return }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), !isDirectory.boolValue else { peek = nil; return }
+        peekTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            if Task.isCancelled { return }
+            withAnimation(.easeIn(duration: 0.14)) { peek = url }
+        }
     }
 
     // MARK: Sidebar
@@ -667,5 +686,36 @@ struct FinderView: View {
             if added > 0 { model.message = "Added \(added) folder(s) to My folders." }
         }
         return true
+    }
+}
+
+
+/// A large look at the file under the pointer: a clear picture or video frame with its name.
+private struct FinderHoverPeek: View {
+    let url: URL
+    @State private var image: NSImage?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ZStack {
+                if let image {
+                    Image(nsImage: image).resizable().scaledToFit()
+                } else {
+                    Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().scaledToFit().frame(width: 96, height: 96).opacity(0.7)
+                }
+            }
+            .frame(width: 400, height: 300)
+            Text(url.lastPathComponent).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle).frame(maxWidth: 400)
+        }
+        .padding(12)
+        .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.cocoa.opacity(0.15), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.22), radius: 14, y: 6)
+        .task(id: url.path) {
+            image = nil
+            let scale = NSScreen.main?.backingScaleFactor ?? 2
+            let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 800, height: 600), scale: scale, representationTypes: .thumbnail)
+            if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { image = rep.nsImage }
+        }
     }
 }
