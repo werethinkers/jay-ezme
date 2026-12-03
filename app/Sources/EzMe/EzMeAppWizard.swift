@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 // MARK: - Kinds of app
 
 enum WizardKind: String, CaseIterable, Identifiable {
-    case invoice, birthday, card, invitation, quotation, blank
+    case blank, invoice, birthday, card, invitation, quotation
     var id: String { rawValue }
 
     var title: String {
@@ -327,7 +327,7 @@ enum WizardSpec {
 
 @MainActor final class NewAppWizardModel: ObservableObject {
     @Published var step = 0
-    @Published var kind: WizardKind = .invoice
+    @Published var kind: WizardKind = .blank
     @Published var elements: [WizardElement] = []
     @Published var designID: String?
     @Published var appName = ""
@@ -622,6 +622,9 @@ struct NewAppWizardView: View {
     var onDone: (AppDesign?) -> Void
     @StateObject private var model = NewAppWizardModel()
     @State private var showPrompt = false
+    /// Where the logo is while it is being dragged on the live page, in page fractions.
+    @State private var logoDrag: CGPoint?
+    @State private var dragIsLogo: Bool?
     var body: some View {
         VStack(spacing: 0) {
             header
@@ -644,6 +647,7 @@ struct NewAppWizardView: View {
         .background(Butter.cream)
         .preferredColorScheme(.light)
         .sheet(isPresented: $showPrompt) { if let id = model.designID { DesignMoreLooksSheet(designID: id) } }
+        .onAppear { if model.designID == nil { model.start(.blank) } }
     }
 
     private var header: some View {
@@ -700,6 +704,24 @@ struct NewAppWizardView: View {
         }
     }
 
+    /// Press on the logo and drag it where you want it. The page redraws when you let go.
+    private func logoDragGesture(in size: CGSize) -> some Gesture {
+        DragGesture(minimumDistance: 4)
+            .onChanged { value in
+                func fraction(_ point: CGPoint) -> CGPoint { CGPoint(x: min(0.95, max(0.05, point.x / max(1, size.width))), y: min(0.95, max(0.05, point.y / max(1, size.height)))) }
+                if dragIsLogo == nil {
+                    let start = CGPoint(x: value.startLocation.x / max(1, size.width), y: value.startLocation.y / max(1, size.height))
+                    if let logo = model.logo { dragIsLogo = abs(Double(start.x) - logo.cx) <= logo.w / 2 + 0.04 && abs(Double(start.y) - logo.cy) <= logo.h / 2 + 0.04 } else { dragIsLogo = false }
+                }
+                if dragIsLogo == true { logoDrag = fraction(value.location) }
+            }
+            .onEnded { _ in
+                if dragIsLogo == true, let spot = logoDrag { model.moveLogo(cx: Double(spot.x), cy: Double(spot.y)) }
+                dragIsLogo = nil
+                logoDrag = nil
+            }
+    }
+
     private func uploadBackground() {
         guard let image = TemplateDialogs.openImage(title: "Choose a background picture") else { return }
         model.start(model.kind, background: image)
@@ -708,9 +730,10 @@ struct NewAppWizardView: View {
     private var logoControls: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Logo spot").font(.system(size: 13, weight: .bold)).foregroundStyle(Butter.cocoa)
-            Text("Click the logo on the page to select it, or choose a spot here. You can move it again later in the designer.").font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.7))
-            HStack(spacing: 8) {
-                let spots: [(String, Double, Double)] = [("Top left", 0.14, 0.07), ("Top centre", 0.5, 0.08), ("Top right", 0.86, 0.07), ("Centre", 0.5, 0.5), ("Bottom", 0.5, 0.92)]
+            Text("Drag the logo on the page to place it anywhere, or choose a spot here. You can move it again later in the designer.").font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.7))
+            let spots: [(String, Double, Double)] = [("Top left", 0.14, 0.07), ("Top centre", 0.5, 0.08), ("Top right", 0.86, 0.07), ("Centre", 0.5, 0.5),
+                                                      ("Bottom left", 0.14, 0.93), ("Bottom centre", 0.5, 0.93), ("Bottom right", 0.86, 0.93)]
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(0..<spots.count, id: \.self) { index in
                     Button(spots[index].0) { model.moveLogo(cx: spots[index].1, cy: spots[index].2) }.buttonStyle(.bordered).controlSize(.small)
                 }
@@ -839,6 +862,7 @@ struct NewAppWizardView: View {
                     .overlay(GeometryReader { proxy in
                         ZStack {
                             Color.clear.contentShape(Rectangle())
+                                .simultaneousGesture(logoDragGesture(in: proxy.size))
                                 .onTapGesture { point in
                                     let spot = CGPoint(x: point.x / max(1, proxy.size.width), y: point.y / max(1, proxy.size.height))
                                     if let key = model.slotKey(at: spot) {
@@ -846,15 +870,16 @@ struct NewAppWizardView: View {
                                     }
                                 }
                             if let logo = model.logo {
-                                RoundedRectangle(cornerRadius: 3).stroke(Butter.coral, style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+                                RoundedRectangle(cornerRadius: 3).stroke(Butter.coral, style: StrokeStyle(lineWidth: logoDrag == nil ? 1.5 : 2.5, dash: [4, 3]))
+                                    .background(RoundedRectangle(cornerRadius: 3).fill(Butter.coral.opacity(logoDrag == nil ? 0 : 0.12)))
                                     .frame(width: logo.w * proxy.size.width, height: logo.h * proxy.size.height)
-                                    .position(x: logo.cx * proxy.size.width, y: logo.cy * proxy.size.height).allowsHitTesting(false)
+                                    .position(x: (logoDrag?.x ?? logo.cx) * proxy.size.width, y: (logoDrag?.y ?? logo.cy) * proxy.size.height).allowsHitTesting(false)
                             }
                         }
                     })
                     .id(model.tick)
                     .shadow(color: .black.opacity(0.12), radius: 6)
-                Text("Click the logo to change it, or a box to edit it.").font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                Text("Drag the logo to place it. Click it to change it, or a box to edit it.").font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 Button { showPrompt = true } label: { Label("Make a prompt for ChatGPT or Gemini", systemImage: "sparkles.rectangle.stack") }
                     .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
                     .help("A ready prompt with this page's picture, without the sample words, to get 2 to 5 more looks")

@@ -10,6 +10,11 @@
 - **Renaming no longer restarts the video.** Rename and save in the preview and the video carries on from the same moment.
 - **Hover preview is bigger and richer**, like the Collections tiles: rest the pointer on a video and it plays (muted, looping) in a large card; pictures and GIFs fill the card; documents show their first page. The card shows the name, type and size and fades in softly.
 
+**New app (AppDesigner, WishStudio, templates)**
+- **Blank** is now the first choice and is selected as soon as the window opens, so you can press Next straight away.
+- The logo can be **dragged** anywhere on the Live page (press on the dashed logo box and move it; it settles when you let go).
+- More logo spots: Top left, Top centre, Top right, Centre, **Bottom left, Bottom centre, Bottom right**. They wrap to fit the window.
+
 **Back and Forward in the KeyDo window**
 - Two arrows at the left of the top bar take you back to the page you were on (and forward again). Hover to see which page. Each page you open is remembered, so a wrong click is one press away.
 - Keyboard: Option-Command-Left arrow for Back, Option-Command-Right arrow for Forward.
