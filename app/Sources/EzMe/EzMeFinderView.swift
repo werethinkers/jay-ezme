@@ -63,7 +63,7 @@ private struct FinderNameField: View {
             .foregroundStyle(Butter.cocoa)
             .padding(.horizontal, 6).padding(.vertical, 4)
             .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Butter.coral, lineWidth: 1.5))
+            .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Butter.coralInk, lineWidth: 1.5))
             .multilineTextAlignment(center ? .center : .leading)
             .focused($focused)
             .onSubmit(commit)
@@ -104,12 +104,12 @@ struct FinderView: View {
                 statusBar
             }
             .onDrop(of: [UTType.fileURL], isTargeted: $paneDrop) { providers in drop(providers, into: model.current) }
-            .overlay { if paneDrop { RoundedRectangle(cornerRadius: 10).stroke(Butter.coral, lineWidth: 3).padding(4).allowsHitTesting(false) } }
+            .overlay { if paneDrop { RoundedRectangle(cornerRadius: 10).stroke(Butter.coralInk, lineWidth: 3).padding(4).allowsHitTesting(false) } }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Butter.butter)
         .environment(\.colorScheme, .light)
-        .tint(Butter.coral)
+        .tint(Butter.coralInk)
         .foregroundStyle(Butter.cocoa)
         .overlay(alignment: .topTrailing) {
             if let peek { FinderHoverPeek(url: peek).id(peek).padding(.top, 58).padding(.trailing, 16).allowsHitTesting(false) }
@@ -150,7 +150,7 @@ struct FinderView: View {
                 }
                 sectionTitle("My folders")
                 if model.pinned.isEmpty {
-                    Text("Drop a folder here, or press Add folder.").font(.system(size: 13)).foregroundStyle(Butter.cocoa.opacity(0.65)).padding(.horizontal, 10).padding(.bottom, 4)
+                    Text("Drop a folder here, or press Add folder.").font(.system(size: 13)).foregroundStyle(Butter.inkMuted).padding(.horizontal, 10).padding(.bottom, 4)
                 }
                 ForEach(model.pinned, id: \.self) { url in
                     sidebarRow(url.lastPathComponent, "folder.fill", url, removable: true)
@@ -160,7 +160,7 @@ struct FinderView: View {
                 } label: {
                     Label("Add folder", systemImage: "plus.circle.fill").font(.system(size: 14.5, weight: .semibold))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10).padding(.vertical, 6)
-                        .foregroundStyle(Butter.coral)
+                        .foregroundStyle(Butter.coralInk)
                 }
                 .buttonStyle(.plain)
                 let drives = FinderModel.drives
@@ -173,12 +173,12 @@ struct FinderView: View {
         }
         .font(.system(size: 15.5))
         .frame(width: 250)
-        .background(Butter.coral.opacity(0.04))
+        .background(Butter.coralInk.opacity(0.04))
         .onDrop(of: [UTType.fileURL], isTargeted: nil) { providers in pinDropped(providers) }
     }
 
     private func sectionTitle(_ text: String) -> some View {
-        Text(text.uppercased()).font(.system(size: 11.5, weight: .semibold)).tracking(0.8).foregroundStyle(Butter.cocoa.opacity(0.65)).padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 2)
+        Text(text.uppercased()).font(.system(size: 12, weight: .semibold)).tracking(0.8).foregroundStyle(Butter.inkMuted).padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 2)
     }
 
     private func sidebarRow(_ title: String, _ symbol: String, _ url: URL, removable: Bool) -> some View {
@@ -200,7 +200,7 @@ struct FinderView: View {
                     .keyboardShortcut(.upArrow, modifiers: .command).help("Enclosing folder")
                 breadcrumbs
                 HStack(spacing: 6) {
-                    Image(systemName: "magnifyingglass").foregroundStyle(Butter.cocoa.opacity(0.6))
+                    Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                     TextField("Search this folder", text: $model.query).textFieldStyle(.plain).foregroundStyle(Butter.cocoa).frame(minWidth: 90, idealWidth: 160, maxWidth: 200)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
@@ -213,9 +213,9 @@ struct FinderView: View {
                 }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 100).help("Icons or list")
                 if model.iconView {
-                    Image(systemName: "photo").font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                    Image(systemName: "photo").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
                     Slider(value: $model.iconSize, in: 64...200).frame(width: 90).help("Icon size")
-                    Image(systemName: "photo").font(.system(size: 15)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                    Image(systemName: "photo").font(.system(size: 15)).foregroundStyle(Butter.inkMuted)
                 }
                 Menu {
                     ForEach(["Name", "Modified", "Size", "Kind"], id: \.self) { key in
@@ -262,11 +262,11 @@ struct FinderView: View {
             HStack(spacing: 2) {
                 let crumbs = model.crumbs()
                 ForEach(Array(crumbs.enumerated()), id: \.offset) { index, crumb in
-                    if index > 0 { Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.cocoa.opacity(0.65)) }
+                    if index > 0 { Image(systemName: "chevron.right").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted) }
                     Button { model.go(crumb.url) } label: {
                         Text(crumb.title).font(.system(size: 15.5, weight: index == crumbs.count - 1 ? .bold : .medium)).lineLimit(1)
                             .padding(.horizontal, 6).padding(.vertical, 3)
-                            .background(index == crumbs.count - 1 ? Butter.coral.opacity(0.14) : Color.clear, in: Capsule())
+                            .background(index == crumbs.count - 1 ? Butter.coralInk.opacity(0.14) : Color.clear, in: Capsule())
                     }
                     .buttonStyle(.plain)
                 }
@@ -298,7 +298,7 @@ struct FinderView: View {
         }
         .controlSize(.regular)
         .padding(8)
-        .background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
+        .background(Butter.coralInk.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
     }
 
     // MARK: Content
@@ -308,9 +308,9 @@ struct FinderView: View {
         if list.isEmpty {
             VStack(spacing: 10) {
                 Spacer()
-                Image(systemName: model.loading ? "hourglass" : "folder").font(.system(size: 44)).foregroundStyle(Butter.cocoa.opacity(0.65))
+                Image(systemName: model.loading ? "hourglass" : "folder").font(.system(size: 44)).foregroundStyle(Butter.inkMuted)
                 Text(model.loading ? "Loading…" : (model.query.isEmpty ? "This folder is empty" : "Nothing matches your search")).font(.headline)
-                Text("Drag files and folders here from your Desktop or Finder to put them in this folder.").font(.caption).foregroundStyle(Butter.cocoa.opacity(0.65))
+                Text("Drag files and folders here from your Desktop or Finder to put them in this folder.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
                 Spacer()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -379,8 +379,8 @@ struct FinderView: View {
 
     @ViewBuilder private var marqueeBox: some View {
         if let rect = marquee {
-            RoundedRectangle(cornerRadius: 3).fill(Butter.coral.opacity(0.14))
-                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Butter.coral.opacity(0.9), lineWidth: 1))
+            RoundedRectangle(cornerRadius: 3).fill(Butter.coralInk.opacity(0.14))
+                .overlay(RoundedRectangle(cornerRadius: 3).stroke(Butter.coralInk.opacity(0.9), lineWidth: 1))
                 .frame(width: rect.width, height: rect.height)
                 .offset(x: rect.minX, y: rect.minY)
                 .allowsHitTesting(false)
@@ -428,7 +428,7 @@ struct FinderView: View {
             } else {
                 Text(entry.name).font(.system(size: 12, weight: .medium)).lineLimit(2).multilineTextAlignment(.center)
                     .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(selected ? Butter.coral : Color.clear, in: RoundedRectangle(cornerRadius: 6))
+                    .background(selected ? Butter.coralInk : Color.clear, in: RoundedRectangle(cornerRadius: 6))
                     .foregroundStyle(selected ? Color.white : Butter.cocoa)
                     .frame(width: side + 20)
                     .contentShape(Rectangle())
@@ -449,35 +449,35 @@ struct FinderView: View {
     }
 
     private func tileFill(selected: Bool, hover: Bool, dropping: Bool) -> Color {
-        if dropping { return Butter.coral.opacity(0.26) }
-        if selected { return Butter.coral.opacity(0.14) }
-        if hover { return Butter.coral.opacity(0.07) }
+        if dropping { return Butter.coralInk.opacity(0.26) }
+        if selected { return Butter.coralInk.opacity(0.14) }
+        if hover { return Butter.coralInk.opacity(0.07) }
         return Color.clear
     }
 
     private func tileBorder(selected: Bool, hover: Bool) -> Color {
-        if selected { return Butter.coral.opacity(0.7) }
+        if selected { return Butter.coralInk.opacity(0.7) }
         if hover { return Butter.honey }
         return Color.clear
     }
 
     private func rowFill(selected: Bool, hover: Bool, dropping: Bool) -> Color {
-        if dropping { return Butter.coral.opacity(0.3) }
-        if selected { return Butter.coral.opacity(0.88) }
-        if hover { return Butter.coral.opacity(0.10) }
+        if dropping { return Butter.coralInk.opacity(0.3) }
+        if selected { return Butter.coralInk.opacity(0.88) }
+        if hover { return Butter.coralInk.opacity(0.10) }
         return Color.clear
     }
 
     @ViewBuilder private func lockBadge(_ url: URL) -> some View {
         if model.isProtected(url) {
-            Image(systemName: "lock.fill").font(.system(size: 9, weight: .bold)).foregroundStyle(.white)
-                .frame(width: 18, height: 18).background(Circle().fill(Butter.coral))
+            Image(systemName: "lock.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+                .frame(width: 18, height: 18).background(Circle().fill(Butter.coralInk))
         }
     }
 
     private func hoverButton(_ symbol: String, _ help: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+            Image(systemName: symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
                 .frame(width: 22, height: 22).background(Circle().fill(Color.black.opacity(0.55)))
         }
         .buttonStyle(.plain).help(help)
@@ -493,17 +493,17 @@ struct FinderView: View {
             headerCell("Kind", width: 150)
         }
         .padding(.horizontal, 18).padding(.vertical, 7)
-        .background(Butter.coral.opacity(0.06))
+        .background(Butter.coralInk.opacity(0.06))
     }
 
     private func headerCell(_ title: String, width: CGFloat?) -> some View {
         Button { model.setSort(title) } label: {
             HStack(spacing: 4) {
                 Text(title).font(.system(size: 13, weight: .bold))
-                if model.sortKey == title { Image(systemName: model.ascending ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .bold)) }
+                if model.sortKey == title { Image(systemName: model.ascending ? "chevron.up" : "chevron.down").font(.system(size: 12, weight: .bold)) }
                 Spacer(minLength: 0)
             }
-            .foregroundStyle(model.sortKey == title ? Butter.coral : Color.secondary)
+            .foregroundStyle(model.sortKey == title ? Butter.coralInk : Color.secondary)
             .frame(width: width, alignment: .leading)
             .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
         }
@@ -625,16 +625,16 @@ struct FinderView: View {
 
     private var statusBar: some View {
         HStack(spacing: 8) {
-            Text(model.selection.isEmpty ? "\(model.visible.count) items" : "\(model.selection.count) of \(model.visible.count) selected").font(.system(size: 13)).foregroundStyle(Butter.cocoa.opacity(0.65))
+            Text(model.selection.isEmpty ? "\(model.visible.count) items" : "\(model.selection.count) of \(model.visible.count) selected").font(.system(size: 13)).foregroundStyle(Butter.inkMuted)
             if !model.message.isEmpty {
-                Text("·").foregroundStyle(Butter.cocoa.opacity(0.65))
-                Text(model.message).font(.system(size: 13)).foregroundStyle(Butter.cocoa.opacity(0.65)).lineLimit(2)
+                Text("·").foregroundStyle(Butter.inkMuted)
+                Text(model.message).font(.system(size: 13)).foregroundStyle(Butter.inkMuted).lineLimit(2)
             }
             Spacer()
-            Text("Click to select · Shift or \u{2318} click for more · drag a box to select · double-click a name to rename").font(.system(size: 12)).foregroundStyle(.tertiary)
+            Text("Click to select · Shift or \u{2318} click for more · drag a box to select · double-click a name to rename").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
-        .background(Butter.coral.opacity(0.04))
+        .background(Butter.coralInk.opacity(0.04))
     }
 
     @ViewBuilder private var blankMenu: some View {
@@ -739,7 +739,7 @@ private struct FinderHoverPeek: View {
             .clipped()
             VStack(alignment: .leading, spacing: 2) {
                 Text(url.lastPathComponent).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
-                Text(detail).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.65))
+                Text(detail).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
             .frame(width: 560, alignment: .leading)

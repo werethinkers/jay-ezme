@@ -76,7 +76,7 @@ struct PreviewVoiceStrip: View {
                 if !heard.isEmpty { Text(heard).fontWeight(.semibold).foregroundStyle(Butter.cocoa) }
                 Spacer()
             }
-            .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.65))
+            .font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
             .padding(.horizontal, 14).padding(.vertical, 6)
             .background(Butter.cocoa.opacity(0.03))
         }
@@ -193,7 +193,7 @@ struct FinderPreviewSheet: View {
             PreviewVoiceStrip(heard: heard)
             ZStack {
                 if let url = current { FinderPreviewContent(url: url).id(index) }
-                else { Text("Nothing to show.").foregroundStyle(.secondary) }
+                else { Text("Nothing to show.").foregroundStyle(Butter.inkMuted) }
                 HStack {
                     PreviewSideButton(symbol: "chevron.left", enabled: hasPrevious) { go(-1) }
                     Spacer()
@@ -216,17 +216,17 @@ struct FinderPreviewSheet: View {
         HStack(spacing: 8) {
             PreviewBarButton(symbol: "chevron.left", help: "Previous", enabled: hasPrevious && !renaming) { go(-1) }
             PreviewBarButton(symbol: "chevron.right", help: "Next", enabled: hasNext && !renaming) { go(1) }
-            Text(urls.isEmpty ? "" : "\(index + 1) of \(urls.count)").font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.55)).frame(minWidth: 52, alignment: .leading)
+            Text(urls.isEmpty ? "" : "\(index + 1) of \(urls.count)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted).frame(minWidth: 52, alignment: .leading)
             if renaming, let url = current {
                 TextField("File name", text: $newName).textFieldStyle(.roundedBorder).frame(maxWidth: 300).focused($nameFocused).onSubmit { commit() }
-                if !url.pathExtension.isEmpty { Text("." + url.pathExtension).font(.system(size: 11)).foregroundStyle(.secondary) }
+                if !url.pathExtension.isEmpty { Text("." + url.pathExtension).font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
                 Button("Save") { commit() }.buttonStyle(.borderedProminent).controlSize(.small)
                 Button("Cancel") { renaming = false; error = "" }.controlSize(.small)
             } else {
                 Text(current?.lastPathComponent ?? "").font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
                 PreviewBarButton(symbol: "pencil", help: "Rename this file", enabled: current != nil) { startRename() }
             }
-            if !error.isEmpty { Text(error).font(.system(size: 11)).foregroundStyle(.orange).lineLimit(1) }
+            if !error.isEmpty { Text(error).font(.system(size: 12)).foregroundStyle(.orange).lineLimit(1) }
             Spacer(minLength: 8)
             PreviewVoiceButton { toggleVoice() }
             Button("Close") { onClose() }.keyboardShortcut(.cancelAction).controlSize(.small)

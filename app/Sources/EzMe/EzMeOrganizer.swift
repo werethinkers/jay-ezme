@@ -211,7 +211,7 @@ struct DatabaseOrganizerView: View {
 
     private var actions: some View {
         HStack(spacing: 10) {
-            Button { addFiles(folders: false) } label: { Label("Add files", systemImage: "doc.badge.plus") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+            Button { addFiles(folders: false) } label: { Label("Add files", systemImage: "doc.badge.plus") }.buttonStyle(.borderedProminent).tint(Butter.coralInk)
             Button { addFiles(folders: true) } label: { Label("Add a folder", systemImage: "folder.badge.plus") }.buttonStyle(.bordered)
             Button { openAnyDocument() } label: { Label("Open a PDF or Word file", systemImage: "doc.richtext") }.buttonStyle(.bordered)
             Button { Task { await rescan() } } label: { Label("Check again", systemImage: "arrow.clockwise") }.buttonStyle(.bordered)
@@ -222,7 +222,7 @@ struct DatabaseOrganizerView: View {
 
     private var statCards: some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
-            card("Files saved", "\(files.count)", "doc.on.doc.fill", Butter.coral) { scope = "All files" }
+            card("Files saved", "\(files.count)", "doc.on.doc.fill", Butter.coralInk) { scope = "All files" }
             card("Total size", OrganizerScan.sizeText(totalSize), "internaldrive.fill", .blue) { sort = "Largest" }
             card("Missing", "\(missing.count)", "exclamationmark.triangle.fill", .orange) { scope = "Missing" }
             card("Duplicates", "\(duplicateIDs.count)", "square.on.square", .purple) { scope = "Duplicates" }
@@ -237,7 +237,7 @@ struct DatabaseOrganizerView: View {
                 Image(systemName: symbol).font(.title3).foregroundStyle(color).frame(width: 28)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(value).font(.system(size: 18, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                    Text(title).font(.caption).foregroundStyle(.secondary)
+                    Text(title).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer(minLength: 0)
             }
@@ -274,7 +274,7 @@ struct DatabaseOrganizerView: View {
                 suggestion("\(stale.count) file\(stale.count == 1 ? " has" : "s have") not changed in over a year. Archive what you no longer need.", button: "Show them") { scope = "Not changed in a year" }
             }
             if missing.isEmpty && duplicateGroups.isEmpty && untagged.isEmpty && big.isEmpty && stale.isEmpty {
-                Text("Everything is in order: no missing, duplicate, untagged, very large or stale files.").font(.callout).foregroundStyle(.secondary)
+                Text("Everything is in order: no missing, duplicate, untagged, very large or stale files.").font(.callout).foregroundStyle(Butter.inkMuted)
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
@@ -283,7 +283,7 @@ struct DatabaseOrganizerView: View {
 
     private func suggestion(_ text: String, button: String, action: @escaping () -> Void) -> some View {
         HStack {
-            Image(systemName: "lightbulb.fill").foregroundStyle(Butter.coral)
+            Image(systemName: "lightbulb.fill").foregroundStyle(Butter.coralInk)
             Text(text).font(.callout)
             Spacer(minLength: 8)
             Button(button, action: action).buttonStyle(.bordered).controlSize(.small)
@@ -298,9 +298,9 @@ struct DatabaseOrganizerView: View {
             ForEach(top) { item in
                 Button { typeFilter = item.ext } label: {
                     HStack(spacing: 10) {
-                        Text(item.ext.uppercased()).font(.system(size: 11, weight: .bold)).frame(width: 90, alignment: .leading)
-                        ProgressView(value: Double(item.count), total: max(biggest, 1)).tint(Butter.coral)
-                        Text("\(item.count) · \(OrganizerScan.sizeText(item.size))").font(.caption).foregroundStyle(.secondary).frame(width: 130, alignment: .trailing)
+                        Text(item.ext.uppercased()).font(.system(size: 12, weight: .bold)).frame(width: 90, alignment: .leading)
+                        ProgressView(value: Double(item.count), total: max(biggest, 1)).tint(Butter.coralInk)
+                        Text("\(item.count) · \(OrganizerScan.sizeText(item.size))").font(.system(size: 12)).foregroundStyle(Butter.inkMuted).frame(width: 130, alignment: .trailing)
                     }
                 }
                 .buttonStyle(.plain)
@@ -313,7 +313,7 @@ struct DatabaseOrganizerView: View {
             MerlinBar(text: $query, placeholder: "Search files, tags, notes and the words inside PDF and Word documents…", showsBadge: false)
             HStack(spacing: 10) {
                 Toggle("Search inside documents", isOn: $searchInside).toggleStyle(.switch).controlSize(.small)
-                if searchingInside { ProgressView().controlSize(.small); Text("Reading documents…").font(.caption).foregroundStyle(.secondary) }
+                if searchingInside { ProgressView().controlSize(.small); Text("Reading documents…").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
                 Spacer()
                 Picker("", selection: $scope) { ForEach(scopes, id: \.self) { Text($0).tag($0) } }.labelsHidden().frame(width: 190)
                 Picker("", selection: $kindFilter) {
@@ -335,9 +335,9 @@ struct DatabaseOrganizerView: View {
     private var resultList: some View {
         let list = results
         return VStack(alignment: .leading, spacing: 8) {
-            Text("\(list.count) file\(list.count == 1 ? "" : "s")").font(.caption).foregroundStyle(.secondary)
+            Text("\(list.count) file\(list.count == 1 ? "" : "s")").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
             if files.isEmpty && !scanning {
-                Text("No files saved yet. Press Add files or Add a folder to start organizing.").font(.callout).foregroundStyle(.secondary).padding(.vertical, 20)
+                Text("No files saved yet. Press Add files or Add a folder to start organizing.").font(.callout).foregroundStyle(Butter.inkMuted).padding(.vertical, 20)
             }
             LazyVStack(spacing: 6) {
                 ForEach(list.prefix(shown)) { file in row(file) }
@@ -353,24 +353,24 @@ struct DatabaseOrganizerView: View {
     private func row(_ file: OrganizerFile) -> some View {
         let side = sidecars[file.record.value]
         return HStack(alignment: .top, spacing: 10) {
-            Image(systemName: icon(file.ext)).font(.title3).foregroundStyle(file.exists ? Butter.coral : .orange).frame(width: 28)
+            Image(systemName: icon(file.ext)).font(.title3).foregroundStyle(file.exists ? Butter.coralInk : .orange).frame(width: 28)
             VStack(alignment: .leading, spacing: 3) {
                 Text(file.record.title.isEmpty ? URL(fileURLWithPath: file.record.value).lastPathComponent : file.record.title)
                     .font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                Text(file.record.value).font(.system(size: 10.5)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                Text(file.record.value).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
                 HStack(spacing: 8) {
                     if file.exists {
-                        Text(OrganizerScan.sizeText(file.size)).font(.system(size: 10.5)).foregroundStyle(.secondary)
-                        if let date = file.modified { Text(date.formatted(date: .abbreviated, time: .omitted)).font(.system(size: 10.5)).foregroundStyle(.secondary) }
+                        Text(OrganizerScan.sizeText(file.size)).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                        if let date = file.modified { Text(date.formatted(date: .abbreviated, time: .omitted)).font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
                     } else {
-                        Text("Not found").font(.system(size: 10.5, weight: .semibold)).foregroundStyle(.orange)
+                        Text("Not found").font(.system(size: 12, weight: .semibold)).foregroundStyle(.orange)
                     }
-                    if duplicateIDs.contains(file.id) { Text("Duplicate").font(.system(size: 10, weight: .bold)).foregroundStyle(.purple) }
+                    if duplicateIDs.contains(file.id) { Text("Duplicate").font(.system(size: 12, weight: .bold)).foregroundStyle(.purple) }
                     ForEach(tagList(file).prefix(5), id: \.self) { TagChip(tag: $0, small: true) }
-                    if let side, !side.marks.isEmpty { Label("\(side.marks.count)", systemImage: "highlighter").font(.system(size: 10.5)).foregroundStyle(.secondary) }
+                    if let side, !side.marks.isEmpty { Label("\(side.marks.count)", systemImage: "highlighter").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
                 }
                 if let snippet = insideHits[file.id] {
-                    Text("…" + snippet + "…").font(.system(size: 11)).foregroundStyle(Butter.cocoa).lineLimit(2)
+                    Text("…" + snippet + "…").font(.system(size: 12)).foregroundStyle(Butter.cocoa).lineLimit(2)
                         .padding(6).background(Butter.honey.opacity(0.35), in: RoundedRectangle(cornerRadius: 6))
                 }
             }

@@ -274,18 +274,18 @@ struct RecentFilesView: View {
         VStack(alignment: .leading, spacing: 14) {
             dailyTask
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField("Search by name, tag, purpose or place", text: $search).textFieldStyle(.roundedBorder)
                 Picker("", selection: $days) { Text("1 day").tag(1); Text("3 days").tag(3); Text("7 days").tag(7); Text("30 days").tag(30) }.frame(width: 100).labelsHidden()
                 Button { store.scanMac(days: days) } label: { Label(store.scanning ? "Looking\u{2026}" : "Find files from this Mac", systemImage: "arrow.clockwise") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(store.scanning)
+                    .buttonStyle(.borderedProminent).tint(Butter.coralInk).disabled(store.scanning)
                 Button { store.autoTag() } label: { Label("Auto-tag", systemImage: "tag") }.buttonStyle(.bordered)
             }
             HStack(spacing: 6) {
                 ForEach(["All", "Untagged"] + store.recentTags(limit: 10), id: \.self) { tag in
                     Button { tagFilter = tag } label: {
                         Text(tag).font(.system(size: 12, weight: .semibold)).lineLimit(1).fixedSize().padding(.horizontal, 10).padding(.vertical, 5)
-                            .background(tagFilter == tag ? Butter.coral.opacity(0.25) : Color.secondary.opacity(0.12), in: Capsule())
+                            .background(tagFilter == tag ? Butter.coralInk.opacity(0.25) : Color.secondary.opacity(0.12), in: Capsule())
                     }.buttonStyle(.plain)
                 }
                 if store.allTags.count > 10 {
@@ -297,7 +297,7 @@ struct RecentFilesView: View {
                                     ForEach(store.allTags, id: \.self) { tag in
                                         Button { tagFilter = tag; showMoreTags = false } label: {
                                             Text(tag).font(.system(size: 12, weight: .semibold)).lineLimit(1).padding(.horizontal, 8).padding(.vertical, 4)
-                                                .background(tagFilter == tag ? Butter.coral.opacity(0.25) : Color.secondary.opacity(0.12), in: Capsule())
+                                                .background(tagFilter == tag ? Butter.coralInk.opacity(0.25) : Color.secondary.opacity(0.12), in: Capsule())
                                         }.buttonStyle(.plain)
                                     }
                                 }.padding(12)
@@ -311,7 +311,7 @@ struct RecentFilesView: View {
                 HStack(spacing: 8) {
                     Text("\(selection.count) selected").font(.system(size: 12, weight: .semibold))
                     Button { renameTarget = shown.filter { selection.contains($0.id) && $0.kind == "mac" }; if !renameTarget.isEmpty { showRename = true } } label: { Label("Rename", systemImage: "pencil") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                        .buttonStyle(.borderedProminent).tint(Butter.coralInk).controlSize(.small)
                     Menu {
                         ForEach(Array(Set(store.recentTags(limit: 10) + KeyDoTags.known)).sorted(), id: \.self) { tag in
                             Button(tag) { for id in selection { if let file = store.items.first(where: { $0.id == id }), !file.tags.contains(tag) { store.setTags(id, file.tags + [tag]) } } }
@@ -320,9 +320,9 @@ struct RecentFilesView: View {
                     Button("Clear") { selection = [] }.buttonStyle(.bordered).controlSize(.small)
                 }
             } else if !shown.isEmpty {
-                Button("Select all \(shown.count) shown") { selection = Set(shown.map { $0.id }) }.buttonStyle(.link).font(.caption)
+                Button("Select all \(shown.count) shown") { selection = Set(shown.map { $0.id }) }.buttonStyle(.link).font(.system(size: 12))
             }
-            if !store.message.isEmpty { Text(store.message).font(.caption).foregroundStyle(.secondary) }
+            if !store.message.isEmpty { Text(store.message).font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
             Color.clear.frame(height: 0)
                 .sheet(isPresented: $showRename) { RecentRenameSheet(files: renameTarget) { store.message = $0; selection = [] } }
                 .sheet(isPresented: $showManager) { TagManagerSheet() }
@@ -346,18 +346,18 @@ struct RecentFilesView: View {
         let left = needsPurpose.count
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Image(systemName: left == 0 && !today.isEmpty ? "checkmark.circle.fill" : "checklist").foregroundStyle(Butter.coral)
+                Image(systemName: left == 0 && !today.isEmpty ? "checkmark.circle.fill" : "checklist").foregroundStyle(Butter.coralInk)
                 Text("Today's task: organize your files").font(.system(size: 16, weight: .semibold))
                 Spacer()
-                if done { Text("Marked done for today").font(.caption).foregroundStyle(.secondary) }
+                if done { Text("Marked done for today").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
                 else { Button("Mark today done") { reviewedDay = Self.dayKey.string(from: Date()) }.buttonStyle(.bordered) }
             }
             if today.isEmpty {
-                Text("No files opened today yet. Find files from this Mac, or open a Google Sheet or Doc in the browser.").font(.callout).foregroundStyle(.secondary)
+                Text("No files opened today yet. Find files from this Mac, or open a Google Sheet or Doc in the browser.").font(.callout).foregroundStyle(Butter.inkMuted)
             } else {
                 Text(left == 0 ? "All \(today.count) files opened today have a purpose. Nice." : "\(left) of \(today.count) files opened today still need a purpose. Say what each is for, so it is easy to find later.")
-                    .font(.callout).foregroundStyle(.secondary)
-                ProgressView(value: Double(today.count - left), total: Double(max(1, today.count))).tint(Butter.coral)
+                    .font(.callout).foregroundStyle(Butter.inkMuted)
+                ProgressView(value: Double(today.count - left), total: Double(max(1, today.count))).tint(Butter.coralInk)
             }
         }
         .padding(14).background(Butter.cream.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
@@ -367,12 +367,12 @@ struct RecentFilesView: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 10) {
                 Button { if selection.contains(file.id) { selection.remove(file.id) } else { selection.insert(file.id) } } label: {
-                    Image(systemName: selection.contains(file.id) ? "checkmark.square.fill" : "square").foregroundStyle(Butter.coral)
+                    Image(systemName: selection.contains(file.id) ? "checkmark.square.fill" : "square").foregroundStyle(Butter.coralInk)
                 }.buttonStyle(.plain)
-                Image(systemName: file.kind == "web" ? "globe" : "doc").foregroundStyle(Butter.coral)
+                Image(systemName: file.kind == "web" ? "globe" : "doc").foregroundStyle(Butter.coralInk)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(file.title).font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)
-                    Text(file.kind == "web" ? file.source : (file.location as NSString).abbreviatingWithTildeInPath).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                    Text(file.kind == "web" ? file.source : (file.location as NSString).abbreviatingWithTildeInPath).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
                 }
                 Spacer()
                 Button("Open") { open(file) }.buttonStyle(.bordered).controlSize(.small)
@@ -382,8 +382,8 @@ struct RecentFilesView: View {
             }
             if !file.tags.isEmpty || !file.purpose.isEmpty {
                 HStack(spacing: 5) {
-                    ForEach(file.tags, id: \.self) { tag in Text(tag).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 8).padding(.vertical, 3).background(Butter.coral.opacity(0.15), in: Capsule()) }
-                    if !file.purpose.isEmpty { Text("For: \(file.purpose)").font(.caption).foregroundStyle(.secondary) }
+                    ForEach(file.tags, id: \.self) { tag in Text(tag).font(.system(size: 12, weight: .semibold)).padding(.horizontal, 8).padding(.vertical, 3).background(Butter.coralInk.opacity(0.15), in: Capsule()) }
+                    if !file.purpose.isEmpty { Text("For: \(file.purpose)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
                 }
             }
             if editing == file.id {
@@ -393,8 +393,8 @@ struct RecentFilesView: View {
                         ForEach(Self.suggested, id: \.self) { tag in
                             let on = file.tags.contains(tag)
                             Button { store.setTags(file.id, on ? file.tags.filter { $0 != tag } : file.tags + [tag]) } label: {
-                                Text(tag).font(.system(size: 11, weight: .semibold)).padding(.horizontal, 8).padding(.vertical, 3)
-                                    .background(on ? Butter.coral.opacity(0.3) : Color.secondary.opacity(0.12), in: Capsule())
+                                Text(tag).font(.system(size: 12, weight: .semibold)).padding(.horizontal, 8).padding(.vertical, 3)
+                                    .background(on ? Butter.coralInk.opacity(0.3) : Color.secondary.opacity(0.12), in: Capsule())
                             }.buttonStyle(.plain)
                         }
                         TextField("New tag", text: $newTag).textFieldStyle(.roundedBorder).frame(width: 110)

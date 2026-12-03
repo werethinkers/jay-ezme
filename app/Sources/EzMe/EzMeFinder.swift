@@ -587,12 +587,12 @@ struct SidebarPlace: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: 8) {
-                Image(systemName: symbol).frame(width: 18).foregroundStyle(Butter.coral)
+                Image(systemName: symbol).frame(width: 18).foregroundStyle(Butter.coralInk)
                 Text(title).font(.system(size: 13, weight: active ? .bold : .medium)).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(targeted ? Butter.coral.opacity(0.28) : (active ? Butter.coral.opacity(0.14) : Color.clear), in: RoundedRectangle(cornerRadius: 8))
+            .background(targeted ? Butter.coralInk.opacity(0.28) : (active ? Butter.coralInk.opacity(0.14) : Color.clear), in: RoundedRectangle(cornerRadius: 8))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -644,7 +644,7 @@ struct FinderInfoSheet: View {
 
     private func infoRow(_ label: String, _ value: String) -> some View {
         HStack(alignment: .top) {
-            Text(label).font(.caption.weight(.bold)).foregroundStyle(.secondary).frame(width: 70, alignment: .leading)
+            Text(label).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 70, alignment: .leading)
             Text(value).font(.system(size: 13)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
         }
     }

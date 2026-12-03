@@ -14,11 +14,11 @@ struct KeyDoSlimHeader<Trailing: View>: View {
         VStack(alignment: .leading, spacing: 4) {
             Button { withAnimation(.easeInOut(duration: 0.16)) { open.toggle() } } label: {
                 HStack(spacing: 10) {
-                    Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.coral).frame(width: 22)
+                    Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.coralInk).frame(width: 22)
                     Text(title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa)
                     Spacer(minLength: 6)
-                    trailing().font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.6))
-                    Image(systemName: "chevron.down").font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.cocoa.opacity(0.55))
+                    trailing().font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                    Image(systemName: "chevron.down").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.inkMuted)
                         .rotationEffect(.degrees(open ? 180 : 0))
                 }
                 .contentShape(Rectangle())
@@ -27,8 +27,8 @@ struct KeyDoSlimHeader<Trailing: View>: View {
             .help(open ? "Hide the page tip" : "Show the page tip")
             if open {
                 VStack(alignment: .leading, spacing: 2) {
-                    if !eyebrow.isEmpty { Text(eyebrow).font(.system(size: 10, weight: .semibold)).tracking(0.9).foregroundStyle(Butter.cocoa.opacity(0.55)) }
-                    Text(subtitle).font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
+                    if !eyebrow.isEmpty { Text(eyebrow).font(.system(size: 12, weight: .semibold)).tracking(0.9).foregroundStyle(Butter.inkMuted) }
+                    Text(subtitle).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.leading, 32).transition(.opacity)
             }
@@ -44,4 +44,13 @@ extension KeyDoSlimHeader where Trailing == EmptyView {
     init(symbol: String, title: String, subtitle: String, eyebrow: String = "") {
         self.init(symbol: symbol, title: title, subtitle: subtitle, eyebrow: eyebrow) { EmptyView() }
     }
+}
+
+/// Accessible text colours, checked against the butter and cream backgrounds (WCAG AA, 4.5:1 for normal text).
+/// The plain `Butter.coral` is only 3:1 on cream, and white on it only 3.5:1, so text and solid buttons use `coralInk`.
+extension Butter {
+    /// Coral for text, icons and solid fills under white text: about 5.3:1 on cream, 6:1 with white on top.
+    static let coralInk = Color(red: 0.68, green: 0.24, blue: 0.14)
+    /// Secondary text: dark cocoa at 76%, about 5.5:1 on butter and cream.
+    static let inkMuted = Color(red: 0.227, green: 0.165, blue: 0.122).opacity(0.76)
 }

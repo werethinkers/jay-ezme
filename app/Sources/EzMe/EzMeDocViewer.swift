@@ -553,7 +553,7 @@ struct DocumentViewerView: View {
             }
             if !model.status.isEmpty {
                 Divider()
-                Text(model.status).font(.caption).foregroundStyle(.secondary)
+                Text(model.status).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 6)
             }
         }
@@ -578,7 +578,7 @@ struct DocumentViewerView: View {
     private var toolbar: some View {
         HStack(spacing: 10) {
             Button { onClose() } label: { Label("Back", systemImage: "chevron.left") }.buttonStyle(.bordered)
-            Image(systemName: model.isPDF ? "doc.richtext.fill" : "doc.text.fill").foregroundStyle(Butter.coral)
+            Image(systemName: model.isPDF ? "doc.richtext.fill" : "doc.text.fill").foregroundStyle(Butter.coralInk)
             Text(model.url.lastPathComponent).font(.system(size: 14, weight: .semibold)).lineLimit(1)
             Spacer(minLength: 8)
             TextField("Find in document", text: $model.query)
@@ -586,7 +586,7 @@ struct DocumentViewerView: View {
                 .onSubmit { model.search() }
             Button { model.step(-1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.bordered).help("Previous match")
             Button { model.step(1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.bordered).help("Next match")
-            if model.matchCount > 0 { Text("\(model.matchIndex + 1)/\(model.matchCount)").font(.caption).foregroundStyle(.secondary) }
+            if model.matchCount > 0 { Text("\(model.matchIndex + 1)/\(model.matchCount)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
             Divider().frame(height: 22)
             ForEach(DocColors.names, id: \.self) { name in
                 Button { _ = model.highlight(color: name) } label: {
@@ -622,7 +622,7 @@ struct DocumentViewerView: View {
             }
             Divider()
             HStack(spacing: 6) {
-                Image(systemName: "waveform").foregroundStyle(Butter.coral)
+                Image(systemName: "waveform").foregroundStyle(Butter.coralInk)
                 TextField("Type or say: highlight green, note …, tag …", text: $typed)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit { model.handleVoice(typed); typed = "" }
@@ -634,33 +634,33 @@ struct DocumentViewerView: View {
 
     private var notesPane: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Notes about this document").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+            Text("Notes about this document").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
             TextEditor(text: $model.side.general)
                 .font(.callout).frame(height: 90)
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
                 .onChange(of: model.side.general) { _ in model.persist() }
-            Text("Note on the selected text").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+            Text("Note on the selected text").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
             HStack {
                 TextField("Select text, then write a note", text: $model.noteDraft).textFieldStyle(.roundedBorder)
                     .onSubmit { model.addNote(model.noteDraft) }
-                Button("Add") { model.addNote(model.noteDraft) }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.noteDraft.isEmpty)
+                Button("Add") { model.addNote(model.noteDraft) }.buttonStyle(.borderedProminent).tint(Butter.coralInk).disabled(model.noteDraft.isEmpty)
             }
             Divider()
-            Text("Highlights and notes (\(model.side.marks.count))").font(.caption.weight(.bold)).foregroundStyle(.secondary)
+            Text("Highlights and notes (\(model.side.marks.count))").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
             if model.side.marks.isEmpty {
-                Text("Select text in the document and press a colour to highlight it, or say “highlight green”.").font(.caption).foregroundStyle(.secondary)
+                Text("Select text in the document and press a colour to highlight it, or say “highlight green”.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
             }
             ForEach(model.side.marks) { mark in
                 HStack(alignment: .top, spacing: 8) {
                     Circle().fill(DocColors.swiftUI(mark.color)).frame(width: 10, height: 10).padding(.top, 4)
                     VStack(alignment: .leading, spacing: 3) {
-                        if !mark.quote.isEmpty { Text("“\(mark.quote)”").font(.caption).lineLimit(3) }
+                        if !mark.quote.isEmpty { Text("“\(mark.quote)”").font(.system(size: 12)).lineLimit(3) }
                         if !mark.note.isEmpty { Text(mark.note).font(.callout) }
-                        if model.isPDF { Text("Page \(mark.page + 1)").font(.caption2).foregroundStyle(.secondary) }
+                        if model.isPDF { Text("Page \(mark.page + 1)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
                     }
                     Spacer(minLength: 4)
                     Button { model.jump(to: mark) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.plain).help("Go to it")
-                    Button { model.remove(mark) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Remove")
+                    Button { model.remove(mark) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove")
                 }
                 .padding(8).background(Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
             }
@@ -669,11 +669,11 @@ struct DocumentViewerView: View {
 
     private var tagsPane: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Tags help you find this document in the Database Organizer.").font(.caption).foregroundStyle(.secondary)
+            Text("Tags help you find this document in the Database Organizer.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
             HStack {
                 TextField("Add tags, separated by commas", text: $model.tagDraft).textFieldStyle(.roundedBorder)
                     .onSubmit { model.addTags(model.tagDraft) }
-                Button("Add") { model.addTags(model.tagDraft) }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.tagDraft.isEmpty)
+                Button("Add") { model.addTags(model.tagDraft) }.buttonStyle(.borderedProminent).tint(Butter.coralInk).disabled(model.tagDraft.isEmpty)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 5) {
@@ -685,13 +685,13 @@ struct DocumentViewerView: View {
                 }
             }
             if model.side.tags.isEmpty {
-                Text("No tags yet. Tap one above, or say “tag work” to add one by voice.").font(.caption).foregroundStyle(.secondary)
+                Text("No tags yet. Tap one above, or say “tag work” to add one by voice.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
             }
             ForEach(model.side.tags, id: \.self) { tag in
                 HStack {
                     TagChip(tag: tag)
                     Spacer()
-                    Button { model.removeTag(tag) } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(.secondary)
+                    Button { model.removeTag(tag) } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted)
                 }
                 .padding(8).background(Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
             }
@@ -701,7 +701,7 @@ struct DocumentViewerView: View {
     private var mediaPane: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Pictures and media kept with this document. They are seen in the KeyDo Document Viewer only; the original file is not changed.")
-                .font(.caption).foregroundStyle(.secondary)
+                .font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
             HStack {
                 Button { model.pickMedia() } label: { Label("Add files", systemImage: "plus") }.buttonStyle(.bordered)
                 Button { model.pasteMedia() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered)
@@ -710,11 +710,11 @@ struct DocumentViewerView: View {
                 ForEach(model.side.media) { item in
                     VStack(spacing: 4) {
                         mediaThumb(item)
-                        if model.isPDF { Text("Page \(item.page + 1)").font(.caption2).foregroundStyle(.secondary) }
+                        if model.isPDF { Text("Page \(item.page + 1)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
                         HStack(spacing: 10) {
                             Button { NSWorkspace.shared.open(model.mediaURL(item)) } label: { Image(systemName: "arrow.up.forward.square") }.buttonStyle(.plain).help("Open")
                             if model.isPDF { Button { model.goToPage(item.page + 1) } label: { Image(systemName: "doc.text.magnifyingglass") }.buttonStyle(.plain).help("Go to its page") }
-                            Button { model.removeMedia(item) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Remove")
+                            Button { model.removeMedia(item) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove")
                         }
                     }
                 }
@@ -726,7 +726,7 @@ struct DocumentViewerView: View {
         if let image = NSImage(contentsOf: model.mediaURL(item)) {
             Image(nsImage: image).resizable().scaledToFill().frame(width: 120, height: 90).clipShape(RoundedRectangle(cornerRadius: 8))
         } else {
-            Image(systemName: "doc.fill").font(.largeTitle).foregroundStyle(.secondary)
+            Image(systemName: "doc.fill").font(.largeTitle).foregroundStyle(Butter.inkMuted)
                 .frame(width: 120, height: 90).background(Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
         }
     }
@@ -735,7 +735,7 @@ struct DocumentViewerView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 TextField("Find in this document", text: $model.query).textFieldStyle(.roundedBorder).onSubmit { model.search() }
-                Button("Find") { model.search() }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Find") { model.search() }.buttonStyle(.borderedProminent).tint(Butter.coralInk)
             }
             if model.matchCount > 0 {
                 HStack {
@@ -745,7 +745,7 @@ struct DocumentViewerView: View {
                     Button { model.step(1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.bordered)
                 }
             }
-            Text("To search across all your documents, notes and tags, use the Organizer tab.").font(.caption).foregroundStyle(.secondary)
+            Text("To search across all your documents, notes and tags, use the Organizer tab.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
         }
     }
 }

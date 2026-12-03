@@ -10,6 +10,11 @@
 - **Renaming no longer restarts the video.** Rename and save in the preview and the video carries on from the same moment.
 - **Hover preview is bigger and richer**, like the Collections tiles: rest the pointer on a video and it plays (muted, looping) in a large card; pictures and GIFs fill the card; documents show their first page. The card shows the name, type and size and fades in softly.
 
+**One readable standard across My Files** (Finder view, Organizer, Recent Files, document viewer, previews, page header)
+- Colours now meet the WCAG AA contrast standard (4.5:1 for normal text). The old coral was only 3:1 on cream and white on it only 3.5:1, so text, icons and solid buttons use a deeper coral, and white text on it is about 6:1.
+- Secondary grey text is a darker cocoa (about 5.5:1), not the pale grey that faded on cream.
+- Type is never below 12 points (Apple's captions are 10 points, and several labels were 9 to 11). Sizes are one scale: 12 for notes and labels, 13 to 14 for body, 15 and up for titles.
+
 **Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched.
 
 # KeyDo 5.16
