@@ -428,8 +428,10 @@ struct AnimatedGIFView: NSViewRepresentable {
 struct LoopingVideoView: NSViewRepresentable {
     let url: URL
     var limit: Double = 10
+    /// True shows the whole picture (letterboxed); false fills the tile.
+    var fit = false
 
-    func makeNSView(context: Context) -> LoopingVideoNSView { LoopingVideoNSView(url: url, limit: limit) }
+    func makeNSView(context: Context) -> LoopingVideoNSView { LoopingVideoNSView(url: url, limit: limit, fit: fit) }
     func updateNSView(_ view: LoopingVideoNSView, context: Context) {}
     static func dismantleNSView(_ view: LoopingVideoNSView, coordinator: ()) { view.stop() }
 }
@@ -441,7 +443,7 @@ final class LoopingVideoNSView: NSView {
     private var timeObserver: Any?
     private var endObserver: NSObjectProtocol?
 
-    init(url: URL, limit: Double) {
+    init(url: URL, limit: Double, fit: Bool = false) {
         self.player = AVPlayer(url: url)
         self.limit = limit
         super.init(frame: .zero)
@@ -449,7 +451,7 @@ final class LoopingVideoNSView: NSView {
         layer?.masksToBounds = true
         player.isMuted = true
         playerLayer.player = player
-        playerLayer.videoGravity = .resizeAspectFill
+        playerLayer.videoGravity = fit ? .resizeAspect : .resizeAspectFill
         layer?.addSublayer(playerLayer)
         let interval = CMTime(seconds: 0.25, preferredTimescale: 600)
         timeObserver = player.addPeriodicTimeObserver(forInterval: interval, queue: .main) { [weak self] time in

@@ -7,6 +7,9 @@
 - The whole toolbar now fits in one frame, with no sideways dragging. The search box, view switch, sort, **New folder**, refresh and a **More** menu (select all, paste, go to folder, open in Finder, hidden files, protected files) are always in view. The selected-files bar shows Open, Copy, Cut, Rename and Trash, with the rest under **More**.
 - Colours fixed across My Files, the Organizer and the other tabs: KeyDo's butter background with dark cocoa text, in any theme, so nothing turns white on cream. The rename box is a white box with a coral border and dark text, and the search box is white with a visible border.
 
+- **Renaming no longer restarts the video.** Rename and save in the preview and the video carries on from the same moment.
+- **Hover preview is bigger and richer**, like the Collections tiles: rest the pointer on a video and it plays (muted, looping) in a large card; pictures and GIFs fill the card; documents show their first page. The card shows the name, type and size and fades in softly.
+
 **Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched.
 
 # KeyDo 5.16

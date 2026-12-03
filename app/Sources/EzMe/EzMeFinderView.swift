@@ -112,7 +112,7 @@ struct FinderView: View {
         .tint(Butter.coral)
         .foregroundStyle(Butter.cocoa)
         .overlay(alignment: .topTrailing) {
-            if let peek { FinderHoverPeek(url: peek).padding(.top, 58).padding(.trailing, 16).transition(.opacity).allowsHitTesting(false) }
+            if let peek { FinderHoverPeek(url: peek).id(peek).padding(.top, 58).padding(.trailing, 16).allowsHitTesting(false) }
         }
         .onChange(of: hovered) { value in schedulePeek(value) }
         .onAppear { model.start() }
@@ -709,32 +709,53 @@ struct FinderView: View {
 }
 
 
-/// A large look at the file under the pointer: a clear picture or video frame with its name.
+/// A large look at the file under the pointer, like the Collections tiles but bigger: videos play (muted, looping), pictures and
+/// GIFs fill the card, documents show their first page. It slides in softly and never takes a click.
 private struct FinderHoverPeek: View {
     let url: URL
     @State private var image: NSImage?
+    @State private var shown = false
+
+    private var ext: String { url.pathExtension.lowercased() }
+    private var isVideo: Bool { ["mp4", "mov", "m4v", "avi", "mkv", "webm", "mpg", "mpeg", "3gp"].contains(ext) }
+    private var isGIF: Bool { ext == "gif" }
+    private var detail: String {
+        let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
+        let size = FinderFormat.size(Int64(values?.fileSize ?? 0))
+        let kind = isVideo ? "Video" : (isGIF ? "GIF" : (ext.isEmpty ? "File" : ext.uppercased()))
+        return "\(kind) \u{00B7} \(size)"
+    }
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
             ZStack {
-                if let image {
-                    Image(nsImage: image).resizable().scaledToFit()
-                } else {
-                    Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().scaledToFit().frame(width: 96, height: 96).opacity(0.7)
-                }
+                Color.black.opacity(0.88)
+                if let image { Image(nsImage: image).resizable().scaledToFit().transition(.opacity) }
+                else { ProgressView().controlSize(.small).tint(.white) }
+                if isVideo { LoopingVideoView(url: url, limit: 15, fit: true).allowsHitTesting(false) }
+                if isGIF { AnimatedGIFView(path: url.path).allowsHitTesting(false) }
             }
-            .frame(width: 400, height: 300)
-            Text(url.lastPathComponent).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle).frame(maxWidth: 400)
+            .frame(width: 560, height: 380)
+            .clipped()
+            VStack(alignment: .leading, spacing: 2) {
+                Text(url.lastPathComponent).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
+                Text(detail).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.65))
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(width: 560, alignment: .leading)
+            .background(Butter.cream)
         }
-        .padding(12)
-        .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.cocoa.opacity(0.15), lineWidth: 0.5))
-        .shadow(color: .black.opacity(0.22), radius: 14, y: 6)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Butter.cocoa.opacity(0.18), lineWidth: 0.5))
+        .shadow(color: .black.opacity(0.28), radius: 20, y: 8)
+        .scaleEffect(shown ? 1 : 0.96, anchor: .topTrailing)
+        .opacity(shown ? 1 : 0)
+        .onAppear { withAnimation(.easeOut(duration: 0.18)) { shown = true } }
         .task(id: url.path) {
             image = nil
             let scale = NSScreen.main?.backingScaleFactor ?? 2
-            let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 800, height: 600), scale: scale, representationTypes: .thumbnail)
-            if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { image = rep.nsImage }
+            let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 1120, height: 760), scale: scale, representationTypes: .thumbnail)
+            if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { withAnimation(.easeIn(duration: 0.15)) { image = rep.nsImage } }
         }
     }
 }

@@ -192,7 +192,7 @@ struct FinderPreviewSheet: View {
             Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5)
             PreviewVoiceStrip(heard: heard)
             ZStack {
-                if let url = current { FinderPreviewContent(url: url).id(url) }
+                if let url = current { FinderPreviewContent(url: url).id(index) }
                 else { Text("Nothing to show.").foregroundStyle(.secondary) }
                 HStack {
                     PreviewSideButton(symbol: "chevron.left", enabled: hasPrevious) { go(-1) }
@@ -280,6 +280,13 @@ private struct FinderPreviewContent: View {
             VideoPlayer(player: player)
                 .onAppear { player.replaceCurrentItem(with: AVPlayerItem(url: url)); player.play() }
                 .onDisappear { player.pause() }
+                // Renaming moves the file: point the player at the new name and carry on from the same moment, without restarting.
+                .onChange(of: url.path) { _ in
+                    let time = player.currentTime()
+                    let wasPlaying = player.rate > 0
+                    player.replaceCurrentItem(with: AVPlayerItem(url: url))
+                    player.seek(to: time, toleranceBefore: .zero, toleranceAfter: .zero) { _ in if wasPlaying { player.play() } }
+                }
         } else {
             FinderQLView(url: url)
         }
