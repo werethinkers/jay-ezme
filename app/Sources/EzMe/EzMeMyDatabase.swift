@@ -333,6 +333,10 @@ struct MyDatabaseView: View {
             }
             }
         }
+        .background(Butter.butter)
+        .environment(\.colorScheme, .light)
+        .tint(Butter.coral)
+        .foregroundStyle(Butter.cocoa)
         .onReceive(NotificationCenter.default.publisher(for: .keydoOpenDocumentViewer)) { note in
             if let path = note.object as? String { viewerURL = URL(fileURLWithPath: path) }
         }

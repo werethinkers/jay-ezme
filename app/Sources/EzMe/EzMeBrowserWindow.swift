@@ -34,12 +34,19 @@ struct BrowserWindowView: View {
                 Divider()
                 Button("Go to KeyDo") { NSApp.activate(ignoringOtherApps: true); (NSApp.windows.first { $0.title != "KeyDo Browser" && $0.canBecomeMain })?.makeKeyAndOrderFront(nil) }
             } label: {
-                Label("Options", systemImage: "slider.horizontal.3").font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa)
+                HStack(spacing: 6) {
+                    Image(systemName: "slider.horizontal.3")
+                    Text("Options")
+                }
+                .font(.system(size: 12, weight: .semibold)).foregroundColor(Butter.cocoa)
+                .padding(.horizontal, 10).padding(.vertical, 5)
+                .background(Butter.cocoa.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
         .background(Butter.cream)
+        .environment(\.colorScheme, .light)
         .overlay(alignment: .bottom) { Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5) }
     }
 

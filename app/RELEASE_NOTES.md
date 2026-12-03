@@ -1,3 +1,14 @@
+# KeyDo 5.17
+
+**Browser window**
+- **Options** at the top right was white on cream and could not be read. It is now a dark button with a clear label.
+
+**My Files**
+- The whole toolbar now fits in one frame, with no sideways dragging. The search box, view switch, sort, **New folder**, refresh and a **More** menu (select all, paste, go to folder, open in Finder, hidden files, protected files) are always in view. The selected-files bar shows Open, Copy, Cut, Rename and Trash, with the rest under **More**.
+- Colours fixed across My Files, the Organizer and the other tabs: KeyDo's butter background with dark cocoa text, in any theme, so nothing turns white on cream. The rename box is a white box with a coral border and dark text, and the search box is white with a visible border.
+
+**Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched.
+
 # KeyDo 5.16
 
 **Slim headers, the same on every page**
