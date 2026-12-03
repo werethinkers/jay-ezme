@@ -25,6 +25,7 @@ struct BrowserWindowView: View {
             }
             Text("Browse").font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.cocoa)
             Spacer()
+            BrowserVoiceButton()
             Menu {
                 Picker("Browser opens in", selection: $opens) {
                     Text("New window").tag("window")

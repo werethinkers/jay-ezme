@@ -10,6 +10,12 @@
 - **Renaming no longer restarts the video.** Rename and save in the preview and the video carries on from the same moment.
 - **Hover preview is bigger and richer**, like the Collections tiles: rest the pointer on a video and it plays (muted, looping) in a large card; pictures and GIFs fill the card; documents show their first page. The card shows the name, type and size and fades in softly.
 
+**Voice in the Browser**
+- Click in any text box on a web page (the browser window, this window or the side panel) and speak: the words are typed into that box. It is the same one voice button; it follows the cursor.
+- Say **enter** to press Enter (submits a search or sends a chat), **clear all** to empty the box, **scroll down / scroll up** to move the page, **next field / previous field** to move the cursor. Say comma, full stop, question mark or new line for punctuation; sentences start with a capital letter.
+- If the cursor is not in a text box on the page, voice works as before (shortcuts, "open ...", "fill this form"). "Stop listening", "pause listening" and "open popup" always work.
+- The Browser window has its own **Voice** button at the top.
+
 **Preview window (My Files)**
 - The preview now opens in its own window. Drag it by the title bar, pull any edge or corner to make it larger or smaller, or minimise it. It remembers its size and place.
 - **Zoom in and out**: the magnifier buttons in the top bar, the percentage (click for 100%), pinch on the trackpad, or Command + / Command - / Command 0. Scroll to move around when zoomed in. Next and Previous reset the zoom.
@@ -19,7 +25,7 @@
 - Secondary grey text is a darker cocoa (about 5.5:1), not the pale grey that faded on cream.
 - Type is never below 12 points (Apple's captions are 10 points, and several labels were 9 to 11). Sizes are one scale: 12 for notes and labels, 13 to 14 for body, 15 and up for titles.
 
-**Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched.
+**Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched. Voice in pages types with a small script inside the page and swallows no keys.
 
 # KeyDo 5.16
 

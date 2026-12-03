@@ -564,7 +564,7 @@ final class KeyDoVoice: ObservableObject {
         }
         // A screen that is open (for example the media preview) hears every phrase first, so "rename to …" works
         // with the same voice button that opens the dashboard.
-        if context == .app, screenVoice != nil {
+        if context == .app, screenVoice != nil || BrowserVoice.hasVisibleWebView {
             screenWords += fresh
             screenTimer?.invalidate()
             screenTimer = Timer.scheduledTimer(withTimeInterval: 0.9, repeats: false) { [weak self] _ in
@@ -586,7 +586,11 @@ final class KeyDoVoice: ObservableObject {
         screenWords = []
         guard !words.isEmpty else { return }
         if let screenVoice, screenVoice.handle(words.joined(separator: " ")) { touch(); return }
-        interpretWords(words)
+        // The cursor is in a text box on a web page: type there. Otherwise carry on as usual.
+        Task { @MainActor in
+            if await BrowserVoice.handle(words) { self.touch(); return }
+            self.interpretWords(words)
+        }
     }
 
     private func interpretWords(_ fresh: [String]) {

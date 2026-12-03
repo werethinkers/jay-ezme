@@ -14,6 +14,7 @@ import QuickLookUI
 struct PreviewVoiceButton: View {
     @ObservedObject var voice = KeyDoVoice.shared
     let action: () -> Void
+    var hint: String = "Turn voice on. Say: rename to …, save, next, previous, close"
     private var on: Bool { voice.phase != .off }
     private var hearing: Bool { on && !voice.partial.isEmpty }
 
@@ -37,7 +38,7 @@ struct PreviewVoiceButton: View {
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(on ? Color.red.opacity(0.45) : Butter.cocoa.opacity(0.12), lineWidth: 0.5))
         }
         .buttonStyle(.plain)
-        .help(on ? "Voice is on. Click to turn it off." : "Turn voice on. Say: rename to …, save, next, previous, close")
+        .help(on ? "Voice is on. Click to turn it off." : hint)
     }
 }
 
