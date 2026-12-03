@@ -826,7 +826,7 @@ struct GiftingView: View {
                     }
                     .pickerStyle(.segmented).labelsHidden()
                     Spacer(minLength: 12)
-                    Text(giftRupees(state.config.unitPrice)).font(.system(size: 22, weight: .bold)).foregroundStyle(WishTheme.accent)
+                    Text(giftRupees(state.config.unitPrice)).font(KeyDoType.title).foregroundStyle(WishTheme.accent)
                 }
                 cameraRow
                 GiftStage(state: state).frame(height: 470)

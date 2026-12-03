@@ -299,7 +299,7 @@ enum WishBuilderTools {
 
     static func section(_ title: String, _ detail: String = "") -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(title).font(.system(size: 17, weight: .semibold))
+            Text(title).font(KeyDoType.section)
             if !detail.isEmpty {
                 Text(detail).font(.system(size: 12)).foregroundStyle(WishTheme.muted)
             }

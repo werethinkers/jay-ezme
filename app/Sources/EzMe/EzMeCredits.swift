@@ -402,7 +402,7 @@ struct CreditsView: View {
                         RoundedRectangle(cornerRadius: 4).fill(Butter.coral.opacity(0.55)).frame(width: max(4, geo.size.width * CGFloat(row.total) / CGFloat(top)), height: 8)
                             .frame(maxHeight: .infinity, alignment: .center)
                     }.frame(height: 14)
-                    Text("\(row.total.formatted())").font(.system(.callout, design: .rounded).weight(.semibold)).frame(width: 70, alignment: .trailing)
+                    Text("\(row.total.formatted())").font(.system(.callout).weight(.semibold)).frame(width: 70, alignment: .trailing)
                 }
             }
         }
@@ -426,7 +426,7 @@ struct CreditsView: View {
                     }
                     Spacer()
                     Stepper(value: Binding(get: { credits.cost(service) }, set: { credits.setCost(service, $0) }), in: 5...100, step: 5) {
-                        Text("\(credits.cost(service)) credits").font(.system(.callout, design: .rounded).weight(.semibold)).frame(width: 90, alignment: .trailing)
+                        Text("\(credits.cost(service)) credits").font(.system(.callout).weight(.semibold)).frame(width: 90, alignment: .trailing)
                     }
                 }
             }
@@ -439,7 +439,7 @@ struct CreditsView: View {
                 }
                 Spacer()
                 Stepper(value: Binding(get: { credits.approvalLimit }, set: { credits.setApprovalLimit($0) }), in: 5...100, step: 5) {
-                    Text("\(credits.approvalLimit) credits").font(.system(.callout, design: .rounded).weight(.semibold)).frame(width: 90, alignment: .trailing)
+                    Text("\(credits.approvalLimit) credits").font(.system(.callout).weight(.semibold)).frame(width: 90, alignment: .trailing)
                 }
             }
         }
@@ -467,7 +467,7 @@ struct CreditsView: View {
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 1) {
-                        Text((entry.amount > 0 ? "+" : "") + entry.amount.formatted()).font(.system(.callout, design: .rounded).weight(.bold))
+                        Text((entry.amount > 0 ? "+" : "") + entry.amount.formatted()).font(.system(.callout).weight(.bold))
                             .foregroundStyle(entry.amount >= 0 ? Color.green : Color.primary)
                         Text("balance \(entry.balanceAfter.formatted())").font(.caption2).foregroundStyle(.secondary)
                     }

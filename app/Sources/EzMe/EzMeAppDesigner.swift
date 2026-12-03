@@ -821,7 +821,7 @@ struct AppDesignerView: View {
                 if designs.designs.isEmpty {
                     VStack(spacing: 10) {
                         Image(systemName: "paintpalette").font(.system(size: 40)).foregroundStyle(Butter.coral)
-                        Text("No designs yet").font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                        Text("No designs yet").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                         Text("Upload an NDA, agreement, bill or frame, or start blank. Then say what to change.").font(.system(size: 13)).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 50)

@@ -28,7 +28,7 @@ struct ShortcutBuilderHost: View {
                 Image(systemName: "square.stack.3d.up.fill").font(.system(size: 15, weight: .medium)).foregroundStyle(Butter.coral)
                     .frame(width: 32, height: 32).background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Shortcut Builder").font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                    Text("Shortcut Builder").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                     Text("Research a topic, import what you already have, or remember people and things.").font(.system(size: 11.5)).foregroundStyle(Butter.cocoa.opacity(0.55))
                 }
                 Spacer()
@@ -414,7 +414,7 @@ struct MemoryBuilderView: View {
     private var reviewSheet: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Review shortcuts").font(.system(size: 17, weight: .semibold))
+                Text("Review shortcuts").font(KeyDoType.section)
                 Spacer()
                 Button("Close") { showReview = false }.keyboardShortcut(.cancelAction)
             }

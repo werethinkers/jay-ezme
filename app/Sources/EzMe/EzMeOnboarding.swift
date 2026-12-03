@@ -212,7 +212,7 @@ struct KeyDoOnboardingView: View {
     }
 
     private func keyCap(_ text: String) -> some View {
-        Text(text).font(.system(size: 22, weight: .semibold, design: .rounded)).foregroundStyle(Butter.cocoa)
+        Text(text).font(KeyDoType.title).foregroundStyle(Butter.cocoa)
             .frame(minWidth: 52, minHeight: 52).padding(.horizontal, 6)
             .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.15), lineWidth: 0.5))

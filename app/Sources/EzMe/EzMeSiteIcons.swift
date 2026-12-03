@@ -57,7 +57,7 @@ struct SiteIconView: View {
                 .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: size * 0.22))
         } else {
             Text(String(title.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
-                .font(.system(size: size * 0.62, weight: .heavy, design: .rounded))
+                .font(.system(size: size * 0.62, weight: .heavy))
                 .foregroundStyle(selected ? .white : Butter.coral)
                 .frame(width: size, height: size)
                 .background(selected ? Butter.coral : Butter.coral.opacity(0.16), in: RoundedRectangle(cornerRadius: size * 0.26))

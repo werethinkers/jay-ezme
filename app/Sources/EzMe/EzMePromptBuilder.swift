@@ -633,7 +633,7 @@ struct PromptBuilderView: View {
     private func guideCard(_ mark: String, _ title: String, _ example: String, _ tint: Color) -> some View {
         Button { startToken(mark) } label: {
             HStack(spacing: 8) {
-                Text(mark).font(.system(size: 18, weight: .semibold)).foregroundStyle(tint)
+                Text(mark).font(KeyDoType.section).foregroundStyle(tint)
                     .frame(width: 30, height: 30).background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(.caption.weight(.semibold))
@@ -666,7 +666,7 @@ struct PromptBuilderView: View {
     /// "Skip the blank page": three ways to begin, shown only while the prompt is empty.
     private var starters: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Skip the blank page").font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa)
+            Text("Skip the blank page").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             HStack(spacing: 10) {
                 starter("pencil", "Write something", "Draft a message, intro or overview.", "Write a friendly, clear message to  about ")
                 starter("calendar", "Make a plan", "Turn ideas into a clear next step.", "Make a simple step-by-step plan for ")

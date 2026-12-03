@@ -183,7 +183,7 @@ struct WishChooseBackground: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Choose a background for \(model.app.name)").font(.system(size: 20, weight: .semibold))
+                    Text("Choose a background for \(model.app.name)").font(KeyDoType.title)
                     Text("Tip: upload a PNG with a transparent background so you can change the background colour later. A flat photo keeps its own colours.")
                         .font(.system(size: 12, weight: .semibold)).foregroundStyle(WishTheme.accent)
                     Text("Pick a picture or a template. Then add variables, collections and functions as boxes, drag them where you want them, name the app and launch. You can replace the background any time.")

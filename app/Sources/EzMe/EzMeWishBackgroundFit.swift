@@ -46,7 +46,7 @@ struct WishBackgroundFitSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Crop and resize").font(.system(size: 17, weight: .semibold))
+            Text("Crop and resize").font(KeyDoType.section)
             Text("Your picture keeps its own size. Pick a shape or drag on the picture to choose the part to keep.")
                 .font(.system(size: 12)).foregroundStyle(.secondary)
             HStack(spacing: 6) {

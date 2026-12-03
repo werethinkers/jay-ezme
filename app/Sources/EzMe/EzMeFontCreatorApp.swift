@@ -34,7 +34,7 @@ struct FontCreatorApp: View {
                 HStack(spacing: 10) {
                     Image(systemName: "textformat.abc").font(.system(size: 26, weight: .bold)).foregroundStyle(Butter.coral)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Font Creator").font(.system(size: 22, weight: .heavy, design: .rounded)).foregroundStyle(Butter.cocoa)
+                        Text("Font Creator").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                         Text("Upload a picture of a letter, a word or a whole alphabet. Your letters are copied exactly, and the rest of A to Z, a to z and 0 to 9 is drawn in the same look.")
                             .font(.callout).foregroundStyle(.secondary)
                     }
@@ -62,7 +62,7 @@ struct FontCreatorApp: View {
 
     private var makeSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("1. Your letter").font(.system(size: 13, weight: .bold, design: .rounded))
+            Text("1. Your letter").font(.system(size: 13, weight: .bold))
             PhotoChooser(app: "Font Creator", title: "Choose a picture of a letter or a logo letter", name: letterName) { image, label in
                 letter = image; letterName = label
                 draft = KeyDoFontAnalyzer.analyze(image)
@@ -87,7 +87,7 @@ struct FontCreatorApp: View {
                 }
             }
             if let draft {
-                Text("2. Fine tune").font(.system(size: 13, weight: .bold, design: .rounded))
+                Text("2. Fine tune").font(.system(size: 13, weight: .bold))
                 TextField("Font name", text: $fontName).textFieldStyle(.roundedBorder)
                 let binding = Binding<KeyDoFontStyle>(get: { self.draft ?? draft }, set: { self.draft = $0 })
                 HStack { Text("Thickness").font(.caption).frame(width: 80, alignment: .leading); Slider(value: binding.weight, in: 0.04...0.3) }
@@ -107,7 +107,7 @@ struct FontCreatorApp: View {
                     }
                 }
                 if !ownGlyphs.isEmpty { compareStrip }
-                Text("3. Make the rest with AI").font(.system(size: 13, weight: .bold, design: .rounded))
+                Text("3. Make the rest with AI").font(.system(size: 13, weight: .bold))
                 Text("AI draws the other letters in the same style from your picture. Your own letters are never replaced. Each sheet uses one AI picture of your credits.")
                     .font(.caption).foregroundStyle(.secondary)
                 HStack(spacing: 14) {
@@ -282,7 +282,7 @@ struct FontCreatorApp: View {
         return HStack(spacing: 10) {
             Image(systemName: "party.popper.fill").foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 1) {
-                Text(name.isEmpty ? "Pick or make a font to use it in WishStudio" : "Use \u{201C}\(name)\u{201D} in WishStudio").font(.system(size: 13, weight: .bold, design: .rounded))
+                Text(name.isEmpty ? "Pick or make a font to use it in WishStudio" : "Use \u{201C}\(name)\u{201D} in WishStudio").font(.system(size: 13, weight: .bold))
                 Text("Saved fonts appear in every WishStudio font list. In WishStudio, choose a text, open Font and pick it (the name starts with KeyDo \u{00B7}).")
                     .font(.system(size: 11)).foregroundStyle(.secondary)
             }
@@ -353,7 +353,7 @@ struct FontCropSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Crop the picture").font(.system(size: 18, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+            Text("Crop the picture").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             Text("Drag over the letter or letters you want. Crop close around them, then use the buttons below.").font(.callout).foregroundStyle(.secondary)
             Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: 640, maxHeight: 360)
                 .background(Color.white)

@@ -165,7 +165,7 @@ struct EzToolsBanner: View {
             LinearGradient(colors: [Color.black.opacity(0.0), Color.black.opacity(showsTitle ? 0.55 : 0.2)], startPoint: .top, endPoint: .bottom).allowsHitTesting(false)
             HStack(alignment: .bottom, spacing: 14) {
                 if showsTitle {
-                    Image(systemName: tool?.symbol ?? "wrench.and.screwdriver.fill").font(.system(size: 20, weight: .bold)).foregroundStyle(.white)
+                    Image(systemName: tool?.symbol ?? "wrench.and.screwdriver.fill").font(KeyDoType.title).foregroundStyle(.white)
                         .frame(width: 46, height: 46).background(Color.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 14))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(tool?.title ?? "Ez Tools").font(.system(size: 28, weight: .semibold)).foregroundStyle(.white)
@@ -216,7 +216,7 @@ struct EzToolsHeader: View {
                 .frame(width: 48, height: 48)
                 .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Color(red: 0.98, green: 0.50, blue: 0.35), Color(red: 0.92, green: 0.30, blue: 0.55), Color(red: 0.50, green: 0.36, blue: 0.92)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             VStack(alignment: .leading, spacing: 3) {
-                Text("Ez Tools").font(.system(size: 23, weight: .semibold))
+                Text("Ez Tools").font(KeyDoType.title)
                 Text("Your creative toolbox: draw, fix, resize, edit video and make fonts. Pick a tool to begin.").font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()

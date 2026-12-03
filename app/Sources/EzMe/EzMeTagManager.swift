@@ -26,7 +26,7 @@ struct TagManagerSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Manage tags").font(.system(size: 22, weight: .semibold))
+                Text("Manage tags").font(KeyDoType.title)
                 Spacer()
                 Button("Done") { dismiss() }.buttonStyle(.borderedProminent).tint(Butter.coral)
             }

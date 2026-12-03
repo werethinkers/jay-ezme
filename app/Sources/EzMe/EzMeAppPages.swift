@@ -54,7 +54,7 @@ struct EzCoverFramingSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Crop and position").font(.system(size: 20, weight: .semibold))
+                Text("Crop and position").font(KeyDoType.title)
                 Spacer()
                 Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }

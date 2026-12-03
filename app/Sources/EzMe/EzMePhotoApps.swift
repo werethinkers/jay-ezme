@@ -476,7 +476,7 @@ private struct PhotoStep<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(number). \(title)").font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+            Text("\(number). \(title)").font(.system(size: 13, weight: .bold)).foregroundStyle(Butter.cocoa)
             content()
         }
         .padding(12)

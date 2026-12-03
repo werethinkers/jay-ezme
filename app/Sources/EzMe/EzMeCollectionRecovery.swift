@@ -117,7 +117,7 @@ struct CollectionRecoverySheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Find a missing collection").font(.system(size: 17, weight: .semibold))
+                Text("Find a missing collection").font(KeyDoType.section)
                 Spacer()
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }

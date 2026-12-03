@@ -1328,7 +1328,7 @@ struct WishHeader: View {
                 .frame(width: 48, height: 48)
                 .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Butter.coral.opacity(0.9), Color.pink.opacity(0.8), Color.orange.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             VStack(alignment: .leading, spacing: 3) {
-                Text("WishStudio").font(.system(size: 23, weight: .semibold))
+                Text("WishStudio").font(KeyDoType.title)
                 Text("Greetings and infographics that open like a web page, with photos, GIFs and video.")
                     .font(.subheadline)
                     .foregroundStyle(WishTheme.muted)
@@ -1429,7 +1429,7 @@ struct WishHeader: View {
                     LinearGradient(colors: [Butter.coral.opacity(0.86), Color.pink.opacity(0.75), Color.orange.opacity(0.62)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
                     Image(systemName: "wand.and.stars")
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(KeyDoType.title)
                         .foregroundStyle(Color.white)
                 }
                 .frame(width: 64, height: 48)
@@ -1480,7 +1480,7 @@ struct WishHomeView: View {
                 }
                 if !store.templates.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("Your templates").font(.system(size: 17, weight: .semibold))
+                        Text("Your templates").font(KeyDoType.section)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 220, maximum: 300), spacing: 12)], alignment: .leading, spacing: 12) {
                             ForEach(store.templates) { template in
                                 templateCard(template)
@@ -1740,7 +1740,7 @@ struct WishDetailsTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Make it personal").font(.system(size: 17, weight: .semibold))
+                Text("Make it personal").font(KeyDoType.section)
                 Text("Fill these in. Drag a function onto any box, or type = for one.")
                     .font(.system(size: 12))
                     .foregroundStyle(WishTheme.muted)
@@ -2002,7 +2002,7 @@ struct WishThemeTab: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Theme").font(.system(size: 17, weight: .semibold))
+            Text("Theme").font(KeyDoType.section)
 
             VStack(alignment: .leading, spacing: 8) {
                 wishCaption("Colour themes")
@@ -2141,7 +2141,7 @@ struct WishMediaTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Pictures, GIFs and video").font(.system(size: 17, weight: .semibold))
+                Text("Pictures, GIFs and video").font(KeyDoType.section)
                 Text("The card is a web page, so a GIF or video plays right on it. PNG, JPG, GIF, MP4 and MOV work.")
                     .font(.system(size: 12))
                     .foregroundStyle(WishTheme.muted)
@@ -2246,7 +2246,7 @@ struct WishTemplatesTab: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Templates").font(.system(size: 17, weight: .semibold))
+                Text("Templates").font(KeyDoType.section)
                 Text("Save and reuse looks. Background, boxes and the app name are in Design, at the top.")
                     .font(.system(size: 12))
                     .foregroundStyle(WishTheme.muted)
@@ -2416,7 +2416,7 @@ struct WishCommandBar: View {
                     .fill(LinearGradient(colors: voice.isListening ? [Color.red, Color.pink] : [WishTheme.accent, Color(wishHex: "#9B6FE0")], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 52, height: 52)
                 Image(systemName: voice.isListening ? "waveform" : "mic.fill")
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(KeyDoType.title)
                     .foregroundStyle(Color.white)
             }
             .frame(width: 72, height: 72)

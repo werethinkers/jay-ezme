@@ -322,11 +322,11 @@ struct AppDesignRunView: View {
                 Image(nsImage: logo).resizable().scaledToFit().frame(width: 40, height: 40)
                     .padding(4).background(RoundedRectangle(cornerRadius: 11).fill(Color(red: 0.973, green: 0.937, blue: 0.882)))
             } else {
-                Image(systemName: format.symbol).font(.system(size: 20, weight: .semibold)).foregroundStyle(.white)
+                Image(systemName: format.symbol).font(KeyDoType.title).foregroundStyle(.white)
                     .frame(width: 44, height: 44).background(Butter.coral, in: RoundedRectangle(cornerRadius: 12))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(design?.appTitle ?? design?.name ?? "App").font(.system(size: 20, weight: .semibold)).foregroundStyle(Color(red: 0.114, green: 0.125, blue: 0.133))
+                Text(design?.appTitle ?? design?.name ?? "App").font(KeyDoType.title).foregroundStyle(Color(red: 0.114, green: 0.125, blue: 0.133))
                 Text("Fill what you like and press Make. Anything left empty uses the last value or a ready one, and you get \(format.title).")
                     .font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.75))
             }

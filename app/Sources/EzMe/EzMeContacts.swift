@@ -547,7 +547,7 @@ struct EzAttachmentImportCard: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
                 Image(systemName: "paperclip").foregroundStyle(Butter.coral)
-                Text("Build from an attached list").font(.system(size: 17, weight: .semibold))
+                Text("Build from an attached list").font(KeyDoType.section)
                 Text("optional").font(.caption).foregroundStyle(.secondary)
                 Spacer()
             }

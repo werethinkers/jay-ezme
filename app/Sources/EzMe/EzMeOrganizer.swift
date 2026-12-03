@@ -236,7 +236,7 @@ struct DatabaseOrganizerView: View {
             HStack(spacing: 10) {
                 Image(systemName: symbol).font(.title3).foregroundStyle(color).frame(width: 28)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(value).font(.system(size: 18, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                    Text(value).font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                     Text(title).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer(minLength: 0)

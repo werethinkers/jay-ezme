@@ -657,7 +657,7 @@ struct NewAppWizardView: View {
         HStack(spacing: 14) {
             Image(systemName: "wand.and.stars").font(.system(size: 20)).foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 2) {
-                Text("New app").font(.system(size: 19, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                Text("New app").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                 Text("Three short steps. You see every change on the page as you make it.").font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.7))
             }
             Spacer()
@@ -849,7 +849,7 @@ struct NewAppWizardView: View {
     private func summary(_ number: String, _ label: String, _ symbol: String) -> some View {
         VStack(spacing: 2) {
             Image(systemName: symbol).foregroundStyle(Butter.coral)
-            Text(number).font(.system(size: 20, weight: .semibold)).foregroundStyle(Butter.cocoa)
+            Text(number).font(KeyDoType.title).foregroundStyle(Butter.cocoa)
             Text(label).font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.7)).multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity).padding(8).background(RoundedRectangle(cornerRadius: 10).fill(Color.white))

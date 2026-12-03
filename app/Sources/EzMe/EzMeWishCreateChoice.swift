@@ -18,7 +18,7 @@ struct WishCreateChoiceSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Create an app").font(.system(size: 22, weight: .semibold))
+                Text("Create an app").font(KeyDoType.title)
                 Spacer()
                 Button("Close") { dismiss() }.buttonStyle(.bordered)
             }

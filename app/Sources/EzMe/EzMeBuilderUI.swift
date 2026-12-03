@@ -17,7 +17,7 @@ struct BuilderHeader<Trailing: View>: View {
                 .frame(width: 30, height: 30)
                 .background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                Text(title).font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                 Text(subtitle).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 12)

@@ -113,7 +113,7 @@ struct DeleteAppSheet: View {
             HStack(spacing: 10) {
                 Image(systemName: "trash.circle.fill").font(.system(size: 30)).foregroundStyle(.red)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Delete \u{201C}\(appName)\u{201D}?").font(.system(size: 18, weight: .semibold))
+                    Text("Delete \u{201C}\(appName)\u{201D}?").font(KeyDoType.section)
                     Text("Its settings are removed. Shortcuts it already made are kept.").font(.caption).foregroundStyle(.secondary)
                 }
             }

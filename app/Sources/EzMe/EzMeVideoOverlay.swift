@@ -149,7 +149,7 @@ private enum OverlayLoader {
 
     private func step<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+            Text(title).font(.system(size: 13, weight: .bold)).foregroundStyle(Butter.cocoa)
             content()
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)

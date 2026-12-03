@@ -818,7 +818,7 @@ struct EzyRunPanelView: View {
                     .overlay(Circle().stroke(EzyColor.ink, lineWidth: 2))
                 if model.phase == .ask {
                     TextField("Say what you need: a rent agreement for my shop, a reply to this review…", text: $model.question)
-                        .textFieldStyle(.plain).font(.system(size: 17, weight: .semibold)).focused($askFocused)
+                        .textFieldStyle(.plain).font(KeyDoType.section).focused($askFocused)
                         .onSubmit { Task { await model.findApps() } }
                 } else if let d = model.detail {
                     VStack(alignment: .leading, spacing: 2) {
@@ -1079,7 +1079,7 @@ struct EzyAppsView: View {
                     ScrollView {
                         VStack(alignment: .leading, spacing: 12) {
                             if let d = model.detail {
-                                Text(d.name).font(.system(size: 18, weight: .bold))
+                                Text(d.name).font(KeyDoType.section)
                                 Text(d.intro ?? d.description).font(.system(size: 13)).foregroundStyle(EzyColor.muted)
                             }
                             EzyFieldsForm(model: model)

@@ -215,7 +215,7 @@ struct ContactCardView: View {
             HStack {
                 Image(systemName: "person.crop.circle.fill").font(.system(size: 34)).foregroundStyle(Butter.coral)
                 VStack(alignment: .leading) {
-                    Text(record.name).font(.system(size: 20, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                    Text(record.name).font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                     Text(record.collection).font(.system(size: 12)).foregroundStyle(.secondary)
                 }
                 Spacer()

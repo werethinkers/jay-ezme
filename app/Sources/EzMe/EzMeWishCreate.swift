@@ -539,7 +539,7 @@ struct WishCreateView: View {
     private var describe: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("What app do you want to make?").font(.system(size: 22, weight: .semibold))
+                Text("What app do you want to make?").font(KeyDoType.title)
                 Text("Say it in your own words, in English or \u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}. WishBuilder builds the app and asks for anything it does not know.")
                     .font(.system(size: 13))
                     .foregroundStyle(WishTheme.muted)
@@ -600,7 +600,7 @@ struct WishCreateView: View {
     private var questions: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("A few things I need").font(.system(size: 22, weight: .semibold))
+                Text("A few things I need").font(KeyDoType.title)
                 Text("These were not in your description. Fill what you know, or leave a box and the default stays.")
                     .font(.system(size: 13))
                     .foregroundStyle(WishTheme.muted)
@@ -658,7 +658,7 @@ struct WishCreateView: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Ready to create").font(.system(size: 22, weight: .semibold))
+                Text("Ready to create").font(KeyDoType.title)
                 Text("Check the preview on the right. You can change everything later in the Studio and in the five steps.")
                     .font(.system(size: 13))
                     .foregroundStyle(WishTheme.muted)

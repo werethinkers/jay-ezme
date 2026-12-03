@@ -122,7 +122,7 @@ struct TemplateLibraryView: View {
     private var emptyState: some View {
         VStack(spacing: 10) {
             Image(systemName: "photo.badge.plus").font(.system(size: 40)).foregroundStyle(Butter.coral)
-            Text("No templates yet").font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa)
+            Text("No templates yet").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             Text("Upload a picture of a bill, invoice, challan, frame or poster to begin.").font(.system(size: 13)).foregroundStyle(.secondary)
             Button { startFromFile() } label: { Label("Choose a picture", systemImage: "square.and.arrow.up") }
                 .buttonStyle(.borderedProminent).tint(Butter.coral)
@@ -207,7 +207,7 @@ struct TemplateUseSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Use \u{201C}\(TemplateLinks.title(for: templateID))\u{201D} in apps").font(.system(size: 17, weight: .bold)).foregroundStyle(Butter.cocoa)
+                    Text("Use \u{201C}\(TemplateLinks.title(for: templateID))\u{201D} in apps").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                     Text("Boxes and variables: \(TemplateLinks.fieldKeys(for: templateID).joined(separator: ", "))").font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(2)
                 }
                 Spacer()

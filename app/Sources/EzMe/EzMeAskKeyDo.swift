@@ -80,7 +80,7 @@ struct KeyDoAskCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "bubble.left.and.text.bubble.right.fill").foregroundStyle(Butter.coral)
-                Text("Ask KeyDo").font(.system(size: 17, weight: .semibold))
+                Text("Ask KeyDo").font(KeyDoType.section)
                 Text("Say what you want to do. KeyDo shows which app helps and opens it.").font(.caption).foregroundStyle(.secondary)
             }
             HStack(spacing: 8) {

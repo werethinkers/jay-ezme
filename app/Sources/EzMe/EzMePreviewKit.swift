@@ -92,7 +92,7 @@ struct PreviewSideButton: View {
     let action: () -> Void
     var body: some View {
         Button(action: action) {
-            Image(systemName: symbol).font(.system(size: 17, weight: .semibold)).foregroundStyle(.white)
+            Image(systemName: symbol).font(KeyDoType.section).foregroundStyle(.white)
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(Color.black.opacity(enabled ? 0.55 : 0.15)))
         }

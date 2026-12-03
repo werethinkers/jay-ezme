@@ -3,6 +3,11 @@
 **Browser window**
 - **Options** at the top right was white on cream and could not be read. It is now a dark button with a clear label.
 
+**Cleaner Shortcuts and Collections, one look everywhere**
+- **Shortcuts page:** the big banner, the three info cards and the live-values strip are gone. You get a title, search, **New shortcut**, and one **More** menu (select, share, import CSV, import shared, export CSV, paste many, bulk media, show hidden collections). Category and Collection filters sit in one slim row.
+- **Collections page:** the sidebar's three buttons and the hidden switch moved into one **More** menu (build with AI, find a missing collection, manage categories, manage visibility, show hidden). Rename and Share collection are in a small menu beside **New shortcut**.
+- **One typeface and one size scale.** The rounded font is gone everywhere, so text is the standard system font. Page titles are one size, section heads one size, and shortcut rows use the same code, name, detail and caption sizes in Shortcuts and Collections.
+
 **One way to make an app**
 - **Every "New app" button now opens Wish Studio's four steps** (Prompt, Design, Activate, Use): AppBuilder's + and Create app, AppDesigner's New app (the other starters were removed from its header) and Template Designer's New template. The old builders are no longer offered for new apps, and the setting that brought back the old Wish Studio is gone. Apps you already made still open.
 - **Output file** in Activate. Image (PNG) is the default; choose GIF, PDF, Word or HTML and Download in Use gives that file.

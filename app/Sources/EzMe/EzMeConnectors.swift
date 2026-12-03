@@ -177,7 +177,7 @@ struct ConnectorsView: View {
 
     private var addSheet: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Add connector").font(.system(size: 17, weight: .semibold))
+            Text("Add connector").font(KeyDoType.section)
             Text("Name it and paste the web address of the tool.").font(.system(size: 12)).foregroundStyle(.secondary)
             TextField("Name, for example HubSpot", text: $newName).textFieldStyle(.roundedBorder)
             TextField("Web address, for example https://app.hubspot.com", text: $newURL).textFieldStyle(.roundedBorder)
@@ -244,7 +244,7 @@ struct ConnectorConnectSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text("Connect \(tool.name)").font(.system(size: 17, weight: .semibold))
+                Text("Connect \(tool.name)").font(KeyDoType.section)
                 Spacer()
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }

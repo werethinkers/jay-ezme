@@ -887,7 +887,7 @@ struct FormVoicePanelView: View {
     @ViewBuilder private var currentBox: some View {
         if let item = form.current {
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.label).font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(2)
+                Text(item.label).font(KeyDoType.section).foregroundStyle(Butter.cocoa).lineLimit(2)
                 Text(item.isChoice ? "Say an option, or say \u{201C}options\u{201D} to see the list." : "Say the answer. It goes straight into the box.")
                     .font(.system(size: 12)).foregroundStyle(FormVoiceInk.soft)
             }

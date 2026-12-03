@@ -62,7 +62,7 @@ private func editorExport(_ session: AVAssetExportSession, to url: URL) async th
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
-                Text("Video Editor").font(.system(size: 22, weight: .bold, design: .rounded))
+                Text("Video Editor").font(KeyDoType.title)
                 Picker("", selection: $mode) {
                     Text("Cut").tag("Cut")
                     Text("Join clips").tag("Join clips")
@@ -242,7 +242,7 @@ private enum JoinStills {
 
     private func row(_ index: Int, _ item: JoinItem) -> some View {
         HStack(spacing: 10) {
-            Text("\(index + 1)").font(.system(size: 12, weight: .bold, design: .rounded)).frame(width: 24, height: 24)
+            Text("\(index + 1)").font(.system(size: 12, weight: .bold)).frame(width: 24, height: 24)
                 .background(Butter.coral.opacity(0.18), in: Circle())
             Image(systemName: item.kind == .video ? "play.rectangle.fill" : (item.kind == .picture ? "photo" : "textformat")).foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 2) {
@@ -747,7 +747,7 @@ private enum PrismSamples {
     private var inspector: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(filter.category.uppercased()).font(.system(size: 10, weight: .heavy)).foregroundStyle(Butter.coral)
-            Text(filter.name).font(.system(size: 24, weight: .bold, design: .rounded))
+            Text(filter.name).font(.system(size: 24, weight: .bold))
             Text(filter.tagline).font(.callout).foregroundStyle(.secondary)
             Divider()
             HStack {
