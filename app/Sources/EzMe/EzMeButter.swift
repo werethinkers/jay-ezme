@@ -107,6 +107,7 @@ struct ButterTopBar: View {
         case "Apps & links": return "link"
         case "Desktop apps": return "macwindow"
         case "Browser": return "globe"
+        case "Learn": return "graduationcap.fill"
         case "Connectors": return "puzzlepiece.extension.fill"
         case "API configuration": return "key.fill"
         case "KeyDo credits": return "bolt.circle.fill"

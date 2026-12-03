@@ -1,3 +1,18 @@
+# KeyDo 5.12
+
+**Wish Studio is for more than greeting cards**
+- Step 1 has a **Prompt style** picker: Greeting card, Business card, Quote, Sootra / Shloka, Morning message, Thought of the day, Book abstract, or My own style. Each one fills the sample text, the line names and the artwork prompt. Everything can still be edited.
+- **Customize lines**: rename the middle line (Name, Quote, Verse, Abstract...), turn the sign-off on or off and change how it starts ("From", "By", "—" or nothing), and **add more lines**: typed each time (they become fields of the app, so shortcuts, functions and collections can fill them) or fixed text. "Add today's…" inserts today's date or day.
+- The ChatGPT artwork prompt now says what you are making.
+
+**Find a missing collection**
+- Collections has a new **Find a missing collection** button. KeyDo keeps each sign-in's data separately, so a collection saved under another sign-in does not show. This scans every copy on this Mac (it starts with बिच्छू and Tease), shows what it found and restores it into the account you are using. Nothing is deleted from the old copies. If a collection is only hidden, it says so and offers Unhide.
+
+**Learn**
+- New **Setup > Learn**: seven short lessons on turning everything around you into shortcuts and collections, using Wish Studio styles, and adding connectors (Google, Zoho, your own). Each lesson has a button that opens the right screen, and your progress is remembered.
+
+**Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched.
+
 # KeyDo 5.11
 
 **Neat preview with Previous and Next, in My Files and in Collections**

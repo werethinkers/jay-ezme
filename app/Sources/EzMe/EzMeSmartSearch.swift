@@ -378,6 +378,7 @@ enum EzMeNavigation {
             Item(id: "Browser", title: "Browser", hint: "A web browser inside KeyDo."),
         ]),
         Area(title: "SETUP", items: [
+            Item(id: "Learn", title: "Learn", hint: "Seven short lessons: turn everything around you into shortcuts and collections, and add connectors."),
             Item(id: "Connectors", title: "Connectors", hint: "Connect Google, Zoho and other tools, and add your own."),
             Item(id: "API configuration", title: "AI keys", hint: "Paste the secret keys that let the AI robots work. Do it once."),
             Item(id: "KeyDo credits", title: "Credits", hint: "Your KeyDo credits: balance, prices of each service and where credits were used."),

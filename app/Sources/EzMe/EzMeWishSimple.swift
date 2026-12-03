@@ -162,7 +162,7 @@ struct WishSimpleStudio: View {
 
     private var chatGPTPrompt: String {
         let brief = UserDefaults.standard.string(forKey: "wishBrief." + appID) ?? "Elegant artwork with celebratory details around the edges. Leave the centre clear for the recipient's name."
-        return "Create 4 different \(heading) artwork PNGs (square, 2160 \u{00D7} 2160, unless I ask for another shape). Use real alpha transparency throughout the background, with no solid fill or painted checkerboard. Keep the centre and sign-off areas clear so I can place text and a name in KeyDo. Include decorative artwork only: no words and no letters. Creative direction: \(brief)"
+        return "Create 4 different \(heading) artwork PNGs for a \(WishStyleStore.style(appID).noun) (square, 2160 \u{00D7} 2160, unless I ask for another shape). Use real alpha transparency throughout the background, with no solid fill or painted checkerboard. Keep the centre and sign-off areas clear so I can place text and a name in KeyDo. Include decorative artwork only: no words and no letters. Creative direction: \(brief)"
     }
 
     // MARK: Rail
@@ -415,14 +415,49 @@ struct WishSimpleStudio: View {
             slot("sign-off", sender, sender, 0.87, 0.045, h: 0.08)
         ]
         page.slots[1].bold = true
+        if !WishStyleStore.showSign(appID) { page.slots[2].content = ""; page.slots[2].sample = "" }
         var app = model.app
         if app.field("name") == nil {
-            var field = WishField(key: "name", label: "Name", type: .text)
+            var field = WishField(key: "name", label: WishStyleStore.valueLabel(appID), type: .text)
             field.placeholder = example
             app.fields.append(field)
             model.store.updateApp(app)
         }
+        addExtraLines(into: &page)
     }
+
+    /// The extra lines from step 1: each one is a text layer. Typed-each-time lines also become fields of the app.
+    private func addExtraLines(into page: inout ImageTemplate) {
+        let extras = WishStyleStore.extras(appID)
+        var app = model.app
+        var appChanged = false
+        for (offset, extra) in extras.enumerated() where !extra.label.trimmingCharacters(in: .whitespaces).isEmpty {
+            let content = extra.fixed ? extra.value : "{{" + extra.key + "}}"
+            if let at = page.slots.firstIndex(where: { $0.key == extra.key }) {
+                page.slots[at].content = content; page.slots[at].sample = extra.value
+            } else {
+                var s = TemplateSlot(key: extra.key, kind: .text)
+                s.content = content; s.sample = extra.value
+                s.cx = 0.5; s.cy = min(0.72 + 0.06 * Double(offset), 0.82); s.w = 0.8; s.h = 0.06; s.fontSize = 0.035
+                s.fontName = "Georgia"; s.colorHex = "#26221F"
+                page.slots.append(s)
+            }
+            if !extra.fixed {
+                if let at = app.fields.firstIndex(where: { $0.key == extra.key }) { app.fields[at].label = extra.label; app.fields[at].placeholder = extra.value; appChanged = true }
+                else {
+                    var field = WishField(key: extra.key, label: extra.label, type: .text)
+                    field.placeholder = extra.value
+                    app.fields.append(field); appChanged = true
+                }
+            }
+        }
+        // Lines that were removed in step 1 leave the design too.
+        let keep = Set(["heading", "name", "sign-off"] + extras.map { $0.key })
+        page.slots.removeAll { $0.kind == .text && !keep.contains($0.key) && wishWasExtraLine($0.key) }
+        if appChanged { model.store.updateApp(app) }
+    }
+
+    private func wishWasExtraLine(_ key: String) -> Bool { UserDefaults.standard.stringArray(forKey: "wishExtraKeys." + appID)?.contains(key) ?? false }
 
     /// Step 1 words reach the design at once: the heading and sign-off are saved as fixed text, the name only as the example.
     private func applyGreeting() {
@@ -434,15 +469,20 @@ struct WishSimpleStudio: View {
         for index in page.slots.indices {
             switch page.slots[index].key {
             case "heading": page.slots[index].content = heading; page.slots[index].sample = heading; changed = true
-            case "sign-off": page.slots[index].content = sender; page.slots[index].sample = sender; changed = true
+            case "sign-off":
+                let line = WishStyleStore.showSign(appID) ? sender : ""
+                page.slots[index].content = line; page.slots[index].sample = line; changed = true
             case "name":
                 page.slots[index].sample = example
                 var app = model.app
-                if let at = app.fields.firstIndex(where: { $0.key == "name" }) { app.fields[at].placeholder = example; model.store.updateApp(app) }
+                if let at = app.fields.firstIndex(where: { $0.key == "name" }) { app.fields[at].placeholder = example; app.fields[at].label = WishStyleStore.valueLabel(appID); model.store.updateApp(app) }
                 changed = true
             default: break
             }
         }
+        addExtraLines(into: &page)
+        UserDefaults.standard.set(WishStyleStore.extras(appID).map { $0.key }, forKey: "wishExtraKeys." + appID)
+        changed = true
         if changed { draft = page; TemplateStore.shared.save(page); refreshPreview() }
     }
 
@@ -1090,6 +1130,7 @@ private struct PromptStep: View {
     @State private var example = ""
     @State private var sender = ""
     @State private var brief = ""
+    @State private var styleTick = 0
 
     private var appID: String { model.appID }
 
@@ -1106,26 +1147,35 @@ private struct PromptStep: View {
                 }
                 Text("A SMALL IDEA. SO MANY POSSIBILITIES.").font(.system(size: 10.5, weight: .semibold)).tracking(0.9).foregroundStyle(WishSimpleTheme.accent).padding(.top, 4)
                 Text("Start with a wish").font(.system(size: 28, weight: .semibold)).tracking(-0.5)
-                Text("Fill in the sample wish, then choose how to get your artwork.").font(.system(size: 14)).foregroundStyle(WishSimpleTheme.muted)
+                Text("Pick a prompt style, fill in the sample, then choose how to get your artwork.").font(.system(size: 14)).foregroundStyle(WishSimpleTheme.muted)
             }
             .padding(.bottom, 24)
             HStack(alignment: .top, spacing: 19) {
-                SimpleCard(title: "Your greeting") {
+                SimpleCard(title: WishStyleStore.style(appID).cardTitle) {
                     VStack(alignment: .leading, spacing: 14) {
+                        WishStyleControls(appID: appID, heading: $heading, onChange: { styleTick += 1; onGreeting() }, onStyle: { _ in
+                            example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? ""
+                            sender = UserDefaults.standard.string(forKey: "wishSender." + appID) ?? ""
+                            brief = UserDefaults.standard.string(forKey: "wishBrief." + appID) ?? ""
+                            styleTick += 1; onGreeting()
+                        })
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(spacing: 8) {
-                                TextField("Happy Birthday", text: $heading).textFieldStyle(.roundedBorder).font(WishSimpleTheme.serif(20)).frame(maxWidth: 230)
-                                TextField("Rohit", text: $example).textFieldStyle(.roundedBorder).font(WishSimpleTheme.serif(20)).frame(maxWidth: 150)
+                                TextField(WishStyleStore.style(appID).sampleHeading, text: $heading).textFieldStyle(.roundedBorder).font(WishSimpleTheme.serif(20)).frame(maxWidth: 230)
+                                TextField(WishStyleStore.style(appID).sampleValue, text: $example).textFieldStyle(.roundedBorder).font(WishSimpleTheme.serif(20)).frame(maxWidth: 150)
                                     .onChange(of: example) { _, value in UserDefaults.standard.set(value, forKey: "wishExample." + appID); onGreeting() }
                             }
-                            HStack(spacing: 8) {
-                                Text("From").font(WishSimpleTheme.serif(20))
-                                TextField("Jay Jain & Family", text: Binding(get: { sender.hasPrefix("From ") ? String(sender.dropFirst(5)) : sender }, set: { sender = "From " + $0 }))
-                                    .textFieldStyle(.roundedBorder).font(WishSimpleTheme.serif(20)).frame(maxWidth: 300)
-                                    .onChange(of: sender) { _, value in UserDefaults.standard.set(value, forKey: "wishSender." + appID); onGreeting() }
+                            if WishStyleStore.showSign(appID) {
+                                HStack(spacing: 8) {
+                                    let prefix = WishStyleStore.signPrefix(appID)
+                                    if !prefix.trimmingCharacters(in: .whitespaces).isEmpty { Text(prefix.trimmingCharacters(in: .whitespaces)).font(WishSimpleTheme.serif(20)) }
+                                    TextField(WishStyleStore.style(appID).sampleSign, text: Binding(get: { sender.hasPrefix(prefix) ? String(sender.dropFirst(prefix.count)) : sender }, set: { sender = prefix + $0 }))
+                                        .textFieldStyle(.roundedBorder).font(WishSimpleTheme.serif(20)).frame(maxWidth: 300)
+                                        .onChange(of: sender) { _, value in UserDefaults.standard.set(value, forKey: "wishSender." + appID); onGreeting() }
+                                }
                             }
                         }
-                        Text("The name changes each time you make a card. The heading and sign-off are saved with the template.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                        Text("\(WishStyleStore.valueLabel(appID)) changes each time you make one. The heading, sign-off and fixed lines are saved with the template.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
                         Text("Artwork prompt").font(.system(size: 12, weight: .semibold))
                         TextEditor(text: $brief).font(.system(size: 13)).frame(height: 96).padding(6)
                             .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
