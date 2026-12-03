@@ -123,7 +123,10 @@ struct FinderView: View {
             Button("Go") { model.go(URL(fileURLWithPath: (goText as NSString).expandingTildeInPath)) }
         } message: { Text("Type or paste a folder path.") }
         .sheet(item: $infoItem) { item in FinderInfoSheet(url: item.url) { infoItem = nil } }
-        .sheet(item: $model.preview) { request in FinderPreviewSheet(request: request, rename: { url, name in model.renameFromPreview(url, to: name) }, onClose: { model.preview = nil }) }
+        .onReceive(model.$preview) { request in
+            guard let request else { return }
+            FinderPreviewWindow.shared.show(request, rename: { url, name in model.renameFromPreview(url, to: name) }, onClosed: { model.preview = nil })
+        }
     }
 
     /// Rest the pointer on a file for a moment and a larger picture of it shows in the corner. Folders and moving across files show nothing.

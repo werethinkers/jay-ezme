@@ -5,6 +5,7 @@
 
 import SwiftUI
 import AVKit
+import AppKit
 import QuickLookUI
 
 // MARK: Shared pieces
@@ -148,6 +149,8 @@ struct FinderPreviewSheet: View {
     @State private var newName = ""
     @State private var error = ""
     @FocusState private var nameFocused: Bool
+    @State private var zoom: CGFloat = 1
+    @State private var pinchBase: CGFloat = 1
 
     init(request: FinderPreviewRequest, rename: @escaping (URL, String) -> URL?, onClose: @escaping () -> Void) {
         _urls = State(initialValue: request.urls)
@@ -162,7 +165,12 @@ struct FinderPreviewSheet: View {
     private func go(_ delta: Int) {
         let next = index + delta
         guard urls.indices.contains(next), !renaming else { return }
-        index = next; heard = ""; error = ""
+        index = next; heard = ""; error = ""; setZoom(1)
+    }
+
+    private func setZoom(_ value: CGFloat) {
+        let clamped = min(max(value, 0.25), 5)
+        zoom = clamped; pinchBase = clamped
     }
 
     private func startRename() {
@@ -192,7 +200,18 @@ struct FinderPreviewSheet: View {
             Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5)
             PreviewVoiceStrip(heard: heard)
             ZStack {
-                if let url = current { FinderPreviewContent(url: url).id(index) }
+                if let url = current {
+                    GeometryReader { geo in
+                        ScrollView([.horizontal, .vertical], showsIndicators: zoom > 1.01) {
+                            FinderPreviewContent(url: url).id(index)
+                                .frame(width: geo.size.width * zoom, height: geo.size.height * zoom)
+                                .frame(minWidth: geo.size.width, minHeight: geo.size.height)
+                        }
+                    }
+                    .simultaneousGesture(MagnificationGesture()
+                        .onChanged { zoom = min(max(pinchBase * $0, 0.25), 5) }
+                        .onEnded { _ in pinchBase = zoom })
+                }
                 else { Text("Nothing to show.").foregroundStyle(Butter.inkMuted) }
                 HStack {
                     PreviewSideButton(symbol: "chevron.left", enabled: hasPrevious) { go(-1) }
@@ -202,11 +221,14 @@ struct FinderPreviewSheet: View {
                 .padding(.horizontal, 14)
                 Button("") { go(-1) }.keyboardShortcut(.leftArrow, modifiers: []).opacity(0).frame(width: 0, height: 0)
                 Button("") { go(1) }.keyboardShortcut(.rightArrow, modifiers: []).opacity(0).frame(width: 0, height: 0)
+                Button("") { setZoom(zoom * 1.25) }.keyboardShortcut("=", modifiers: .command).opacity(0).frame(width: 0, height: 0)
+                Button("") { setZoom(zoom / 1.25) }.keyboardShortcut("-", modifiers: .command).opacity(0).frame(width: 0, height: 0)
+                Button("") { setZoom(1) }.keyboardShortcut("0", modifiers: .command).opacity(0).frame(width: 0, height: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black.opacity(0.04))
         }
-        .frame(minWidth: 760, idealWidth: 980, minHeight: 540, idealHeight: 700)
+        .frame(minWidth: 480, maxWidth: .infinity, minHeight: 360, maxHeight: .infinity)
         .onChange(of: voice.errorMessage) { _, message in if !message.isEmpty, voice.phase != .off { KeyDoVoice.shared.stop() } }
         .onAppear { registerVoice() }
         .onDisappear { KeyDoVoice.shared.screenVoice = nil; if voice.phase != .off { KeyDoVoice.shared.stop() } }
@@ -228,6 +250,11 @@ struct FinderPreviewSheet: View {
             }
             if !error.isEmpty { Text(error).font(.system(size: 12)).foregroundStyle(.orange).lineLimit(1) }
             Spacer(minLength: 8)
+            PreviewBarButton(symbol: "minus.magnifyingglass", help: "Zoom out (\u{2318}\u{2212})", enabled: zoom > 0.26) { setZoom(zoom / 1.25) }
+            Button("\(Int((zoom * 100).rounded()))%") { setZoom(1) }
+                .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa)
+                .frame(minWidth: 44).help("Back to 100% (\u{2318}0)")
+            PreviewBarButton(symbol: "plus.magnifyingglass", help: "Zoom in (\u{2318}+)", enabled: zoom < 4.99) { setZoom(zoom * 1.25) }
             PreviewVoiceButton { toggleVoice() }
             Button("Close") { onClose() }.keyboardShortcut(.cancelAction).controlSize(.small)
         }
@@ -264,6 +291,50 @@ struct FinderPreviewSheet: View {
             heard = "Heard \u{201C}\(sentence)\u{201D}, but that is not a command here."
             return false
         }
+    }
+}
+
+/// Opens the My Files preview in its own window: drag it by the title bar, resize from any edge or corner,
+/// and it remembers its size and place next time.
+@MainActor
+final class FinderPreviewWindow: NSObject, NSWindowDelegate {
+    static let shared = FinderPreviewWindow()
+    private var window: NSWindow?
+    private var onClosed: (() -> Void)?
+
+    func show(_ request: FinderPreviewRequest, rename: @escaping (URL, String) -> URL?, onClosed: @escaping () -> Void) {
+        self.onClosed = onClosed
+        let root = FinderPreviewSheet(request: request, rename: rename, onClose: { [weak self] in self?.window?.close() })
+        if let window {
+            (window.contentViewController as? NSHostingController<FinderPreviewSheet>)?.rootView = root
+            window.makeKeyAndOrderFront(nil)
+            return
+        }
+        let controller = NSHostingController(rootView: root)
+        controller.sizingOptions = []
+        let win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 980, height: 700),
+                           styleMask: [.titled, .closable, .miniaturizable, .resizable],
+                           backing: .buffered, defer: false)
+        win.contentViewController = controller
+        win.title = "Preview"
+        win.minSize = NSSize(width: 480, height: 360)
+        win.isReleasedWhenClosed = false
+        win.isMovableByWindowBackground = true
+        win.delegate = self
+        win.setContentSize(NSSize(width: 980, height: 700))
+        win.center()
+        win.setFrameAutosaveName("KeyDoFilePreview")
+        window = win
+        NSApp.activate(ignoringOtherApps: true)
+        win.makeKeyAndOrderFront(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        let done = onClosed
+        onClosed = nil
+        window?.contentViewController = nil
+        window = nil
+        done?()
     }
 }
 
