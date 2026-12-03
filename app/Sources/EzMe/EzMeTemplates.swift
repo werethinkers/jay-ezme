@@ -678,7 +678,10 @@ enum TemplateFill {
             let key = normal(slot.key)
             let given = (lookup[key] ?? "")
             if slot.kind == .text {
-                if given.isEmpty, let content = slot.content, !content.isEmpty { texts[key] = DesignContent.resolve(content, values: lookup, designing: designing) }
+                // A shortcuts box: the key typed (SS1) becomes that shortcut's full text, which the box then fits to its size.
+                if !given.isEmpty, let sub = WishShortcutLayer.subcategory(of: slot), let clip = WishPick.findStrict(given, in: sub) {
+                    texts[key] = DesignContent.resolve(clip.text, values: lookup, designing: designing)
+                } else if given.isEmpty, let content = slot.content, !content.isEmpty { texts[key] = DesignContent.resolve(content, values: lookup, designing: designing) }
             } else if slot.kind == .image {
                 var source = given
                 if source.isEmpty, let content = slot.content, !content.isEmpty { source = DesignContent.resolve(content, values: lookup, designing: designing) }

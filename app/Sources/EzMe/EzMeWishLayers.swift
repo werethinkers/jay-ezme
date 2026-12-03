@@ -4,13 +4,14 @@ import SwiftUI
 import AppKit
 
 enum WishLayerKind {
-    case variable, collection, function, text, image, logo
+    case variable, collection, shortcuts, function, text, image, logo
 
     @MainActor static func of(_ slot: TemplateSlot, app: WishApp) -> WishLayerKind {
         if slot.kind == .logo { return .logo }
         if slot.kind == .image { return .image }
         let content = slot.content ?? ""
         if content.hasPrefix("{=") { return .function }
+        if WishShortcutLayer.subcategory(of: slot) != nil { return .shortcuts }
         if content.contains("{{") { return (app.field(slot.key)?.choices ?? []).isEmpty ? .variable : .collection }
         return .text
     }
@@ -19,6 +20,7 @@ enum WishLayerKind {
         switch self {
         case .variable: return "curlybraces"
         case .collection: return "list.bullet"
+        case .shortcuts: return "text.quote"
         case .function: return "function"
         case .text: return "textformat"
         case .image: return "photo"
@@ -28,7 +30,7 @@ enum WishLayerKind {
 
     func isDynamic(_ slot: TemplateSlot) -> Bool {
         switch self {
-        case .variable, .collection, .function: return true
+        case .variable, .collection, .shortcuts, .function: return true
         case .image: return (slot.content ?? "").isEmpty
         case .text, .logo: return false
         }
@@ -153,13 +155,13 @@ struct WishLayerProperties: View {
                     Spacer()
                     Button("Remove") { remove() }.buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).font(.system(size: 12))
                 }
-                if kind != .function && kind != .logo { modeSwitch(slot) }
+                if kind != .function && kind != .logo && kind != .shortcuts { modeSwitch(slot) }
                 Text(explanation(slot)).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
                 labelled("Name") {
                     TextField("name", text: $nameDraft).textFieldStyle(.roundedBorder).onSubmit { rename() }
                 }
                 valueEditor(slot)
-                if (kind == .variable || kind == .collection || (kind == .image && kind.isDynamic(slot))) {
+                if (kind == .variable || kind == .collection || kind == .shortcuts || (kind == .image && kind.isDynamic(slot))) {
                     Toggle("Required: a card cannot be made without it", isOn: Binding(get: { mustFill }, set: { value in
                         mustFill = value
                         WishLayerOps.setRequired(value, key: slot.key, model: model)
@@ -219,6 +221,7 @@ struct WishLayerProperties: View {
         switch kind {
         case .variable: return "Dynamic: whoever makes a card types this each time."
         case .collection: return "Dynamic: whoever makes a card chooses one of your options."
+        case .shortcuts: return "Dynamic: whoever makes a card types or picks a shortcut (like SS1) and its full text fills this box, made smaller to fit."
         case .function: return "Calculated for you each time the card is made."
         case .text: return "Fixed: saved once with the template."
         case .image: return kind.isDynamic(slot) ? "Dynamic: a picture is added each time." : "Fixed: the same picture on every card."
@@ -269,6 +272,21 @@ struct WishLayerProperties: View {
             labelled("Options, separated by commas") {
                 TextField("Option A, Option B", text: $optionsDraft).textFieldStyle(.roundedBorder).onSubmit { applyOptions() }
                 Button("Save options") { applyOptions() }.buttonStyle(SimpleQuietMini())
+            }
+        case .shortcuts:
+            labelled("Shortcuts SubCategory") {
+                WishShortcutsMenu(onPick: { changeSubcategory($0) }) {
+                    Label(WishShortcutLayer.subcategory(of: slot) ?? "Choose", systemImage: "text.quote")
+                        .font(.system(size: 12, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 6)
+                        .background(RoundedRectangle(cornerRadius: 7).fill(WishSimpleTheme.white))
+                        .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
+                }
+                .fixedSize()
+                if let sub = WishShortcutLayer.subcategory(of: slot) {
+                    let keys = WishPick.clips(in: sub).prefix(4).map { WishShortcutLayer.typedKey($0) }.joined(separator: ", ")
+                    Text("\(WishPick.clips(in: sub).count) shortcuts here\(keys.isEmpty ? "" : ", like " + keys). Any of them works in this box.")
+                        .font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                }
             }
         case .function:
             labelled("What it works out") {
@@ -345,6 +363,14 @@ struct WishLayerProperties: View {
         model.store.updateApp(app)
         template.slots[i].sample = options[0]
         message = "Options saved."
+    }
+
+    private func changeSubcategory(_ name: String) {
+        guard let slot, let i = index else { return }
+        template.slots[i].content = WishShortcutLayer.token(name, key: slot.key)
+        template.slots[i].sample = WishPick.clips(in: name).first?.text ?? slot.sample
+        setPlaceholder(slot.key, WishPick.clips(in: name).first.map { WishShortcutLayer.typedKey($0) } ?? "ss1")
+        message = "Now using \(name)."
     }
 
     private func makeFixed() {
@@ -451,6 +477,7 @@ private struct SimpleQuietMini: ButtonStyle {
         }
         let wasRequired = isRequired(key: old, model: model)
         if let content = page.slots[i].content, content.contains("{{\(old)}}") { page.slots[i].content = content.replacingOccurrences(of: "{{\(old)}}", with: "{{\(clean)}}") }
+        if let sub = WishShortcutLayer.subcategory(of: page.slots[i]) { page.slots[i].content = WishShortcutLayer.token(sub, key: clean) }
         page.slots[i].key = clean
         if wasRequired { setRequired(false, key: old, model: model); setRequired(true, key: clean, model: model) }
         return nil

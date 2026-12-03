@@ -1787,6 +1787,11 @@ struct WishFieldEditor: View {
         return Binding(get: { model.card.value(for: field.key) }, set: { model.edit(field.key, to: $0) })
     }
 
+    /// Set when this field belongs to a Shortcuts SubCategory layer of the card.
+    private var shortcutSubcategory: String? {
+        model.linkedTemplate?.slots.first { $0.key.caseInsensitiveCompare(field.key) == .orderedSame }.flatMap { WishShortcutLayer.subcategory(of: $0) }
+    }
+
     private var shown: String? {
         let raw = model.card.value(for: field.key)
         guard WishFormula.isFormula(raw) || raw.contains("{=") else { return nil }
@@ -1802,7 +1807,9 @@ struct WishFieldEditor: View {
                 }
                 Spacer()
             }
-            if let choices = field.choices, !choices.isEmpty {
+            if let sub = shortcutSubcategory {
+                WishShortcutRow(title: label, collection: sub, text: binding)
+            } else if let choices = field.choices, !choices.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 6) {
                         ForEach(choices, id: \.self) { choice in

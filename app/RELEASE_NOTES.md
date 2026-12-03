@@ -10,6 +10,12 @@
 - **Renaming no longer restarts the video.** Rename and save in the preview and the video carries on from the same moment.
 - **Hover preview is bigger and richer**, like the Collections tiles: rest the pointer on a video and it plays (muted, looping) in a large card; pictures and GIFs fill the card; documents show their first page. The card shows the name, type and size and fades in softly.
 
+**Wish Studio, Design: Choice and Shortcuts SubCategory**
+- The **Collection** layer button is now called **Choice** (a short list of options you type, like Option A, Option B).
+- New **Shortcuts SubCategory** button under the layer buttons: pick a category, then a subcategory (for example Swadhyay). The new box takes its text from that subcategory.
+- When you make a card, type or pick any shortcut from it (SS1, SS2 ...) in Fill in, or press Choose to browse the list. The shortcut's full expanded text fills the box and is made smaller automatically to fit the box size.
+- You can change the subcategory later from the layer panel, rename the layer, and mark it Required like other dynamic layers.
+
 **Wish Studio, step 1 (Prompt) is cleaner**
 - New **Blank template** button: start with a plain card and no artwork and go straight to the design step. Nothing to wait for.
 - **Design with KeyDo** now shows "Drawing..." at once and the buttons are locked until it is done, so the window no longer looks frozen.

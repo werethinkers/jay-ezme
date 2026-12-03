@@ -630,7 +630,7 @@ struct WishSimpleStudio: View {
                 Text("Add to card").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 3), spacing: 7) {
                     addButton("Variable", "curlybraces", "variable")
-                    addButton("Collection", "list.bullet", "collection")
+                    addButton("Choice", "list.bullet", "collection")
                     Menu {
                         DesignFunctionMenu { addLayer("function", pick: $0) }
                     } label: {
@@ -642,6 +642,13 @@ struct WishSimpleStudio: View {
                     addButton("Image", "photo", "image")
                     addButton("Logo", "flag", "logo")
                 }
+                WishShortcutsMenu(onPick: { addLayer("shortcuts", sub: $0) }) {
+                    HStack(spacing: 6) { Image(systemName: "text.quote").font(.system(size: 11)); Text("Shortcuts SubCategory").font(.system(size: 11, weight: .semibold)); Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)) }
+                        .frame(maxWidth: .infinity).padding(.vertical, 8)
+                        .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
+                }
+                .help("Pick a subcategory. The person types a shortcut from it (SS1, SS2 ...) and its full text fills the box, shrunk to fit.")
                 VStack(spacing: 5) {
                     ForEach(template?.slots ?? []) { slot in layerRow(slot) }
                 }
@@ -685,7 +692,7 @@ struct WishSimpleStudio: View {
         .buttonStyle(.plain)
     }
 
-    private func addLayer(_ kind: String, pick: DesignFunction? = nil) {
+    private func addLayer(_ kind: String, pick: DesignFunction? = nil, sub: String = "") {
         guard var page = draft ?? workingTemplate else { note = "Choose a background first."; return }
         var app = model.app
         func unique(_ base: String) -> String {
@@ -707,6 +714,13 @@ struct WishSimpleStudio: View {
             var field = WishField(key: key, label: WishLayerOps.label(key))
             field.choices = ["Option A", "Option B", "Option C"]
             app.fields.append(field)
+        case "shortcuts":
+            let base = String(TemplateFill.normal(sub).prefix(14))
+            let key = unique(base.isEmpty ? "shortcut" : base)
+            let first = WishPick.clips(in: sub).first
+            slot = TemplateSlot(key: key, kind: .text); slot.content = WishShortcutLayer.token(sub, key: key); slot.sample = first?.text ?? "Shortcut text"
+            var field = WishField(key: key, label: WishLayerOps.label(key)); field.placeholder = first.map { WishShortcutLayer.typedKey($0) } ?? "ss1"
+            app.fields.append(field)
         case "function":
             let word = (pick?.title ?? "today").lowercased().replacingOccurrences(of: "[^a-z0-9]+", with: "", options: .regularExpression)
             slot = TemplateSlot(key: unique(word.isEmpty ? "today" : String(word.prefix(14))), kind: .text); slot.content = pick?.token ?? "{=Date}"
@@ -725,6 +739,7 @@ struct WishSimpleStudio: View {
             slot.colorHex = page.slots.first(where: { $0.kind == .text })?.colorHex ?? "#26221F"
         }
         slot.cx = 0.5; slot.cy = min(0.9, 0.34 + 0.07 * Double(page.slots.count % 6))
+        if kind == "shortcuts" { slot.w = 0.8; slot.h = 0.34; slot.fontSize = 0.045; slot.cy = 0.6 }
         page.slots.append(slot)
         model.store.updateApp(app)
         selectedSlot = slot.id
@@ -802,8 +817,9 @@ struct WishSimpleStudio: View {
                 if asked.isEmpty { Text("Nothing. Every layer is fixed.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted) }
                 ForEach(asked, id: \.id) { field in
                     HStack(spacing: 6) {
-                        Image(systemName: (field.choices ?? []).isEmpty ? "curlybraces" : "list.bullet").font(.system(size: 11))
+                        Image(systemName: shortcutSub(field) != nil ? "text.quote" : ((field.choices ?? []).isEmpty ? "curlybraces" : "list.bullet")).font(.system(size: 11))
                         Text(field.label).font(.system(size: 12))
+                        if let sub = shortcutSub(field) { Text(sub).font(.system(size: 10)).foregroundStyle(WishSimpleTheme.muted) }
                         if !(field.choices ?? []).isEmpty { Text("choose one").font(.system(size: 10)).foregroundStyle(WishSimpleTheme.muted) }
                         Spacer()
                         Text(isRequired(field.key) ? "Required" : "Optional").font(.system(size: 10, weight: .semibold)).foregroundStyle(isRequired(field.key) ? WishSimpleTheme.accent : WishSimpleTheme.muted)
@@ -844,9 +860,14 @@ struct WishSimpleStudio: View {
         var keys = Set<String>()
         for slot in template?.slots ?? [] {
             guard let content = slot.content, let start = content.range(of: "{{"), let end = content.range(of: "}}", range: start.upperBound..<content.endIndex) else { continue }
+            if WishShortcutLayer.subcategory(of: slot) != nil { keys.insert(slot.key.lowercased()); continue }
             keys.insert(String(content[start.upperBound..<end.lowerBound]).lowercased())
         }
         return keys
+    }
+
+    private func shortcutSub(_ field: WishField) -> String? {
+        (template?.slots ?? []).first { $0.key.caseInsensitiveCompare(field.key) == .orderedSame }.flatMap { WishShortcutLayer.subcategory(of: $0) }
     }
 
     private var askedFields: [WishField] { model.app.fields.filter { askedKeys.contains($0.key.lowercased()) } }
@@ -1079,7 +1100,7 @@ struct WishSimpleStudio: View {
         }
         // Design step
         if has("add") {
-            let kinds: [(String, String)] = [("variable", "variable"), ("collection", "collection"), ("function", "function"), ("text", "text"), ("image", "image"), ("picture", "image"), ("photo", "image"), ("logo", "logo")]
+            let kinds: [(String, String)] = [("variable", "variable"), ("choice", "collection"), ("collection", "collection"), ("function", "function"), ("text", "text"), ("image", "image"), ("picture", "image"), ("photo", "image"), ("logo", "logo")]
             if let kind = kinds.first(where: { text.contains($0.0) }) { addLayer(kind.1); note = "Added a \(kind.0). Drag it into place."; return true }
         }
         if text.hasPrefix("select ") || text.hasPrefix("choose layer "), let name = after("select", "choose layer"), let page = draft ?? workingTemplate,
