@@ -399,8 +399,9 @@ struct KeyboardPermissionSetupView:View {
 
 struct EzMeAppServicesModifier:ViewModifier{
  @ObservedObject var updater:EzMeUpdater
+ let welcome:AnyView
  let onCloudChange:()->Void
- func body(content:Content)->some View{content.sheet(isPresented:$updater.showSheet){EzMeUpdateSheet(updater:updater)}.onAppear{updater.checkOnLaunch()}.onReceive(NotificationCenter.default.publisher(for:.ezmeCloudDataChanged)){_ in onCloudChange()}}
+ func body(content:Content)->some View{content.overlay(welcome).sheet(isPresented:$updater.showSheet){EzMeUpdateSheet(updater:updater)}.onAppear{updater.checkOnLaunch()}.onReceive(NotificationCenter.default.publisher(for:.ezmeCloudDataChanged)){_ in onCloudChange()}}
 }
 
 struct MainView:View {
@@ -421,8 +422,7 @@ struct MainView:View {
  var body:some View {
   Group{if account.isAuthenticated{VStack(spacing:0){if !(browserFocus && section=="Browser"){ButterTopBar(section:$section,browserPanelVisible:browserSidePanelVisible,browserWidth:browserPanelWidth,onSidebarToggle:{withAnimation(.easeInOut(duration:0.22)){showOverlaySidebar.toggle()}},onPanelSize:{w in browserPanelWidth=w;withAnimation(.easeInOut(duration:0.18)){browserSidePanelVisible=true}},onFullScreen:{section="Browser";enterBrowserFocus()},onToggleBrowser:{withAnimation(.easeInOut(duration:0.18)){browserSidePanelVisible.toggle()}},onOpen:{id in if id=="Browser"{showBrowser(nil)}else{section=id;if id=="AppBuilder"{UserDefaults.standard.set("Home",forKey:"ezmeAIBuilderApp");UserDefaults.standard.set(true,forKey:"ezmeAppBuilderHasSeenHome")}}})};HStack(spacing:0){if section=="Browser"{browserWorkspace}else{ZStack(alignment:.topLeading){regularWorkspace;if showOverlaySidebar{KeyDoSidebarPanel(section:$section,isVisible:$showOverlaySidebar,username:account.currentUsername,tier:subManager.tier,onSignOut:{let temp=FileManager.default.temporaryDirectory.appendingPathComponent("EzMeSignedOut",isDirectory:true);db.dir=temp;marketplace.load(directory:temp);db.clips=[];db.collectionRecords=[];db.collectionDefinitions=[];account.signOut()},onNavigate:{id in section=id;if id=="AppBuilder"{UserDefaults.standard.set("Home",forKey:"ezmeAIBuilderApp");UserDefaults.standard.set(true,forKey:"ezmeAppBuilderHasSeenHome")}}).transition(.move(edge:.leading)).zIndex(10)};SidebarEdgeTrigger{withAnimation(.easeInOut(duration:0.22)){showOverlaySidebar=true}}.frame(maxHeight:.infinity).zIndex(11)};if browserSidePanelVisible{ButterResizeHandle(width:$browserPanelWidth);BrowserWorkspace(state:browser,showControls:.constant(true),compact:true,onHide:{withAnimation(.easeInOut(duration:0.18)){browserSidePanelVisible=false}}).frame(width:browserPanelWidth).transition(.move(edge:.trailing))}}}.modifier(EzMeOpenRequests(section:$section,openSite:{url in showBrowser(url)},sendPrompt:{request in if !request.here{withAnimation(.easeInOut(duration:0.18)){browserSidePanelVisible=true}};PromptDispatcher.start(request,browser:browser)}))}}else{cloudSignInView}}
    .tint(accent)
-   .overlay{welcomeLayer}
-   .modifier(EzMeAppServicesModifier(updater:updater,onCloudChange:cloudDataChanged))
+   .modifier(EzMeAppServicesModifier(updater:updater,welcome:AnyView(welcomeLayer),onCloudChange:cloudDataChanged))
    .sheet(isPresented:$editor){shortcutEditorSheet}
    .sheet(isPresented:$bulk){bulkShortcutSheet}
    .sheet(isPresented:$bulkMedia){bulkMediaShortcutSheet}
