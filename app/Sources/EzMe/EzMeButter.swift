@@ -63,6 +63,8 @@ struct ButterTopBar: View {
     var onFullScreen: () -> Void
     var onToggleBrowser: () -> Void
     var onOpen: (String) -> Void
+    /// Browser-only buttons (bookmarks bar, options) shown at the right of the top row.
+    var browserExtra: AnyView? = nil
     /// The row of sub-menus and the tip row under the top bar can each be hidden to give the page more room. Remembered across launches.
     @AppStorage("keydoHideTipRow") private var hideTipRow = false
     /// Where the browser opens: a new window (default), this KeyDo window or the side panel.
@@ -275,6 +277,7 @@ struct ButterTopBar: View {
                 .menuIndicator(.hidden)
                 .fixedSize()
                 .help("Hide or show the tip row (\u{21E7}\u{2318}M)")
+                if let browserExtra { browserExtra }
                 ButterUpdateButton()
             }
             .padding(.horizontal, 18).padding(.vertical, 10)

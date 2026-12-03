@@ -1,5 +1,8 @@
 # KeyDo 5.17
 
+**Browser: cleaner top**
+- The extra strip under the KeyDo logo is gone. Its two left buttons only hid a side menu that the Browser does not have. The bookmarks-and-tools arrow and the browser options (...) menu now sit in the top row, next to Check for updates, giving the tabs and address bar more room.
+
 **Voice in the browser: steadier**
 - **Fill by voice on a web page** no longer starts a second listener. When the cursor is in a page, it uses the same single KeyDo microphone that types into the page, so two recognisers never fight over the mic or with Apple's own dictation.
 - **Crash hardening.** Every microphone listener now takes the microphone's own current format instead of a fixed one, a known cause of "quit unexpectedly" when the input device changes or another dictation starts. A listener also stops cleanly, with a message, if the microphone changes while it listens, and each only reacts to its own audio engine.
