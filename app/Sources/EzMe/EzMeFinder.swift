@@ -30,6 +30,7 @@ final class FinderModel: ObservableObject {
     @Published var ascending = true
     @Published var iconView: Bool = UserDefaults.standard.object(forKey: "keydoFinderIconView") as? Bool ?? true { didSet { UserDefaults.standard.set(iconView, forKey: "keydoFinderIconView") } }
     @Published var message = ""
+    @Published var preview: FinderPreviewRequest?
     @Published var pinned: [URL] = []
     @Published var loading = false
     @Published var canPaste = false
@@ -518,8 +519,25 @@ final class FinderModel: ObservableObject {
 
     func reveal(_ urls: [URL]) { NSWorkspace.shared.activateFileViewerSelecting(urls) }
 
+    /// Space / the eye button: a preview with Previous and Next. One selected file previews everything in this folder.
     func quickLook(_ urls: [URL]) {
-        FinderQuickLook.shared.show(urls)
+        let files = urls.filter { u in
+            var isDir: ObjCBool = false
+            return FileManager.default.fileExists(atPath: u.path, isDirectory: &isDir) && (!isDir.boolValue || ((try? u.resourceValues(forKeys: [.isPackageKey]))?.isPackage ?? false))
+        }
+        guard let first = files.first else { FinderQuickLook.shared.show(urls); return }
+        if files.count > 1 { preview = FinderPreviewRequest(urls: files, start: 0); return }
+        let siblings = visible.filter { !$0.isFolder }.map { $0.url }
+        if let at = siblings.firstIndex(of: first) { preview = FinderPreviewRequest(urls: siblings, start: at) }
+        else { preview = FinderPreviewRequest(urls: [first], start: 0) }
+    }
+
+    /// Renames from the preview and returns the new location, or nil when it could not be done.
+    func renameFromPreview(_ url: URL, to name: String) -> URL? {
+        let destination = url.deletingLastPathComponent().appendingPathComponent(name)
+        guard !FileManager.default.fileExists(atPath: destination.path) else { return nil }
+        rename(url, to: name)
+        return FileManager.default.fileExists(atPath: destination.path) ? destination : nil
     }
 
     func openInViewer(_ url: URL) {

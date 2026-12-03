@@ -813,6 +813,8 @@ struct LibraryMediaViewer: View {
                     Button("Save") { commitRename() }.buttonStyle(.borderedProminent)
                     Button("Cancel") { renaming = false; renameError = "" }
                 } else {
+                    PreviewBarButton(symbol: "chevron.left", help: "Previous", enabled: hasPrevious) { go(-1) }
+                    PreviewBarButton(symbol: "chevron.right", help: "Next", enabled: hasNext) { go(1) }
                     Text(items.isEmpty ? "" : URL(fileURLWithPath: items[index].path).lastPathComponent).font(.headline).lineLimit(1).truncationMode(.middle)
                     Button { startRename() } label: { Image(systemName: "pencil") }.buttonStyle(.borderless).help("Rename this file. The saved file is renamed too.").disabled(items.isEmpty)
                     Button { toggleFavourite() } label: { Image(systemName: !items.isEmpty && items[index].favorite ? "heart.fill" : "heart").foregroundStyle(!items.isEmpty && items[index].favorite ? Color.red : Color.secondary) }.buttonStyle(.borderless).help("Favourite").disabled(items.isEmpty)
@@ -871,42 +873,10 @@ struct LibraryMediaViewer: View {
     private var voiceOn: Bool { voice.phase != .off }
     private var hearing: Bool { voiceOn && !voice.partial.isEmpty }
 
-    /// Off, Listening (waiting for you) or Hearing (you are speaking): the button always says which.
-    private var voiceButton: some View {
-        Button { toggleVoice() } label: {
-            HStack(spacing: 7) {
-                ZStack {
-                    if voiceOn {
-                        Circle().fill(Color.red.opacity(0.25)).frame(width: 12 + CGFloat(voice.level) * 16, height: 12 + CGFloat(voice.level) * 16)
-                            .animation(.easeOut(duration: 0.1), value: voice.level)
-                    }
-                    Image(systemName: voiceOn ? "mic.fill" : "mic.slash").font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(voiceOn ? Color.red : Color.secondary)
-                }
-                .frame(width: 26, height: 22)
-                Text(!voiceOn ? "Voice off" : (hearing ? "Hearing you…" : "Listening… speak"))
-                    .font(.system(size: 12, weight: .semibold))
-            }
-            .padding(.horizontal, 10).padding(.vertical, 5)
-            .background(Capsule().fill(voiceOn ? Color.red.opacity(0.12) : Color.secondary.opacity(0.12)))
-            .overlay(Capsule().stroke(voiceOn ? Color.red.opacity(0.6) : Color.secondary.opacity(0.3), lineWidth: 1.2))
-        }
-        .buttonStyle(.plain)
-        .help(voiceOn ? "Voice is on. Click to turn it off." : "Click to turn voice on. Say: rename to …, save, use full name as shortcut, favourite, move to …, next, previous, close")
-    }
+    /// Same mic button and status line as the Finder preview (EzMePreviewKit.swift).
+    private var voiceButton: some View { PreviewVoiceButton { toggleVoice() } }
 
-    private var voiceStrip: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            if !voice.errorMessage.isEmpty {
-                Text(voice.errorMessage).foregroundStyle(.orange)
-            } else if voiceOn {
-                Text(hearing ? "Hearing: \u{201C}\(voice.partial)\u{201D}" : "Listening. Say “rename to …”, then “save”. Or “use full name as shortcut”, “tag work”, “favourite”, “next”, “close”.")
-            }
-            if !heard.isEmpty { Text(heard).fontWeight(.semibold) }
-        }
-        .font(.caption).foregroundStyle(.secondary)
-        .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 12).padding(.bottom, 6)
-    }
+    private var voiceStrip: some View { PreviewVoiceStrip(heard: heard) }
 
     private func toggleVoice() { voiceOn ? stopVoice() : startVoice() }
 
@@ -1072,16 +1042,7 @@ struct LibraryMediaViewer: View {
     }
 
     private func navButton(_ symbol: String, enabled: Bool, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 20, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 46, height: 46)
-                .background(Circle().fill(Color.black.opacity(enabled ? 0.6 : 0.2)))
-        }
-        .buttonStyle(.plain)
-        .disabled(!enabled)
-        .help(symbol == "chevron.left" ? "Previous" : "Next")
+        PreviewSideButton(symbol: symbol, enabled: enabled, action: action)
     }
 
     @ViewBuilder private func media(_ path: String) -> some View {

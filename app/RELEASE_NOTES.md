@@ -1,3 +1,13 @@
+# KeyDo 5.11
+
+**Neat preview with Previous and Next, in My Files and in Collections**
+- In My Files, Space or the eye button now opens a KeyDo preview instead of the plain macOS window. Videos, pictures, PDFs and other files show full size.
+- **Previous and Next** buttons sit in the top bar and over the picture or video. The left and right arrow keys work too. One selected file previews everything in that folder; several selected files preview just those.
+- **Rename with your voice** at the top: tap the mic, say "rename to sunset beach" then "save" (or "rename to sunset beach and save"). Also "next", "previous", "close". Or tap the pencil and type.
+- The Collections preview uses the same top bar, mic button and Previous / Next, so both look and work the same.
+
+**Keyboard safety checked.** The key tap, backslash popup and the modes that swallow keys are untouched. The voice here uses the existing KeyDo voice and turns off when the preview closes.
+
 # KeyDo 5.10
 
 **New top menu: Home, Create, Manage, Browse, Setup**

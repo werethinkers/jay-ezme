@@ -110,6 +110,7 @@ struct FinderView: View {
             Button("Go") { model.go(URL(fileURLWithPath: (goText as NSString).expandingTildeInPath)) }
         } message: { Text("Type or paste a folder path.") }
         .sheet(item: $infoItem) { item in FinderInfoSheet(url: item.url) { infoItem = nil } }
+        .sheet(item: $model.preview) { request in FinderPreviewSheet(request: request, rename: { url, name in model.renameFromPreview(url, to: name) }, onClose: { model.preview = nil }) }
     }
 
     // MARK: Sidebar
