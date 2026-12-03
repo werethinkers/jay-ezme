@@ -20,7 +20,24 @@ import UniformTypeIdentifiers
     private var storedDefinitions: [CollectionDefinition] = []
     var clips: [Clip] { get { db?.clips ?? storedClips } set { storedClips = newValue } }
     var records: [CollectionRecord] { get { db?.collectionRecords ?? storedRecords } set { storedRecords = newValue } }
-    var collections: [String] { get { db?.visibleCollections ?? storedCollections } set { storedCollections = newValue } }
+    /// Every collection that is not hidden, from every place one can be recorded (the list, its definition, its records and the
+    /// shortcuts filed in it), so a collection never goes missing from a picker because one list lost it.
+    var collections: [String] {
+        get {
+            guard let db else { return storedCollections }
+            var names = db.visibleCollections
+            var known = Set(names.map { $0.lowercased() })
+            func add(_ raw: String) {
+                let name = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !name.isEmpty, !db.isCollectionHidden(name), known.insert(name.lowercased()).inserted { names.append(name) }
+            }
+            db.collectionDefinitions.forEach { add($0.name) }
+            db.collectionRecords.forEach { add($0.collection) }
+            db.clips.forEach { $0.allGroups.forEach(add) }
+            return names
+        }
+        set { storedCollections = newValue }
+    }
     var definitions: [CollectionDefinition] { get { db?.collectionDefinitions ?? storedDefinitions } set { storedDefinitions = newValue } }
 
     /// Collections grouped by category: category, then the collections in it.

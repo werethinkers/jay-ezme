@@ -2211,18 +2211,25 @@ extension TemplateDesignerView {
             hint("Open the AppDesigner from the main app to see your collections here.")
         } else {
             let category = tree.first(where: { $0.category == libCategory }) ?? tree[0]
-            let sub = category.names.contains(libSub) ? libSub : (category.names.first ?? "")
+            let pool = libCategory == CollectionCounts.all ? CollectionCounts.everyName(tree) : category.names
+            let sub = pool.contains(libSub) ? libSub : (pool.first ?? "")
             let fields = Array(Set(context.records.filter { $0.collection.caseInsensitiveCompare(sub) == .orderedSame }.prefix(20).flatMap { $0.values.keys })).sorted()
             VStack(alignment: .leading, spacing: 6) {
                 Text("Category").font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary)
-                SearchablePick(title: "Choose a category", options: tree.map { $0.category }, symbol: { _ in "folder" }, selection: Binding(get: { category.category }, set: { value in
+                SearchablePick(title: "Choose a category", options: [CollectionCounts.all] + tree.map { $0.category }, symbol: { $0 == CollectionCounts.all ? "magnifyingglass" : "folder" },
+                               detail: { $0 == CollectionCounts.all ? nil : CollectionCounts.note(forCategory: $0, in: tree) },
+                               selection: Binding(get: { libCategory == CollectionCounts.all ? CollectionCounts.all : category.category }, set: { value in
                     libCategory = value
-                    libSub = tree.first(where: { $0.category == value })?.names.first ?? ""
+                    libSub = value == CollectionCounts.all ? (CollectionCounts.everyName(tree).first ?? "") : (tree.first(where: { $0.category == value })?.names.first ?? "")
                     libField = "name"
                 }))
                 Text("Subcategory").font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary)
-                SearchablePick(title: "Choose a subcategory", options: category.names, symbol: { MediaFinder.isMediaCollection($0) ? "photo.on.rectangle" : "list.bullet.rectangle" },
-                               selection: Binding(get: { sub }, set: { value in libSub = value; libField = "name" }))
+                SearchablePick(title: "Choose a subcategory", options: libCategory == CollectionCounts.all ? CollectionCounts.everyName(tree) : category.names, symbol: { MediaFinder.isMediaCollection($0) ? "photo.on.rectangle" : "list.bullet.rectangle" },
+                               detail: { CollectionCounts.note(forSub: $0) },
+                               selection: Binding(get: { sub }, set: { value in
+                                   if libCategory == CollectionCounts.all, let real = CollectionCounts.category(of: value, in: tree) { libCategory = real }
+                                   libSub = value; libField = "name"
+                               }))
                 if !fields.isEmpty && WishPick.clips(in: sub).isEmpty {
                     Text("Show").font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary)
                     SearchablePick(title: "Name", options: ["name"] + fields, selection: $libField)

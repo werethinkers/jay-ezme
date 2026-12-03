@@ -32,6 +32,21 @@ struct WishShortcutGroup: Identifiable {
     }
 }
 
+/// How many shortcuts a subcategory holds, and the same added up for a category: the small numbers shown in every picker.
+@MainActor enum CollectionCounts {
+    static func shortcuts(in name: String) -> Int { WishPick.clips(in: name).count }
+    static func note(forSub name: String) -> String { "\(shortcuts(in: name))" }
+    static func note(forCategory category: String, in tree: [CollectionGroup]) -> String {
+        "\(tree.first { $0.category == category }?.names.reduce(0) { $0 + shortcuts(in: $1) } ?? 0)"
+    }
+    static let all = "All categories"
+    /// Every subcategory of every category, for the "All categories" search.
+    static func everyName(_ tree: [CollectionGroup]) -> [String] {
+        tree.flatMap { $0.names }.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+    }
+    static func category(of name: String, in tree: [CollectionGroup]) -> String? { tree.first { $0.names.contains(name) }?.category }
+}
+
 /// The "Shortcuts SubCategory" choice: category, then subcategory.
 struct WishShortcutsMenu<Label: View>: View {
     var onPick: (String) -> Void

@@ -10,6 +10,11 @@
 - **Renaming no longer restarts the video.** Rename and save in the preview and the video carries on from the same moment.
 - **Hover preview is bigger and richer**, like the Collections tiles: rest the pointer on a video and it plays (muted, looping) in a large card; pictures and GIFs fill the card; documents show their first page. The card shows the name, type and size and fades in softly.
 
+**Collections in every picker (New app, App Designer, templates, Wish Studio)**
+- A small number now shows how many shortcuts are already in each subcategory, and the total beside each category.
+- The category list can no longer lose a collection: it is built from the collection list, its definition, its records and the shortcuts filed in it, and it repairs itself when New app opens. (Collections you have hidden stay hidden.)
+- New **All categories** choice at the top of the Category list: it lists every subcategory in one searchable list, so a name like Swadhyay is one search away, and picking it selects the right category for you.
+
 **New app (AppDesigner, WishStudio, templates)**
 - **Blank** is now the first choice and is selected as soon as the window opens, so you can press Next straight away.
 - The logo can be **dragged** anywhere on the Live page (press on the dashed logo box and move it; it settles when you let go).

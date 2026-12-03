@@ -5,6 +5,8 @@ struct SearchablePick: View {
     var title: String
     var options: [String]
     var symbol: ((String) -> String)? = nil
+    /// A small note at the right of each option, such as how many shortcuts a subcategory holds.
+    var detail: ((String) -> String?)? = nil
     @Binding var selection: String
     @State private var open = false
     @State private var query = ""
@@ -23,6 +25,7 @@ struct SearchablePick: View {
                 if let symbol, !selection.isEmpty { Image(systemName: symbol(selection)).font(.system(size: 11)).foregroundStyle(Butter.coral) }
                 Text(selection.isEmpty ? title : selection).font(.system(size: 12)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer(minLength: 4)
+                if let detail, !selection.isEmpty, let note = detail(selection) { Text(note).font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.coralInk) }
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9)).foregroundStyle(Butter.cocoa.opacity(0.6))
             }
             .padding(.vertical, 6).padding(.horizontal, 9)
@@ -47,6 +50,10 @@ struct SearchablePick: View {
                                     if let symbol { Image(systemName: symbol(option)).font(.system(size: 11)).frame(width: 16).foregroundStyle(Butter.coral) }
                                     Text(option).font(.system(size: 12)).lineLimit(1)
                                     Spacer()
+                                    if let detail, let note = detail(option) {
+                                        Text(note).font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.coralInk)
+                                            .padding(.horizontal, 6).padding(.vertical, 1).background(Capsule().fill(Butter.honey.opacity(0.35)))
+                                    }
                                     if option == selection { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.coral) }
                                 }
                                 .padding(.vertical, 5).padding(.horizontal, 10).contentShape(Rectangle())
@@ -57,7 +64,7 @@ struct SearchablePick: View {
                     }
                 }
             }
-            .frame(width: 260, height: 300)
+            .frame(width: 300, height: 320)
         }
     }
 

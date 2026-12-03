@@ -647,7 +647,10 @@ struct NewAppWizardView: View {
         .background(Butter.cream)
         .preferredColorScheme(.light)
         .sheet(isPresented: $showPrompt) { if let id = model.designID { DesignMoreLooksSheet(designID: id) } }
-        .onAppear { if model.designID == nil { model.start(.blank) } }
+        .onAppear {
+            AppDesignContext.shared.db?.restoreMissingCollections()
+            if model.designID == nil { model.start(.blank) }
+        }
     }
 
     private var header: some View {
@@ -974,11 +977,16 @@ struct ElementEditor: View {
             case .collection:
                 let tree = context.collectionTree
                 VStack(alignment: .leading, spacing: 6) {
-                    SearchablePick(title: "Category", options: tree.map { $0.category }, symbol: { _ in "folder" },
+                    SearchablePick(title: "Category", options: [CollectionCounts.all] + tree.map { $0.category }, symbol: { $0 == CollectionCounts.all ? "magnifyingglass" : "folder" },
+                                   detail: { $0 == CollectionCounts.all ? nil : CollectionCounts.note(forCategory: $0, in: tree) },
                                    selection: Binding(get: { element.category }, set: { value in element.category = value; element.sub = ""; element.defaultValue = ""; onChange() })).frame(maxWidth: .infinity, alignment: .leading)
-                    SearchablePick(title: "Which subcategory?", options: tree.first(where: { $0.category == element.category })?.names ?? [],
+                    SearchablePick(title: "Which subcategory?", options: element.category == CollectionCounts.all ? CollectionCounts.everyName(tree) : (tree.first(where: { $0.category == element.category })?.names ?? []),
                                    symbol: { MediaFinder.isMediaCollection($0) ? "photo.on.rectangle" : "list.bullet.rectangle" },
-                                   selection: Binding(get: { element.sub }, set: { value in element.sub = value; element.defaultValue = ""; onChange() })).frame(maxWidth: .infinity, alignment: .leading)
+                                   detail: { CollectionCounts.note(forSub: $0) },
+                                   selection: Binding(get: { element.sub }, set: { value in
+                                       if element.category == CollectionCounts.all, let real = CollectionCounts.category(of: value, in: tree) { element.category = real }
+                                       element.sub = value; element.defaultValue = ""; onChange()
+                                   })).frame(maxWidth: .infinity, alignment: .leading)
                 }
                 if !element.sub.isEmpty {
                     let keys = WishPick.clips(in: element.sub).map { $0.key }
