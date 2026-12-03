@@ -48,7 +48,7 @@ private struct SimplePrimaryButton: ButtonStyle {
     }
 }
 
-private struct SimpleQuietButton: ButtonStyle {
+struct SimpleQuietButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(.system(size: 13, weight: .semibold)).foregroundStyle(WishSimpleTheme.ink)
             .padding(.horizontal, 12).padding(.vertical, 8)
