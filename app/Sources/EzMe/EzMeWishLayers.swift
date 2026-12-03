@@ -173,6 +173,12 @@ struct WishLayerProperties: View {
                             if !editing, let i = index { template.slots[i].fontSize = size }
                         })
                     }
+                    labelled("Box width: \(Int((slot.w * 100).rounded()))% of the card") {
+                        Slider(value: Binding(get: { slot.w }, set: { if let i = index { template.slots[i].w = min(1, max(0.1, $0)) } }), in: 0.1...1)
+                    }
+                    labelled("Box height: \(Int((slot.h * 100).rounded()))% of the card") {
+                        Slider(value: Binding(get: { slot.h }, set: { if let i = index { template.slots[i].h = min(1, max(0.04, $0)) } }), in: 0.04...1)
+                    }
                     labelled("Font") {
                         Picker("", selection: Binding(get: { slot.fontName }, set: { if let i = index { template.slots[i].fontName = $0 } })) {
                             ForEach((TemplateFonts.all.contains(slot.fontName) ? TemplateFonts.all : [slot.fontName] + TemplateFonts.all), id: \.self) { name in

@@ -47,26 +47,77 @@ struct WishShortcutGroup: Identifiable {
     static func category(of name: String, in tree: [CollectionGroup]) -> String? { tree.first { $0.names.contains(name) }?.category }
 }
 
-/// The "Shortcuts SubCategory" choice: category, then subcategory.
+/// The "Shortcuts SubCategory" choice: a button that opens a list of categories on the left and the subcategories of the chosen
+/// category on the right, each with its shortcut count. Press a subcategory to use it.
 struct WishShortcutsMenu<Label: View>: View {
     var onPick: (String) -> Void
     @ViewBuilder var label: () -> Label
+    @State private var open = false
+    @State private var category = ""
 
     var body: some View {
+        Button { open = true } label: { label() }
+            .buttonStyle(.plain)
+            .popover(isPresented: $open, arrowEdge: .bottom) { chooser }
+    }
+
+    private var chooser: some View {
         let groups = WishShortcutLayer.textGroups()
-        Menu {
-            if groups.isEmpty { Text("No shortcut collections yet") }
-            ForEach(groups) { group in
-                if groups.count == 1 {
-                    ForEach(group.names, id: \.self) { name in Button("\(name) (\(WishPick.clips(in: name).count))") { onPick(name) } }
-                } else {
-                    Menu(group.category) {
-                        ForEach(group.names, id: \.self) { name in Button("\(name) (\(WishPick.clips(in: name).count))") { onPick(name) } }
+        let current = groups.first { $0.category == category } ?? groups.first
+        return VStack(alignment: .leading, spacing: 0) {
+            Text("Shortcuts SubCategory").font(.system(size: 13, weight: .semibold)).padding(12)
+            Divider()
+            if groups.isEmpty {
+                Text("No shortcut collections yet. Make some in My shortcuts first.").font(.system(size: 12)).foregroundStyle(.secondary).padding(14)
+            } else {
+                HStack(alignment: .top, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("CATEGORY").font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.vertical, 8)
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 2) {
+                                ForEach(groups) { group in
+                                    Button { category = group.category } label: {
+                                        HStack {
+                                            Text(group.category).lineLimit(1)
+                                            Spacer()
+                                            Text(CollectionCounts.note(forCategory: group.category, in: AppDesignContext.shared.collectionTree)).font(.system(size: 11)).foregroundStyle(.secondary)
+                                        }
+                                        .padding(.horizontal, 10).padding(.vertical, 6)
+                                        .background(RoundedRectangle(cornerRadius: 6).fill(group.category == current?.category ? Color.accentColor.opacity(0.18) : Color.clear))
+                                        .contentShape(Rectangle())
+                                    }.buttonStyle(.plain)
+                                }
+                            }.padding(.horizontal, 6)
+                        }
                     }
+                    .frame(width: 190)
+                    Divider()
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("SUBCATEGORY").font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.vertical, 8)
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: 2) {
+                                ForEach(current?.names ?? [], id: \.self) { name in
+                                    Button { onPick(name); open = false } label: {
+                                        HStack {
+                                            Text(name).lineLimit(1)
+                                            Spacer()
+                                            Text(CollectionCounts.note(forSub: name)).font(.system(size: 11)).foregroundStyle(.secondary)
+                                        }
+                                        .padding(.horizontal, 10).padding(.vertical, 6)
+                                        .contentShape(Rectangle())
+                                    }.buttonStyle(.plain)
+                                }
+                            }.padding(.horizontal, 6)
+                        }
+                    }
+                    .frame(width: 230)
                 }
+                .frame(height: 300)
             }
-        } label: { label() }
-        .menuStyle(.borderlessButton).menuIndicator(.hidden)
+        }
+        .frame(width: 420)
+        .padding(.bottom, 6)
+        .onAppear { if category.isEmpty { category = groups.first?.category ?? "" } }
     }
 }
 

@@ -3,6 +3,13 @@
 **Browser window**
 - **Options** at the top right was white on cream and could not be read. It is now a dark button with a clear label.
 
+**Wish Studio**
+- **Blank template is the default.** Step 1 now leads with **Blank template**: only a background, with no heading, name, sign-off or pictures. Add just the layers you want in Design. Pressing Continue with no artwork also starts from Blank.
+- **Filter is in Design** now, under the card (menu and Strength slider), so you see its effect on the card straight away. It is gone from step 1, which is shorter and neater.
+- **Back, Continue and Activate stay in view.** They sit in a bar at the bottom of the page and no longer scroll away.
+- **Shortcuts SubCategory is easy to find.** The button opens a picker with Categories on the left and Subcategories (with shortcut counts) on the right. Pick one and its box is added.
+- **You set the size of the text box.** Every text layer, including Shortcuts boxes, has **Box width** and **Box height** sliders. The full expanded text is shrunk to fit inside the box.
+
 **My Files**
 - **Preview window readable.** The file name, count and buttons in the preview window were brown on a dark grey bar and could not be read. The window now always uses KeyDo's cream background with dark text, even when the Mac is in dark mode.
 - The whole toolbar now fits in one frame, with no sideways dragging. The search box, view switch, sort, **New folder**, refresh and a **More** menu (select all, paste, go to folder, open in Finder, hidden files, protected files) are always in view. The selected-files bar shows Open, Copy, Cut, Rename and Trash, with the rest under **More**.
