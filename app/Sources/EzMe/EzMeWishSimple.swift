@@ -1467,6 +1467,10 @@ private struct PromptStep: View {
     var onNext: () -> Void
     var onSkip: () -> Void
     var onBlank: () -> Void = {}
+    var blank = false
+    var hasDocument = false
+    var onDocument: (String) -> Void = { _ in }
+    var onImageMode: () -> Void = {}
     var busy = false
     var onLibrary: () -> Void
     var onPaste: () -> Void = {}
@@ -1488,10 +1492,6 @@ private struct PromptStep: View {
     @State private var mode = 0
     @State private var showKeyDoPrompt = false
     @State private var showChatPrompt = false
-    var blank = false
-    var hasDocument = false
-    var onDocument: (String) -> Void = { _ in }
-    var onImageMode: () -> Void = {}
 
     private var artworkPrompt: some View {
         VStack(alignment: .leading, spacing: 6) {
