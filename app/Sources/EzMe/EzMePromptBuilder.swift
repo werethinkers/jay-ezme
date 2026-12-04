@@ -497,10 +497,10 @@ struct PromptBuilderView: View {
                 DisclosureGroup("Send to one particular page (optional)") { tempLinkRow }.font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 10) {
-                        VStack(spacing: 10) { typingBox; sendStrip }.frame(minWidth: 360)
+                        VStack(spacing: 10) { typingBox; sendStrip; subscriptionCard }.frame(minWidth: 360)
                         VStack(spacing: 10) { liveBox }.frame(minWidth: 300, idealWidth: 360, maxWidth: 440)
                     }
-                    VStack(spacing: 10) { typingBox; sendStrip; liveBox }
+                    VStack(spacing: 10) { typingBox; sendStrip; subscriptionCard; liveBox }
                 }
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { starters }
                 if !notice.isEmpty {
@@ -1272,6 +1272,11 @@ struct PromptBuilderView: View {
         }) {
             sendContent
         }
+    }
+
+    /// Ask Claude or ChatGPT right here with the person's own subscription (their command-line apps), so the answer comes back into this page.
+    private var subscriptionCard: some View {
+        PromptSubscriptionCard(prompt: finalPrompt.isEmpty ? text : finalPrompt) { answer in text = answer }
     }
 
     /// The sites in one slim row that slides sideways, right under the prompt box. Edit links opens the full list below it.

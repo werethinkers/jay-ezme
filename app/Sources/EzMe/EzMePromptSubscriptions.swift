@@ -1,0 +1,153 @@
+// Ask Claude or ChatGPT from the Prompt Builder with the person's own subscription, through the official command-line apps
+// (Claude Code and Codex). No API key is needed: they use the account the person signed in with.
+import SwiftUI
+import AppKit
+
+enum PromptSubscription: String, CaseIterable, Identifiable {
+    case claude, chatgpt
+    var id: String { rawValue }
+    var title: String { self == .claude ? "Claude" : "ChatGPT" }
+    var command: String { self == .claude ? "claude" : "codex" }
+    var installCommand: String { self == .claude ? "npm install -g @anthropic-ai/claude-code" : "npm install -g @openai/codex" }
+    var signIn: String { self == .claude ? "Then type  claude  in Terminal once and sign in with your Claude account." : "Then type  codex  in Terminal once and choose Sign in with ChatGPT." }
+    var arguments: [String] { self == .claude ? ["-p", "--output-format", "text"] : ["exec", "--skip-git-repo-check", "-"] }
+}
+
+enum PromptCLI {
+    /// Where the command-line app is installed, or nil. Checks the usual folders first, then asks a login shell (finds nvm and custom paths).
+    static func locate(_ name: String) -> String? {
+        let home = NSHomeDirectory()
+        let folders = ["\(home)/.claude/local", "\(home)/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "\(home)/.npm-global/bin", "\(home)/.bun/bin"]
+        for folder in folders where FileManager.default.isExecutableFile(atPath: folder + "/" + name) { return folder + "/" + name }
+        let found = run("/bin/zsh", ["-lc", "command -v \(name)"], input: nil, timeout: 6)
+        let path = found.out.split(separator: "\n").last.map { String($0).trimmingCharacters(in: .whitespaces) } ?? ""
+        return found.code == 0 && path.hasPrefix("/") && FileManager.default.isExecutableFile(atPath: path) ? path : nil
+    }
+
+    private final class Box: @unchecked Sendable { var data = Data() }
+
+    static func run(_ path: String, _ args: [String], input: String?, timeout: TimeInterval) -> (code: Int32, out: String, err: String) {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: path)
+        process.arguments = args
+        process.currentDirectoryURL = FileManager.default.temporaryDirectory
+        var env = ProcessInfo.processInfo.environment
+        let extra = ["/opt/homebrew/bin", "/usr/local/bin", NSHomeDirectory() + "/.local/bin", NSHomeDirectory() + "/.claude/local"]
+        env["PATH"] = (extra + (env["PATH"] ?? "").split(separator: ":").map(String.init)).joined(separator: ":")
+        process.environment = env
+        let stdout = Pipe(), stderr = Pipe(), stdin = Pipe()
+        process.standardOutput = stdout; process.standardError = stderr; process.standardInput = stdin
+        do { try process.run() } catch { return (-1, "", error.localizedDescription) }
+        if let input { stdin.fileHandleForWriting.write(Data(input.utf8)) }
+        try? stdin.fileHandleForWriting.close()
+        let outBox = Box(), errBox = Box(), group = DispatchGroup()
+        group.enter(); DispatchQueue.global().async { outBox.data = stdout.fileHandleForReading.readDataToEndOfFile(); group.leave() }
+        group.enter(); DispatchQueue.global().async { errBox.data = stderr.fileHandleForReading.readDataToEndOfFile(); group.leave() }
+        if group.wait(timeout: .now() + timeout) == .timedOut {
+            process.terminate()
+            return (-2, "", "It took longer than \(Int(timeout)) seconds, so it was stopped.")
+        }
+        process.waitUntilExit()
+        return (process.terminationStatus, String(decoding: outBox.data, as: UTF8.self), String(decoding: errBox.data, as: UTF8.self))
+    }
+}
+
+@MainActor final class PromptSubscriptionModel: ObservableObject {
+    @Published var engine: PromptSubscription { didSet { UserDefaults.standard.set(engine.rawValue, forKey: "keydoPromptEngine"); answer = ""; error = "" } }
+    @Published var paths: [PromptSubscription: String] = [:]
+    @Published var checking = true
+    @Published var busy = false
+    @Published var answer = ""
+    @Published var error = ""
+
+    init() { engine = PromptSubscription(rawValue: UserDefaults.standard.string(forKey: "keydoPromptEngine") ?? "") ?? .claude }
+
+    var connected: Bool { paths[engine] != nil }
+
+    func check() {
+        checking = true
+        Task.detached {
+            var found: [PromptSubscription: String] = [:]
+            for item in PromptSubscription.allCases { if let path = PromptCLI.locate(item.command) { found[item] = path } }
+            let result = found
+            await MainActor.run { self.paths = result; self.checking = false }
+        }
+    }
+
+    func ask(_ prompt: String) {
+        guard let path = paths[engine], !busy else { return }
+        let item = engine, args = engine.arguments
+        busy = true; answer = ""; error = ""
+        Task.detached {
+            let result = PromptCLI.run(path, args, input: prompt, timeout: 180)
+            await MainActor.run {
+                self.busy = false
+                guard self.engine == item else { return }
+                let text = result.out.trimmingCharacters(in: .whitespacesAndNewlines)
+                if result.code == 0, !text.isEmpty { self.answer = text; return }
+                let problem = (result.err.isEmpty ? result.out : result.err).trimmingCharacters(in: .whitespacesAndNewlines)
+                let lower = problem.lowercased()
+                if lower.contains("login") || lower.contains("log in") || lower.contains("sign in") || lower.contains("auth") || lower.contains("credential") {
+                    self.error = "\(item.title) is installed but not signed in. " + item.signIn
+                } else {
+                    self.error = problem.isEmpty ? "\(item.title) gave no answer." : String(problem.suffix(500))
+                }
+            }
+        }
+    }
+}
+
+struct PromptSubscriptionCard: View {
+    var prompt: String
+    var onUse: (String) -> Void
+    @StateObject private var model = PromptSubscriptionModel()
+
+    private var canAsk: Bool { !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Label("Ask here with your subscription", systemImage: "sparkles").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
+                Spacer()
+                Picker("", selection: $model.engine) { ForEach(PromptSubscription.allCases) { Text($0.title).tag($0) } }
+                    .pickerStyle(.segmented).labelsHidden().frame(width: 190)
+            }
+            if model.checking {
+                Text("Looking for \(model.engine.title)\u{2026}").font(KeyDoType.small).foregroundStyle(.secondary)
+            } else if model.connected {
+                HStack(spacing: 10) {
+                    Button { model.ask(prompt) } label: { Label(model.busy ? "Asking\u{2026}" : "Ask \(model.engine.title)", systemImage: "paperplane.fill") }
+                        .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(!canAsk || model.busy)
+                    if model.busy { ProgressView().controlSize(.small) }
+                    Text("Uses your \(model.engine.title) account. No API key. Attached files are not sent this way.").font(KeyDoType.caption).foregroundStyle(.secondary)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("\(model.engine.title) is not connected yet. Connect it once and it works here with your subscription:").font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                    HStack(spacing: 8) {
+                        Text(model.engine.installCommand).font(KeyDoType.code).textSelection(.enabled)
+                            .padding(.horizontal, 10).padding(.vertical, 6).background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 8))
+                        Button("Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(model.engine.installCommand, forType: .string) }.buttonStyle(.bordered).controlSize(.small)
+                        Button("Open Terminal") { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app")) }.buttonStyle(.bordered).controlSize(.small)
+                    }
+                    Text(model.engine.signIn).font(KeyDoType.caption).foregroundStyle(.secondary)
+                    Button("Check again") { model.check() }.buttonStyle(.bordered).controlSize(.small)
+                }
+            }
+            if !model.error.isEmpty { Text(model.error).font(KeyDoType.small).foregroundStyle(.red).textSelection(.enabled) }
+            if !model.answer.isEmpty {
+                ScrollView { Text(model.answer).font(KeyDoType.body).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10) }
+                    .frame(maxHeight: 280)
+                    .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                HStack(spacing: 8) {
+                    Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(model.answer, forType: .string) } label: { Label("Copy answer", systemImage: "doc.on.doc") }.buttonStyle(.bordered).controlSize(.small)
+                    Button { onUse(model.answer) } label: { Label("Use as prompt", systemImage: "arrow.uturn.left") }.buttonStyle(.bordered).controlSize(.small)
+                }
+            }
+        }
+        .padding(12)
+        .background(Color.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
+        .onAppear { model.check() }
+    }
+}

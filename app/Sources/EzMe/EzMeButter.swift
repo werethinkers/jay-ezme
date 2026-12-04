@@ -29,6 +29,7 @@ enum ButterNav {
         func items(_ i: Int) -> [EzMeNavigation.Item] { i < src.count ? src[i].items : [] }
         let collectionBuilder = EzMeNavigation.Item(id: "Collection Builder", title: "Collection Builder", hint: "Make a whole collection of shortcuts with AI.")
         let myFiles = EzMeNavigation.Item(id: "My Files", title: "My Files", hint: "Browse every folder like Finder, and organize files, contacts, links and tables.")
+        let clipboard = EzMeNavigation.Item(id: "Clipboard", title: "Clipboard", hint: "Everything you copied, searchable, to copy again.")
         let ezTools = EzMeNavigation.Item(id: "Ez Studio", title: "Ez Tools", hint: "Draw and fix pictures, resize media, edit video and more.")
         let appItems = items(3).filter { $0.id != "Browser" }
         let browser = items(3).filter { $0.id == "Browser" }
@@ -37,7 +38,7 @@ enum ButterNav {
         return [
             ButterArea(id: "Home", title: "Home", icon: "house", items: items(0)),
             ButterArea(id: "Create", title: "Create", icon: "wand.and.stars", items: items(2).filter { $0.id != "Ez Studio" } + [collectionBuilder]),
-            ButterArea(id: "Manage", title: "Manage", icon: "books.vertical", items: items(1) + [myFiles, collectionBuilder, ezTools] + appItems),
+            ButterArea(id: "Manage", title: "Manage", icon: "books.vertical", items: items(1) + [myFiles, clipboard, collectionBuilder, ezTools] + appItems),
             ButterArea(id: "Browse", title: "Browse", icon: "globe", items: browser),
             ButterArea(id: "Setup", title: "Setup", icon: "gearshape", items: items(4), iconOnly: true),
         ]
@@ -102,6 +103,7 @@ struct ButterTopBar: View {
         case "WishStudio": return "party.popper.fill"
         case "Ez Studio": return "wrench.and.screwdriver.fill"
         case "My Files": return "folder.fill"
+        case "Clipboard": return "doc.on.clipboard.fill"
         case "Collection Builder": return "square.stack.3d.up.fill"
         case "Ask KeyDo": return "bubble.left.and.text.bubble.right.fill"
         case "Shortcut ideas": return "lightbulb.fill"

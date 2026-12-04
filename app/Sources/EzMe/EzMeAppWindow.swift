@@ -10,7 +10,7 @@ struct AppWindowView: View {
     @State private var db: DB? = AppDesignContext.shared.db
 
     /// The pages that can open in their own window.
-    static let supported: Set<String> = ["WishStudio", "AppDesigner", "Ask KeyDo", "AppBuilder", "Collection Builder", "Marketplace", "Ezyourlife apps", "My Files", "Ez Studio", "Apps & links", "Desktop apps", "API configuration", "KeyDo credits", "Connectors", "Learn", "User guide"]
+    static let supported: Set<String> = ["WishStudio", "AppDesigner", "Ask KeyDo", "AppBuilder", "Collection Builder", "Marketplace", "Ezyourlife apps", "My Files", "Ez Studio", "Apps & links", "Desktop apps", "Clipboard", "API configuration", "KeyDo credits", "Connectors", "Learn", "User guide"]
 
     var body: some View {
         Group {
@@ -53,6 +53,8 @@ private struct AppWindowBody: View {
                     pinned: section == "My Files" ? "MyDatabase" : (section == "Collection Builder" ? "Collection Builder" : ""))
                 if section == "AppBuilder" { ProLockOverlay(feature: .appBuilder) }
             }
+        case "Clipboard":
+            ClipboardHistoryView()
         case "API configuration":
             APIConfigurationView()
         case "KeyDo credits":
