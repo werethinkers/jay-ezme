@@ -173,11 +173,22 @@ struct ClipboardHistoryView: View {
     @State private var query = ""
     @State private var confirmClear = false
     @State private var copiedID = ""
+    @State private var filter = "All"
+    @AppStorage(KeyDoClipboardHotKey.key) private var hotKey = true
 
     private var shown: [ClipboardEntry] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
         let list = q.isEmpty ? store.entries : store.entries.filter { (!$0.isImage && $0.text.lowercased().contains(q)) || ($0.isImage && "image picture screenshot".contains(q)) || $0.app.lowercased().contains(q) }
-        return list.filter { $0.pinned } + list.filter { !$0.pinned }
+        let kept = list.filter { entry in
+            switch filter {
+            case "Text": return !entry.isImage && !entry.isLink
+            case "Links": return entry.isLink
+            case "Images": return entry.isImage
+            case "Pinned": return entry.pinned
+            default: return true
+            }
+        }
+        return kept.filter { $0.pinned } + kept.filter { !$0.pinned }
     }
 
     var body: some View {
@@ -200,13 +211,21 @@ struct ClipboardHistoryView: View {
             .padding(.horizontal, 12).padding(.vertical, 9)
             .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
+            HStack(spacing: 10) {
+                Picker("", selection: $filter) { ForEach(["All", "Text", "Links", "Images", "Pinned"], id: \.self) { Text($0).tag($0) } }
+                    .pickerStyle(.segmented).labelsHidden().frame(width: 300)
+                Spacer()
+                Toggle("Open anywhere with \u{2303}\u{2318}C", isOn: $hotKey).toggleStyle(.switch).controlSize(.small)
+                    .onChange(of: hotKey) { _ in KeyDoClipboardHotKey.apply() }
+                    .help("Opens a small clipboard window over any app. Press Command 1 to 9 to paste one of the latest nine.")
+            }
             if shown.isEmpty {
                 Spacer()
                 Text(store.entries.isEmpty ? "Nothing yet. Copy some text anywhere and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(.secondary).frame(maxWidth: .infinity)
                 Spacer()
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 8) { ForEach(shown) { entry in row(entry) } }
+                    LazyVStack(spacing: 6) { ForEach(Array(shown.enumerated()), id: \.element.id) { index, entry in row(entry, number: index < 9 ? index + 1 : nil) } }
                         .padding(.bottom, 20)
                 }
             }
@@ -220,26 +239,18 @@ struct ClipboardHistoryView: View {
         } message: { Text("Pinned items are kept. This cannot be undone.") }
     }
 
-    private func row(_ entry: ClipboardEntry) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            if entry.isImage {
-                ClipboardThumb(file: entry.imageFile)
-            } else {
-                Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(Butter.coral)
-                    .frame(width: 28, height: 28).background(Butter.honey.opacity(0.5), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-            }
-            VStack(alignment: .leading, spacing: 3) {
-                Text(entry.isImage ? "Image" : entry.text.trimmingCharacters(in: .whitespacesAndNewlines)).font(KeyDoType.body).foregroundStyle(Butter.cocoa).lineLimit(3).frame(maxWidth: .infinity, alignment: .leading)
-                Text((entry.app.isEmpty ? "" : entry.app + " \u{00B7} ") + entry.date.formatted(.relative(presentation: .named))).font(KeyDoType.caption).foregroundStyle(.secondary)
-            }
+    private func row(_ entry: ClipboardEntry, number: Int?) -> some View {
+        HStack(spacing: 6) {
+            Button { store.copy(entry); copiedID = entry.id } label: {
+                ClipboardRowLabel(entry: entry, number: number, selected: copiedID == entry.id)
+            }.buttonStyle(.plain).help("Click to copy")
+            if copiedID == entry.id { Label("Copied", systemImage: "checkmark").font(KeyDoType.caption).foregroundStyle(Butter.coral) }
             if entry.isLink, let url = URL(string: entry.text.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.plain).help("Open the link")
+                Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Open the link")
             }
-            Button { store.copy(entry); copiedID = entry.id } label: { Label(copiedID == entry.id ? "Copied" : "Copy", systemImage: copiedID == entry.id ? "checkmark" : "doc.on.doc") }.buttonStyle(.bordered).controlSize(.small)
-            Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : .secondary).help(entry.pinned ? "Unpin" : "Pin so it is never removed")
-            Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Remove")
+            Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : .secondary).help(entry.pinned ? "Unpin" : "Pin so it is kept")
+            Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Remove").padding(.trailing, 8)
         }
-        .padding(12)
         .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(entry.pinned ? Butter.coral.opacity(0.5) : Butter.cocoa.opacity(0.1), lineWidth: entry.pinned ? 1 : 0.5))
     }

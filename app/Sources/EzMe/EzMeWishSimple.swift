@@ -109,7 +109,7 @@ struct WishSimpleStudio: View {
         VStack(spacing: 0) {
             topTabs
             HStack(spacing: 0) {
-                ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
                         Group {
                             switch step {
@@ -118,17 +118,17 @@ struct WishSimpleStudio: View {
                                                filterName: WishFilterStore.selection(appID)?.filter.name ?? "", filterRange: WishFilterStore.selection(appID)?.filter.range ?? 0...1,
                                                filterAmount: WishFilterStore.selection(appID)?.amount ?? 0, onFilter: { setFilter($0) }, onAmount: { setFilterAmount($0) },
                                                onImport: { importPNGs() }, onGreeting: { applyGreeting() }, onCrop: { cropSelected() }, preview: preview, onRename: { askRenameLook($0) })
-                                .padding(.bottom, 90)
                             case 1: designStep
                             case 2: activateStep
                             default: useStep
                             }
                         }
-                        if !note.isEmpty { Text(note).font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 14) }
-                        Text(voiceHint).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted).padding(.top, note.isEmpty ? 14 : 4)
+                        .frame(maxHeight: .infinity, alignment: .top)
+                        if !note.isEmpty { Text(note).font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 8) }
+                        Text(voiceHint).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 4)
                     }
-                    .padding(.horizontal, 40).padding(.vertical, 30)
-                    .frame(maxWidth: 1180, alignment: .leading)
+                    .padding(.horizontal, 32).padding(.top, 22).padding(.bottom, 8)
+                    .frame(maxWidth: 1400, maxHeight: .infinity, alignment: .topLeading)
                     .frame(maxWidth: .infinity)
                 }
                 .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
@@ -632,11 +632,14 @@ struct WishSimpleStudio: View {
                 }
             }
             HStack(alignment: .top, spacing: 19) {
-                VStack(spacing: 19) {
-                    layersCard
-                    templatesCard
+                ScrollView {
+                    VStack(spacing: 19) {
+                        layersCard
+                        templatesCard
+                    }
+                    .padding(.trailing, 8).padding(.bottom, 24)
                 }
-                .frame(width: 360)
+                .frame(width: 376)
                 SimpleCard(title: "Card canvas", trailing: "Template \((lookFiles.firstIndex(of: previewLook ?? "") ?? 0) + 1) of \(max(1, lookFiles.count))") {
                     VStack(spacing: 0) {
                         WishCanvas(template: canvasTemplate, preview: preview, selected: $selectedSlot,
@@ -759,28 +762,26 @@ struct WishSimpleStudio: View {
     private var layersCard: some View {
         SimpleCard(title: "Layers", trailing: "\(template?.slots.count ?? 0) placed") {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Add to card").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 7), count: 3), spacing: 7) {
-                    addButton("Variable", "curlybraces", "variable")
-                    addButton("Choice", "list.bullet", "collection")
-                    Menu {
-                        DesignFunctionMenu { addLayer("function", pick: $0) }
-                    } label: {
-                        HStack(spacing: 4) { Image(systemName: "function").font(.system(size: 11)); Text("Function").font(.system(size: 11, weight: .semibold)) }
-                            .frame(maxWidth: .infinity).padding(.vertical, 8)
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("ADD TO CARD").font(.system(size: 10.5, weight: .semibold)).tracking(0.8).foregroundStyle(WishSimpleTheme.muted)
+                    Text("Fixed").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                        addButton("Text", "textformat", "text", "Words that stay the same")
+                        addButton("Image", "photo", "image", "A picture you place")
+                        addButton("Logo", "flag", "logo", "Your logo")
                     }
-                    .menuStyle(.borderlessButton).buttonStyle(SimpleQuietButton())
-                    addButton("Text", "textformat", "text")
-                    addButton("Image", "photo", "image")
-                    addButton("Logo", "flag", "logo")
+                    Text("Changes every time").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 4)
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
+                        addButton("Variable", "curlybraces", "variable", "Typed in each time")
+                        addButton("Choice", "list.bullet", "collection", "Pick from a list")
+                        Menu {
+                            DesignFunctionMenu { addLayer("function", pick: $0) }
+                        } label: { tileLabel("Live data", "function", "Date, time, weather") }
+                            .menuStyle(.borderlessButton).menuIndicator(.hidden)
+                        WishShortcutsMenu(onPick: { addLayer("shortcuts", sub: $0) }) { tileLabel("Shortcuts", "text.quote", "From a subcategory") }
+                            .help("Pick a subcategory. The person types a shortcut from it (SS1, SS2 ...) and its full text fills the box, shrunk to fit.")
+                    }
                 }
-                WishShortcutsMenu(onPick: { addLayer("shortcuts", sub: $0) }) {
-                    HStack(spacing: 6) { Image(systemName: "text.quote").font(.system(size: 11)); Text("Shortcuts SubCategory").font(.system(size: 11, weight: .semibold)); Image(systemName: "chevron.down").font(.system(size: 8, weight: .bold)) }
-                        .frame(maxWidth: .infinity).padding(.vertical, 8)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
-                }
-                .help("Pick a subcategory. The person types a shortcut from it (SS1, SS2 ...) and its full text fills the box, shrunk to fit.")
                 Button { clearAllText() } label: { Label("Clear all text", systemImage: "text.badge.xmark").frame(maxWidth: .infinity) }
                     .buttonStyle(SimpleQuietButton()).disabled(!(template?.slots.contains { $0.kind == .text } ?? false))
                     .help("Removes every text layer so only the background is left. Undo brings it back.")
@@ -796,12 +797,26 @@ struct WishSimpleStudio: View {
         }
     }
 
-    private func addButton(_ title: String, _ symbol: String, _ kind: String) -> some View {
-        Button { addLayer(kind) } label: {
-            HStack(spacing: 4) { Image(systemName: symbol).font(.system(size: 11)); Text(title).font(.system(size: 11, weight: .semibold)) }
-                .frame(maxWidth: .infinity).padding(.vertical, 8)
+    /// One "add" tile: a coloured icon, a title and a one-line reason, the same look for buttons and menus.
+    private func tileLabel(_ title: String, _ symbol: String, _ caption: String) -> some View {
+        HStack(spacing: 9) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(WishSimpleTheme.accent)
+                .frame(width: 28, height: 28).background(RoundedRectangle(cornerRadius: 8).fill(Color(wishHex: "#FAF0EB")))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(WishSimpleTheme.ink).lineLimit(1)
+                Text(caption).font(.system(size: 10.5)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1)
+            }
+            Spacer(minLength: 0)
         }
-        .buttonStyle(SimpleQuietButton())
+        .padding(.horizontal, 9).padding(.vertical, 7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(WishSimpleTheme.white))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
+        .contentShape(Rectangle())
+    }
+
+    private func addButton(_ title: String, _ symbol: String, _ kind: String, _ caption: String = "") -> some View {
+        Button { addLayer(kind) } label: { tileLabel(title, symbol, caption) }.buttonStyle(.plain)
     }
 
     private func layerRow(_ slot: TemplateSlot) -> some View {
@@ -891,12 +906,15 @@ struct WishSimpleStudio: View {
                 Spacer()
             }
             HStack(alignment: .top, spacing: 19) {
-                VStack(spacing: 19) {
-                    outputCard
-                    shortcutCard
-                    voiceCard
+                ScrollView {
+                    VStack(spacing: 19) {
+                        outputCard
+                        shortcutCard
+                        voiceCard
+                    }
+                    .padding(.trailing, 8).padding(.bottom, 24)
                 }
-                .frame(width: 340)
+                .frame(width: 356)
                 SimpleCard(title: "Card preview", trailing: "\(max(1, lookFiles.count)) templates") {
                     VStack(spacing: 0) {
                         ZStack {
@@ -986,13 +1004,12 @@ struct WishSimpleStudio: View {
                 Text(lookFiles.count > 1 ? "Type this in any app. Add -3 at the end for the third template." : "Type this in any app to make a card with your words.")
                     .font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
                 if lookFiles.count > 1 {
-                    HStack(spacing: 6) {
-                        Text("Default template").font(.system(size: 12, weight: .semibold))
-                        ForEach(1...lookFiles.count, id: \.self) { number in
-                            Button("\(number)") { setDefaultTemplate(number) }
-                                .buttonStyle(SimpleQuietButton())
-                                .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(defaultTemplate == number ? WishSimpleTheme.accent : Color.clear, lineWidth: 2))
+                    HStack(spacing: 8) {
+                        Text("Default template").font(.system(size: 12, weight: .semibold)).fixedSize()
+                        Picker("", selection: Binding(get: { defaultTemplate }, set: { setDefaultTemplate($0) })) {
+                            ForEach(Array(lookFiles.enumerated()), id: \.offset) { index, file in Text("\(index + 1) \u{00B7} " + WishLookNames.name(file, index: index)).tag(index + 1) }
                         }
+                        .labelsHidden().frame(maxWidth: .infinity)
                     }
                     Text("The default is the card Use opens with.").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
                 }
@@ -1135,6 +1152,7 @@ struct WishSimpleStudio: View {
         VStack(alignment: .leading, spacing: 0) {
             header("Make a \(heading) card", "Fill in the blanks and the card changes as you type. Choose the template you want.")
             HStack(alignment: .top, spacing: 19) {
+                ScrollView {
                 SimpleCard(title: "Fill in") {
                     VStack(alignment: .leading, spacing: 14) {
                         let asked = askedFields
@@ -1170,7 +1188,9 @@ struct WishSimpleStudio: View {
                     }
                     .padding(16)
                 }
-                .frame(width: 340)
+                .padding(.trailing, 8).padding(.bottom, 24)
+                }
+                .frame(width: 356)
                 SimpleCard(title: "Live card", trailing: "\(currentTemplateName) \u{00B7} \(currentTemplateNumber) of \(max(1, lookFiles.count))") {
                     VStack(spacing: 0) {
                         ZStack {
@@ -1419,6 +1439,31 @@ private struct PromptStep: View {
     @State private var sender = ""
     @State private var brief = ""
     @State private var styleTick = 0
+    @State private var way = 0
+    @State private var wordsOpen = false
+
+    private var artworkPrompt: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Artwork prompt").font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
+            TextEditor(text: $brief).font(.system(size: 13)).frame(height: 72).padding(6)
+                .scrollContentBackground(.hidden)
+                .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
+                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
+                .onChange(of: brief) { _, value in UserDefaults.standard.set(value, forKey: "wishBrief." + appID) }
+        }
+    }
+
+    private func optionBox<Content: View>(_ title: String, _ detail: String, @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title).font(.system(size: 13, weight: .semibold))
+                Text(detail).font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+            }
+            content()
+        }
+        .padding(14).frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 10).fill(Color(wishHex: "#FAF7F2")))
+    }
 
     private var appID: String { model.appID }
 
@@ -1459,6 +1504,7 @@ private struct PromptStep: View {
             }
             .padding(.bottom, 24)
             HStack(alignment: .top, spacing: 19) {
+                ScrollView {
                 VStack(alignment: .leading, spacing: 19) {
                 SimpleCard(title: WishStyleStore.style(appID).cardTitle) {
                     VStack(alignment: .leading, spacing: 16) {
@@ -1468,6 +1514,7 @@ private struct PromptStep: View {
                             brief = UserDefaults.standard.string(forKey: "wishBrief." + appID) ?? ""
                             styleTick += 1; onGreeting()
                         })
+                        DisclosureGroup(isExpanded: $wordsOpen) {
                         VStack(alignment: .leading, spacing: 10) {
                             HStack(alignment: .top, spacing: 10) {
                                 labelled("Heading", WishStyleStore.style(appID).sampleHeading, $heading)
@@ -1481,34 +1528,44 @@ private struct PromptStep: View {
                             }
                             Text("\(WishStyleStore.valueLabel(appID)) changes each time you make one. The rest is saved with the template.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
                         }
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("Artwork prompt").font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
-                            TextEditor(text: $brief).font(.system(size: 13)).frame(height: 72).padding(6)
-                                .scrollContentBackground(.hidden)
-                                .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
-                                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
-                                .onChange(of: brief) { _, value in UserDefaults.standard.set(value, forKey: "wishBrief." + appID) }
+                        .padding(.top, 8)
+                        } label: {
+                            Text("Words on the card").font(.system(size: 12.5, weight: .semibold))
                         }
-                        HStack(spacing: 8) {
-                            Button { onBlank() } label: { Label("Blank template", systemImage: "square") }.buttonStyle(SimplePrimaryButton()).disabled(busy)
-                                .help("The default: only a background, no text or pictures. Add the layers you want in the next step.")
-                            Button { onDesign() } label: { Label(busy ? "Drawing\u{2026}" : "Design with KeyDo", systemImage: "wand.and.stars") }.buttonStyle(SimpleQuietButton()).disabled(busy)
-                            Button { showPrompt = true } label: { Label("Send to ChatGPT", systemImage: "paperplane") }.buttonStyle(SimpleQuietButton())
+                        Divider().overlay(WishSimpleTheme.line)
+                        Text("HOW DO YOU WANT TO START?").font(.system(size: 10.5, weight: .semibold)).tracking(0.8).foregroundStyle(WishSimpleTheme.muted)
+                        Picker("", selection: $way) {
+                            Text("Blank").tag(0); Text("KeyDo artwork").tag(1); Text("My pictures").tag(2); Text("ChatGPT").tag(3)
+                        }.pickerStyle(.segmented).labelsHidden()
+                        Group {
+                            switch way {
+                            case 0:
+                                optionBox("A plain card with only a background.", "Add just the text, pictures and live data you want in the next step.") {
+                                    Button { onBlank() } label: { Label("Use Blank template", systemImage: "square") }.buttonStyle(SimplePrimaryButton()).disabled(busy)
+                                }
+                            case 1:
+                                optionBox("KeyDo draws four backgrounds for you.", "Describe the look, then press the button.") {
+                                    artworkPrompt
+                                    Button { onDesign() } label: { Label(busy ? "Drawing\u{2026}" : "Design with KeyDo", systemImage: "wand.and.stars") }.buttonStyle(SimplePrimaryButton()).disabled(busy)
+                                }
+                            case 2:
+                                optionBox("Use your own artwork.", "Any size or shape. Pictures keep their own size.") {
+                                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], alignment: .leading, spacing: 8) {
+                                        Button { onLibrary() } label: { toolLabel("Library", "photo.stack") }.buttonStyle(SimpleQuietButton())
+                                        Button { onImport() } label: { toolLabel("Import PNG", "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
+                                        Button { onPaste() } label: { toolLabel("Paste", "doc.on.clipboard") }.buttonStyle(SimpleQuietButton())
+                                        Button { onCrop() } label: { toolLabel("Crop & resize", "crop") }.buttonStyle(SimpleQuietButton()).disabled(lookFiles.isEmpty)
+                                    }
+                                }
+                            default:
+                                optionBox("Get artwork from ChatGPT.", "KeyDo writes the request for you. Paste the pictures it makes into My pictures.") {
+                                    artworkPrompt
+                                    Button { showPrompt = true } label: { Label("Send to ChatGPT", systemImage: "paperplane") }.buttonStyle(SimplePrimaryButton())
+                                }
+                            }
                         }
                     }
                     .padding(18)
-                    Divider().overlay(WishSimpleTheme.line)
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text("Add your own artwork").font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 8)], alignment: .leading, spacing: 8) {
-                            Button { onLibrary() } label: { toolLabel("Library", "photo.stack") }.buttonStyle(SimpleQuietButton())
-                            Button { onImport() } label: { toolLabel("Import PNG", "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
-                            Button { onPaste() } label: { toolLabel("Paste", "doc.on.clipboard") }.buttonStyle(SimpleQuietButton())
-                            Button { onCrop() } label: { toolLabel("Crop & resize", "crop") }.buttonStyle(SimpleQuietButton()).disabled(lookFiles.isEmpty)
-                        }
-                        Text("Any size or shape. Pictures keep their own size.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
-                    }
-                    .padding(.horizontal, 18).padding(.vertical, 14)
                 }
                 SimpleCard(title: "Artwork options", trailing: "\(lookFiles.count) available") {
                     VStack(alignment: .leading, spacing: 12) {
@@ -1521,6 +1578,8 @@ private struct PromptStep: View {
                     }
                     .padding(16)
                 }
+                }
+                .padding(.trailing, 8).padding(.bottom, 24)
                 }
                 SimpleCard(title: "Live preview", trailing: "updates as you change things") {
                     ZStack {
@@ -1577,16 +1636,18 @@ struct LooksStrip: View {
     }
 
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: columns), spacing: 8) {
+        ScrollView(.vertical, showsIndicators: true) {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 84, maximum: 112), spacing: 8)], spacing: 8) {
             ForEach(Array(files.enumerated()), id: \.element) { index, file in
                 Button { onSelect(file) } label: {
                     VStack(spacing: 4) {
-                        ZStack {
+                        ZStack(alignment: .topTrailing) {
                             RoundedRectangle(cornerRadius: 5).fill(Color(wishHex: "#FFF4DC"))
-                            if let image = WishLookStore.image(file) { Image(nsImage: image).resizable().scaledToFit() }
+                            if let image = WishLookStore.image(file) { Image(nsImage: image).resizable().scaledToFit().padding(3) }
+                            if file == selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(WishSimpleTheme.accent).background(Circle().fill(.white)).padding(4) }
                         }
-                        .aspectRatio(thumbRatio(file), contentMode: .fit)
-                        Text(WishLookNames.name(file, index: index)).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                        .aspectRatio(1, contentMode: .fit)
+                        Text(WishLookNames.name(file, index: index)).font(.system(size: 11.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .padding(5)
                     .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
@@ -1597,6 +1658,8 @@ struct LooksStrip: View {
             }
         }
         .padding(12)
+        }
+        .frame(maxHeight: 250)
     }
 }
 
