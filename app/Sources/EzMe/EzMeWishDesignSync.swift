@@ -42,7 +42,11 @@ extension EnvironmentValues {
             guard let template = TemplateStore.shared.template(id: page) else { continue }
             for slot in template.slots where slot.kind == .text {
                 // Fixed text and functions are not asked for. Only boxes that take a value are.
-                if let content = slot.content, !content.contains("{{") { continue }
+                if let content = slot.content {
+                    if !content.contains("{{") { continue }
+                    // A paragraph of a letter mentions several {{words}}: those are variables of the design, not a field of this box.
+                    if !content.lowercased().contains("{{" + slot.key.lowercased()) { continue }
+                }
                 add(slot.key, type: .text, value: "", placeholder: slot.sample)
             }
         }

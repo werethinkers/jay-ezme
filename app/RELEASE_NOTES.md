@@ -1,5 +1,13 @@
 # KeyDo 5.17
 
+**WishStudio Choose Background: one screen, image or text document**
+- **Two ways to start, one switch:** *Image background* (the default) or *Text document*. The document side is a text editor for an offer letter, appointment letter, experience letter, agreement or your own text. Press "Use this document" and each paragraph becomes a text box on white pages; words in {{double braces}}, such as {{name}}, become the things you type each time.
+- **Everything fits on one screen:** short header, one row of start buttons (Blank, Design with KeyDo, My pictures, ChatGPT; the two prompt boxes open as small pop-ups), backgrounds in one sideways row, and the live preview on the right.
+- **Blank no longer jumps ahead.** It adds the blank card and stays on this step so you can add lines.
+- **Words on the card:** a short list, each with an x to clear it, minus to delete an extra line, "Clear all" and "Add line". Works on the blank template too.
+- **Canvas:** the backgrounds row and the Default template menu are now on top of the left column, the colour dots are smaller, and filter and Import PNGs are under "More". Step titles are smaller on every step so more fits without scrolling.
+- Keyboard safety checked: this touches only WishStudio screens; the key tap, popup and voice modes are unchanged.
+
 **WishStudio: the saved card now matches the preview**
 - Download, Copy and Share in Preview the App now draw the card with exactly the layers you placed on the Canvas (position, size, text and logo), even when a template's own saved copy was out of date. Every template of an app shares those layers.
 - The template grid under the card preview is shorter, so the preview is not pushed out of view.
