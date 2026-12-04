@@ -1,5 +1,13 @@
 # KeyDo 5.17
 
+**WishStudio: smoother defaults, one Publish button, cleaner delete**
+- **Default template really is the default.** The template you choose as default is now also the one typed commands use (for example `\\gatha-Rahul` in WhatsApp), and changing it updates the published app at once.
+- **Typed commands give an image, not HTML.** A card with the date or time is now made as a picture when you run it, so WhatsApp and other apps receive an image. HTML is used only if you choose HTML yourself under Output.
+- **Publish is in one place:** the button at the top right. The bottom bar only has Back and Continue.
+- **Cleaner top:** inside an app the row of other apps is gone; only a "WishStudio" back button stays, so the header is not cut and the steps get the room.
+- **Deleting an app removes everything:** its command word and popup shortcut, design and templates, pictures, saved cards, typed phrases and settings. Apps you deleted earlier are cleaned the same way the first time you open WishStudio after this update.
+- Keyboard safety checked: WishStudio screens and saved settings only; the key tap, popup and voice modes are unchanged.
+
 **WishStudio Choose Background: one screen, image or text document**
 - **Two ways to start, one switch:** *Image background* (the default) or *Text document*. The document side is a text editor for an offer letter, appointment letter, experience letter, agreement or your own text. Press "Use this document" and each paragraph becomes a text box on white pages; words in {{double braces}}, such as {{name}}, become the things you type each time.
 - **Everything fits on one screen:** short header, one row of start buttons (Blank, Design with KeyDo, My pictures, ChatGPT; the two prompt boxes open as small pop-ups), backgrounds in one sideways row, and the live preview on the right.

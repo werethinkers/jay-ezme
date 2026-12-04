@@ -93,8 +93,10 @@ struct WishSimpleStudio: View {
     }
     private func setDefaultTemplate(_ number: Int) {
         UserDefaults.standard.set(number, forKey: "wishDefaultTemplate." + appID)
+        if let id = designID, var current = designs.design(id: id) { current.defaultTemplate = number; designs.save(current) }
         selectTemplate(number)
-        note = "Template \(number) is now the default."
+        republishIfActive()
+        note = "Template \(number) is now the default, also for typed commands."
     }
     private var heading: String { UserDefaults.standard.string(forKey: "wishHeading." + appID) ?? model.app.name }
     private var designID: String? { WishAppLink.designID(model) }
@@ -799,8 +801,10 @@ struct WishSimpleStudio: View {
                     Button { go(1) } label: { Text("Continue to canvas \u{2192}") }.buttonStyle(SimplePrimaryButton())
                 case 1:
                     Button { go(2) } label: { Text("Continue \u{2192}") }.buttonStyle(SimplePrimaryButton())
+                case 2:
+                    Button { go(3) } label: { Text("Continue \u{2192}") }.buttonStyle(SimplePrimaryButton())
                 default:
-                    Button { activate() } label: { Label(active ? "Update app" : "Activate app", systemImage: "checkmark") }.buttonStyle(SimplePrimaryButton())
+                    EmptyView()
                 }
             }
             .padding(.leading, 40).padding(.trailing, 120).padding(.vertical, 12)
@@ -1131,6 +1135,7 @@ struct WishSimpleStudio: View {
         WishDesignSync.sync(model)
         guard var current = designs.design(id: id) else { return }
         current.command = clean
+        current.defaultTemplate = defaultTemplate
         designs.save(current)
         let message = designs.release(id)
         if let released = designs.design(id: id) { shortcut = DesignCommands.register(released) }

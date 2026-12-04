@@ -169,6 +169,8 @@ struct AppDesign: Codable, Identifiable, Hashable {
     var mainName: String? = nil
     /// True once the person picked the format themselves; until then a countdown design delivers a web page.
     var formatPinned: Bool? = nil
+    /// The template number (1, 2, 3 ...) a typed command and the Use step start with. Nothing or 1 means the first.
+    var defaultTemplate: Int? = nil
 }
 
 @MainActor final class AppDesignStore: ObservableObject {
@@ -345,6 +347,10 @@ struct AppDesign: Codable, Identifiable, Hashable {
     }
 
     func activePages(_ design: AppDesign) -> [ImageTemplate] {
+        if let number = design.defaultTemplate, number > 1 {
+            let chosen = DesignTemplates.activePages(design, token: "temp\(number)")
+            if !chosen.isEmpty { return chosen }
+        }
         let ids = (design.releasedPages?.isEmpty == false) ? (design.releasedPages ?? []) : design.pages
         return ids.compactMap { TemplateStore.shared.template(id: $0) }
     }

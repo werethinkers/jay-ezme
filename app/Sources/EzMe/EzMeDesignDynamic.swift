@@ -19,14 +19,14 @@ enum DesignDynamic {
         return false
     }
 
-    /// The format a design delivers: the one the person chose, else HTML when it counts down, else image (PDF for several pages).
+    /// The format a design delivers: the one the person chose, else an image (PDF for several pages).
     @MainActor static func format(_ design: AppDesign?, pages: [ImageTemplate]? = nil) -> DesignFormat {
         let used = pages ?? design.map { AppDesignStore.shared.activePages($0) } ?? []
         let plain: DesignFormat = used.count > 1 ? .pdf : .png
         guard let design else { return plain }
         let chosen = DesignFormat.from(design.outputFormat)
         if design.formatPinned == true, let chosen { return chosen }
-        if isDynamic(used) && (chosen == nil || chosen == .png || chosen == .pdf) { return .html }
+        // A card with the date or time is still an image: it is worked out when the card is made. HTML only when the person chose it.
         return chosen ?? plain
     }
 }

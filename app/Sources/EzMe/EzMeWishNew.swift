@@ -40,8 +40,8 @@ extension WishStudioModel {
         gone.insert(item.name)
         UserDefaults.standard.set(Array(gone), forKey: "ezmeDeletedWishApps")
         let wasOpen = (appID == item.id)
+        WishAppCleanup.purge(item, store: store)
         store.apps.removeAll { $0.id == item.id }
-        store.cards[item.id] = nil
         deleteCandidate = nil
         if wasOpen { goHome() }
         status = "Deleted \(item.name)."

@@ -1327,6 +1327,15 @@ struct WishHeader: View {
     var body: some View {
         if model.page == .home {
             home
+        } else if model.simple {
+            // Inside an app the other apps are not shown: only a way back, so the four steps get the room.
+            HStack {
+                Button { model.goHome() } label: { Label("WishStudio", systemImage: "chevron.left").font(.subheadline.weight(.semibold)) }
+                    .buttonStyle(.bordered).tint(Butter.coral)
+                Spacer()
+            }
+            .padding(.horizontal, 16).padding(.vertical, 6)
+            .overlay(alignment: .bottom) { Rectangle().fill(Butter.coral.opacity(0.12)).frame(height: 1) }
         } else {
             tabs
         }
@@ -1606,6 +1615,8 @@ struct WishHomeView: View {
 
 // MARK: - An open app
 
+@MainActor enum WishCleanupOnce { static var done = false }
+
 struct WishStudioView: View {
     @ObservedObject var model: WishStudioModel
     @ObservedObject var store: WishStore
@@ -1636,6 +1647,7 @@ struct WishStudioView: View {
             }
         }
         .onAppear {
+            if !WishCleanupOnce.done { WishCleanupOnce.done = true; WishAppCleanup.purgeLeftovers(store: store) }
             WishDesignSync.sync(model)
             if !startedOnDesign {
                 startedOnDesign = true

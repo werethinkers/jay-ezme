@@ -115,8 +115,8 @@ struct WishBuilderView: View {
         var gone = Set(UserDefaults.standard.stringArray(forKey: "ezmeDeletedWishApps") ?? [])
         gone.insert(item.name)
         UserDefaults.standard.set(Array(gone), forKey: "ezmeDeletedWishApps")
+        WishAppCleanup.purge(item, store: store)
         store.apps.removeAll { $0.id == item.id }
-        store.cards[item.id] = nil
         builder.editingID = store.apps.first?.id ?? ""
         if model.appID == item.id, let first = store.apps.first { model.loadApp(first.id, saveCurrent: false) }
         deleteCandidate = nil
