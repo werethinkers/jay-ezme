@@ -83,6 +83,9 @@ final class WishStudioModel: ObservableObject {
     @Published var page: WishPage = .home
     /// The app the person asked to delete; the confirmation asks before it goes (see EzMeWishNew.swift).
     @Published var deleteCandidate: WishApp? = nil
+    /// The app being renamed, and the name typed so far (see EzMeWishNew.swift).
+    @Published var renameCandidate: WishApp? = nil
+    @Published var renameDraft: String = ""
     @Published var appID: String = ""
     @Published var card = WishCard(appID: "", designID: "g-lavender") {
         didSet { persistCard() }
@@ -1403,9 +1406,9 @@ struct WishHeader: View {
                         .lineLimit(1)
                     HStack(spacing: 3) {
                         Image(systemName: "party.popper.fill")
-                        Text("WISH APP")
+                        if let word = WishAppLink.commandWord(for: item) { Text("\\" + word + "-").textCase(nil).lineLimit(1) } else { Text("WISH APP") }
                     }
-                    .font(.system(size: 7, weight: .bold))
+                    .font(.system(size: 8, weight: .bold))
                     .foregroundStyle(Color.secondary.opacity(0.85))
                 }
                 Spacer(minLength: 0)
@@ -1418,7 +1421,10 @@ struct WishHeader: View {
         }
         .buttonStyle(.plain)
         .fixedSize()
-        .contextMenu { Button("Delete\u{2026}", role: .destructive) { model.deleteCandidate = item } }
+        .contextMenu {
+            Button("Rename\u{2026}") { model.askRename(item) }
+            Button("Delete\u{2026}", role: .destructive) { model.deleteCandidate = item }
+        }
         .hoverInfo(title: item.name, detail: item.kind.title, footnote: "Click to open", symbol: "arrow.up.right", edge: .bottom)
     }
 
@@ -1524,6 +1530,7 @@ struct WishHomeView: View {
         }
         .contextMenu {
             Button("Duplicate") { if let id = store.duplicateApp(item.id) { model.status = "Made a copy: \(store.app(id: id)?.name ?? "")." } }
+            Button("Rename\u{2026}") { model.askRename(item) }
             Button("Delete\u{2026}", role: .destructive) { model.deleteCandidate = item }
         }
     }

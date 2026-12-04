@@ -241,7 +241,12 @@ struct WishSimpleStudio: View {
     private func header(_ title: String, _ detail: String) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                HStack(spacing: 6) {
+                    Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                    Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(.system(size: 11, weight: .semibold)) }
+                        .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
+                    if let word = WishAppLink.commandWord(for: model.app) { Text("\\" + word + "-").font(.system(size: 12, design: .monospaced)).foregroundStyle(WishSimpleTheme.accent) }
+                }
                 Spacer()
                 stepPill(step + 1)
             }
@@ -1315,7 +1320,12 @@ private struct PromptStep: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
+                    HStack(spacing: 6) {
                     Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                    Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(.system(size: 11, weight: .semibold)) }
+                        .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
+                    if let word = WishAppLink.commandWord(for: model.app) { Text("\\" + word + "-").font(.system(size: 12, design: .monospaced)).foregroundStyle(WishSimpleTheme.accent) }
+                }
                     Spacer()
                     Text("Step 1 of 4").font(.system(size: 11.5, weight: .medium)).foregroundStyle(WishSimpleTheme.muted)
                         .padding(.horizontal, 10).padding(.vertical, 4)

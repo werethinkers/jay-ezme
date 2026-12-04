@@ -1,5 +1,9 @@
 # KeyDo 5.17
 
+**WishStudio: rename an app, and see its command**
+- **Rename** an app from its tab or card (right-click, Rename), or from the pencil beside its name inside the app. The command word it answers to stays the same, so commands you already use keep working.
+- **The command shows in the tab** (for example `\gatha-`) under the app name, and beside the name inside the app, so you always see what to type.
+
 **WishStudio: shortcut codes without the slash**
 - Shortcut codes in WishStudio are shown and used as you type them, such as `ss1`, with no `/` or `\` in front. A command now reads `gatha-ss1`, not `gatha-/ss1`, in every shortcut picker, list and placeholder, and typing the code with or without a slash finds the same shortcut.
 
