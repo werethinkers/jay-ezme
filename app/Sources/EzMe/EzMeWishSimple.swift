@@ -71,6 +71,9 @@ struct WishSimpleStudio: View {
     @State private var fitFile: String?
     @State private var selectedSlot: String?
     @State private var draft: ImageTemplate?
+    /// Earlier and later versions of the layout, so undo and redo (button or voice) walk through the changes.
+    @State private var undoStack: [ImageTemplate] = []
+    @State private var redoStack: [ImageTemplate] = []
     @State private var preview: NSImage?
     @State private var shortcut = ""
     @State private var lookFiles: [String] = []
@@ -568,7 +571,23 @@ struct WishSimpleStudio: View {
         preview = TemplateRenderer.render(page, base: image, texts: nil, images: [:], useSamples: true, maxSide: 1000)
     }
 
-    private func commit(_ page: ImageTemplate) {
+    private func undoDesign() {
+        guard let before = undoStack.popLast() else { note = "Nothing to undo."; return }
+        if let now = draft ?? workingTemplate { redoStack.append(now) }
+        commit(before, record: false); selectedSlot = nil; note = "Undone."
+    }
+
+    private func redoDesign() {
+        guard let after = redoStack.popLast() else { note = "Nothing to redo."; return }
+        if let now = draft ?? workingTemplate { undoStack.append(now) }
+        commit(after, record: false); selectedSlot = nil; note = "Redone."
+    }
+
+    private func commit(_ page: ImageTemplate, record: Bool = true) {
+        if record, let before = draft ?? workingTemplate {
+            undoStack.append(before); if undoStack.count > 30 { undoStack.removeFirst() }
+            redoStack.removeAll()
+        }
         draft = page
         TemplateStore.shared.save(page)
         refreshPreview()
@@ -583,6 +602,13 @@ struct WishSimpleStudio: View {
             HStack(alignment: .bottom) {
                 header("Design your wish", "Choose the artwork, then drag each layer into place.")
                 Spacer()
+                HStack(spacing: 8) {
+                    // Which thing a spoken command will change: the layer that is selected, or the whole card.
+                    Label(selectedSlot.flatMap { id in (draft ?? workingTemplate)?.slots.first(where: { $0.id == id })?.key }.map { "Voice changes: \($0)" } ?? "Voice changes: whole card", systemImage: "mic")
+                        .font(.system(size: 11.5, weight: .medium)).foregroundStyle(WishSimpleTheme.muted)
+                    Button { undoDesign() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(SimpleQuietButton()).disabled(undoStack.isEmpty).help("Undo (say undo)")
+                    Button { redoDesign() } label: { Image(systemName: "arrow.uturn.forward") }.buttonStyle(SimpleQuietButton()).disabled(redoStack.isEmpty).help("Redo (say redo)")
+                }
             }
             HStack(alignment: .top, spacing: 19) {
                 SimpleCard(title: "Card canvas", trailing: "Template \((lookFiles.firstIndex(of: previewLook ?? "") ?? 0) + 1) of \(max(1, lookFiles.count))") {
@@ -1217,6 +1243,38 @@ struct WishSimpleStudio: View {
             return true
         }
         // Design step
+        if text == "undo" || has("undo that", "undo it") { undoDesign(); return true }
+        if text == "redo" || has("redo that") { redoDesign(); return true }
+        if text.hasPrefix("add ") {
+            let generic: Set<String> = ["variable", "choice", "collection", "function", "text", "image", "picture", "photo", "logo", "shortcut", "shortcuts"]
+            var phrase = String(text.dropFirst(4)).trimmingCharacters(in: .whitespaces)
+            for lead in ["live ", "a ", "an ", "the ", "function ", "shortcut ", "category "] where phrase.hasPrefix(lead) { phrase = String(phrase.dropFirst(lead.count)) }
+            // Names and words: "add variable guest name", "add text happy birthday".
+            if let name = originalAfter("add variable called", "add variable named", "add variable") , !name.isEmpty, !generic.contains(name.lowercased()) {
+                addLayer("variable")
+                if var page = draft ?? workingTemplate, let id = selectedSlot {
+                    if let error = WishLayerOps.rename(&page, slotID: id, to: name, model: model) { note = error } else { commit(page); note = "Added variable \(name)." }
+                }
+                return true
+            }
+            if let words = originalAfter("add text saying", "add text that says", "add text"), !words.isEmpty, !generic.contains(words.lowercased()) {
+                addLayer("text")
+                _ = changeSelected { $0.content = words; $0.sample = words }
+                note = "Added the text. Drag it into place."
+                return true
+            }
+            // Live data and functions by name: "add time", "add temperature", "add live weather".
+            if phrase.count >= 3, !generic.contains(phrase) {
+                if let function = DesignFunction.items.first(where: { $0.title.lowercased() == phrase }) ?? DesignFunction.items.first(where: { $0.title.lowercased().contains(phrase) }) {
+                    addLayer("function", pick: function); note = "Added \(function.title). It fills in by itself each time."; return true
+                }
+                // A shortcut subcategory by name: "add shortcut birthday wishes".
+                let subs = WishShortcutLayer.textGroups().flatMap { $0.names }
+                if let sub = subs.first(where: { $0.lowercased() == phrase }) ?? subs.first(where: { $0.lowercased().contains(phrase) || phrase.contains($0.lowercased()) }) {
+                    addLayer("shortcuts", sub: sub); note = "Added shortcuts from \(sub). Type a code to fill it."; return true
+                }
+            }
+        }
         if has("add") {
             let kinds: [(String, String)] = [("variable", "variable"), ("choice", "collection"), ("collection", "collection"), ("function", "function"), ("text", "text"), ("image", "image"), ("picture", "image"), ("photo", "image"), ("logo", "logo")]
             if let kind = kinds.first(where: { text.contains($0.0) }) { addLayer(kind.1); note = "Added a \(kind.0). Drag it into place."; return true }

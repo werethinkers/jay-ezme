@@ -1,5 +1,10 @@
 # KeyDo 5.17
 
+**WishStudio Design: easier voice commands, undo and redo**
+- **Say what to add, by name.** "Add time", "add temperature", "add live weather", "add dollar in rupees" put live data on the card. "Add shortcut" and a subcategory name (for example "add shortcut birthday wishes") puts that subcategory on the card. "Add variable guest name" adds a named variable, and "add text happy birthday" adds that text. The older "add variable", "add function", "add image" still work.
+- **Undo and redo**, by button or by saying "undo" and "redo", walk back through your layout changes (up to 30). Variables added to the app stay when you undo their box.
+- **A line above the card says what voice will change**: "Voice changes: whole card", or the name of the layer you tapped.
+
 **WishStudio: rename an app, and see its command**
 - **Rename** an app from its tab or card (right-click, Rename), or from the pencil beside its name inside the app. The command word it answers to stays the same, so commands you already use keep working.
 - **The command shows in the tab** (for example `\gatha-`) under the app name, and beside the name inside the app, so you always see what to type.
