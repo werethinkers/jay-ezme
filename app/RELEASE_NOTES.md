@@ -1,5 +1,8 @@
 # KeyDo 5.17
 
+**WishStudio: shortcut codes without the slash**
+- Shortcut codes in WishStudio are shown and used as you type them, such as `ss1`, with no `/` or `\` in front. A command now reads `gatha-ss1`, not `gatha-/ss1`, in every shortcut picker, list and placeholder, and typing the code with or without a slash finds the same shortcut.
+
 **My Files: renaming a video no longer freezes the preview**
 - After you rename a video or sound in the preview window, the player now pauses, loads the renamed file and carries on from the same moment. Before, it could stay frozen on the old name until you closed the window.
 

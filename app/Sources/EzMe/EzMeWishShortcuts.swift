@@ -21,7 +21,7 @@ struct WishShortcutGroup: Identifiable {
     static func token(_ sub: String, key: String) -> String { WishPick.token(collection: sub, variable: TemplateFill.normal(key)) }
 
     /// The shortcut key as the person types it: "ss1", not "\ss1".
-    static func typedKey(_ clip: Clip) -> String { clip.key.replacingOccurrences(of: "\\", with: "") }
+    static func typedKey(_ clip: Clip) -> String { clip.key.replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "/", with: "") }
 
     /// Subcategories that hold shortcuts, text or pictures and videos, grouped by category.
     static func textGroups() -> [WishShortcutGroup] {

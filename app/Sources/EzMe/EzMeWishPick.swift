@@ -5,7 +5,7 @@ import SwiftUI
 
 @MainActor enum WishPick {
     static func plain(_ key: String) -> String {
-        key.lowercased().replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: " ", with: "")
+        key.lowercased().replacingOccurrences(of: "\\", with: "").replacingOccurrences(of: "/", with: "").replacingOccurrences(of: " ", with: "")
     }
 
     /// "HBD wishes/$wish" gives the collection and the variable that holds the choice.
@@ -127,7 +127,7 @@ struct WishChooserRow: View {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(chosen.key).font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.coral)
+                        Text(WishShortcutLayer.typedKey(chosen)).font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.coral)
                         Text(chosen.text).font(.system(size: 12)).foregroundStyle(Butter.cocoa).lineLimit(4)
                     }
                 }
@@ -164,7 +164,7 @@ struct WishListView: View {
                         ForEach(shown, id: \.id) { clip in
                             Button { onPick(clip) } label: {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(clip.key).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.coral)
+                                    Text(WishShortcutLayer.typedKey(clip)).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.coral)
                                     Text(clip.text).font(.system(size: 12)).foregroundStyle(Butter.cocoa).lineLimit(3).multilineTextAlignment(.leading)
                                 }
                                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
