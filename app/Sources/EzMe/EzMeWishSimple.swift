@@ -72,6 +72,8 @@ struct WishSimpleStudio: View {
     @State private var selectedSlot: String?
     @State private var draft: ImageTemplate?
     /// Earlier and later versions of the layout, so undo and redo (button or voice) walk through the changes.
+    @State private var renameFile: String?
+    @State private var renameDraft = ""
     @State private var undoStack: [ImageTemplate] = []
     @State private var redoStack: [ImageTemplate] = []
     @State private var preview: NSImage?
@@ -115,7 +117,7 @@ struct WishSimpleStudio: View {
                                                onPick: { file, _ in pickLook(file) }, onDesign: { designWithKeyDo() }, onNext: { go(1) }, onSkip: { go(1) }, onBlank: { useBlank() }, busy: drawing, onLibrary: { showLibrary = true }, onPaste: { pastePicture() },
                                                filterName: WishFilterStore.selection(appID)?.filter.name ?? "", filterRange: WishFilterStore.selection(appID)?.filter.range ?? 0...1,
                                                filterAmount: WishFilterStore.selection(appID)?.amount ?? 0, onFilter: { setFilter($0) }, onAmount: { setFilterAmount($0) },
-                                               onImport: { importPNGs() }, onGreeting: { applyGreeting() }, onCrop: { cropSelected() }, preview: preview)
+                                               onImport: { importPNGs() }, onGreeting: { applyGreeting() }, onCrop: { cropSelected() }, preview: preview, onRename: { askRenameLook($0) })
                                 .padding(.bottom, 90)
                             case 1: designStep
                             case 2: activateStep
@@ -154,6 +156,11 @@ struct WishSimpleStudio: View {
             refreshPreview()
         }
         .onDisappear { model.simpleVoice = nil; republishIfActive() }
+        .alert("Rename template", isPresented: Binding(get: { renameFile != nil }, set: { if !$0 { renameFile = nil } })) {
+            TextField("Name", text: $renameDraft)
+            Button("Rename") { if let file = renameFile { WishLookNames.set(renameDraft, for: file); model.objectWillChange.send() }; renameFile = nil }
+            Button("Cancel", role: .cancel) { renameFile = nil }
+        } message: { Text("Pick templates by this name, by hand or by voice.") }
         .sheet(isPresented: $showPrompt) { WishPromptSheet(prompt: chatGPTPrompt) }
         .sheet(isPresented: Binding(get: { fitFile != nil }, set: { if !$0 { fitFile = nil } })) {
             if let file = fitFile, let image = WishLookStore.image(file) {
@@ -299,6 +306,7 @@ struct WishSimpleStudio: View {
     /// Adds a plain background to the templates and selects it.
     private func addBlankLook() -> Bool {
         guard let image = WishLookMaker.blank(hex: backgroundHex), let file = WishLookStore.add(image, appID: appID) else { return false }
+        if WishLookStore.files(appID).count == 1 || lookFiles.isEmpty { WishLookNames.set("Blank", for: file) }
         lookFiles = WishLookStore.files(appID)
         afterLooksChanged(select: file)
         return true
@@ -624,19 +632,32 @@ struct WishSimpleStudio: View {
                 }
             }
             HStack(alignment: .top, spacing: 19) {
-                layersCard.frame(width: 330)
+                VStack(spacing: 19) {
+                    layersCard
+                    templatesCard
+                }
+                .frame(width: 360)
                 SimpleCard(title: "Card canvas", trailing: "Template \((lookFiles.firstIndex(of: previewLook ?? "") ?? 0) + 1) of \(max(1, lookFiles.count))") {
                     VStack(spacing: 0) {
                         WishCanvas(template: canvasTemplate, preview: preview, selected: $selectedSlot,
                                    onMove: { id, x, y in moveSlot(id, x, y) }, onEnd: { if let page = draft { commit(page) } },
                                    onResize: { id, x, y, w, h in resizeSlot(id, x, y, w, h) })
-                        backgroundBar
-                        LooksStrip(files: lookFiles, selected: previewLook) { pickLook($0) }
                     }
                 }
                 .frame(minWidth: 460)
             }
         }
+    }
+
+    /// Removes every text layer so the template is only its background (and any pictures). Undo brings the text back.
+    private func clearAllText() {
+        guard var page = draft ?? workingTemplate else { return }
+        let count = page.slots.filter { $0.kind == .text }.count
+        guard count > 0 else { note = "There is no text to clear."; return }
+        page.slots.removeAll { $0.kind == .text }
+        selectedSlot = nil
+        commit(page)
+        note = "Cleared \(count) text layer\(count == 1 ? "" : "s"). Say undo to bring them back."
     }
 
     private func moveSlot(_ id: String, _ x: Double, _ y: Double) {
@@ -655,22 +676,30 @@ struct WishSimpleStudio: View {
         draft = page
     }
 
+    private var templatesCard: some View {
+        SimpleCard(title: "Background & templates", trailing: "\(lookFiles.count) available") {
+            VStack(spacing: 0) {
+                LooksStrip(files: lookFiles, selected: previewLook, columns: 3, onRename: { askRenameLook($0) }) { pickLook($0) }
+                backgroundBar
+            }
+        }
+    }
+
     private var backgroundBar: some View {
         let colours = ["#FFFFFF", "#FFF4DC", "#F6D1D5", "#EC6AA8", "#F28A2E", "#F2C230", "#CFEFD9", "#8FC8EE", "#E6DCF7", "#1B2A5C", "#111111"]
         return VStack(alignment: .leading, spacing: 6) {
-            HStack(spacing: 8) {
-                Text("Background colour").font(.system(size: 12, weight: .semibold))
+            Text("Background colour").font(.system(size: 12, weight: .semibold))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 24), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(colours, id: \.self) { item in
                     Button { setBackground(item) } label: {
                         Circle().fill(Color(wishHex: item)).frame(width: 20, height: 20)
                             .overlay(Circle().strokeBorder(item == backgroundHex ? WishSimpleTheme.accent : Color.black.opacity(0.2), lineWidth: item == backgroundHex ? 2 : 1))
                     }.buttonStyle(.plain)
                 }
-                Spacer()
-                Button { importPNGs() } label: { Label("Import PNGs", systemImage: "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
             }
+            Button { importPNGs() } label: { Label("Import PNGs", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }.buttonStyle(SimpleQuietButton())
             filterRow
-            Text("Tip: use PNGs with a transparent background so the colour can change. A flat photo keeps its own colours. The numbers below are the template numbers.")
+            Text("Tip: use PNGs with a transparent background so the colour can change. A flat photo keeps its own colours. Right-click a template to rename it.")
                 .font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
@@ -696,7 +725,7 @@ struct WishSimpleStudio: View {
                 Text("Strength").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
                 Slider(value: Binding(get: { filterDraft ?? (selection?.amount ?? 0) }, set: { filterDraft = $0 }), in: selection?.filter.range ?? 0...1,
                        onEditingChanged: { editing in if !editing, let value = filterDraft { setFilterAmount(value); filterDraft = nil } })
-                    .frame(maxWidth: 220)
+                    .frame(maxWidth: 120)
             }
             Spacer()
         }
@@ -752,6 +781,9 @@ struct WishSimpleStudio: View {
                         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
                 }
                 .help("Pick a subcategory. The person types a shortcut from it (SS1, SS2 ...) and its full text fills the box, shrunk to fit.")
+                Button { clearAllText() } label: { Label("Clear all text", systemImage: "text.badge.xmark").frame(maxWidth: .infinity) }
+                    .buttonStyle(SimpleQuietButton()).disabled(!(template?.slots.contains { $0.kind == .text } ?? false))
+                    .help("Removes every text layer so only the background is left. Undo brings it back.")
                 VStack(spacing: 5) {
                     ForEach(template?.slots ?? []) { slot in layerRow(slot) }
                 }
@@ -872,7 +904,7 @@ struct WishSimpleStudio: View {
                             if let preview { Image(nsImage: preview).resizable().scaledToFit().padding(18) }
                         }
                         .frame(height: 360)
-                        LooksStrip(files: lookFiles, selected: previewLook) { pickLook($0) }
+                        LooksStrip(files: lookFiles, selected: previewLook, onRename: { askRenameLook($0) }) { pickLook($0) }
                         HStack { Text(active ? "Active \u{00B7} version \(design?.version ?? 0)" : "Not active yet").font(.system(size: 11)).foregroundStyle(active ? WishSimpleTheme.green : WishSimpleTheme.muted); Spacer() }
                             .padding(.horizontal, 16).padding(.bottom, 10)
                     }
@@ -1052,6 +1084,16 @@ struct WishSimpleStudio: View {
 
     // MARK: Step 4: use
 
+    private var currentTemplateName: String {
+        let index = currentTemplateNumber - 1
+        return lookFiles.indices.contains(index) ? WishLookNames.name(lookFiles[index], index: index) : "Template \(currentTemplateNumber)"
+    }
+
+    private func askRenameLook(_ file: String) {
+        renameDraft = WishLookNames.name(file, index: lookFiles.firstIndex(of: file) ?? 0)
+        renameFile = file
+    }
+
     private var currentTemplateNumber: Int {
         let token = TemplateLinks.token(WishAppLink.link(model)) ?? ""
         if token.hasPrefix("temp"), let number = Int(token.dropFirst(4)) { return number }
@@ -1129,7 +1171,7 @@ struct WishSimpleStudio: View {
                     .padding(16)
                 }
                 .frame(width: 340)
-                SimpleCard(title: "Live card", trailing: "Template \(currentTemplateNumber) of \(max(1, lookFiles.count))") {
+                SimpleCard(title: "Live card", trailing: "\(currentTemplateName) \u{00B7} \(currentTemplateNumber) of \(max(1, lookFiles.count))") {
                     VStack(spacing: 0) {
                         ZStack {
                             WishSimpleTheme.stage
@@ -1159,11 +1201,11 @@ struct WishSimpleStudio: View {
                             }
                         }
                         if lookFiles.count > 1 {
-                            LooksStrip(files: lookFiles, selected: lookFiles.indices.contains(currentTemplateNumber - 1) ? lookFiles[currentTemplateNumber - 1] : nil) { file in
+                            LooksStrip(files: lookFiles, selected: lookFiles.indices.contains(currentTemplateNumber - 1) ? lookFiles[currentTemplateNumber - 1] : nil, onRename: { askRenameLook($0) }) { file in
                                 if let at = lookFiles.firstIndex(of: file) { selectTemplate(at + 1) }
                             }
                             HStack {
-                                Text(currentTemplateNumber == defaultTemplate ? "Template \(currentTemplateNumber) is the default" : "Template \(currentTemplateNumber)").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                                Text(currentTemplateNumber == defaultTemplate ? "\(currentTemplateName) is the default" : currentTemplateName).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
                                 Spacer()
                                 if currentTemplateNumber != defaultTemplate { Button("Make default") { setDefaultTemplate(currentTemplateNumber) }.buttonStyle(SimpleQuietButton()) }
                             }.padding(.horizontal, 14).padding(.bottom, 8)
@@ -1242,6 +1284,9 @@ struct WishSimpleStudio: View {
             if has("download", "save the card", "save card", "save png") { make { model.exportPNG() }; return true }
             if text == "copy" || has("copy the card", "copy card", "copy image") { make { model.copyImage() }; return true }
             if text == "share" || has("share the card", "share card") { make { model.shareImage() }; return true }
+            if let spoken = after("template", "use", "choose", "select", "pick"), let index = WishLookNames.file(named: spoken, in: lookFiles) {
+                selectTemplate(index + 1); return true
+            }
             if has("template", "number") {
                 if let digits = text.split(whereSeparator: { !$0.isNumber }).first, let number = Int(digits) { selectTemplate(number); return true }
                 if let number = Self.numberWords.first(where: { text.contains($0.key) })?.value { selectTemplate(number); return true }
@@ -1258,6 +1303,8 @@ struct WishSimpleStudio: View {
         }
         // Design step
         if text == "undo" || has("undo that", "undo it") { undoDesign(); return true }
+        if let spoken = after("template", "background"), let index = WishLookNames.file(named: spoken, in: lookFiles) { pickLook(lookFiles[index]); note = "Using \(WishLookNames.name(lookFiles[index], index: index))."; return true }
+        if has("clear all text", "remove all text", "delete all text", "clear the text", "blank template") { clearAllText(); return true }
         if text == "redo" || has("redo that") { redoDesign(); return true }
         if text.hasPrefix("add ") {
             let generic: Set<String> = ["variable", "choice", "collection", "function", "text", "image", "picture", "photo", "logo", "shortcut", "shortcuts"]
@@ -1367,6 +1414,7 @@ private struct PromptStep: View {
     var onGreeting: () -> Void
     var onCrop: () -> Void = {}
     var preview: NSImage? = nil
+    var onRename: (String) -> Void = { _ in }
     @State private var example = ""
     @State private var sender = ""
     @State private var brief = ""
@@ -1468,7 +1516,7 @@ private struct PromptStep: View {
                             Text("Nothing yet. Press Design with KeyDo for four starter backgrounds, start with a Blank template, or add your own pictures.")
                                 .font(.system(size: 13)).foregroundStyle(WishSimpleTheme.muted)
                         } else {
-                            LooksStrip(files: lookFiles, selected: WishLookStore.selectedFile(appID), columns: 4) { onPick($0, false) }
+                            LooksStrip(files: lookFiles, selected: WishLookStore.selectedFile(appID), columns: 4, onRename: { onRename($0) }) { onPick($0, false) }
                         }
                     }
                     .padding(16)
@@ -1495,10 +1543,30 @@ private struct PromptStep: View {
 
 // MARK: - Looks strip
 
+/// Names for templates, so a template is picked by what it is called ("Blank", "Stars") and not only by its number.
+enum WishLookNames {
+    static func name(_ file: String, index: Int) -> String {
+        let saved = UserDefaults.standard.string(forKey: "wishLookName." + file) ?? ""
+        return saved.isEmpty ? "Template \(index + 1)" : saved
+    }
+    static func set(_ name: String, for file: String) {
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        if clean.isEmpty { UserDefaults.standard.removeObject(forKey: "wishLookName." + file) } else { UserDefaults.standard.set(clean, forKey: "wishLookName." + file) }
+    }
+    /// The template a spoken or typed name means: an exact name first, then a name that contains the words.
+    static func file(named words: String, in files: [String]) -> Int? {
+        let wanted = words.lowercased().trimmingCharacters(in: .whitespaces)
+        guard !wanted.isEmpty else { return nil }
+        let names = files.enumerated().map { WishLookNames.name($0.element, index: $0.offset).lowercased() }
+        return names.firstIndex(of: wanted) ?? names.firstIndex(where: { $0.contains(wanted) || wanted.contains($0) })
+    }
+}
+
 struct LooksStrip: View {
     var files: [String]
     var selected: String?
     var columns = 4
+    var onRename: ((String) -> Void)? = nil
     var onSelect: (String) -> Void
 
     /// Each tile has the shape of its picture (kept between tall and wide limits), so nothing looks squeezed into a square.
@@ -1518,13 +1586,14 @@ struct LooksStrip: View {
                             if let image = WishLookStore.image(file) { Image(nsImage: image).resizable().scaledToFit() }
                         }
                         .aspectRatio(thumbRatio(file), contentMode: .fit)
-                        Text("\(index + 1)").font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                        Text(WishLookNames.name(file, index: index)).font(.system(size: 12, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
                     }
                     .padding(5)
                     .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(file == selected ? WishSimpleTheme.accent : WishSimpleTheme.line, lineWidth: file == selected ? 2 : 1))
                 }
                 .buttonStyle(.plain)
+                .contextMenu { if let onRename { Button("Rename template\u{2026}") { onRename(file) } } }
             }
         }
         .padding(12)

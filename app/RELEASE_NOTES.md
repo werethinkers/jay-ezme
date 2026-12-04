@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**WishStudio: less space, options on the left, named templates, clear all text**
+- **The app strip at the top is slimmer** (smaller tabs, one name and command line each, less padding), so the work area is taller.
+- **Canvas: the options moved to the left.** Under Layers there is now a "Background & templates" card (template thumbnails, background colour, Import PNGs and the filter), so nothing sits under the card any more. The card canvas is on the right.
+- **Templates have names.** They show their name under the thumbnail instead of a number (the first blank one is called Blank). Right-click a template and choose Rename. Pick by hand or by voice ("template Blank", "background Stars"). The Preview the App page shows the name too.
+- **Clear all text.** A button in Layers (and the voice commands "clear all text" or "blank template") removes every text layer so only the background and pictures are left. Undo brings it back.
+
 **Clipboard history, and Claude / ChatGPT inside the Prompt Builder**
 - **Clipboard history** (Manage > Clipboard): everything you copy as text is kept, newest first. Search it, copy it again, pin the ones to keep, open links, delete one, or Clear (pinned items stay). Pause stops recording at any time. Anything a password manager marks as secret is never kept. History is stored only on this Mac (up to 300 items). Pictures and files are not kept yet.
 - **Ask here with your subscription** (Prompt Builder, under the site row): pick Claude or ChatGPT and press Ask. The answer comes back right on the page, with Copy answer and Use as prompt. It works through Claude Code and Codex, the official command-line apps, signed in to your own Claude or ChatGPT account, so no API key is used. If one is not installed, the page shows the one command to copy and how to sign in, then Check again. Attached files are not sent this way (use the site row for those).

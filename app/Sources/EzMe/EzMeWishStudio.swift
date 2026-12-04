@@ -1357,7 +1357,7 @@ struct WishHeader: View {
             } label: {
                 Label("WishStudio", systemImage: "chevron.left")
                     .font(.subheadline.weight(.semibold))
-                    .frame(width: 112, height: 58)
+                    .frame(width: 100, height: 40)
             }
             .buttonStyle(.bordered)
             .tint(Butter.coral)
@@ -1373,7 +1373,7 @@ struct WishHeader: View {
             }
         }
         .padding(.horizontal, 16)
-        .padding(.vertical, 10)
+        .padding(.vertical, 5)
         .background(LinearGradient(colors: [Color.white.opacity(0.70), Butter.cream], startPoint: .leading, endPoint: .trailing))
         .overlay(alignment: .bottom) { Rectangle().fill(Butter.coral.opacity(0.12)).frame(height: 1) }
     }
@@ -1392,18 +1392,14 @@ struct WishHeader: View {
             model.openApp(item.id)
         } label: {
             HStack(spacing: 10) {
-                WishCover(app: item, store: store, emojiSize: 22)
-                    .frame(width: 64, height: 48)
-                    .clipShape(RoundedRectangle(cornerRadius: 10))
-                VStack(alignment: .leading, spacing: 4) {
+                WishCover(app: item, store: store, emojiSize: 16)
+                    .frame(width: 40, height: 32)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 1) {
                     Text(item.name)
                         .font(.system(size: 12, weight: .semibold))
                         .lineLimit(1)
                         .minimumScaleFactor(0.75)
-                    Text(item.kind.title.uppercased())
-                        .font(.system(size: 8, weight: .bold))
-                        .foregroundStyle(active ? Butter.coral : Color.secondary)
-                        .lineLimit(1)
                     HStack(spacing: 3) {
                         Image(systemName: "party.popper.fill")
                         if let word = WishAppLink.commandWord(for: item) { Text("\\" + word + "-").textCase(nil).lineLimit(1) } else { Text("WISH APP") }
@@ -1414,7 +1410,7 @@ struct WishHeader: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
-            .frame(width: 192, height: 66)
+            .frame(width: 172, height: 44)
             .background(tabBackground(active: active))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(active ? Butter.coral.opacity(0.75) : Butter.coral.opacity(0.16), lineWidth: active ? 2 : 1))
             .shadow(color: Butter.coral.opacity(active ? 0.14 : 0.035), radius: active ? 8 : 3, y: 3)
@@ -1438,14 +1434,13 @@ struct WishHeader: View {
                     LinearGradient(colors: [Butter.coral.opacity(0.86), Color.pink.opacity(0.75), Color.orange.opacity(0.62)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
                     Image(systemName: "wand.and.stars")
-                        .font(KeyDoType.title)
+                        .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Color.white)
                 }
-                .frame(width: 64, height: 48)
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                VStack(alignment: .leading, spacing: 4) {
+                .frame(width: 40, height: 32)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                VStack(alignment: .leading, spacing: 1) {
                     Text("WishBuilder").font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                    Text("CREATE APPS").font(.system(size: 8, weight: .bold)).foregroundStyle(active ? Butter.coral : Color.secondary)
                     HStack(spacing: 3) {
                         Image(systemName: "sparkles")
                         Text("FROM A PROMPT")
@@ -1456,7 +1451,7 @@ struct WishHeader: View {
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8)
-            .frame(width: 192, height: 66)
+            .frame(width: 172, height: 44)
             .background(tabBackground(active: active))
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(active ? Butter.coral.opacity(0.75) : Butter.coral.opacity(0.16), lineWidth: active ? 2 : 1))
             .shadow(color: Butter.coral.opacity(active ? 0.14 : 0.035), radius: active ? 8 : 3, y: 3)
