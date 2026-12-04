@@ -163,6 +163,40 @@ struct BuilderSiteTile: View {
     }
 }
 
+/// A one-line site button for a sideways row: letter badge and name, so ten sites fit in one slim strip.
+struct BuilderSiteChip: View {
+    var name: String
+    var sending: Bool
+    var enabled: Bool
+    var action: () -> Void
+    @State private var hovering = false
+
+    private var tint: Color {
+        let palette: [Color] = [Butter.coral, Butter.dustyBlue, Color(red: 0.42, green: 0.62, blue: 0.45), Color(red: 0.62, green: 0.45, blue: 0.70), Color(red: 0.86, green: 0.62, blue: 0.22)]
+        let sum = name.unicodeScalars.reduce(0) { $0 + Int($1.value) }
+        return palette[sum % palette.count]
+    }
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 7) {
+                Text(String(name.prefix(1)).uppercased())
+                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                    .frame(width: 20, height: 20).background(sending ? Color.green : tint, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                Text(sending ? "Sending\u{2026}" : name).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Butter.cocoa).lineLimit(1).fixedSize()
+                Image(systemName: sending ? "checkmark.circle.fill" : "arrow.up.right").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(sending ? .green : tint)
+            }
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(hovering && enabled ? Butter.cocoa.opacity(0.06) : Color.white.opacity(0.75), in: Capsule())
+            .overlay(Capsule().stroke(hovering && enabled ? tint.opacity(0.5) : Butter.cocoa.opacity(0.12), lineWidth: 0.5))
+            .opacity(enabled ? 1 : 0.5)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .help(enabled ? "Send the prompt to \(name)" : "Write a prompt or attach media first")
+    }
+}
+
 /// The Desktop File Renamer inside Collection Builder, so files can be tidied before a collection is built from them.
 struct CollectionFileRenamerBox: View {
     @State private var open = false

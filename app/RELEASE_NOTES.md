@@ -1,5 +1,9 @@
 # KeyDo 5.17
 
+**Prompt Builder: shorter and neater**
+- The ten site buttons are now one slim row that slides sideways, right under the prompt box, instead of a tall list. Add site and Edit sit at the end of the row; Edit opens the full list to star, rank, rename or delete sites.
+- The check-the-prompt box sits alone on the right, and the whole Prompt Builder now uses the full width of the Home page, so the empty gap on the right is gone.
+
 **WishStudio: steps on top, live preview on the right**
 - **The four steps are now tabs along the top**, with new names: Choose Background, Canvas, Name the App, Preview the App. The left menu is gone.
 - **Every control is on the left and the live preview is on the right**, on all four steps. In Choose Background the form and the artwork options are on the left; in Canvas the layers and tools are on the left and the card canvas is on the right; in Name the App the output, shortcut and voice settings are on the left; in Preview the App the fill-in form is on the left.

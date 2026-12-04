@@ -497,10 +497,10 @@ struct PromptBuilderView: View {
                 DisclosureGroup("Send to one particular page (optional)") { tempLinkRow }.font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 10) {
-                        VStack(spacing: 10) { typingBox }.frame(minWidth: 360)
-                        VStack(spacing: 10) { liveBox; sendBox }.frame(minWidth: 300, idealWidth: 360, maxWidth: 420)
+                        VStack(spacing: 10) { typingBox; sendStrip }.frame(minWidth: 360)
+                        VStack(spacing: 10) { liveBox }.frame(minWidth: 300, idealWidth: 360, maxWidth: 440)
                     }
-                    VStack(spacing: 10) { typingBox; liveBox; sendBox }
+                    VStack(spacing: 10) { typingBox; sendStrip; liveBox }
                 }
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { starters }
                 if !notice.isEmpty {
@@ -509,7 +509,7 @@ struct PromptBuilderView: View {
                         .background(Butter.honey.opacity(0.35), in: RoundedRectangle(cornerRadius: 11))
                 }
             }
-            .frame(maxWidth: 1240, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
         }
         .onAppear { if clearsWhenOff { text = ""; programmatic = nil }; recompute(); lastText = text }
@@ -1272,6 +1272,43 @@ struct PromptBuilderView: View {
         }) {
             sendContent
         }
+    }
+
+    /// The sites in one slim row that slides sideways, right under the prompt box. Edit links opens the full list below it.
+    private var sendStrip: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Label("Send to", systemImage: "paperplane").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa).fixedSize()
+                if editingSites {
+                    Spacer(minLength: 0)
+                } else {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(PromptTargets.shown(targets)) { target in
+                                BuilderSiteChip(name: target.name, sending: flashTarget == target.name, enabled: canSend) {
+                                    if canSend { send(to: target) } else { notice = "Write a prompt or attach media first, then pick a site." }
+                                }
+                                .contextMenu {
+                                    Button("Edit \(target.name)\u{2026}") { beginEdit(target) }
+                                    if !target.builtIn { Button("Read the page again") { learn(target) } }
+                                    Button("Delete \(target.name)", role: .destructive) { PromptTargets.delete(target); targets = PromptTargets.load() }
+                                }
+                            }
+                        }
+                        .padding(.vertical, 2)
+                    }
+                }
+                Button { showAddSite = true } label: { BuilderChipLabel(text: "Add site", symbol: "plus") }.buttonStyle(.plain)
+                Button { editingSites.toggle() } label: { BuilderChipLabel(text: editingSites ? "Done" : "Edit", symbol: editingSites ? "checkmark" : "pencil") }.buttonStyle(.plain)
+            }
+            if editingSites { sendContent }
+            else if targets.count > PromptTargets.shown(targets).count {
+                Text("More sites are saved. Say \u{201C}send to\u{201D} and a site name, or press Edit to choose which show here.").font(.caption).foregroundStyle(.secondary)
+            }
+        }
+        .padding(10)
+        .background(Color.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
     }
 
     private var sendContent: some View {
