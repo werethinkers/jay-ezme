@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**WishStudio: steps on top, live preview on the right**
+- **The four steps are now tabs along the top**, with new names: Choose Background, Canvas, Name the App, Preview the App. The left menu is gone.
+- **Every control is on the left and the live preview is on the right**, on all four steps. In Choose Background the form and the artwork options are on the left; in Canvas the layers and tools are on the left and the card canvas is on the right; in Name the App the output, shortcut and voice settings are on the left; in Preview the App the fill-in form is on the left.
+- **A new app starts with the Blank template already chosen**, so the live preview shows from the first moment and updates as you change things.
+- **Publish button** at the top right: saves the app and makes it ready to use with its command word (same as Activate), from any tab. Say "publish" to do it by voice. Publishing to a marketplace is not built yet, so Publish only makes the app live on this Mac.
+
 **WishStudio Design: easier voice commands, undo and redo**
 - **Say what to add, by name.** "Add time", "add temperature", "add live weather", "add dollar in rupees" put live data on the card. "Add shortcut" and a subcategory name (for example "add shortcut birthday wishes") puts that subcategory on the card. "Add variable guest name" adds a named variable, and "add text happy birthday" adds that text. The older "add variable", "add function", "add image" still work.
 - **Undo and redo**, by button or by saying "undo" and "redo", walk back through your layout changes (up to 30). Variables added to the app stay when you undo their box.

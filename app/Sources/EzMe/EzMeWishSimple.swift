@@ -101,13 +101,12 @@ struct WishSimpleStudio: View {
     private var active: Bool { (design?.version ?? 0) > 0 }
     private var backgroundHex: String { WishLookStore.backgroundHex(appID) }
 
-    private let steps = [("Prompt", "Get your backgrounds"), ("Design", "Place your layers"), ("Activate", "Save your shortcut"), ("Use", "Make a card")]
+    private let steps = [("Choose Background", "Get your backgrounds"), ("Canvas", "Place your layers"), ("Name the App", "Save your shortcut"), ("Preview the App", "Make a card")]
 
     var body: some View {
         VStack(spacing: 0) {
+            topTabs
             HStack(spacing: 0) {
-                rail
-                Divider().overlay(WishSimpleTheme.line)
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         Group {
@@ -116,7 +115,7 @@ struct WishSimpleStudio: View {
                                                onPick: { file, _ in pickLook(file) }, onDesign: { designWithKeyDo() }, onNext: { go(1) }, onSkip: { go(1) }, onBlank: { useBlank() }, busy: drawing, onLibrary: { showLibrary = true }, onPaste: { pastePicture() },
                                                filterName: WishFilterStore.selection(appID)?.filter.name ?? "", filterRange: WishFilterStore.selection(appID)?.filter.range ?? 0...1,
                                                filterAmount: WishFilterStore.selection(appID)?.amount ?? 0, onFilter: { setFilter($0) }, onAmount: { setFilterAmount($0) },
-                                               onImport: { importPNGs() }, onGreeting: { applyGreeting() }, onCrop: { cropSelected() })
+                                               onImport: { importPNGs() }, onGreeting: { applyGreeting() }, onCrop: { cropSelected() }, preview: preview)
                                 .padding(.bottom, 90)
                             case 1: designStep
                             case 2: activateStep
@@ -124,6 +123,7 @@ struct WishSimpleStudio: View {
                             }
                         }
                         if !note.isEmpty { Text(note).font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 14) }
+                        Text(voiceHint).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted).padding(.top, note.isEmpty ? 14 : 4)
                     }
                     .padding(.horizontal, 40).padding(.vertical, 30)
                     .frame(maxWidth: 1180, alignment: .leading)
@@ -146,6 +146,11 @@ struct WishSimpleStudio: View {
             if designID != nil && !lookFiles.isEmpty { step = 1 }
             // Pictures sent here from other apps become templates of this app's design.
             if designID != nil, lookFiles.count - 1 > (design?.variants?.count ?? 0) { syncTemplates(); republishIfActive() }
+            // A new app starts with the Blank template selected, so the live preview shows at once and every change is seen as it happens.
+            if designID == nil {
+                if lookFiles.isEmpty { UserDefaults.standard.set(true, forKey: "wishBlank." + appID); _ = addBlankLook() }
+                else if let first = lookFiles.first { pickLook(previewLook ?? first) }
+            }
             refreshPreview()
         }
         .onDisappear { model.simpleVoice = nil; republishIfActive() }
@@ -174,38 +179,46 @@ struct WishSimpleStudio: View {
 
     // MARK: Rail
 
-    private var rail: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("YOUR NEXT LITTLE BIG THING").font(.system(size: 10, weight: .semibold)).tracking(0.9).foregroundStyle(WishSimpleTheme.muted).padding(.leading, 10)
-            Text(model.app.name).font(.system(size: 15, weight: .semibold)).padding(.leading, 10).padding(.bottom, 10)
+    /// The four steps as tabs along the top, with Publish at the right.
+    private var topTabs: some View {
+        HStack(spacing: 8) {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, item in
                 let done = index == 0 ? designID != nil : index == 1 ? !(template?.slots.isEmpty ?? true) : index == 2 ? active : false
                 Button { go(index) } label: {
-                    HStack(spacing: 10) {
+                    HStack(spacing: 8) {
                         ZStack {
-                            RoundedRectangle(cornerRadius: 7).fill(step == index ? WishSimpleTheme.accent : done ? Color(wishHex: "#E7EEE4") : Color(wishHex: "#EEE9E0"))
-                            if done && step != index { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(WishSimpleTheme.green) }
+                            Circle().fill(step == index ? WishSimpleTheme.accent : done ? Color(wishHex: "#E7EEE4") : Color(wishHex: "#EEE9E0"))
+                            if done && step != index { Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundStyle(WishSimpleTheme.green) }
                             else { Text("\(index + 1)").font(.system(size: 11, weight: .semibold)).foregroundStyle(step == index ? .white : Color(wishHex: "#5E5149")) }
                         }
-                        .frame(width: 26, height: 26)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(item.0).font(.system(size: 13, weight: .semibold))
-                            Text(item.1).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
-                        }
-                        Spacer()
+                        .frame(width: 22, height: 22)
+                        Text(item.0).font(.system(size: 13, weight: .semibold))
                     }
-                    .padding(.horizontal, 10).padding(.vertical, 8)
-                    .background(RoundedRectangle(cornerRadius: 9).fill(step == index ? Color(wishHex: "#F4E5DE") : Color.clear))
-                    .contentShape(Rectangle())
+                    .padding(.horizontal, 12).padding(.vertical, 7)
+                    .background(Capsule().fill(step == index ? Color(wishHex: "#F4E5DE") : Color.clear))
+                    .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(step == index ? Color(wishHex: "#833625") : WishSimpleTheme.ink)
+                .help(item.1)
             }
             Spacer()
-            Text(voiceHint).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted).padding(.horizontal, 10)
+            Button { publishApp() } label: { Label(active ? "Publish update" : "Publish", systemImage: "paperplane.fill") }
+                .buttonStyle(SimplePrimaryButton())
+                .help("Saves the app and makes it ready to use with its command word. Publishing to a marketplace is not available yet.")
         }
-        .padding(.top, 28).padding(.horizontal, 14).padding(.bottom, 14)
-        .frame(width: 210)
+        .padding(.horizontal, 40).padding(.vertical, 10)
+        .background(WishSimpleTheme.paper)
+        .overlay(alignment: .bottom) { Divider().overlay(WishSimpleTheme.line) }
+    }
+
+    /// Publish: make the app live (the same as Activate), from any tab.
+    private func publishApp() {
+        if designID == nil {
+            if lookFiles.isEmpty { UserDefaults.standard.set(true, forKey: "wishBlank." + appID); _ = addBlankLook() }
+            if designID == nil { note = "Choose a background first."; step = 0; return }
+        }
+        go(2); activate()
     }
 
     private var voiceHint: String {
@@ -611,6 +624,7 @@ struct WishSimpleStudio: View {
                 }
             }
             HStack(alignment: .top, spacing: 19) {
+                layersCard.frame(width: 330)
                 SimpleCard(title: "Card canvas", trailing: "Template \((lookFiles.firstIndex(of: previewLook ?? "") ?? 0) + 1) of \(max(1, lookFiles.count))") {
                     VStack(spacing: 0) {
                         WishCanvas(template: canvasTemplate, preview: preview, selected: $selectedSlot,
@@ -621,7 +635,6 @@ struct WishSimpleStudio: View {
                     }
                 }
                 .frame(minWidth: 460)
-                layersCard.frame(width: 330)
             }
         }
     }
@@ -695,11 +708,11 @@ struct WishSimpleStudio: View {
     @ViewBuilder private var actionBar: some View {
         if step < 3 {
             HStack(spacing: 10) {
-                if step > 0 { Button { go(step - 1) } label: { Text(step == 1 ? "\u{2190} Prompt" : "\u{2190} Design") }.buttonStyle(SimpleQuietButton()) }
+                if step > 0 { Button { go(step - 1) } label: { Text(step == 1 ? "\u{2190} Choose Background" : "\u{2190} Canvas") }.buttonStyle(SimpleQuietButton()) }
                 Spacer()
                 switch step {
                 case 0:
-                    Button { go(1) } label: { Text("Continue to design \u{2192}") }.buttonStyle(SimplePrimaryButton())
+                    Button { go(1) } label: { Text("Continue to canvas \u{2192}") }.buttonStyle(SimplePrimaryButton())
                 case 1:
                     Button { go(2) } label: { Text("Continue \u{2192}") }.buttonStyle(SimplePrimaryButton())
                 default:
@@ -846,6 +859,12 @@ struct WishSimpleStudio: View {
                 Spacer()
             }
             HStack(alignment: .top, spacing: 19) {
+                VStack(spacing: 19) {
+                    outputCard
+                    shortcutCard
+                    voiceCard
+                }
+                .frame(width: 340)
                 SimpleCard(title: "Card preview", trailing: "\(max(1, lookFiles.count)) templates") {
                     VStack(spacing: 0) {
                         ZStack {
@@ -858,12 +877,6 @@ struct WishSimpleStudio: View {
                             .padding(.horizontal, 16).padding(.bottom, 10)
                     }
                 }
-                VStack(spacing: 19) {
-                    outputCard
-                    shortcutCard
-                    voiceCard
-                }
-                .frame(width: 340)
             }
         }
     }
@@ -1080,6 +1093,42 @@ struct WishSimpleStudio: View {
         VStack(alignment: .leading, spacing: 0) {
             header("Make a \(heading) card", "Fill in the blanks and the card changes as you type. Choose the template you want.")
             HStack(alignment: .top, spacing: 19) {
+                SimpleCard(title: "Fill in") {
+                    VStack(alignment: .leading, spacing: 14) {
+                        let asked = askedFields
+                        if asked.isEmpty && askedPictures.isEmpty { Text("This card has nothing to fill in. Add a variable in Design.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted) }
+                        ForEach(asked, id: \.id) { field in
+                            VStack(alignment: .leading, spacing: 2) {
+                                if isRequired(field.key) { Text("Required").font(.system(size: 10, weight: .semibold)).foregroundStyle(WishSimpleTheme.accent) }
+                                WishFieldEditor(model: model, field: field)
+                            }
+                        }
+                        ForEach(askedPictures) { slot in
+                            let has = (model.card.media ?? []).contains { $0.placement == slot.key }
+                            HStack {
+                                Text(slot.key).font(.system(size: 12, weight: .semibold))
+                                if isRequired(slot.key) { Text("Required").font(.system(size: 10, weight: .semibold)).foregroundStyle(WishSimpleTheme.accent) }
+                                Spacer()
+                                Button { chooseMedia(slot.key) } label: { Label(has ? "Change picture" : "Choose picture", systemImage: "photo") }.buttonStyle(SimpleQuietButton())
+                            }
+                        }
+                        Divider().overlay(WishSimpleTheme.line)
+                        HStack(spacing: 8) {
+                            if outputFormat == .png {
+                                Button { make { model.exportPNG() } } label: { Label("Download PNG", systemImage: "arrow.down.to.line") }.buttonStyle(SimplePrimaryButton())
+                            } else {
+                                Button { make { exportChosen(outputFormat) } } label: { Label("Download \(outputFormat.title)", systemImage: "arrow.down.to.line") }.buttonStyle(SimplePrimaryButton())
+                            }
+                            Button { make { model.copyImage() } } label: { Label("Copy", systemImage: "doc.on.doc") }.buttonStyle(SimpleQuietButton())
+                            Button { make { model.shareImage() } } label: { Image(systemName: "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
+                        }
+                        if !missingRequired.isEmpty { Text("Required: " + missingRequired.joined(separator: ", ")).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.accent) }
+                        Text("\(model.useCost) credits for each card you save, copy or share.").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                        if !model.status.isEmpty { Text(model.status).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted) }
+                    }
+                    .padding(16)
+                }
+                .frame(width: 340)
                 SimpleCard(title: "Live card", trailing: "Template \(currentTemplateNumber) of \(max(1, lookFiles.count))") {
                     VStack(spacing: 0) {
                         ZStack {
@@ -1121,42 +1170,6 @@ struct WishSimpleStudio: View {
                         }
                     }
                 }
-                SimpleCard(title: "Fill in") {
-                    VStack(alignment: .leading, spacing: 14) {
-                        let asked = askedFields
-                        if asked.isEmpty && askedPictures.isEmpty { Text("This card has nothing to fill in. Add a variable in Design.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted) }
-                        ForEach(asked, id: \.id) { field in
-                            VStack(alignment: .leading, spacing: 2) {
-                                if isRequired(field.key) { Text("Required").font(.system(size: 10, weight: .semibold)).foregroundStyle(WishSimpleTheme.accent) }
-                                WishFieldEditor(model: model, field: field)
-                            }
-                        }
-                        ForEach(askedPictures) { slot in
-                            let has = (model.card.media ?? []).contains { $0.placement == slot.key }
-                            HStack {
-                                Text(slot.key).font(.system(size: 12, weight: .semibold))
-                                if isRequired(slot.key) { Text("Required").font(.system(size: 10, weight: .semibold)).foregroundStyle(WishSimpleTheme.accent) }
-                                Spacer()
-                                Button { chooseMedia(slot.key) } label: { Label(has ? "Change picture" : "Choose picture", systemImage: "photo") }.buttonStyle(SimpleQuietButton())
-                            }
-                        }
-                        Divider().overlay(WishSimpleTheme.line)
-                        HStack(spacing: 8) {
-                            if outputFormat == .png {
-                                Button { make { model.exportPNG() } } label: { Label("Download PNG", systemImage: "arrow.down.to.line") }.buttonStyle(SimplePrimaryButton())
-                            } else {
-                                Button { make { exportChosen(outputFormat) } } label: { Label("Download \(outputFormat.title)", systemImage: "arrow.down.to.line") }.buttonStyle(SimplePrimaryButton())
-                            }
-                            Button { make { model.copyImage() } } label: { Label("Copy", systemImage: "doc.on.doc") }.buttonStyle(SimpleQuietButton())
-                            Button { make { model.shareImage() } } label: { Image(systemName: "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
-                        }
-                        if !missingRequired.isEmpty { Text("Required: " + missingRequired.joined(separator: ", ")).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.accent) }
-                        Text("\(model.useCost) credits for each card you save, copy or share.").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
-                        if !model.status.isEmpty { Text(model.status).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted) }
-                    }
-                    .padding(16)
-                }
-                .frame(width: 340)
             }
         }
     }
@@ -1198,6 +1211,7 @@ struct WishSimpleStudio: View {
         if has("chatgpt", "chat gpt", "gemini") { step = 0; showPrompt = true; return true }
         if text == "import" || has("import png", "import backgrounds") { importPNGs(); return true }
         if has("activate") || text == "launch" || has("launch the app") { go(2); activate(); return true }
+        if text == "publish" || has("publish the app", "publish app", "publish it") { publishApp(); return true }
         if let phrase = originalAfter("add voice command", "add voice phrase", "add phrase") {
             go(2)
             phrases = (phrases.isEmpty ? "" : phrases + "\n") + phrase
@@ -1210,7 +1224,7 @@ struct WishSimpleStudio: View {
             return true
         }
         // Steps
-        let stepWords: [(String, Int)] = [("prompt", 0), ("start", 0), ("design", 1), ("activate", 2), ("live card", 3), ("make a card", 3), ("use", 3)]
+        let stepWords: [(String, Int)] = [("choose background", 0), ("background", 0), ("prompt", 0), ("start", 0), ("canvas", 1), ("design", 1), ("name the app", 2), ("activate", 2), ("preview", 3), ("live card", 3), ("make a card", 3), ("use", 3)]
         if text == "next" || text == "continue" { go(min(3, step + 1)); return true }
         if text == "back" || text == "previous" { go(max(0, step - 1)); return true }
         if text.hasPrefix("go to ") || text.hasPrefix("open ") || text.hasPrefix("show ") {
@@ -1352,6 +1366,7 @@ private struct PromptStep: View {
     var onImport: () -> Void
     var onGreeting: () -> Void
     var onCrop: () -> Void = {}
+    var preview: NSImage? = nil
     @State private var example = ""
     @State private var sender = ""
     @State private var brief = ""
@@ -1396,6 +1411,7 @@ private struct PromptStep: View {
             }
             .padding(.bottom, 24)
             HStack(alignment: .top, spacing: 19) {
+                VStack(alignment: .leading, spacing: 19) {
                 SimpleCard(title: WishStyleStore.style(appID).cardTitle) {
                     VStack(alignment: .leading, spacing: 16) {
                         WishStyleControls(appID: appID, heading: $heading, onChange: { styleTick += 1; onGreeting() }, onStyle: { _ in
@@ -1452,10 +1468,19 @@ private struct PromptStep: View {
                             Text("Nothing yet. Press Design with KeyDo for four starter backgrounds, start with a Blank template, or add your own pictures.")
                                 .font(.system(size: 13)).foregroundStyle(WishSimpleTheme.muted)
                         } else {
-                            LooksStrip(files: lookFiles, selected: WishLookStore.selectedFile(appID), columns: 2) { onPick($0, false) }
+                            LooksStrip(files: lookFiles, selected: WishLookStore.selectedFile(appID), columns: 4) { onPick($0, false) }
                         }
                     }
                     .padding(16)
+                }
+                }
+                SimpleCard(title: "Live preview", trailing: "updates as you change things") {
+                    ZStack {
+                        WishSimpleTheme.stage
+                        if let preview { Image(nsImage: preview).resizable().interpolation(.high).scaledToFit().padding(18) }
+                        else { Text("Your card appears here.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted) }
+                    }
+                    .frame(height: 420)
                 }
                 .frame(width: 380)
             }
