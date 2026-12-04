@@ -490,17 +490,17 @@ struct PromptBuilderView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 askTab
                 if showAsk { KeyDoAskCard() }
                 header
                 DisclosureGroup("Send to one particular page (optional)") { tempLinkRow }.font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
                 ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 10) {
-                        VStack(spacing: 10) { typingBox; sendStrip; subscriptionCard }.frame(minWidth: 360)
-                        VStack(spacing: 10) { liveBox }.frame(minWidth: 300, idealWidth: 360, maxWidth: 440)
+                    HStack(alignment: .top, spacing: 8) {
+                        VStack(spacing: 8) { typingBox; subscriptionCard }.frame(minWidth: 340, maxWidth: .infinity)
+                        VStack(spacing: 8) { liveBox }.frame(minWidth: 280, maxWidth: .infinity)
                     }
-                    VStack(spacing: 10) { typingBox; sendStrip; subscriptionCard; liveBox }
+                    VStack(spacing: 8) { typingBox; liveBox; subscriptionCard }
                 }
                 if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { starters }
                 if !notice.isEmpty {
@@ -549,7 +549,7 @@ struct PromptBuilderView: View {
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 6) {
             BuilderHeader(symbol: "text.bubble.fill", title: "Big ideas. Better prompts.", subtitle: canSend ? "Ready: say “send to \(quickTarget?.name.lowercased() ?? "chatgpt")” or press Send." : "Write or speak one prompt, add media with # and @, then send it to any AI site.") {
                 HStack(spacing: 6) {
                     Button { showVoiceHelp.toggle() } label: { Image(systemName: "waveform") }
@@ -665,9 +665,9 @@ struct PromptBuilderView: View {
 
     /// "Skip the blank page": three ways to begin, shown only while the prompt is empty.
     private var starters: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("Skip the blank page").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-            HStack(spacing: 10) {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Skip the blank page").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
+            HStack(spacing: 8) {
                 starter("pencil", "Write something", "Draft a message, intro or overview.", "Write a friendly, clear message to  about ")
                 starter("calendar", "Make a plan", "Turn ideas into a clear next step.", "Make a simple step-by-step plan for ")
                 starter("lightbulb", "Brainstorm ideas", "Explore fresh angles and possibilities.", "Give me 10 fresh ideas for ")
@@ -686,14 +686,14 @@ struct PromptBuilderView: View {
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
             }
-            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .padding(8).frame(maxWidth: .infinity, alignment: .leading)
             .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.coral.opacity(0.15)))
         }.buttonStyle(.plain)
     }
 
     /// Both prompt boxes, the one you write in and the checked one, are exactly this tall.
-    private static let paneHeight: CGFloat = 188
+    private static let paneHeight: CGFloat = 140
 
     private var typingBox: some View {
         BuilderCard(step: nil, title: "Your prompt", symbol: "pencil", collapsible: true) {
@@ -717,6 +717,11 @@ struct PromptBuilderView: View {
                     onStop: { heard = ""; if voiceHint.hasPrefix("Listening") { voiceHint = "" } },
                     onText: { spoken, final in heardSpeech(spoken, final: final) }
                 )
+                Button { text = PromptIdeas.next(avoiding: text); editorFocused = true } label: {
+                    Label("Random prompt", systemImage: "dice").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.coral)
+                        .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
+                }
+                .buttonStyle(.plain).help("Fill the box with a random prompt idea. Press again for another.")
                 Spacer(minLength: 4)
                 Text("\(text.split(whereSeparator: { $0.isWhitespace }).count)w").font(.caption2).foregroundStyle(.tertiary).help("Words in the prompt")
                 Menu {
@@ -739,7 +744,7 @@ struct PromptBuilderView: View {
                 markStrip
                 suggestionStrip
             }
-            .frame(minHeight: 30, alignment: .topLeading)
+            sendStrip
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .onDrop(of: ["public.file-url"], isTargeted: nil) { dropFiles($0) }
@@ -753,7 +758,7 @@ struct PromptBuilderView: View {
             Text(line.isEmpty ? " " : line).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(heard.isEmpty ? .tail : .head)
             Spacer(minLength: 0)
         }
-        .frame(height: 20)
+        .frame(height: 16)
         .transaction { $0.animation = nil }
     }
 
@@ -882,7 +887,9 @@ struct PromptBuilderView: View {
         heard = spoken
         // Partial results arrive many times a second. Show them in the status line and write to the prompt a few times a second at most,
         // so the box does not flicker; the final result always lands.
-        if !final {
+        let lowered = spoken.lowercased()
+        let hasSendCommand = ["send to", "send this to", "send it to", "share with", "share this with", "paste in", "paste into", "enter ", "post to", "submit to"].contains { lowered.contains($0) }
+        if !final && !hasSendCommand {
             let now = Date()
             if now.timeIntervalSince(lastPartialApply) < 0.45 { return }
             lastPartialApply = now
@@ -903,7 +910,7 @@ struct PromptBuilderView: View {
                 // Sent once you stop speaking, so a word the engine is still changing cannot send half a prompt.
                 pendingSend?.cancel()
                 pendingSend = Task { @MainActor in
-                    while Date().timeIntervalSince(lastSpeechAt) < 0.8 {
+                    while Date().timeIntervalSince(lastSpeechAt) < 0.5 {
                         try? await Task.sleep(nanoseconds: 200_000_000)
                         if Task.isCancelled { return }
                     }
@@ -1311,9 +1318,8 @@ struct PromptBuilderView: View {
                 Text("More sites are saved. Say \u{201C}send to\u{201D} and a site name, or press Edit to choose which show here.").font(.caption).foregroundStyle(.secondary)
             }
         }
-        .padding(10)
-        .background(Color.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
+        .padding(.top, 8)
+        .overlay(alignment: .top) { Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5) }
     }
 
     private var sendContent: some View {

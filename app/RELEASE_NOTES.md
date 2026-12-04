@@ -1,5 +1,14 @@
 # KeyDo 5.17
 
+**Prompt Builder: compact, one-tap Claude/ChatGPT, random prompts; clipboard images**
+- **Clipboard history now keeps pictures.** Screenshots and "Copy image" appear as thumbnails (stored as PNG on this Mac), can be copied back, pinned, deleted, and are removed with Clear. The same picture is not kept twice.
+- **The site buttons are now inside the prompt box**, at its bottom, in the same theme, sliding sideways. New sites you add join the same row.
+- **Less gap between the two prompt boxes**: smaller spacing, both boxes the same width and a shorter box height; the "Skip the blank page" cards are smaller.
+- **Random prompt button** (dice) right under the prompt box fills it with an idea; press again for another.
+- **Connect Claude / Connect ChatGPT is now one button.** No Terminal. KeyDo installs the official app if it is missing, opens the sign-in page in your browser, and you only approve. If it asks again later, press Connect.
+- **"Send to chat gpt" by voice fixed.** "Chat", "chat g p t" and similar are understood as ChatGPT, so no stray "Chat" is left in the prompt, and sending starts sooner.
+- Keyboard safety checked: none of this touches the key tap, the popup or any key-swallowing mode.
+
 **WishStudio: less space, options on the left, named templates, clear all text**
 - **The app strip at the top is slimmer** (smaller tabs, one name and command line each, less padding), so the work area is taller.
 - **Canvas: the options moved to the left.** Under Layers there is now a "Background & templates" card (template thumbnails, background colour, Import PNGs and the filter), so nothing sits under the card any more. The card canvas is on the right.

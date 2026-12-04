@@ -507,7 +507,7 @@ enum PromptVoice {
         let base = norm(name)
         var set: Set<String> = [base]
         switch base {
-        case "chatgpt": set.formUnion(["chatgbt", "chatjpt", "chatgp", "chatcpt", "chatgpd", "chatgbd"])
+        case "chatgpt": set.formUnion(["chatgbt", "chatjpt", "chatgp", "chatcpt", "chatgpd", "chatgbd", "chat", "chats", "chatg", "chatgt", "chatgpts", "chatgpte", "chatgipt", "chatgeepeetee", "chatjeepeetee", "chatgptt", "chatjipiti", "chatgpt4", "chatgpt5"])
         case "claude": set.formUnion(["cloud", "clod", "clawed", "claud", "clode", "claudia"])
         case "grok": set.formUnion(["grock", "groc", "croc", "grokk", "rock"])
         case "gemini": set.formUnion(["jiminy", "gemni", "geminie", "gemin"])
@@ -548,6 +548,11 @@ enum PromptVoice {
         if let exact = targets.first(where: { allAliases($0).contains(spoken) }) { return exact }
         let folded = PromptDedupe.foldSpelledLetters(spoken)
         if folded != spoken, let exact = targets.first(where: { allAliases($0).contains(folded) }) { return exact }
+        // "chat" on its own, a word the engine cut short: a name that is the start of exactly one site means that site.
+        if spoken.count >= 4 {
+            let starts = targets.filter { target in allAliases(target).contains(where: { $0.hasPrefix(spoken) }) }
+            if starts.count == 1 { return starts[0] }
+        }
         var best: (PromptTarget, Int)?
         var tie = false
         for target in targets {

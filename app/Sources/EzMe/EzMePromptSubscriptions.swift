@@ -10,6 +10,13 @@ enum PromptSubscription: String, CaseIterable, Identifiable {
     var command: String { self == .claude ? "claude" : "codex" }
     var installCommand: String { self == .claude ? "npm install -g @anthropic-ai/claude-code" : "npm install -g @openai/codex" }
     var signIn: String { self == .claude ? "Then type  claude  in Terminal once and sign in with your Claude account." : "Then type  codex  in Terminal once and choose Sign in with ChatGPT." }
+    var loginArguments: [String] { self == .claude ? ["auth", "login"] : ["login"] }
+    var statusArguments: [String] { self == .claude ? ["auth", "status"] : ["login", "status"] }
+    /// One line that installs the official command-line app when it is missing (run by the app itself, not typed by the person).
+    var installScript: String {
+        self == .claude ? "curl -fsSL https://claude.ai/install.sh | bash"
+                        : "if command -v npm >/dev/null 2>&1; then npm install -g @openai/codex --prefix \"$HOME/.local\"; elif command -v brew >/dev/null 2>&1; then brew install codex; else echo 'Install Node.js or Homebrew first' >&2; exit 1; fi"
+    }
     var arguments: [String] { self == .claude ? ["-p", "--output-format", "text"] : ["exec", "--skip-git-repo-check", "-"] }
 }
 
@@ -59,18 +66,55 @@ enum PromptCLI {
     @Published var busy = false
     @Published var answer = ""
     @Published var error = ""
+    @Published var signedIn: Set<PromptSubscription> = []
+    @Published var connecting = false
+    @Published var step = ""
 
     init() { engine = PromptSubscription(rawValue: UserDefaults.standard.string(forKey: "keydoPromptEngine") ?? "") ?? .claude }
 
-    var connected: Bool { paths[engine] != nil }
+    var connected: Bool { paths[engine] != nil && signedIn.contains(engine) }
 
     func check() {
         checking = true
         Task.detached {
             var found: [PromptSubscription: String] = [:]
-            for item in PromptSubscription.allCases { if let path = PromptCLI.locate(item.command) { found[item] = path } }
-            let result = found
-            await MainActor.run { self.paths = result; self.checking = false }
+            var ok: Set<PromptSubscription> = []
+            for item in PromptSubscription.allCases {
+                if let path = PromptCLI.locate(item.command) {
+                    found[item] = path
+                    if PromptCLI.run(path, item.statusArguments, input: nil, timeout: 15).code == 0 { ok.insert(item) }
+                }
+            }
+            let result = found, good = ok
+            await MainActor.run { self.paths = result; self.signedIn = good; self.checking = false }
+        }
+    }
+
+    /// One tap: installs the official app if it is missing, then opens the vendor's own sign-in page in the browser. The person only approves there.
+    func connect() {
+        guard !connecting else { return }
+        let item = engine
+        connecting = true; error = ""
+        Task.detached {
+            var path = PromptCLI.locate(item.command)
+            if path == nil {
+                await MainActor.run { self.step = "Getting \(item.title) ready\u{2026}" }
+                let install = PromptCLI.run("/bin/zsh", ["-lc", item.installScript], input: nil, timeout: 300)
+                path = PromptCLI.locate(item.command)
+                if path == nil {
+                    let why = (install.err.isEmpty ? install.out : install.err).trimmingCharacters(in: .whitespacesAndNewlines)
+                    await MainActor.run { self.connecting = false; self.step = ""; self.error = "Could not set up \(item.title) automatically. " + String(why.suffix(240)) }
+                    return
+                }
+            }
+            await MainActor.run { self.step = "Approve in the browser window that opened\u{2026}" }
+            let login = PromptCLI.run(path!, item.loginArguments, input: nil, timeout: 300)
+            let ok = PromptCLI.run(path!, item.statusArguments, input: nil, timeout: 15).code == 0
+            await MainActor.run {
+                self.connecting = false; self.step = ""
+                if let path { self.paths[item] = path }
+                if ok || login.code == 0 { self.signedIn.insert(item) } else { self.error = "\(item.title) was not approved. Press Connect to try again." }
+            }
         }
     }
 
@@ -88,7 +132,7 @@ enum PromptCLI {
                 let problem = (result.err.isEmpty ? result.out : result.err).trimmingCharacters(in: .whitespacesAndNewlines)
                 let lower = problem.lowercased()
                 if lower.contains("login") || lower.contains("log in") || lower.contains("sign in") || lower.contains("auth") || lower.contains("credential") {
-                    self.error = "\(item.title) is installed but not signed in. " + item.signIn
+                    self.signedIn.remove(item); self.error = "\(item.title) needs you to approve again. Press Connect."
                 } else {
                     self.error = problem.isEmpty ? "\(item.title) gave no answer." : String(problem.suffix(500))
                 }
@@ -122,16 +166,12 @@ struct PromptSubscriptionCard: View {
                     Text("Uses your \(model.engine.title) account. No API key. Attached files are not sent this way.").font(KeyDoType.caption).foregroundStyle(.secondary)
                 }
             } else {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("\(model.engine.title) is not connected yet. Connect it once and it works here with your subscription:").font(KeyDoType.small).foregroundStyle(Butter.cocoa)
-                    HStack(spacing: 8) {
-                        Text(model.engine.installCommand).font(KeyDoType.code).textSelection(.enabled)
-                            .padding(.horizontal, 10).padding(.vertical, 6).background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 8))
-                        Button("Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(model.engine.installCommand, forType: .string) }.buttonStyle(.bordered).controlSize(.small)
-                        Button("Open Terminal") { NSWorkspace.shared.open(URL(fileURLWithPath: "/System/Applications/Utilities/Terminal.app")) }.buttonStyle(.bordered).controlSize(.small)
-                    }
-                    Text(model.engine.signIn).font(KeyDoType.caption).foregroundStyle(.secondary)
-                    Button("Check again") { model.check() }.buttonStyle(.bordered).controlSize(.small)
+                HStack(spacing: 10) {
+                    Button { model.connect() } label: { Label(model.connecting ? "Connecting\u{2026}" : "Connect \(model.engine.title)", systemImage: "link") }
+                        .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.connecting)
+                    if model.connecting { ProgressView().controlSize(.small) }
+                    Text(model.step.isEmpty ? "One tap. Your browser opens, you approve, and it works here with your subscription." : model.step)
+                        .font(KeyDoType.caption).foregroundStyle(.secondary)
                 }
             }
             if !model.error.isEmpty { Text(model.error).font(KeyDoType.small).foregroundStyle(.red).textSelection(.enabled) }
