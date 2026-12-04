@@ -6,6 +6,7 @@
 - **Blank no longer jumps ahead.** It adds the blank card and stays on this step so you can add lines.
 - **Words on the card:** a short list, each with an x to clear it, minus to delete an extra line, "Clear all" and "Add line". Works on the blank template too.
 - **Canvas:** the backgrounds row and the Default template menu are now on top of the left column, the colour dots are smaller, and filter and Import PNGs are under "More". Step titles are smaller on every step so more fits without scrolling.
+- **Template pictures are fully visible** under the card preview in Name the App and Preview the App: one sideways row of whole squares instead of a squeezed strip.
 - Keyboard safety checked: this touches only WishStudio screens; the key tap, popup and voice modes are unchanged.
 
 **WishStudio: the saved card now matches the preview**

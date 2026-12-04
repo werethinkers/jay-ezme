@@ -974,7 +974,7 @@ struct WishSimpleStudio: View {
                             if let preview { Image(nsImage: preview).resizable().scaledToFit().padding(18) }
                         }
                         .frame(height: 360)
-                        LooksStrip(files: lookFiles, selected: previewLook, onRename: { askRenameLook($0) }) { pickLook($0) }
+                        LooksStrip(files: lookFiles, selected: previewLook, row: true, tile: 84, onRename: { askRenameLook($0) }) { pickLook($0) }
                         HStack { Text(active ? "Active \u{00B7} version \(design?.version ?? 0)" : "Not active yet").font(.system(size: 11)).foregroundStyle(active ? WishSimpleTheme.green : WishSimpleTheme.muted); Spacer() }
                             .padding(.horizontal, 16).padding(.bottom, 10)
                     }
@@ -1267,7 +1267,7 @@ struct WishSimpleStudio: View {
                             }
                         }
                         if lookFiles.count > 1 {
-                            LooksStrip(files: lookFiles, selected: lookFiles.indices.contains(currentTemplateNumber - 1) ? lookFiles[currentTemplateNumber - 1] : nil, onRename: { askRenameLook($0) }) { file in
+                            LooksStrip(files: lookFiles, selected: lookFiles.indices.contains(currentTemplateNumber - 1) ? lookFiles[currentTemplateNumber - 1] : nil, row: true, tile: 84, onRename: { askRenameLook($0) }) { file in
                                 if let at = lookFiles.firstIndex(of: file) { selectTemplate(at + 1) }
                             }
                             HStack {
@@ -1687,6 +1687,7 @@ struct LooksStrip: View {
                 }
                 .padding(.horizontal, 12).padding(.vertical, 10)
             }
+            .frame(height: tile + 50)
         } else {
             ScrollView(.vertical, showsIndicators: true) {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 84, maximum: 112), spacing: 8)], spacing: 8) {
