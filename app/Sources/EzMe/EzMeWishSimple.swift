@@ -1659,7 +1659,7 @@ struct LooksStrip: View {
         }
         .padding(12)
         }
-        .frame(maxHeight: 250)
+        .frame(maxHeight: 190)
     }
 }
 

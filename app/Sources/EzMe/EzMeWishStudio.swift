@@ -895,6 +895,13 @@ final class WishStudioModel: ObservableObject {
     var linkedTemplate: ImageTemplate? { TemplateLinks.pages(for: TemplateStore.wishTemplateID(appID: app.id)).first }
 
     func templateCardImage(_ template: ImageTemplate, maxSide: CGFloat?) -> NSImage? {
+        // The layers are shared by every template of the app and edited on the first page. Draw the card with exactly those layers,
+        // so the saved picture matches the Canvas preview even when a template's own copy has not been refreshed yet.
+        var template = template
+        if let designID = WishAppLink.designID(self), let design = AppDesignStore.shared.design(id: designID),
+           let mainID = design.pages.first, mainID != template.id, let main = TemplateStore.shared.template(id: mainID) {
+            template.slots = main.slots
+        }
         var extra: [String: NSImage] = [:]
         for item in card.media ?? [] where item.kind == "image" {
             let named = template.imageKeys.first { TemplateFill.normal($0) == TemplateFill.normal(item.placement) }

@@ -1,5 +1,9 @@
 # KeyDo 5.17
 
+**WishStudio: the saved card now matches the preview**
+- Download, Copy and Share in Preview the App now draw the card with exactly the layers you placed on the Canvas (position, size, text and logo), even when a template's own saved copy was out of date. Every template of an app shares those layers.
+- The template grid under the card preview is shorter, so the preview is not pushed out of view.
+
 **⌘K typing, clipboard window, steadier WishStudio**
 - **⌘K now takes your typing.** After KeyDo opens with ⌘K, whatever you type goes straight into the popup's search line (Return picks, Esc closes), the same as after the backslash.
 - **Clipboard window on ⌃⌘C** (Control-Command-C) in any app: your latest copies, numbered 1 to 9. Press ⌘1 to ⌘9, or arrow keys and Return, and the item is pasted into the window you were using (if KeyDo has Accessibility permission; otherwise it is copied and you press ⌘V). Search is already focused. Turn the shortcut off on the Clipboard page.
