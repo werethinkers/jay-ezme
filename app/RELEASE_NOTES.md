@@ -15,13 +15,14 @@
 
 **⌘K typing, clipboard window, steadier WishStudio**
 - **⌘K now takes your typing.** After KeyDo opens with ⌘K, whatever you type goes straight into the popup's search line (Return picks, Esc closes), the same as after the backslash.
+- **Press ⌘C twice quickly** to open the clipboard window too. The first press copies as always; the second opens the window. (Plain ⌘C stays Copy in every app.) macOS may ask for Input Monitoring permission the first time; without it ⌃⌘C still works. This only listens for the key and never blocks or changes it.
 - **Clipboard window on ⌃⌘C** (Control-Command-C) in any app: your latest copies, numbered 1 to 9. Press ⌘1 to ⌘9, or arrow keys and Return, and the item is pasted into the window you were using (if KeyDo has Accessibility permission; otherwise it is copied and you press ⌘V). Search is already focused. Turn the shortcut off on the Clipboard page.
 - **Clipboard page redesigned:** one click copies an item, the latest nine are numbered, filter by All / Text / Links / Images / Pinned, pin and delete beside each item.
 - **WishStudio, all four steps:** the options on the left scroll on their own; the preview on the right stays in place.
 - **Templates look tidy:** every template is the same size square with its name below and a tick on the chosen one, in a scrolling grid. The "Default template" row is now a menu (it was squeezed into vertical letters).
 - **Choose Background is shorter:** pick how to start (Blank, KeyDo artwork, My pictures, ChatGPT) and only the matching controls show. Heading, name and sign-off are under "Words on the card".
 - **Canvas "Add to card" is clearer:** Text, Image and Logo under "Fixed"; Variable, Choice, Live data and Shortcuts under "Changes every time", each with a short description.
-- Keyboard safety checked: ⌘K reuses the existing popup mode, which already lets go on Esc, when the popup closes, or after 60 quiet seconds. The key tap itself is unchanged, and the watchdog is kept. The clipboard window is a normal window and swallows no keys outside itself.
+- Keyboard safety checked: the double ⌘C uses a listen-only monitor that cannot swallow a key; ⌘K reuses the existing popup mode, which already lets go on Esc, when the popup closes, or after 60 quiet seconds. The key tap itself is unchanged, and the watchdog is kept. The clipboard window is a normal window and swallows no keys outside itself.
 
 **Prompt Builder: compact, one-tap Claude/ChatGPT, random prompts; clipboard images**
 - **Clipboard history now keeps pictures.** Screenshots and "Copy image" appear as thumbnails (stored as PNG on this Mac), can be copied back, pinned, deleted, and are removed with Clear. The same picture is not kept twice.

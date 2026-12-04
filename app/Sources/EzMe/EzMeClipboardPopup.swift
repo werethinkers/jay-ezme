@@ -8,6 +8,8 @@ enum KeyDoClipboardHotKey {
     static let key = "keydoClipboardHotKey"
     private static var ref: EventHotKeyRef?
     private static var handler: EventHandlerRef?
+    private static var doubleCopyMonitor: Any?
+    private static var lastCopy = Date.distantPast
     static var enabled: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
     @MainActor static func apply() { enabled ? install() : uninstall() }
 
@@ -23,11 +25,25 @@ enum KeyDoClipboardHotKey {
         }, 1, &spec, nil, &handler)
         let id = EventHotKeyID(signature: OSType(0x4B44_4342), id: 1)
         RegisterEventHotKey(UInt32(kVK_ANSI_C), UInt32(controlKey | cmdKey), id, GetApplicationEventTarget(), 0, &ref)
+        // Press Command-C twice quickly: the first copies as always, the second opens the clipboard window.
+        // A global monitor only listens. It cannot swallow or change a key, so typing and copying are never blocked.
+        if doubleCopyMonitor == nil {
+            doubleCopyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { event in
+                guard !event.isARepeat, event.keyCode == UInt16(kVK_ANSI_C),
+                      event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return }
+                let now = Date()
+                let quick = now.timeIntervalSince(lastCopy) < 0.45
+                lastCopy = quick ? .distantPast : now
+                if quick { DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { if !KeyDoClipboardPanel.shared.isShowing { KeyDoClipboardPanel.shared.toggle() } } }
+            }
+        }
     }
 
     @MainActor static func uninstall() {
         if let ref { UnregisterEventHotKey(ref) }
         ref = nil
+        if let doubleCopyMonitor { NSEvent.removeMonitor(doubleCopyMonitor) }
+        doubleCopyMonitor = nil
         if let handler { RemoveEventHandler(handler) }
         handler = nil
     }
