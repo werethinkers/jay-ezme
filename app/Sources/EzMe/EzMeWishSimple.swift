@@ -21,13 +21,6 @@ private struct SimpleCard<Content: View>: View {
     var title: String = ""
     var trailing: String = ""
     @ViewBuilder var content: () -> Content
-    private var startStep: some View {
-        PromptStep(model: model, heading: headingBinding, lookFiles: $lookFiles, note: $note, showPrompt: $showPrompt,
-            onPick: { file, _ in pickLook(file) }, onDesign: { designWithKeyDo() }, onNext: { go(1) }, onSkip: { go(1) }, onBlank: { useBlank() }, blank: startedBlank, hasDocument: isDocument, onDocument: { useDocument($0) }, onImageMode: { leaveDocument() }, busy: drawing, onLibrary: { showLibrary = true }, onPaste: { pastePicture() },
-            filterName: WishFilterStore.selection(appID)?.filter.name ?? "", filterRange: WishFilterStore.selection(appID)?.filter.range ?? 0...1,
-            filterAmount: WishFilterStore.selection(appID)?.amount ?? 0, onFilter: { setFilter($0) }, onAmount: { setFilterAmount($0) },
-            onImport: { importPNGs() }, onGreeting: { applyGreeting() }, onCrop: { cropSelected() }, preview: preview, onRename: { askRenameLook($0) })
-    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -112,6 +105,14 @@ struct WishSimpleStudio: View {
     private var backgroundHex: String { WishLookStore.backgroundHex(appID) }
 
     private let steps = [("Choose Background", "Get your backgrounds"), ("Canvas", "Place your layers"), ("Name the App", "Save your shortcut"), ("Preview the App", "Make a card")]
+
+    private var startStep: some View {
+        PromptStep(model: model, heading: headingBinding, lookFiles: $lookFiles, note: $note, showPrompt: $showPrompt,
+            onPick: { file, _ in pickLook(file) }, onDesign: { designWithKeyDo() }, onNext: { go(1) }, onSkip: { go(1) }, onBlank: { useBlank() }, blank: startedBlank, hasDocument: isDocument, onDocument: { useDocument($0) }, onImageMode: { leaveDocument() }, busy: drawing, onLibrary: { showLibrary = true }, onPaste: { pastePicture() },
+            filterName: WishFilterStore.selection(appID)?.filter.name ?? "", filterRange: WishFilterStore.selection(appID)?.filter.range ?? 0...1,
+            filterAmount: WishFilterStore.selection(appID)?.amount ?? 0, onFilter: { setFilter($0) }, onAmount: { setFilterAmount($0) },
+            onImport: { importPNGs() }, onGreeting: { applyGreeting() }, onCrop: { cropSelected() }, preview: preview, onRename: { askRenameLook($0) })
+    }
 
     var body: some View {
         VStack(spacing: 0) {
