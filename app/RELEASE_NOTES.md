@@ -1,5 +1,9 @@
 # KeyDo 5.17
 
+**WebP pictures in My Files (Finder) and Collections**
+- WebP pictures now show as real thumbnails and in the hover preview in Finder, and in Collection tiles and previews. If macOS Quick Look cannot draw a picture, KeyDo reads it directly. WebP is also recognised as an image in recent files and when pasting into Prompt Builder.
+- Keyboard safety checked: pictures and previews only; the key tap, popup and voice modes are unchanged.
+
 **WishStudio: smoother defaults, one Publish button, cleaner delete**
 - **Default template really is the default.** The template you choose as default is now also the one typed commands use (for example `\\gatha-Rahul` in WhatsApp), and changing it updates the published app at once.
 - **Typed commands give an image, not HTML.** A card with the date or time is now made as a picture when you run it, so WhatsApp and other apps receive an image. HTML is used only if you choose HTML yourself under Output.

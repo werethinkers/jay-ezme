@@ -1306,7 +1306,7 @@ struct DBMediaThumb: View {
         .task(id: path) {
             guard isPicture else { return }
             let loaded = await Task.detached(priority: .utility) { () -> NSImage? in
-                guard let source = NSImage(contentsOfFile: path) else { return nil }
+                guard let source = NSImage(contentsOfFile: path) ?? KeyDoImageFallback.thumbnail(URL(fileURLWithPath: path), maxPixel: 600) else { return nil }
                 let target = NSSize(width: 88, height: 88)
                 let thumb = NSImage(size: target)
                 thumb.lockFocus()

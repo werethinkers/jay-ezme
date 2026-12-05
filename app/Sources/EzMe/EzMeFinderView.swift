@@ -40,8 +40,14 @@ struct FinderThumb: View {
         if let cached = FinderThumb.cache.object(forKey: key) { image = cached; return }
         let scale = NSScreen.main?.backingScaleFactor ?? 2
         let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: side, height: side), scale: scale, representationTypes: .thumbnail)
-        if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) {
-            let picture = rep.nsImage
+        var picture: NSImage?
+        if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { picture = rep.nsImage }
+        // WebP and other pictures Quick Look cannot draw: read them directly.
+        if picture == nil, KeyDoImageFallback.isPicture(url) {
+            let file = url, pixels = side * scale
+            picture = await Task.detached(priority: .utility) { KeyDoImageFallback.thumbnail(file, maxPixel: pixels) }.value
+        }
+        if let picture {
             FinderThumb.cache.setObject(picture, forKey: key)
             image = picture
         }
@@ -759,6 +765,10 @@ private struct FinderHoverPeek: View {
             let scale = NSScreen.main?.backingScaleFactor ?? 2
             let request = QLThumbnailGenerator.Request(fileAt: url, size: CGSize(width: 1120, height: 760), scale: scale, representationTypes: .thumbnail)
             if let rep = try? await QLThumbnailGenerator.shared.generateBestRepresentation(for: request) { withAnimation(.easeIn(duration: 0.15)) { image = rep.nsImage } }
+            else if KeyDoImageFallback.isPicture(url) {
+                let file = url
+                if let picture = await Task.detached(priority: .userInitiated, operation: { KeyDoImageFallback.thumbnail(file, maxPixel: 1120 * scale) }).value { withAnimation(.easeIn(duration: 0.15)) { image = picture } }
+            }
         }
     }
 }

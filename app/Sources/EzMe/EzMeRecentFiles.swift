@@ -78,7 +78,7 @@ struct RecentFile: Codable, Identifiable, Equatable {
     // MARK: Files opened on this Mac
 
     private static let documentTypes: Set<String> = ["pdf", "doc", "docx", "xls", "xlsx", "csv", "ppt", "pptx", "txt", "md", "rtf", "pages", "numbers", "key",
-                                                    "png", "jpg", "jpeg", "heic", "mov", "mp4", "m4a", "mp3", "zip"]
+                                                    "png", "jpg", "jpeg", "heic", "webp", "mov", "mp4", "m4a", "mp3", "zip"]
 
     private static func sourceName(_ ext: String) -> String {
         switch ext {
@@ -86,7 +86,7 @@ struct RecentFile: Codable, Identifiable, Equatable {
         case "doc", "docx", "pages", "rtf", "txt", "md": return "Document"
         case "xls", "xlsx", "csv", "numbers": return "Spreadsheet"
         case "ppt", "pptx", "key": return "Presentation"
-        case "png", "jpg", "jpeg", "heic": return "Image"
+        case "png", "jpg", "jpeg", "heic", "webp", "gif": return "Image"
         case "mov", "mp4": return "Video"
         case "m4a", "mp3": return "Audio"
         default: return "File"

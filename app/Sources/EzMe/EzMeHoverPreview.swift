@@ -23,7 +23,7 @@ enum HoverMedia {
         case .file(let path):
             switch LibraryContentType.fileType(path) {
             case .image, .gif:
-                if let image = NSImage(contentsOfFile: path), image.size.height > 0 { return (image.size.width / image.size.height, image) }
+                if let image = NSImage(contentsOfFile: path) ?? KeyDoImageFallback.thumbnail(URL(fileURLWithPath: path), maxPixel: 2000), image.size.height > 0 { return (image.size.width / image.size.height, image) }
             case .video:
                 let asset = AVURLAsset(url: URL(fileURLWithPath: path))
                 if let size = asset.tracks(withMediaType: .video).first?.naturalSize, size.height > 0 {

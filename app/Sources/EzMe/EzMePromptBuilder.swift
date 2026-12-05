@@ -1885,7 +1885,7 @@ final class PromptDispatchRequest {
                 _ = try? await web.evaluateJavaScript("(function(){\(findScript) var el=kdFind(\(editors)); if(el){el.focus();} return 'ok';})()")
                 let pasteboard = NSPasteboard.general
                 pasteboard.clearContents()
-                if files.count == 1, let image = NSImage(contentsOfFile: files[0]), ["png", "jpg", "jpeg", "heic", "tiff", "bmp"].contains(URL(fileURLWithPath: files[0]).pathExtension.lowercased()) {
+                if files.count == 1, let image = NSImage(contentsOfFile: files[0]), ["png", "jpg", "jpeg", "heic", "webp", "tiff", "bmp"].contains(URL(fileURLWithPath: files[0]).pathExtension.lowercased()) {
                     pasteboard.writeObjects([image])
                 } else {
                     pasteboard.writeObjects(files.map { URL(fileURLWithPath: $0) as NSURL })
