@@ -1,5 +1,10 @@
 # KeyDo 5.17
 
+**Clipboard window readable in every Mac appearance**
+- The hint line, app names, times and search placeholder in the clipboard window were white on cream in dark macOS and could not be read. The window is now always light with charcoal text, and the number badges use charcoal on coral. The same fix is in the Clipboard page.
+- New brand rule "Always readable" (in `brand/BRAND.md` and `CLAUDE.md`): every message and instruction must be clearly visible on its surface, in light and dark macOS.
+- Keyboard safety checked: colours and appearance of the clipboard window only; the key tap, popup and voice modes are unchanged.
+
 **WebP pictures in My Files (Finder) and Collections**
 - WebP pictures now show as real thumbnails and in the hover preview in Finder, and in Collection tiles and previews. If macOS Quick Look cannot draw a picture, KeyDo reads it directly. WebP is also recognised as an image in recent files and when pasting into Prompt Builder.
 - Keyboard safety checked: pictures and previews only; the key tap, popup and voice modes are unchanged.

@@ -197,16 +197,16 @@ struct ClipboardHistoryView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Clipboard history").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                     Text(store.paused ? "Paused. New copies are not being kept." : "Everything you copy is kept here, so you can search and copy it again. Passwords from password managers are never kept.")
-                        .font(KeyDoType.small).foregroundStyle(.secondary)
+                        .font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
                 Button { store.paused.toggle() } label: { Label(store.paused ? "Resume" : "Pause", systemImage: store.paused ? "play.fill" : "pause.fill") }.buttonStyle(.bordered)
                 Button(role: .destructive) { confirmClear = true } label: { Label("Clear", systemImage: "trash") }.buttonStyle(.bordered).disabled(store.entries.isEmpty)
             }
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField("Search what you copied", text: $query).textFieldStyle(.plain).font(KeyDoType.body)
-                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(.secondary) }
+                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted) }
             }
             .padding(.horizontal, 12).padding(.vertical, 9)
             .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -221,7 +221,7 @@ struct ClipboardHistoryView: View {
             }
             if shown.isEmpty {
                 Spacer()
-                Text(store.entries.isEmpty ? "Nothing yet. Copy some text anywhere and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                Text(store.entries.isEmpty ? "Nothing yet. Copy some text anywhere and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(Butter.inkMuted).frame(maxWidth: .infinity)
                 Spacer()
             } else {
                 ScrollView {
@@ -246,10 +246,10 @@ struct ClipboardHistoryView: View {
             }.buttonStyle(.plain).help("Click to copy")
             if copiedID == entry.id { Label("Copied", systemImage: "checkmark").font(KeyDoType.caption).foregroundStyle(Butter.coral) }
             if entry.isLink, let url = URL(string: entry.text.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Open the link")
+                Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Open the link")
             }
             Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : .secondary).help(entry.pinned ? "Unpin" : "Pin so it is kept")
-            Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Remove").padding(.trailing, 8)
+            Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove").padding(.trailing, 8)
         }
         .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(entry.pinned ? Butter.coral.opacity(0.5) : Butter.cocoa.opacity(0.1), lineWidth: entry.pinned ? 1 : 0.5))

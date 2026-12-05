@@ -69,6 +69,7 @@ private final class ClipboardKeyPanel: NSPanel {
         returnApp = NSWorkspace.shared.frontmostApplication
         let size = NSSize(width: 560, height: 520)
         let p = ClipboardKeyPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        p.appearance = NSAppearance(named: .aqua)   // cream surface: always light, so text never turns white on cream
         p.isFloatingPanel = true
         p.level = .floating
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -122,19 +123,19 @@ struct ClipboardRowLabel: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(number.map(String.init) ?? "")
-                .font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(selected ? Color.white : Butter.coral)
+                .font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
                 .frame(width: 22, height: 22)
                 .background((selected ? Butter.coral : Butter.honey.opacity(number == nil ? 0 : 0.6)), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             if entry.isImage {
                 ClipboardThumb(file: entry.imageFile).frame(width: 84, height: 56)
             } else {
-                Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(.secondary).frame(width: 18)
+                Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(Butter.inkMuted).frame(width: 18)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(entry.isImage ? "Image" : entry.text.trimmingCharacters(in: .whitespacesAndNewlines))
                     .font(KeyDoType.body).foregroundStyle(Butter.cocoa).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                 Text((entry.app.isEmpty ? "" : entry.app + " \u{00B7} ") + entry.date.formatted(.relative(presentation: .named)))
-                    .font(KeyDoType.caption).foregroundStyle(.secondary)
+                    .font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
             }
             if entry.pinned { Image(systemName: "pin.fill").font(.caption).foregroundStyle(Butter.coral) }
         }
@@ -173,7 +174,7 @@ struct ClipboardPopupView: View {
             Divider()
             if shown.isEmpty {
                 Spacer()
-                Text(store.entries.isEmpty ? "Nothing yet. Copy something and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(.secondary)
+                Text(store.entries.isEmpty ? "Nothing yet. Copy something and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(Butter.inkMuted)
                 Spacer()
             } else {
                 ScrollViewReader { proxy in
@@ -197,7 +198,7 @@ struct ClipboardPopupView: View {
                 Spacer()
                 Text("Esc closes").font(KeyDoType.caption)
             }
-            .foregroundStyle(.secondary).padding(.horizontal, 16).padding(.vertical, 8)
+            .foregroundStyle(Butter.inkMuted).padding(.horizontal, 16).padding(.vertical, 8)
             // Command 1 to 9, kept out of sight.
             ZStack {
                 ForEach(1..<10, id: \.self) { n in
@@ -206,6 +207,7 @@ struct ClipboardPopupView: View {
             }
             .frame(width: 0, height: 0).opacity(0)
         }
+        .preferredColorScheme(.light)
         .frame(width: 560, height: 520)
         .background(Butter.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Butter.cocoa.opacity(0.15), lineWidth: 0.5))

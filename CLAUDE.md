@@ -24,6 +24,10 @@ The key tap in `miniJSlashTap` sees every key typed in every app. A bug there le
 - Do no slow work inside the callback; post to the main queue instead.
 - Say in the release notes and the final report that this was checked.
 
+## Readability (brand rule, every change)
+
+All text a person must read (messages, hints, placeholders, instructions) has to be clearly visible on its surface, in light and dark macOS. On cream or white use `Butter.cocoa` / `Butter.inkMuted`, never `.secondary`, `.tertiary` or white; fixed-cream windows and panels force a light appearance; text on coral is charcoal. Details in `brand/BRAND.md` ("Always readable").
+
 ## Checklist for every change
 
 1. Make the change on `main`.
