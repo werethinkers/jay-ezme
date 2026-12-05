@@ -818,6 +818,7 @@ final class FormVoicePanel: NSPanel {
         hasShadow = true
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
+        appearance = NSAppearance(named: .aqua)   // cream card: always light so its text stays readable
         contentView = content
     }
 
