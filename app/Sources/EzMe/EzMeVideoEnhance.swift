@@ -1,0 +1,343 @@
+// Video Editor, Enhance: make a picture or a video look sharper and cleaner, and save it at HD, Full HD or 4K.
+import SwiftUI
+import AVFoundation
+import CoreImage
+import CoreImage.CIFilterBuiltins
+import UniformTypeIdentifiers
+import AppKit
+
+private struct EnhanceError: LocalizedError {
+    let text: String
+    var errorDescription: String? { text }
+}
+
+/// What to do to every picture or video frame.
+struct EnhanceSettings: Equatable {
+    var auto = true          // brightness, contrast and colour balance fixed automatically
+    var denoise = 0.3        // removes grain and compression blocks
+    var sharpen = 0.5        // crisper edges and detail
+    var colour = 0.3         // richer colours and a little more contrast
+    var size = "Original"    // Original, HD, Full HD, 4K
+
+    static let sizes = ["Original", "HD", "Full HD", "4K"]
+    /// Long side in pixels for a size name, nil for the original size.
+    static func longSide(_ name: String) -> CGFloat? {
+        switch name { case "HD": return 1280; case "Full HD": return 1920; case "4K": return 3840; default: return nil }
+    }
+    static func caption(_ name: String) -> String {
+        switch name { case "HD": return "HD 720p"; case "Full HD": return "Full HD 1080p"; case "4K": return "4K Ultra HD"; default: return "Original size" }
+    }
+}
+
+enum KeyDoEnhance {
+    static let context = CIContext(options: [.useSoftwareRenderer: false])
+
+    /// The scale that brings the long side to the chosen size (1 for the original).
+    static func scale(for extent: CGRect, size: String) -> CGFloat {
+        guard let target = EnhanceSettings.longSide(size) else { return 1 }
+        let long = max(extent.width, extent.height)
+        return long > 0 ? target / long : 1
+    }
+
+    /// Final size of a picture or frame, rounded to even numbers (video needs that).
+    static func outputSize(for extent: CGRect, size: String) -> CGSize {
+        let k = scale(for: extent, size: size)
+        func even(_ v: CGFloat) -> CGFloat { max(2, (v * k / 2).rounded() * 2) }
+        return CGSize(width: even(extent.width), height: even(extent.height))
+    }
+
+    static func apply(_ source: CIImage, _ s: EnhanceSettings) -> CIImage {
+        var image = source
+        let origin = source.extent.origin
+        if s.auto {
+            for filter in image.autoAdjustmentFilters(options: [.redEye: false]) {
+                filter.setValue(image, forKey: kCIInputImageKey)
+                image = filter.outputImage ?? image
+            }
+        }
+        // Scale first so the clean-up and sharpening work on the final pixels.
+        let k = scale(for: source.extent, size: s.size)
+        if abs(k - 1) > 0.001 {
+            let lanczos = CIFilter.lanczosScaleTransform()
+            lanczos.inputImage = image.clampedToExtent(); lanczos.scale = Float(k); lanczos.aspectRatio = 1
+            if let out = lanczos.outputImage {
+                image = out.cropped(to: CGRect(x: origin.x * k, y: origin.y * k, width: source.extent.width * k, height: source.extent.height * k))
+            }
+        }
+        let area = image.extent
+        if s.denoise > 0.01 {
+            let noise = CIFilter.noiseReduction()
+            noise.inputImage = image; noise.noiseLevel = Float(0.01 + 0.04 * s.denoise); noise.sharpness = 0.4
+            image = noise.outputImage ?? image
+        }
+        if s.sharpen > 0.01 {
+            let unsharp = CIFilter.unsharpMask()
+            unsharp.inputImage = image; unsharp.radius = Float(1.5 + 2.0 * s.sharpen); unsharp.intensity = Float(0.3 + 1.2 * s.sharpen)
+            image = unsharp.outputImage ?? image
+            let detail = CIFilter.sharpenLuminance()
+            detail.inputImage = image; detail.sharpness = Float(0.2 + 0.6 * s.sharpen)
+            image = detail.outputImage ?? image
+        }
+        if s.colour > 0.01 {
+            let vibrance = CIFilter.vibrance()
+            vibrance.inputImage = image; vibrance.amount = Float(0.5 * s.colour)
+            image = vibrance.outputImage ?? image
+            let controls = CIFilter.colorControls()
+            controls.inputImage = image; controls.contrast = Float(1 + 0.12 * s.colour); controls.saturation = Float(1 + 0.1 * s.colour); controls.brightness = 0
+            image = controls.outputImage ?? image
+        }
+        return image.cropped(to: area)
+    }
+}
+
+@MainActor struct VideoEnhanceView: View {
+    var clips: [Clip]
+    var attachmentDirectory: URL
+    var onSave: (Clip) -> Void
+    var onExport: (Clip) -> Void
+
+    @State private var sourceURL: URL?
+    @State private var original: CIImage?
+    @State private var shown: NSImage?
+    @State private var sourceLabel = "Choose a picture or a video"
+    @State private var settings = EnhanceSettings()
+    @State private var comparing = false
+    @State private var frameTime = 0.0
+    @State private var duration = 0.0
+    @State private var name = "Enhanced"
+    @State private var code = "enhanced"
+    @State private var saveTo = "Save as shortcut"
+    @State private var busy = false
+    @State private var message = ""
+
+    private static let videoTypes = ["mp4", "mov", "m4v", "avi", "webm", "mpeg", "mpg"]
+    private static let limit = 500 * 1_048_576
+    private var isVideoSource: Bool { sourceURL.map { Self.videoTypes.contains($0.pathExtension.lowercased()) } ?? false }
+    private func isMedia(_ path: String) -> Bool {
+        guard FileManager.default.fileExists(atPath: path) else { return false }
+        let url = URL(fileURLWithPath: path)
+        return Self.videoTypes.contains(url.pathExtension.lowercased()) || KeyDoImageFallback.isPicture(url)
+    }
+    private var mediaShortcuts: [Clip] { clips.filter { clip in clip.files.contains { isMedia($0) } } }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 18) {
+            VStack(spacing: 12) { sourceBar; previewArea }.frame(maxWidth: .infinity)
+            inspector.frame(width: 300)
+        }
+        .padding(14)
+        .task(id: "\(settings.auto)-\(Int(settings.denoise * 20))-\(Int(settings.sharpen * 20))-\(Int(settings.colour * 20))-\(settings.size)-\(sourceURL?.path ?? "")") { await refresh() }
+    }
+
+    // MARK: Pieces
+
+    private var sourceBar: some View {
+        HStack(spacing: 8) {
+            Button { openFile() } label: { Label("Upload", systemImage: "square.and.arrow.up") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+            Menu {
+                ForEach(mediaShortcuts) { clip in
+                    Button("\(displayTrigger(clip.key)) \u{00B7} \(clip.name)") {
+                        if let path = clip.files.first(where: { isMedia($0) }) { Task { await load(URL(fileURLWithPath: path)) } }
+                    }
+                }
+            } label: { Label("From shortcut", systemImage: "command") }.disabled(mediaShortcuts.isEmpty)
+            Spacer()
+            Text(sourceLabel).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+        }
+    }
+
+    private var previewArea: some View {
+        VStack(spacing: 8) {
+            ZStack {
+                Color.black.opacity(0.9)
+                if let picture = shown {
+                    Image(nsImage: comparing ? (original.flatMap { image(from: $0) } ?? picture) : picture).resizable().scaledToFit().padding(6)
+                } else {
+                    Text("Upload a picture or a video to improve it.").font(.system(size: 13)).foregroundStyle(Color.white.opacity(0.85))
+                }
+                if comparing {
+                    Text("ORIGINAL").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
+                        .padding(.horizontal, 10).padding(.vertical, 4).background(Capsule().fill(Color.black.opacity(0.6)))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(12)
+                }
+            }
+            .frame(maxWidth: .infinity).frame(height: 430)
+            .clipShape(RoundedRectangle(cornerRadius: 12))
+            HStack(spacing: 10) {
+                Button { comparing.toggle() } label: { Label(comparing ? "Show improved" : "Compare with original", systemImage: "rectangle.split.2x1") }
+                    .buttonStyle(.bordered).disabled(shown == nil)
+                if isVideoSource && duration > 0 {
+                    Slider(value: $frameTime, in: 0...max(0.1, duration)) { editing in if !editing { Task { await refresh() } } }
+                    Text("Preview frame").font(.caption).foregroundStyle(.secondary)
+                } else { Spacer() }
+            }
+        }
+    }
+
+    private var inspector: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Improve quality").font(.headline)
+            HStack(spacing: 6) {
+                preset("Auto", EnhanceSettings(auto: true, denoise: 0.3, sharpen: 0.5, colour: 0.3, size: settings.size))
+                preset("Crisp", EnhanceSettings(auto: true, denoise: 0.2, sharpen: 0.9, colour: 0.4, size: settings.size))
+                preset("Clean", EnhanceSettings(auto: true, denoise: 0.8, sharpen: 0.4, colour: 0.2, size: settings.size))
+                preset("Off", EnhanceSettings(auto: false, denoise: 0, sharpen: 0, colour: 0, size: settings.size))
+            }
+            Toggle("Fix light and colour automatically", isOn: $settings.auto).toggleStyle(.switch).tint(Butter.coral)
+            slider("Clean grain and blocks", $settings.denoise)
+            slider("Sharpen detail", $settings.sharpen)
+            slider("Richer colour", $settings.colour)
+            Divider()
+            Text("Size").font(.headline)
+            Picker("", selection: $settings.size) { ForEach(EnhanceSettings.sizes, id: \.self) { Text($0).tag($0) } }
+                .pickerStyle(.segmented).labelsHidden()
+            Text(sizeNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Divider()
+            TextField("Shortcut code", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
+            TextField("Displayed name", text: $name).textFieldStyle(.roundedBorder)
+            Picker("", selection: $saveTo) { Text("Save as shortcut").tag("Save as shortcut"); Text("Save to Desktop").tag("Save to Desktop") }
+                .pickerStyle(.segmented).labelsHidden()
+            Button { Task { await save() } } label: { Label(busy ? "Working\u{2026}" : "Save improved \(isVideoSource ? "video" : "picture")", systemImage: "wand.and.stars").frame(maxWidth: .infinity) }
+                .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy || sourceURL == nil)
+            if !message.isEmpty { Text(message).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+        }
+    }
+
+    private var sizeNote: String {
+        let target = EnhanceSettings.caption(settings.size)
+        guard let original else { return target }
+        let out = KeyDoEnhance.outputSize(for: original.extent, size: settings.size)
+        let up = KeyDoEnhance.scale(for: original.extent, size: settings.size) > 1.001
+        return "\(target): \(Int(out.width)) \u{00D7} \(Int(out.height)) pixels" + (up ? ". Smaller pictures are enlarged smoothly; the detail is sharpened, not invented." : ".")
+    }
+
+    private func preset(_ title: String, _ value: EnhanceSettings) -> some View {
+        Button(title) { settings = value }.buttonStyle(.bordered).controlSize(.small)
+    }
+
+    private func slider(_ title: String, _ value: Binding<Double>) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack { Text(title).font(.system(size: 12.5)); Spacer(); Text("\(Int(value.wrappedValue * 100))%").font(.caption).foregroundStyle(.secondary) }
+            Slider(value: value, in: 0...1).tint(Butter.coral)
+        }
+    }
+
+    // MARK: Loading and preview
+
+    private func image(from ci: CIImage) -> NSImage? {
+        guard let cg = KeyDoEnhance.context.createCGImage(ci, from: ci.extent) else { return nil }
+        return NSImage(cgImage: cg, size: NSSize(width: cg.width, height: cg.height))
+    }
+
+    private func openFile() {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [.image, .movie, .mpeg4Movie, .quickTimeMovie]
+        panel.allowsMultipleSelection = false
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        Task { await load(url) }
+    }
+
+    private func load(_ url: URL) async {
+        message = ""
+        sourceURL = url
+        sourceLabel = url.lastPathComponent
+        frameTime = 0
+        duration = 0
+        if Self.videoTypes.contains(url.pathExtension.lowercased()) {
+            let asset = AVURLAsset(url: url)
+            duration = ((try? await asset.load(.duration)).map { CMTimeGetSeconds($0) } ?? 0)
+            if !duration.isFinite { duration = 0 }
+            frameTime = min(1, duration / 2)
+            original = await frame(of: asset, at: frameTime)
+        } else if let picture = NSImage(contentsOf: url) ?? KeyDoImageFallback.thumbnail(url, maxPixel: 4096),
+                  let cg = picture.cgImage(forProposedRect: nil, context: nil, hints: nil) {
+            original = CIImage(cgImage: cg)
+        } else {
+            original = nil
+            message = "This file could not be opened as a picture or video."
+        }
+    }
+
+    private func frame(of asset: AVURLAsset, at seconds: Double) async -> CIImage? {
+        let generator = AVAssetImageGenerator(asset: asset)
+        generator.appliesPreferredTrackTransform = true
+        generator.maximumSize = CGSize(width: 1920, height: 1920)
+        guard let cg = try? await generator.image(at: CMTime(seconds: seconds, preferredTimescale: 600)).image else { return nil }
+        return CIImage(cgImage: cg)
+    }
+
+    private func refresh() async {
+        guard let url = sourceURL else { shown = nil; return }
+        if isVideoSource { original = await frame(of: AVURLAsset(url: url), at: frameTime) }
+        guard let base = original else { shown = nil; return }
+        // The preview is made at a screen-friendly size; the saved file uses the full size.
+        var preview = settings
+        preview.size = "Original"
+        let capped = base.extent.width > 1600 || base.extent.height > 1600
+        let source = capped ? base.transformed(by: CGAffineTransform(scaleX: 1600 / max(base.extent.width, base.extent.height), y: 1600 / max(base.extent.width, base.extent.height))) : base
+        shown = image(from: KeyDoEnhance.apply(source, preview))
+    }
+
+    // MARK: Saving
+
+    private func save() async {
+        guard let url = sourceURL else { return }
+        busy = true
+        message = isVideoSource ? "Improving the video\u{2026} this can take a few minutes." : "Improving the picture\u{2026}"
+        defer { busy = false }
+        do {
+            try FileManager.default.createDirectory(at: attachmentDirectory, withIntermediateDirectories: true)
+            let stem = name.lowercased().replacingOccurrences(of: "[^a-z0-9_-]+", with: "-", options: .regularExpression).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
+            let fileStem = (stem.isEmpty ? "enhanced" : stem) + "-" + String(UUID().uuidString.prefix(6))
+            let chosen = settings
+            let output: URL
+            if isVideoSource {
+                if ((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > Self.limit { throw EnhanceError(text: "Improving works on videos up to 500 MB.") }
+                output = attachmentDirectory.appendingPathComponent(fileStem + ".mp4")
+                let asset = AVURLAsset(url: url)
+                guard let track = try await asset.loadTracks(withMediaType: .video).first else { throw EnhanceError(text: "This video has no picture track.") }
+                let natural = try await track.load(.naturalSize)
+                let turn = try await track.load(.preferredTransform)
+                let shownSize = natural.applying(turn)
+                let extent = CGRect(x: 0, y: 0, width: abs(shownSize.width), height: abs(shownSize.height))
+                let size = KeyDoEnhance.outputSize(for: extent, size: chosen.size)
+                let composition = AVMutableVideoComposition(asset: asset, applyingCIFiltersWithHandler: { request in
+                    let changed = KeyDoEnhance.apply(request.sourceImage.clampedToExtent().cropped(to: request.sourceImage.extent), chosen)
+                    request.finish(with: changed, context: nil)
+                })
+                composition.renderSize = size
+                guard let session = AVAssetExportSession(asset: asset, presetName: AVAssetExportPresetHighestQuality) else { throw EnhanceError(text: "This video cannot be improved on this Mac.") }
+                session.videoComposition = composition
+                session.outputURL = output
+                session.outputFileType = .mp4
+                session.shouldOptimizeForNetworkUse = true
+                try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+                    session.exportAsynchronously {
+                        if session.status == .completed { continuation.resume() }
+                        else { continuation.resume(throwing: session.error ?? EnhanceError(text: "The video could not be exported.")) }
+                    }
+                }
+            } else {
+                guard let picture = NSImage(contentsOf: url) ?? KeyDoImageFallback.thumbnail(url, maxPixel: 8192),
+                      let cg = picture.cgImage(forProposedRect: nil, context: nil, hints: nil) else { throw EnhanceError(text: "Open a picture first.") }
+                let changed = KeyDoEnhance.apply(CIImage(cgImage: cg), chosen)
+                guard let out = KeyDoEnhance.context.createCGImage(changed, from: changed.extent) else { throw EnhanceError(text: "The picture could not be made.") }
+                guard let png = NSBitmapImageRep(cgImage: out).representation(using: .png, properties: [:]) else { throw EnhanceError(text: "The picture could not be saved.") }
+                output = attachmentDirectory.appendingPathComponent(fileStem + ".png")
+                try png.write(to: output, options: .atomic)
+            }
+            let cleaned = code.trimmingCharacters(in: CharacterSet(charactersIn: "/\\ ")).lowercased().replacingOccurrences(of: "[^a-z0-9_-]+", with: "-", options: .regularExpression)
+            var key = normalizedTrigger("/" + (cleaned.isEmpty ? "enhanced" : cleaned))
+            var serial = 2
+            let base = key
+            while clips.contains(where: { $0.key.caseInsensitiveCompare(key) == .orderedSame }) { key = normalizedTrigger(base + "-\(serial)"); serial += 1 }
+            let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
+            let made = Clip(key: key, name: title.isEmpty ? output.deletingPathExtension().lastPathComponent : title,
+                            text: "Enhanced \u{00B7} " + EnhanceSettings.caption(chosen.size), group: "Sound & media", files: [output.path], directMediaPaste: true)
+            if saveTo == "Save to Desktop" { onExport(made); message = "Saved to the Desktop as \(output.lastPathComponent)." }
+            else { onSave(made); message = "Saved as \(displayTrigger(made.key))." }
+        } catch {
+            message = "Could not save: \(error.localizedDescription)"
+        }
+    }
+}

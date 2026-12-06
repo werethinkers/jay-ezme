@@ -9,18 +9,24 @@ import IOKit.hid
 import ServiceManagement
 import Carbon.HIToolbox
 
-/// ⌘K opens the KeyDo popup from any app, in addition to the backslash. A registered system hot key, so it needs no key tap and
+/// ⌘Space (or ⌘K, chosen in Settings) opens the KeyDo popup from any app, in addition to the backslash. A registered system hot key, so it needs no key tap and
 /// cannot hold back any other key.
 enum KeyDoCommandK {
     static let key = "keydoCommandK"
+    /// "space" (Command-Space, the default), "k" (Command-K) or "off". The backslash always works.
+    static let modeKey = "keydoPopupHotKey"
     private static var ref: EventHotKeyRef?
     private static var handler: EventHandlerRef?
-    static var enabled: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
+    static var mode: String { UserDefaults.standard.string(forKey: modeKey) ?? ((UserDefaults.standard.object(forKey: key) as? Bool) == false ? "off" : "space") }
+    static var enabled: Bool { mode != "off" }
+    static var label: String { mode == "k" ? "\u{2318}K" : "\u{2318}Space" }
+    static let spotlightSettings = URL(string: "x-apple.systempreferences:com.apple.Keyboard-Settings.extension")!
 
-    @MainActor static func apply() { enabled ? install() : uninstall() }
+    @MainActor static func apply() { uninstall(); install() }
 
     @MainActor static func install() {
         guard ref == nil, enabled else { return }
+        if let old = handler { RemoveEventHandler(old); handler = nil }
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
         InstallEventHandler(GetApplicationEventTarget(), { _, event, _ -> OSStatus in
             var hk = EventHotKeyID()
@@ -30,7 +36,7 @@ enum KeyDoCommandK {
             return noErr
         }, 1, &spec, nil, &handler)
         let id = EventHotKeyID(signature: OSType(0x4B44_434B), id: 1)
-        RegisterEventHotKey(UInt32(kVK_ANSI_K), UInt32(cmdKey), id, GetApplicationEventTarget(), 0, &ref)
+        RegisterEventHotKey(UInt32(mode == "k" ? kVK_ANSI_K : kVK_Space), UInt32(cmdKey), id, GetApplicationEventTarget(), 0, &ref)
     }
 
     @MainActor static func uninstall() {
@@ -57,7 +63,7 @@ struct KeyDoOnboardingView: View {
     @State private var contacts = CNContactStore.authorizationStatus(for: .contacts) == .authorized
     @State private var microphone = AVCaptureDevice.authorizationStatus(for: .audio) == .authorized
     @AppStorage("keydoFilesAsked") private var filesAsked = false
-    @AppStorage(KeyDoCommandK.key) private var commandK = true
+    @AppStorage(KeyDoCommandK.modeKey) private var hotKeyMode = "space"
     private let total = 7
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -158,7 +164,7 @@ struct KeyDoOnboardingView: View {
         VStack(spacing: 18) {
             heading("Unlock the full potential", "KeyDo asks only for what it needs. You can change any of these later in Setup.")
             VStack(spacing: 0) {
-                toggleRow("power", "Open at login", "Start KeyDo when you log in, so \\ and ⌘K always work.", on: $openAtLogin) { on in
+                toggleRow("power", "Open at login", "Start KeyDo when you log in, so \\ and ⌘Space always work.", on: $openAtLogin) { on in
                     do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch { openAtLogin = SMAppService.mainApp.status == .enabled }
                 }
                 Divider().overlay(Butter.cocoa.opacity(0.1))
@@ -220,17 +226,18 @@ struct KeyDoOnboardingView: View {
 
     private var tryItNow: some View {
         VStack(spacing: 22) {
-            heading("Try it now", "Press ⌘K or the backslash key in any app to open KeyDo.")
+            heading("Try it now", "Press ⌘Space or the backslash key in any app to open KeyDo.")
             HStack(spacing: 16) {
-                HStack(spacing: 6) { keyCap("⌘"); keyCap("K") }
+                HStack(spacing: 6) { keyCap("⌘"); keyCap("Space") }
                 Text("or").font(.system(size: 13)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 keyCap("\\")
             }
-            Toggle("Open KeyDo with ⌘K", isOn: $commandK)
-                .toggleStyle(.switch).tint(Butter.coral).foregroundStyle(Butter.cocoa).frame(maxWidth: 260)
-                .onChange(of: commandK) { _ in KeyDoCommandK.apply() }
-            Text("⌘K is also used by some apps (Slack, browsers). Turn it off here and the backslash still works.")
-                .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.6)).multilineTextAlignment(.center)
+            Picker("Open KeyDo with", selection: $hotKeyMode) { Text("\u{2318}Space").tag("space"); Text("\u{2318}K").tag("k"); Text("Off").tag("off") }
+                .pickerStyle(.segmented).frame(maxWidth: 300).foregroundStyle(Butter.cocoa)
+                .onChange(of: hotKeyMode) { _ in KeyDoCommandK.apply() }
+            Text("\u{2318}Space is Spotlight's shortcut. To give it to KeyDo, turn off Spotlight's shortcut in System Settings, Keyboard, Keyboard Shortcuts, Spotlight. The backslash always works.")
+                .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.75)).multilineTextAlignment(.center).frame(maxWidth: 420)
+            Button("Open Keyboard settings") { NSWorkspace.shared.open(KeyDoCommandK.spotlightSettings) }.buttonStyle(.link)
             Button("Open KeyDo") { actions.finish(nil) }.buttonStyle(KDPrimaryButton())
         }
     }
@@ -334,13 +341,15 @@ private struct KDQuietButton: ButtonStyle {
 
 /// Settings: how KeyDo is invoked, the old Wish Studio switch and the welcome tour.
 struct KeyDoLaunchSettings: View {
-    @AppStorage(KeyDoCommandK.key) private var commandK = true
+    @AppStorage(KeyDoCommandK.modeKey) private var hotKeyMode = "space"
     var replayWelcome: () -> Void
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Toggle("Open KeyDo with ⌘K in any app (the backslash always works)", isOn: $commandK)
-                .onChange(of: commandK) { _ in KeyDoCommandK.apply() }
+            Picker("Open KeyDo in any app with", selection: $hotKeyMode) { Text("\u{2318}Space").tag("space"); Text("\u{2318}K").tag("k"); Text("Off (backslash only)").tag("off") }
+                .pickerStyle(.segmented).onChange(of: hotKeyMode) { _ in KeyDoCommandK.apply() }
+            Text("\u{2318}Space is Spotlight's shortcut: turn Spotlight's off in System Settings, Keyboard, Keyboard Shortcuts, Spotlight, so KeyDo can use it.").font(.caption).foregroundStyle(Butter.inkMuted)
+            Button("Open Keyboard settings") { NSWorkspace.shared.open(KeyDoCommandK.spotlightSettings) }.buttonStyle(.link)
             Text("Every app is made in WishStudio's four steps: Prompt, Design, Activate, Use.").font(.caption).foregroundStyle(.secondary)
             Button("Show the welcome tour again", action: replayWelcome).buttonStyle(.bordered)
         }

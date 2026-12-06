@@ -67,9 +67,10 @@ private func editorExport(_ session: AVAssetExportSession, to url: URL) async th
                     Text("Cut").tag("Cut")
                     Text("Join clips").tag("Join clips")
                     Text("Filters").tag("Filters")
+                    Text("Enhance").tag("Enhance")
                     Text("Watermark").tag("Watermark")
                 }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 420)
+                .pickerStyle(.segmented).labelsHidden().frame(width: 520)
                 Spacer()
             }
             switch mode {
@@ -77,6 +78,8 @@ private func editorExport(_ session: AVAssetExportSession, to url: URL) async th
                 VideoJoinView(clips: clips, attachmentDirectory: attachmentDirectory, onSave: onSave, onExport: onExport)
             case "Watermark":
                 VideoOverlayView(clips: clips, attachmentDirectory: attachmentDirectory, onSave: onSave, onExport: onExport)
+            case "Enhance":
+                VideoEnhanceView(clips: clips, attachmentDirectory: attachmentDirectory, onSave: onSave, onExport: onExport)
             case "Filters":
                 VideoFilterView(clips: clips, attachmentDirectory: attachmentDirectory, onSave: onSave, onExport: onExport)
             default:
