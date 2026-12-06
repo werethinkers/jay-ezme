@@ -1,5 +1,9 @@
 # KeyDo 5.17
 
+**Fix: WishStudio steps no longer push the top menu and bottom bar out of the window**
+- The card preview areas on Name the App, Preview the App and Use now shrink to the space available instead of a fixed height, and WishStudio keeps its own header, steps and command bar in view. The KeyDo header is unchanged.
+- Keyboard safety checked: WishStudio layout only; the key tap, popup and voice modes are unchanged.
+
 **One light / dark look for the whole app, larger text, Collections with icons**
 - **Sun / moon button in the top bar** switches the entire app (every page, sheets, the popup) between the light butter look and the dark Zerva look. KeyDo remembers your choice. The WishStudio button is the same switch.
 - **Larger text everywhere** that uses the KeyDo type scale (body 15, labels 14, titles 17 to 26).

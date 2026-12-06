@@ -1029,15 +1029,17 @@ struct WishStudioWorkspace: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            WishHeader(model: model, store: model.store).id(lightLook)
+            WishHeader(model: model, store: model.store).id(lightLook).layoutPriority(1)
                 .sheet(isPresented: $model.showCreateChoice) { Group { WishCreateChoiceSheet(model: model, store: model.store) }.environment(\.colorScheme, .light) }
             Divider().overlay(WishTheme.line)
-            content.id(lightLook)
+            content.id(lightLook).frame(minHeight: 0, maxHeight: .infinity).clipped()
             if !model.designMode || model.simple {
                 Divider().overlay(WishTheme.line)
-                WishCommandBar(model: model, voice: model.voice).id(lightLook)
+                WishCommandBar(model: model, voice: model.voice).id(lightLook).layoutPriority(1)
             }
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
         .background(WishTheme.page)
         .environment(\.colorScheme, WZ.scheme)
         .tint(WishTheme.accent)

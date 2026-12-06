@@ -148,6 +148,8 @@ struct WishSimpleStudio: View {
         }
         .background(WishSimpleTheme.paper)
         .foregroundStyle(WishSimpleTheme.ink)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .clipped()
         .onAppear {
             model.simpleVoice = { text in handleVoice(text) }
             guard !started else { return }
@@ -1013,7 +1015,7 @@ struct WishSimpleStudio: View {
                             WishSimpleTheme.stage
                             if let preview { Image(nsImage: preview).resizable().scaledToFit().padding(18) }
                         }
-                        .frame(height: 360)
+                        .frame(minHeight: 120, maxHeight: 360)
                         LooksStrip(files: lookFiles, selected: previewLook, row: true, tile: 84, onRename: { askRenameLook($0) }) { pickLook($0) }
                         HStack { Text(active ? "Active \u{00B7} version \(design?.version ?? 0)" : "Not active yet").font(ZervaFonts.text(11)).foregroundStyle(active ? WishSimpleTheme.green : WishSimpleTheme.muted); Spacer() }
                             .padding(.horizontal, 16).padding(.bottom, 10)
@@ -1291,7 +1293,7 @@ struct WishSimpleStudio: View {
                                     .scaleEffect(0.6).frame(width: WishCardCanvas.size.width * 0.6, height: WishCardCanvas.size.height * 0.6)
                             }
                         }
-                        .frame(height: 400)
+                        .frame(minHeight: 120, maxHeight: 400)
                         if model.linkedTemplate == nil && preview == nil {
                             ScrollView(.horizontal, showsIndicators: false) {
                                 HStack(spacing: 8) {
@@ -1656,7 +1658,7 @@ private struct PromptStep: View {
                         if let preview { Image(nsImage: preview).resizable().interpolation(.high).scaledToFit().padding(14) }
                         else { Text("Your card appears here.").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted) }
                     }
-                    .frame(height: 380)
+                    .frame(minHeight: 120, maxHeight: 380)
                 }
                 .frame(width: 340)
             }
