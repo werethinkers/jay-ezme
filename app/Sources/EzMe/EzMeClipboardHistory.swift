@@ -249,7 +249,7 @@ struct ClipboardHistoryView: View {
                 if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted) }
             }
             .padding(.horizontal, 12).padding(.vertical, 9)
-            .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .background(Butter.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
             HStack(spacing: 10) {
                 Picker("", selection: $filter) { ForEach(["All", "Text", "Links", "Images", "Pinned"], id: \.self) { Text($0).tag($0) } }
@@ -292,7 +292,7 @@ struct ClipboardHistoryView: View {
             Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : Butter.inkMuted).help(entry.pinned ? "Unpin" : "Pin so it is kept")
             Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove").padding(.trailing, 8)
         }
-        .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Butter.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(entry.pinned ? Butter.coral.opacity(0.5) : Butter.cocoa.opacity(0.1), lineWidth: entry.pinned ? 1 : 0.5))
     }
 }

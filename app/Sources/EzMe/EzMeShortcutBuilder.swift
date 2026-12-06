@@ -211,7 +211,7 @@ struct MemoryBuilderView: View {
                 Text("Paste notes with Name, Pic, Past and Present on each line. Leave a blank line between people. Nothing is added until you review it.")
                     .font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 TextEditor(text: $notes).font(.system(size: 12.5)).frame(height: 96).padding(6)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface))
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
                 HStack {
                     Button { organise() } label: { Label("Organise these details", systemImage: "text.badge.checkmark") }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -254,7 +254,7 @@ struct MemoryBuilderView: View {
                 Spacer()
             }
             .padding(11)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.8)))
+            .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface.opacity(0.8)))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(on ? Butter.coral : Butter.cocoa.opacity(0.12), lineWidth: on ? 1.2 : 0.5))
         }.buttonStyle(.plain)
     }
@@ -316,7 +316,7 @@ struct MemoryBuilderView: View {
             content()
         }
         .padding(16).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.7)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface.opacity(0.7)))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
     }
 
@@ -371,7 +371,7 @@ struct MemoryBuilderView: View {
                 .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.55))
         }
         .padding(16)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.7)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface.opacity(0.7)))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
     }
 
@@ -593,7 +593,7 @@ struct QuickImportView: View {
                                 Spacer(minLength: 0)
                             }
                             .padding(12).frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
-                            .background(RoundedRectangle(cornerRadius: 11).fill(Color.white.opacity(0.8)))
+                            .background(RoundedRectangle(cornerRadius: 11).fill(Butter.surface.opacity(0.8)))
                             .overlay(RoundedRectangle(cornerRadius: 11).stroke(route == tile.id ? Butter.coral : Butter.cocoa.opacity(0.12), lineWidth: route == tile.id ? 1.2 : 0.5))
                         }.buttonStyle(.plain)
                     }

@@ -34,7 +34,7 @@ struct KeyDoOAuthButtons: View {
                 }
                 .foregroundStyle(Color.black.opacity(0.75))
                 .frame(width: 280, height: 44)
-                .background(Color.white)
+                .background(Butter.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gray.opacity(0.35), lineWidth: 1))
             }

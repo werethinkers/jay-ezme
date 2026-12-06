@@ -970,7 +970,7 @@ struct VoicePillStyle: ButtonStyle {
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(enabled ? FormVoiceInk.main : FormVoiceInk.soft.opacity(0.5))
             .padding(.horizontal, 11).padding(.vertical, 5)
-            .background(Capsule().fill(Color.white.opacity(configuration.isPressed ? 0.7 : 1)))
+            .background(Capsule().fill(Butter.surface.opacity(configuration.isPressed ? 0.7 : 1)))
             .overlay(Capsule().stroke(Butter.honey, lineWidth: 1.2))
             .opacity(enabled ? 1 : 0.6)
     }

@@ -183,7 +183,7 @@ struct HomeAppsStrip: View {
             }
             .padding(10)
             .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white))
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Butter.surface))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
         }
         .buttonStyle(.plain)

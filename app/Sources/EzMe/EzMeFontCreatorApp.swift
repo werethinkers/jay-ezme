@@ -77,7 +77,7 @@ struct FontCreatorApp: View {
             if let letter {
                 HStack(alignment: .top, spacing: 10) {
                     VStack(spacing: 4) {
-                        Image(nsImage: letter).resizable().scaledToFit().frame(height: 70).background(Color.white, in: RoundedRectangle(cornerRadius: 8))
+                        Image(nsImage: letter).resizable().scaledToFit().frame(height: 70).background(Butter.surface, in: RoundedRectangle(cornerRadius: 8))
                         Button { showCrop = true } label: { Label("Crop", systemImage: "crop") }.buttonStyle(.bordered).controlSize(.small)
                     }
                     VStack(alignment: .leading, spacing: 4) {
@@ -158,7 +158,7 @@ struct FontCreatorApp: View {
             if let drawn = KeyDoFonts.image(key, style: plain, width: 200, height: 200, color: NSColor(Butter.cocoa), background: nil) { Image(nsImage: drawn).resizable().scaledToFit().frame(width: 64, height: 64) }
             Text(key).font(.caption2).foregroundStyle(.secondary)
         }
-        .padding(6).background(Color.white, in: RoundedRectangle(cornerRadius: 8))
+        .padding(6).background(Butter.surface, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func gallery(_ styles: [KeyDoFontStyle]) -> some View {
@@ -183,10 +183,10 @@ struct FontCreatorApp: View {
             TextField("Type a name to try", text: $sample).textFieldStyle(.roundedBorder)
             if let style = current {
                 if let image = KeyDoFonts.image(sample.isEmpty ? "Name" : sample, style: style, width: 1200, height: 320, color: NSColor(Butter.cocoa), background: NSColor.white) {
-                    Image(nsImage: image).resizable().scaledToFit().frame(maxHeight: 190).background(Color.white, in: RoundedRectangle(cornerRadius: 10))
+                    Image(nsImage: image).resizable().scaledToFit().frame(maxHeight: 190).background(Butter.surface, in: RoundedRectangle(cornerRadius: 10))
                 }
                 if let sheet = KeyDoFonts.alphabetSheet(style: style, sample: sample, color: NSColor(Butter.cocoa)) {
-                    Image(nsImage: sheet).resizable().scaledToFit().background(Color.white, in: RoundedRectangle(cornerRadius: 10))
+                    Image(nsImage: sheet).resizable().scaledToFit().background(Butter.surface, in: RoundedRectangle(cornerRadius: 10))
                     HStack {
                         Button("Save alphabet picture") { savePNG(sheet, style.name) }.buttonStyle(.bordered)
                         if !style.builtIn, tab == 2 { Button("Delete this font", role: .destructive) { KeyDoFonts.deleteUser(style.id); saved = KeyDoFonts.user; chosenID = "summit-block" }.buttonStyle(.bordered) }
@@ -356,7 +356,7 @@ struct FontCropSheet: View {
             Text("Crop the picture").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             Text("Drag over the letter or letters you want. Crop close around them, then use the buttons below.").font(.callout).foregroundStyle(.secondary)
             Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: 640, maxHeight: 360)
-                .background(Color.white)
+                .background(Butter.surface)
                 .overlay(
                     GeometryReader { geo in
                         ZStack(alignment: .topLeading) {

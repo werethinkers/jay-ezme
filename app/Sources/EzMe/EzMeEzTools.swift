@@ -166,7 +166,7 @@ struct EzToolsBanner: View {
             HStack(alignment: .bottom, spacing: 14) {
                 if showsTitle {
                     Image(systemName: tool?.symbol ?? "wrench.and.screwdriver.fill").font(KeyDoType.title).foregroundStyle(.white)
-                        .frame(width: 46, height: 46).background(Color.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 14))
+                        .frame(width: 46, height: 46).background(Butter.surface.opacity(0.22), in: RoundedRectangle(cornerRadius: 14))
                     VStack(alignment: .leading, spacing: 2) {
                         Text(tool?.title ?? "Ez Tools").font(.system(size: 28, weight: .semibold)).foregroundStyle(.white)
                         Text(tool.map { EzTools.details[$0.id]?.text ?? $0.hint } ?? "Pick a tool below. Draw, fix, resize, edit video and make fonts.")

@@ -36,10 +36,10 @@ struct KeyDoSidebarPanel: View {
     private var panelContent: some View {
         VStack(alignment: .leading, spacing: 0) {
             panelHeader
-            Divider().background(Color.white.opacity(0.1)).padding(.horizontal, 14)
+            Divider().background(Butter.surface.opacity(0.1)).padding(.horizontal, 14)
             navScrollView
             Spacer(minLength: 0)
-            Divider().background(Color.white.opacity(0.1)).padding(.horizontal, 14)
+            Divider().background(Butter.surface.opacity(0.1)).padding(.horizontal, 14)
             accountChip.padding(12)
         }
     }
@@ -60,7 +60,7 @@ struct KeyDoSidebarPanel: View {
                     .font(.system(size: 11, weight: .bold))
                     .foregroundStyle(.white.opacity(0.5))
                     .frame(width: 24, height: 24)
-                    .background(Color.white.opacity(0.08), in: Circle())
+                    .background(Butter.surface.opacity(0.08), in: Circle())
             }
             .buttonStyle(.plain)
             .help("Close sidebar")
@@ -130,7 +130,7 @@ struct KeyDoSidebarPanel: View {
                     .font(.system(size: 9)).foregroundStyle(.white.opacity(0.4))
             }
             .padding(.horizontal, 10).padding(.vertical, 8)
-            .background(Color.white.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
+            .background(Butter.surface.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
         }
         .buttonStyle(.plain)
         .popover(isPresented: $accountPopoverShowing, arrowEdge: .top) {

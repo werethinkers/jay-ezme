@@ -178,7 +178,7 @@ struct PromptSubscriptionCard: View {
             if !model.answer.isEmpty {
                 ScrollView { Text(model.answer).font(KeyDoType.body).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10) }
                     .frame(maxHeight: 280)
-                    .background(Color.white.opacity(0.8), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .background(Butter.surface.opacity(0.8), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 HStack(spacing: 8) {
                     Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(model.answer, forType: .string) } label: { Label("Copy answer", systemImage: "doc.on.doc") }.buttonStyle(.bordered).controlSize(.small)
                     Button { onUse(model.answer) } label: { Label("Use as prompt", systemImage: "arrow.uturn.left") }.buttonStyle(.bordered).controlSize(.small)
@@ -186,7 +186,7 @@ struct PromptSubscriptionCard: View {
             }
         }
         .padding(12)
-        .background(Color.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Butter.surface.opacity(0.55), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
         .onAppear { model.check() }
     }

@@ -141,7 +141,7 @@ struct DesignFieldRow: View {
                 }
             case .long:
                 TextEditor(text: $text).font(.system(size: 13)).foregroundStyle(Butter.cocoa).scrollContentBackground(.hidden).frame(minHeight: 70, maxHeight: 130).padding(4)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.white)).overlay(RoundedRectangle(cornerRadius: 8).stroke(needsValue && text.trimmingCharacters(in: .whitespaces).isEmpty ? Color.red.opacity(0.55) : Butter.honey, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface)).overlay(RoundedRectangle(cornerRadius: 8).stroke(needsValue && text.trimmingCharacters(in: .whitespaces).isEmpty ? Color.red.opacity(0.55) : Butter.honey, lineWidth: 1))
                     .accessibilityLabel(field.label).help(field.label)
                 if text.trimmingCharacters(in: .whitespaces).isEmpty && !fallback.isEmpty {
                     Text("Left empty, it uses \u{201C}\(String(fallback.replacingOccurrences(of: "\n", with: " ").prefix(40)))\u{201D}").font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.6))
@@ -344,7 +344,7 @@ struct AppDesignRunView: View {
                 DesignVoiceBar(guide: guide, voice: guide.voice)
                 Label("Say it in one go (optional)", systemImage: "sparkles").font(.system(size: 12, weight: .bold)).foregroundStyle(FormVoiceInk.main)
                 TextEditor(text: $prompt).font(.system(size: 13)).frame(height: 64).padding(4)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.white)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey, lineWidth: 1))
                 HStack {
                     Button { fillFromPrompt() } label: { Label(aiBusy ? "Reading\u{2026}" : "Fill the form from this", systemImage: "wand.and.stars") }
                         .buttonStyle(.bordered).disabled(prompt.trimmingCharacters(in: .whitespaces).isEmpty || aiBusy)
@@ -378,7 +378,7 @@ struct AppDesignRunView: View {
                         .simultaneousGesture(TapGesture().onEnded { guide.select(field.key) })
                 }
             }
-            .padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.7)))
+            .padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface.opacity(0.7)))
 
             HStack {
                 Button { make() } label: { Label(busy ? "Making\u{2026}" : "Make \(format.title)", systemImage: "sparkle") }
@@ -552,7 +552,7 @@ struct PublishedAppsStrip: View {
                                 }
                                 Spacer(minLength: 0)
                             }
-                            .padding(10).background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
+                            .padding(10).background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey.opacity(0.7), lineWidth: 1))
                         }
                         .buttonStyle(.plain)
@@ -710,7 +710,7 @@ struct LaunchBox: View {
                 .buttonStyle(.plain).help("Speak a command")
             }
             .padding(.horizontal, 10).padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.white))
+            .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(Butter.honey.opacity(0.7), lineWidth: 1))
             if !items.isEmpty && !text.isEmpty {
                 VStack(alignment: .leading, spacing: 0) {
@@ -727,7 +727,7 @@ struct LaunchBox: View {
                         .buttonStyle(.plain)
                     }
                 }
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.85)))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface.opacity(0.85)))
             }
             if !note.isEmpty { Text(note).font(.system(size: 11)).foregroundStyle(.secondary) }
             if !speech.errorMessage.isEmpty { Text(speech.errorMessage).font(.system(size: 11)).foregroundStyle(.red) }

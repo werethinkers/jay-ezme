@@ -885,7 +885,7 @@ struct GiftingView: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(WishLightTheme.line, lineWidth: 1))
     }
 
@@ -1071,7 +1071,7 @@ struct GiftingView: View {
             }
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(WishLightTheme.line, lineWidth: 1))
     }
 
@@ -1145,7 +1145,7 @@ struct GiftingView: View {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(WishLightTheme.line, lineWidth: 1))
     }
 

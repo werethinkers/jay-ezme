@@ -100,7 +100,7 @@ struct WishBuilderView: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
-                .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+                .background(RoundedRectangle(cornerRadius: 16).fill(Butter.surface))
                 .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishLightTheme.line, lineWidth: 1))
             }
         }
@@ -187,7 +187,7 @@ struct WishBuilderView: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: 16).fill(Butter.surface))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishLightTheme.line, lineWidth: 1))
         .sheet(isPresented: Binding(get: { deleteCandidate != nil }, set: { if !$0 { deleteCandidate = nil } })) {
             if let item = deleteCandidate {
@@ -343,7 +343,7 @@ struct WishApplicationStep: View {
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 110)
                     .padding(6)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface))
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line, lineWidth: 1))
             }
             Text("The prompt is kept with the app. Step 2 can suggest fields from the words in it.")

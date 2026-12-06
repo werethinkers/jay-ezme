@@ -50,7 +50,7 @@ extension KeyDoSlimHeader where Trailing == EmptyView {
 /// The plain `Butter.coral` is only 3:1 on cream, and white on it only 3.5:1, so text and solid buttons use `coralInk`.
 extension Butter {
     /// Coral for text, icons and solid fills under white text: about 5.3:1 on cream, 6:1 with white on top.
-    static let coralInk = Color(red: 0.68, green: 0.24, blue: 0.14)
+    static var coralInk: Color { Butter.isDark ? Zerva.accent : Color(red: 0.68, green: 0.24, blue: 0.14) }
     /// Secondary text: dark cocoa at 76%, about 5.5:1 on butter and cream.
-    static let inkMuted = Color(red: 0.227, green: 0.165, blue: 0.122).opacity(0.76)
+    static var inkMuted: Color { Butter.isDark ? Zerva.muted : Color(red: 0.227, green: 0.165, blue: 0.122).opacity(0.76) }
 }

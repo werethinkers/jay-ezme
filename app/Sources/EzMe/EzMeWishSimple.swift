@@ -1707,7 +1707,7 @@ struct LooksStrip: View {
                 ZStack(alignment: .topTrailing) {
                     RoundedRectangle(cornerRadius: 5).fill(WZ.accent.opacity(0.22))
                     if let image = WishLookStore.image(file) { Image(nsImage: image).resizable().scaledToFit().padding(3) }
-                    if file == selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(WishSimpleTheme.accent).background(Circle().fill(.white)).padding(4) }
+                    if file == selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(WishSimpleTheme.accent).background(Circle().fill(Butter.surface)).padding(4) }
                 }
                 .aspectRatio(1, contentMode: .fit)
                 Text(WishLookNames.name(file, index: index)).font(ZervaFonts.text(11.5, .semibold)).lineLimit(1).minimumScaleFactor(0.8)

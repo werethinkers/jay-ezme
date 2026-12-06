@@ -708,7 +708,7 @@ struct PromptBuilderView: View {
                 .frame(height: Self.paneHeight)
                 .padding(6)
                 .scrollContentBackground(.hidden)
-                .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(editorFocused ? Butter.coral : Butter.coral.opacity(0.2), lineWidth: editorFocused ? 2 : 1))
                 .focused($editorFocused)
             HStack(spacing: 8) {
@@ -1193,7 +1193,7 @@ struct PromptBuilderView: View {
                     .padding(10)
             }
             .frame(height: Self.paneHeight + 12)
-            .background(.white, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.2)))
             if aiText == nil && !composition.fixes.isEmpty {
                 Text("Fixed: " + composition.fixes.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(3)
@@ -1970,7 +1970,7 @@ struct PromptStepper: View {
             }
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
-        .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Butter.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.14)))
         .transaction { $0.animation = nil }
     }

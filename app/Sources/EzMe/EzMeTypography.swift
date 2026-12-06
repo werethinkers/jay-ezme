@@ -26,12 +26,12 @@ enum ZervaFonts {
 }
 
 enum KeyDoType {
-    static let hero = ZervaFonts.display(40)
-    static let title = ZervaFonts.text(22, .bold)
-    static let section = ZervaFonts.text(15, .bold)
-    static let rowTitle = ZervaFonts.text(14, .semibold)
-    static let body = ZervaFonts.text(13)
-    static let small = ZervaFonts.text(12)
-    static let caption = ZervaFonts.text(11, .medium)
+    static let hero = ZervaFonts.display(44)
+    static let title = ZervaFonts.text(26, .bold)
+    static let section = ZervaFonts.text(17, .bold)
+    static let rowTitle = ZervaFonts.text(16, .semibold)
+    static let body = ZervaFonts.text(15)
+    static let small = ZervaFonts.text(14)
+    static let caption = ZervaFonts.text(13, .medium)
     static let code = Font.system(size: 13, weight: .semibold, design: .monospaced)
 }

@@ -29,7 +29,7 @@ struct SearchablePick: View {
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9)).foregroundStyle(Butter.cocoa.opacity(0.6))
             }
             .padding(.vertical, 6).padding(.horizontal, 9)
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
+            .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey, lineWidth: 1))
             .contentShape(Rectangle())
         }
@@ -109,7 +109,7 @@ struct FunctionPickerList: View {
                         Text(info.summary).font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).padding(6)
-                    .background(RoundedRectangle(cornerRadius: 7).fill(Color.white))
+                    .background(RoundedRectangle(cornerRadius: 7).fill(Butter.surface))
                     .overlay(RoundedRectangle(cornerRadius: 7).stroke(Butter.honey.opacity(0.7), lineWidth: 1))
                 }
                 .buttonStyle(.plain)

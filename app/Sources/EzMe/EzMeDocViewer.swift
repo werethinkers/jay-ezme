@@ -662,7 +662,7 @@ struct DocumentViewerView: View {
                     Button { model.jump(to: mark) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.plain).help("Go to it")
                     Button { model.remove(mark) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove")
                 }
-                .padding(8).background(Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
+                .padding(8).background(Butter.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
             }
         }
     }
@@ -693,7 +693,7 @@ struct DocumentViewerView: View {
                     Spacer()
                     Button { model.removeTag(tag) } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted)
                 }
-                .padding(8).background(Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
+                .padding(8).background(Butter.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
             }
         }
     }
@@ -727,7 +727,7 @@ struct DocumentViewerView: View {
             Image(nsImage: image).resizable().scaledToFill().frame(width: 120, height: 90).clipShape(RoundedRectangle(cornerRadius: 8))
         } else {
             Image(systemName: "doc.fill").font(.largeTitle).foregroundStyle(Butter.inkMuted)
-                .frame(width: 120, height: 90).background(Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
+                .frame(width: 120, height: 90).background(Butter.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
         }
     }
 

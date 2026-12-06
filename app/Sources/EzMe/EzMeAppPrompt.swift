@@ -162,7 +162,7 @@ struct AppPromptBar: View {
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
-            .background(.white, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(focused ? Butter.coral : Butter.coral.opacity(0.25), lineWidth: focused ? 2 : 1))
             if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 if ordered.isEmpty {

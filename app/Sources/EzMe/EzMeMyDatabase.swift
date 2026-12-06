@@ -565,7 +565,7 @@ struct MyDatabaseView: View {
                 if visible.count > recordPageSize { recordPager }
             }
         }
-        .background(Color.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
+        .background(Butter.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey, lineWidth: 1))
         .onChange(of: tab) { _ in recordPage = 0 }
         .onChange(of: search) { _ in recordPage = 0 }
@@ -829,7 +829,7 @@ struct MyDatabaseView: View {
                             Button(role: .destructive) { store.removeTable(table.id) } label: { Image(systemName: "trash") }.buttonStyle(.bordered)
                         }
                         .padding(12)
-                        .background(Color.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
+                        .background(Butter.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
                         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey, lineWidth: 1))
                     }
                 }
@@ -947,7 +947,7 @@ struct MyDatabaseView: View {
                     Divider()
                 }
             }
-            .background(Color.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
+            .background(Butter.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey, lineWidth: 1))
             if matches.count > 300 { Text("Showing the first 300. Use search to narrow the list.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
         }

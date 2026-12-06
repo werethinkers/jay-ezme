@@ -160,7 +160,7 @@ struct TemplateLibraryView: View {
             }
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 14).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: 14).fill(Butter.surface))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Butter.honey.opacity(0.7), lineWidth: 1))
     }
 
@@ -614,7 +614,7 @@ struct TemplateDesignerView: View {
     }
 
     private func handleDot() -> some View {
-        Circle().fill(Color.white).overlay(Circle().stroke(Butter.coral, lineWidth: 2)).frame(width: 12, height: 12)
+        Circle().fill(Butter.surface).overlay(Circle().stroke(Butter.coral, lineWidth: 2)).frame(width: 12, height: 12)
     }
 
     private func resizeGesture(_ id: String, sx: Double, sy: Double, width: CGFloat, height: CGFloat) -> some Gesture {
@@ -2179,7 +2179,7 @@ extension TemplateDesignerView {
             Text(title).font(.system(size: 11, weight: .medium)).lineLimit(1)
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
-        .background(Capsule().fill(Color.white))
+        .background(Capsule().fill(Butter.surface))
         .overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
         .foregroundStyle(Butter.cocoa)
         .onDrag { NSItemProvider(object: payload as NSString) }

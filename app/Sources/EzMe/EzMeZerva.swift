@@ -45,8 +45,8 @@ extension View {
 /// Look switch for WishStudio: Zerva dark (default) or light cream. Read when a screen is drawn;
 /// the switch refreshes WishStudio so every colour changes at once.
 enum WZ {
-    static let key = "keydoWishLight"
-    static var light: Bool { UserDefaults.standard.bool(forKey: key) }
+    static let key = Butter.darkKey
+    static var light: Bool { !Butter.isDark }
     static var scheme: ColorScheme { light ? .light : .dark }
     static var bg: Color { light ? Color(red: 0.976, green: 0.969, blue: 0.953) : Zerva.bg }
     static var panel: Color { light ? Color(red: 1, green: 0.996, blue: 0.98) : Zerva.panel }
@@ -72,13 +72,13 @@ enum WZ {
 
 /// Sun / moon button that switches WishStudio between the dark Zerva look and the light cream look.
 struct WishThemeToggle: View {
-    @AppStorage(WZ.key) private var light = false
+    @AppStorage(Butter.darkKey) private var dark = false
     var body: some View {
-        Button { light.toggle() } label: {
-            Label(light ? "Dark" : "Light", systemImage: light ? "moon.fill" : "sun.max.fill")
+        Button { dark.toggle(); NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua) } label: {
+            Label(dark ? "Light" : "Dark", systemImage: dark ? "sun.max.fill" : "moon.fill")
                 .font(ZervaFonts.text(12, .bold))
         }
         .buttonStyle(.bordered).controlSize(.small)
-        .help(light ? "Switch WishStudio to the dark look" : "Switch WishStudio to the light look")
+        .help(dark ? "Switch the whole app to the light look" : "Switch the whole app to the dark look")
     }
 }

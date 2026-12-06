@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**One light / dark look for the whole app, larger text, Collections with icons**
+- **Sun / moon button in the top bar** switches the entire app (every page, sheets, the popup) between the light butter look and the dark Zerva look. KeyDo remembers your choice. The WishStudio button is the same switch.
+- **Larger text everywhere** that uses the KeyDo type scale (body 15, labels 14, titles 17 to 26).
+- **Collections:** "Records" is now "Category items": the view switch is two icons (items, shortcuts) and each explains itself when you point at it. White cards and fields follow the theme.
+- Keyboard safety checked: colours, fonts and labels only; the key tap, popup logic and voice modes are unchanged (the popup only follows the chosen look).
+
 **WishStudio Canvas: royal look, icon bar, Word-style editor, pages**
 - **Add to card is now one row of icons** (Text, Image, Logo, Variable, Choice, Live data, Shortcuts, Clear text). Point at an icon and it lights up in gold and its name shows under the row. Cards and headings have a gold hairline and condensed capital titles; the canvas sits on a dark stage.
 - **Text documents (offer letter, agreement and so on) have a Word-style editor:** a white paper that scrolls through as many pages as you write, with page breaks drawn, and a toolbar of icons (hover for the name): undo, redo, font, size, smaller, bigger, **bold, italic, underline**, colour, left / centre / right / justify, and insert a {{word}}.

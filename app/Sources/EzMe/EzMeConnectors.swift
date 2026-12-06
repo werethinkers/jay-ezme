@@ -141,7 +141,7 @@ struct ConnectorsView: View {
             Button(on ? "Added" : "Add") { toggle(tool.id) }.controlSize(.small).tint(on ? Color.green : Butter.coral)
         }
         .padding(9)
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.8)))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Butter.surface.opacity(0.8)))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
     }
 
@@ -164,7 +164,7 @@ struct ConnectorsView: View {
                             Button(role: .destructive) { removeCustom(item.id) } label: { Image(systemName: "trash") }.controlSize(.small)
                         }
                         .padding(9)
-                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Color.white.opacity(0.8)))
+                        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Butter.surface.opacity(0.8)))
                         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
                     }
                 }
@@ -281,7 +281,7 @@ struct ConnectorConnectSheet: View {
                 Spacer(minLength: 0)
             }
             .padding(11).frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.8)))
+            .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface.opacity(0.8)))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(route == id ? Butter.coral : Butter.cocoa.opacity(0.12), lineWidth: route == id ? 1.2 : 0.5))
         }.buttonStyle(.plain)
     }

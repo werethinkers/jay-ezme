@@ -114,7 +114,7 @@ struct LearnView: View {
             }
         }
         .padding(14)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.white.opacity(0.7)))
+        .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface.opacity(0.7)))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
     }
 

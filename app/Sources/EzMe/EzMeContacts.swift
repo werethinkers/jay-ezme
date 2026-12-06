@@ -675,7 +675,7 @@ struct EzAttachmentImportCard: View {
                             Button { staged.removeAll { $0.id == clip.id }; selected.remove(clip.id) } label: { Image(systemName: "trash") }
                                 .buttonStyle(.plain).foregroundStyle(.secondary).help("Remove this shortcut")
                         }
-                        .padding(9).background(Color.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
+                        .padding(9).background(Butter.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
                     }
                 }
             }

@@ -509,7 +509,7 @@ struct WishCreateView: View {
                 .padding(22)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
+            .background(RoundedRectangle(cornerRadius: 16).fill(Butter.surface))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishLightTheme.line, lineWidth: 1))
 
             if builder.draft != nil && builder.stage != .describe {
@@ -632,7 +632,7 @@ struct WishCreateView: View {
                         .scrollContentBackground(.hidden)
                         .frame(minHeight: 70)
                         .padding(4)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
+                        .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface))
                         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line, lineWidth: 1))
                 } else {
                     TextField(question.placeholder, text: Binding(get: { question.answer }, set: { builder.setAnswer(question.id, $0) }))

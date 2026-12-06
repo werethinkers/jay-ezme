@@ -136,7 +136,7 @@ struct PickerSuggestionList<Content: View>: View {
     init(@ViewBuilder content: () -> Content) { self.content = content() }
     var body: some View {
         VStack(alignment: .leading, spacing: 0) { content }
-            .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
+            .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey.opacity(0.7), lineWidth: 1))
     }
 }

@@ -108,7 +108,7 @@ struct WishCanvas: View {
                             let chosen = { () -> TemplateSlot in var copy = picked; if let spot = live[picked.id] { copy.cx = Double(spot.x); copy.cy = Double(spot.y) }; return copy }()
                             ForEach(0..<Self.corners.count, id: \.self) { number in
                                 let dir = Self.corners[number]
-                                Circle().fill(Color.white).overlay(Circle().strokeBorder(WishSimpleTheme.accent, lineWidth: 2)).frame(width: 12, height: 12)
+                                Circle().fill(Butter.surface).overlay(Circle().strokeBorder(WishSimpleTheme.accent, lineWidth: 2)).frame(width: 12, height: 12)
                                     .contentShape(Rectangle().inset(by: -6))
                                     .position(handlePosition(chosen, dir, w, h))
                                     .gesture(
@@ -270,7 +270,7 @@ struct WishLayerProperties: View {
             }
         }
         .padding(2)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.08)))
+        .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface.opacity(0.08)))
     }
 
     // MARK: Values

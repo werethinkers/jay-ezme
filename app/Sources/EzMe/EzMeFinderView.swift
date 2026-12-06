@@ -68,7 +68,7 @@ private struct FinderNameField: View {
             .font(.system(size: 12, weight: .semibold))
             .foregroundStyle(Butter.cocoa)
             .padding(.horizontal, 6).padding(.vertical, 4)
-            .background(Color.white, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Butter.coralInk, lineWidth: 1.5))
             .multilineTextAlignment(center ? .center : .leading)
             .focused($focused)
@@ -239,7 +239,7 @@ struct FinderView: View {
                     TextField("Search this folder", text: $model.query).textFieldStyle(.plain).foregroundStyle(Butter.cocoa).frame(minWidth: 90, idealWidth: 160, maxWidth: 200)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(Color.white, in: Capsule()).overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
+                .background(Butter.surface, in: Capsule()).overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
                 typeMenu
             }
             HStack(spacing: 8) {
@@ -286,7 +286,7 @@ struct FinderView: View {
             HStack(spacing: 5) { Image(systemName: "ellipsis.circle"); Text("More") }
                 .font(.system(size: 13, weight: .semibold)).foregroundColor(Butter.cocoa)
                 .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Butter.honey, lineWidth: 1))
         }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()

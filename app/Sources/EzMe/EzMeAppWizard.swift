@@ -688,7 +688,7 @@ struct NewAppWizardView: View {
                                 Text(kind.detail).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.65))
                             }
                             .frame(maxWidth: .infinity).padding(.vertical, 14)
-                            .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
+                            .background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(model.kind == kind && model.designID != nil ? Butter.coral : Butter.honey.opacity(0.7), lineWidth: model.kind == kind && model.designID != nil ? 2 : 1))
                         }
                         .buttonStyle(.plain)
@@ -749,7 +749,7 @@ struct NewAppWizardView: View {
                 Button { model.uploadLogo() } label: { Label("Upload logo", systemImage: "square.and.arrow.up") }.buttonStyle(.bordered).controlSize(.small)
             }
         }
-        .padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Color.white.opacity(0.7)))
+        .padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface.opacity(0.7)))
     }
 
     // Step 2
@@ -852,7 +852,7 @@ struct NewAppWizardView: View {
             Text(number).font(KeyDoType.title).foregroundStyle(Butter.cocoa)
             Text(label).font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.7)).multilineTextAlignment(.center)
         }
-        .frame(maxWidth: .infinity).padding(8).background(RoundedRectangle(cornerRadius: 10).fill(Color.white))
+        .frame(maxWidth: .infinity).padding(8).background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface))
     }
 
     // Preview
@@ -944,7 +944,7 @@ struct ElementEditor: View {
             if selected { details }
         }
         .padding(selected ? 10 : 7)
-        .background(RoundedRectangle(cornerRadius: 11).fill(Color.white))
+        .background(RoundedRectangle(cornerRadius: 11).fill(Butter.surface))
         .overlay(RoundedRectangle(cornerRadius: 11).stroke(selected ? Butter.coral : Butter.honey.opacity(0.7), lineWidth: selected ? 2 : 1))
         .onTapGesture { onSelect() }
     }

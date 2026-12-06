@@ -3,14 +3,40 @@ import AppKit
 
 /// "Butter Desk" look: butter and cocoa, coral accents, top tabs instead of a sidebar.
 enum Butter {
-    static let butter = Color(red: 0.941, green: 0.894, blue: 0.776)
-    static let cream = Color(red: 0.973, green: 0.941, blue: 0.855)
-    static let cocoa = Color(red: 0.227, green: 0.165, blue: 0.122)
-    static let coral = Color(red: 0.851, green: 0.412, blue: 0.310)
-    static let honey = Color(red: 0.886, green: 0.812, blue: 0.624)
-    static let dustyBlue = Color(red: 0.553, green: 0.702, blue: 0.769)
-    static let sage = Color(red: 0.718, green: 0.804, blue: 0.671)
-    static let blush = Color(red: 0.922, green: 0.714, blue: 0.639)
+    /// The whole app follows one look switch: light (butter and cocoa, the default) or dark (Zerva). See brand/ZERVA-DESIGN.md.
+    static let darkKey = "keydoDarkLook"
+    static var isDark: Bool { UserDefaults.standard.bool(forKey: darkKey) }
+    static var butter: Color { isDark ? Zerva.panel2 : Color(red: 0.941, green: 0.894, blue: 0.776) }
+    static var cream: Color { isDark ? Zerva.bg : Color(red: 0.973, green: 0.941, blue: 0.855) }
+    static var cocoa: Color { isDark ? Zerva.text : Color(red: 0.227, green: 0.165, blue: 0.122) }
+    static var coral: Color { Color(red: 0.851, green: 0.412, blue: 0.310) }
+    static var honey: Color { isDark ? Color.white.opacity(0.16) : Color(red: 0.886, green: 0.812, blue: 0.624) }
+    static var dustyBlue: Color { isDark ? Color(red: 0.20, green: 0.29, blue: 0.36) : Color(red: 0.553, green: 0.702, blue: 0.769) }
+    static var sage: Color { isDark ? Color(red: 0.22, green: 0.30, blue: 0.22) : Color(red: 0.718, green: 0.804, blue: 0.671) }
+    static var blush: Color { isDark ? Color(red: 0.36, green: 0.23, blue: 0.20) : Color(red: 0.922, green: 0.714, blue: 0.639) }
+    /// Cards, fields and sheets that used plain white.
+    static var surface: Color { isDark ? Zerva.panel : Color.white }
+    static var scheme: ColorScheme { isDark ? .dark : .light }
+}
+
+/// Sun / moon icon in the top bar: switches the whole app between the light and the dark look.
+struct ButterThemeToggle: View {
+    @AppStorage(Butter.darkKey) private var dark = false
+    @State private var hover = false
+    var body: some View {
+        Button {
+            dark.toggle()
+            NSApp.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        } label: {
+            Image(systemName: dark ? "sun.max.fill" : "moon.fill")
+                .font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                .frame(width: 36, height: 36)
+                .background(Circle().fill(hover ? Butter.honey : Butter.surface.opacity(0.7)))
+                .overlay(Circle().stroke(Butter.honey, lineWidth: 1))
+        }
+        .buttonStyle(.plain).onHover { hover = $0 }
+        .help(dark ? "Light look" : "Dark look")
+    }
 }
 
 /// The five top-level tabs, built from the same list the old sidebar used so nothing goes missing.
@@ -280,6 +306,7 @@ struct ButterTopBar: View {
                 .fixedSize()
                 .help("Hide or show the tip row (\u{21E7}\u{2318}M)")
                 if let browserExtra { browserExtra }
+                ButterThemeToggle()
                 ButterUpdateButton()
             }
             .padding(.horizontal, 18).padding(.vertical, 10)

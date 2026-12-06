@@ -396,7 +396,7 @@ struct DatabaseOrganizerView: View {
             }
         }
         .padding(10)
-        .background(Color.white.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
+        .background(Butter.surface.opacity(0.65), in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Butter.honey.opacity(0.6), lineWidth: 1))
     }
 

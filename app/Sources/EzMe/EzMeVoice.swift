@@ -887,7 +887,7 @@ struct VoiceSettingsPanel: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 8).padding(.vertical, 6)
-                    .background(Color.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 8))
+                    .background(Butter.surface.opacity(0.55), in: RoundedRectangle(cornerRadius: 8))
                 }
             }
             Text("Anything else you say is the search. Voice recognition uses Apple's speech service, so words you say may be sent to Apple to be turned into text.")

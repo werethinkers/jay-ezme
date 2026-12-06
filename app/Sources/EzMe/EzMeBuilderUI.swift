@@ -89,7 +89,7 @@ struct BuilderStepPill: View {
             Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa)
         }
         .padding(.horizontal, 9).padding(.vertical, 5)
-        .background(.white.opacity(0.7), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+        .background(Butter.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
     }
 }
@@ -120,7 +120,7 @@ struct BuilderChipLabel: View {
         }
         .foregroundStyle(Butter.cocoa)
         .padding(.horizontal, 8).padding(.vertical, 4)
-        .background(.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+        .background(Butter.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
     }
 }

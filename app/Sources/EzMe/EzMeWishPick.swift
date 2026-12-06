@@ -168,7 +168,7 @@ struct WishListView: View {
                                     Text(clip.text).font(.system(size: 12)).foregroundStyle(Butter.cocoa).lineLimit(3).multilineTextAlignment(.leading)
                                 }
                                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                                .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
+                                .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface))
                                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey.opacity(0.6), lineWidth: 1))
                                 .contentShape(Rectangle())
                             }
