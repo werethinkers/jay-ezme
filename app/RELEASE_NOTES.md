@@ -1,5 +1,12 @@
 # KeyDo 5.17
 
+**WishStudio Canvas: royal look, icon bar, Word-style editor, pages**
+- **Add to card is now one row of icons** (Text, Image, Logo, Variable, Choice, Live data, Shortcuts, Clear text). Point at an icon and it lights up in gold and its name shows under the row. Cards and headings have a gold hairline and condensed capital titles; the canvas sits on a dark stage.
+- **Text documents (offer letter, agreement and so on) have a Word-style editor:** a white paper that scrolls through as many pages as you write, with page breaks drawn, and a toolbar of icons (hover for the name): undo, redo, font, size, smaller, bigger, **bold, italic, underline**, colour, left / centre / right / justify, and insert a {{word}}.
+- Each paragraph keeps its **font, size, bold, italic, colour and alignment** when it becomes the pages of the app. Formatting inside one paragraph is taken from its first letter, and underline shows while editing only.
+- **Page buttons under the canvas** for documents: previous, next, a button per page and Add a page, so every page can be edited.
+- Keyboard safety checked: WishStudio screens only; the key tap, popup and voice modes are unchanged.
+
 **WishStudio: readable text, light/dark switch, cover options on the showcase**
 - Fixed the app names and descriptions on the WishStudio app cards that were too pale to read: they are dark brown on the white cards now.
 - **Light / Dark button** at the top of WishStudio (home and inside an app): switch between the dark Zerva look and the light cream look any time. KeyDo remembers your choice. The rest of KeyDo stays cream for now.

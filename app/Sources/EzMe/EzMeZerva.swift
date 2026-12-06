@@ -62,6 +62,9 @@ enum WZ {
     }
     static var stage: Color { light ? Color(red: 0.949, green: 0.929, blue: 0.902) : Color(red: 0.055, green: 0.055, blue: 0.065) }
     static var green: Color { light ? Color(red: 0.227, green: 0.396, blue: 0.306) : Color(red: 0.56, green: 0.83, blue: 0.66) }
+    /// The royal accent: warm gold, used for hairlines and small headings.
+    static var gold: Color { light ? Color(red: 0.72, green: 0.53, blue: 0.16) : Color(red: 0.85, green: 0.69, blue: 0.40) }
+    static var goldLine: LinearGradient { LinearGradient(colors: [gold.opacity(0.55), gold.opacity(0.12), gold.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing) }
     static let cardRadius: CGFloat = 22
     static let bigRadius: CGFloat = 28
     static var display: (CGFloat) -> Font { { ZervaFonts.display($0) } }

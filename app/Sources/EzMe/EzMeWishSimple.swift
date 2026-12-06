@@ -27,7 +27,7 @@ private struct SimpleCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             if !title.isEmpty {
                 HStack {
-                    Text(title).font(ZervaFonts.text(14, .semibold))
+                    Text(title.uppercased()).font(WZ.display(17)).tracking(0.6).foregroundStyle(WZ.gold)
                     Spacer()
                     if !trailing.isEmpty { Text(trailing).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted) }
                 }
@@ -36,13 +36,13 @@ private struct SimpleCard<Content: View>: View {
             }
             content()
         }
-        .background(RoundedRectangle(cornerRadius: 10).fill(WishSimpleTheme.white))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishSimpleTheme.line, lineWidth: 0.5))
-        .clipShape(RoundedRectangle(cornerRadius: 10))
+        .background(RoundedRectangle(cornerRadius: 16).fill(WishSimpleTheme.white))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WZ.goldLine, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: 16))
     }
 }
 
-private struct SimplePrimaryButton: ButtonStyle {
+struct SimplePrimaryButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(WZ.ink)
             .padding(.horizontal, 16).padding(.vertical, 9)
@@ -66,6 +66,8 @@ struct WishSimpleStudio: View {
     @ObservedObject private var designs = AppDesignStore.shared
     @ObservedObject private var templates = TemplateStore.shared
     @State private var step = 0
+    @State private var pageIndex = 0
+    @State private var hoverTip = ""
     @State private var started = false
     @State private var note = ""
     @State private var showPrompt = false
@@ -102,7 +104,9 @@ struct WishSimpleStudio: View {
     private var heading: String { UserDefaults.standard.string(forKey: "wishHeading." + appID) ?? model.app.name }
     private var designID: String? { WishAppLink.designID(model) }
     private var design: AppDesign? { designs.design(id: designID) }
-    private var workingTemplate: ImageTemplate? { design.flatMap { $0.pages.first }.flatMap { templates.template(id: $0) } }
+    private var workingTemplate: ImageTemplate? {
+        design.flatMap { d in d.pages.isEmpty ? nil : d.pages[min(pageIndex, d.pages.count - 1)] }.flatMap { templates.template(id: $0) }
+    }
     private var template: ImageTemplate? { draft ?? workingTemplate }
     private var active: Bool { (design?.version ?? 0) > 0 }
     private var backgroundHex: String { WishLookStore.backgroundHex(appID) }
@@ -271,7 +275,7 @@ struct WishSimpleStudio: View {
 
     private func header(_ title: String, _ detail: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(title).font(ZervaFonts.text(22, .semibold)).tracking(-0.4)
+            Text(title.uppercased()).font(WZ.display(34)).tracking(0.4)
             Text("Wish Studio / \(model.app.name)").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
             Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(ZervaFonts.text(11, .semibold)) }
                 .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
@@ -595,7 +599,7 @@ struct WishSimpleStudio: View {
     private func useDocument(_ text: String) {
         let paragraphs = WishLetterKinds.paragraphs(of: text)
         guard !paragraphs.isEmpty else { note = "Write or paste the text first."; return }
-        guard var made = designs.newFromDocument(name: model.app.name, paragraphs: paragraphs) else { note = "Could not lay out the document."; return }
+        guard var made = designs.newFromDocument(name: model.app.name, paragraphs: paragraphs, styles: WishDocStyles.take(appID)) else { note = "Could not lay out the document."; return }
         for name in WishLetterKinds.variables(in: text) where made.variables[name] == nil { made.variables[name] = "" }
         designs.save(made)
         TemplateStore.setWishTemplate("design:" + made.id, appID: appID)
@@ -682,11 +686,54 @@ struct WishSimpleStudio: View {
                         WishCanvas(template: canvasTemplate, preview: preview, selected: $selectedSlot,
                                    onMove: { id, x, y in moveSlot(id, x, y) }, onEnd: { if let page = draft { commit(page) } },
                                    onResize: { id, x, y, w, h in resizeSlot(id, x, y, w, h) })
+                        if isDocument, let pages = design?.pages, !pages.isEmpty { pager(count: pages.count) }
                     }
                 }
                 .frame(minWidth: 460)
             }
         }
+    }
+
+    /// Page buttons for a document: previous, next, a dot per page, and one to add a page.
+    private func pager(count: Int) -> some View {
+        let current = min(pageIndex, count - 1)
+        return HStack(spacing: 10) {
+            pagerIcon("chevron.left", "Previous page", enabled: current > 0) { selectPage(current - 1) }
+            ForEach(0..<min(count, 12), id: \.self) { i in
+                Button { selectPage(i) } label: {
+                    Text("\(i + 1)").font(ZervaFonts.text(11, .bold)).foregroundStyle(i == current ? WZ.ink : WZ.text)
+                        .frame(width: 26, height: 26)
+                        .background(Circle().fill(i == current ? AnyShapeStyle(WZ.gradient) : AnyShapeStyle(WZ.panel2)))
+                        .overlay(Circle().stroke(WZ.goldLine, lineWidth: 1))
+                }.buttonStyle(.plain).help("Page \(i + 1)")
+            }
+            pagerIcon("chevron.right", "Next page", enabled: current < count - 1) { selectPage(current + 1) }
+            Divider().frame(height: 18)
+            pagerIcon("plus.rectangle.on.rectangle", "Add a page", enabled: true) { addPageToDocument() }
+            Spacer()
+            Text("Page \(current + 1) of \(count)").font(ZervaFonts.text(11.5, .medium)).foregroundStyle(WishSimpleTheme.muted)
+        }
+        .padding(.horizontal, 14).padding(.vertical, 10)
+    }
+
+    private func pagerIcon(_ symbol: String, _ name: String, enabled: Bool, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(WZ.text).frame(width: 26, height: 26)
+                .background(RoundedRectangle(cornerRadius: 8).fill(WZ.panel2))
+        }.buttonStyle(.plain).disabled(!enabled).opacity(enabled ? 1 : 0.4).help(name)
+    }
+
+    private func selectPage(_ index: Int) {
+        pageIndex = max(0, index)
+        draft = nil; selectedSlot = nil; undoStack = []; redoStack = []
+        refreshPreview()
+        model.objectWillChange.send()
+    }
+
+    private func addPageToDocument() {
+        guard let id = designID, let like = template, designs.addPage(to: id, like: like) != nil else { return }
+        selectPage((designs.design(id: id)?.pages.count ?? 1) - 1)
+        note = "Added a page."
     }
 
     /// Removes every text layer so the template is only its background (and any pictures). Undo brings the text back.
@@ -820,28 +867,29 @@ struct WishSimpleStudio: View {
         SimpleCard(title: "Layers", trailing: "\(template?.slots.count ?? 0) placed") {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("ADD TO CARD").font(ZervaFonts.text(10.5, .semibold)).tracking(0.8).foregroundStyle(WishSimpleTheme.muted)
-                    Text("Fixed").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(WishSimpleTheme.muted)
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                        addButton("Text", "textformat", "text", "Words that stay the same")
-                        addButton("Image", "photo", "image", "A picture you place")
-                        addButton("Logo", "flag", "logo", "Your logo")
-                    }
-                    Text("Changes every time").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 4)
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                        addButton("Variable", "curlybraces", "variable", "Typed in each time")
-                        addButton("Choice", "list.bullet", "collection", "Pick from a list")
+                    Text("ADD TO CARD").font(WZ.display(16)).tracking(0.6).foregroundStyle(WZ.gold)
+                    HStack(spacing: 6) {
+                        iconTile("Text", "textformat", "Words that stay the same") { addLayer("text") }
+                        iconTile("Image", "photo", "A picture you place") { addLayer("image") }
+                        iconTile("Logo", "flag", "Your logo") { addLayer("logo") }
+                        Rectangle().fill(WZ.line).frame(width: 1, height: 30)
+                        iconTile("Variable", "curlybraces", "Typed in each time") { addLayer("variable") }
+                        iconTile("Choice", "list.bullet", "Pick from a list") { addLayer("collection") }
                         Menu {
                             DesignFunctionMenu { addLayer("function", pick: $0) }
-                        } label: { tileLabel("Live data", "function", "Date, time, weather") }
-                            .menuStyle(.borderlessButton).menuIndicator(.hidden)
-                        WishShortcutsMenu(onPick: { addLayer("shortcuts", sub: $0) }) { tileLabel("Shortcuts", "text.quote", "From a subcategory") }
+                        } label: { iconFace("Live data", "function", "Date, time, weather") }
+                            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                        WishShortcutsMenu(onPick: { addLayer("shortcuts", sub: $0) }) { iconFace("Shortcuts", "text.quote", "From a subcategory") }
                             .help("Pick a subcategory. The person types a shortcut from it (SS1, SS2 ...) and its full text fills the box, shrunk to fit.")
+                        Rectangle().fill(WZ.line).frame(width: 1, height: 30)
+                        Button { clearAllText() } label: { iconFace("Clear all text", "text.badge.xmark", "Removes every text layer. Undo brings it back") }
+                            .buttonStyle(.plain).disabled(!(template?.slots.contains { $0.kind == .text } ?? false))
                     }
+                    // The name of the icon the pointer is on, so nothing has to be guessed.
+                    Text(hoverTip.isEmpty ? "Point at an icon to see what it adds." : hoverTip)
+                        .font(ZervaFonts.text(11.5, .medium)).foregroundStyle(hoverTip.isEmpty ? WishSimpleTheme.muted : WZ.accent)
+                        .frame(height: 16, alignment: .leading)
                 }
-                Button { clearAllText() } label: { Label("Clear all text", systemImage: "text.badge.xmark").frame(maxWidth: .infinity) }
-                    .buttonStyle(SimpleQuietButton()).disabled(!(template?.slots.contains { $0.kind == .text } ?? false))
-                    .help("Removes every text layer so only the background is left. Undo brings it back.")
                 VStack(spacing: 5) {
                     ForEach(template?.slots ?? []) { slot in layerRow(slot) }
                 }
@@ -854,26 +902,13 @@ struct WishSimpleStudio: View {
         }
     }
 
-    /// One "add" tile: a coloured icon, a title and a one-line reason, the same look for buttons and menus.
-    private func tileLabel(_ title: String, _ symbol: String, _ caption: String) -> some View {
-        HStack(spacing: 9) {
-            Image(systemName: symbol).font(ZervaFonts.text(13, .semibold)).foregroundStyle(WishSimpleTheme.accent)
-                .frame(width: 28, height: 28).background(RoundedRectangle(cornerRadius: 8).fill(WZ.accent.opacity(0.14)))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(WishSimpleTheme.ink).lineLimit(1)
-                Text(caption).font(ZervaFonts.text(10.5)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1)
-            }
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 9).padding(.vertical, 7)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(WishSimpleTheme.white))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
-        .contentShape(Rectangle())
+    /// One icon of the add bar. The name appears under the bar while the pointer is on it, and as a tooltip.
+    private func iconFace(_ title: String, _ symbol: String, _ caption: String) -> some View {
+        IconFace(title: title, symbol: symbol, caption: caption, tip: $hoverTip)
     }
 
-    private func addButton(_ title: String, _ symbol: String, _ kind: String, _ caption: String = "") -> some View {
-        Button { addLayer(kind) } label: { tileLabel(title, symbol, caption) }.buttonStyle(.plain)
+    private func iconTile(_ title: String, _ symbol: String, _ caption: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) { iconFace(title, symbol, caption) }.buttonStyle(.plain)
     }
 
     private func layerRow(_ slot: TemplateSlot) -> some View {
@@ -1734,5 +1769,27 @@ struct WishPromptSheet: View {
         guard let target = PromptTargets.load().first(where: { $0.name == site }) else { status = "\(site) is not in your Prompt Builder sites. Add it there first."; return }
         NotificationCenter.default.post(name: .keydoSendPrompt, object: PromptDispatchRequest(target: target, prompt: prompt, files: []))
         status = "Opening \(site) in the side panel with your request\u{2026}"
+    }
+}
+
+
+/// A square icon that lights up in gold on hover and reports its name.
+private struct IconFace: View {
+    let title: String
+    let symbol: String
+    let caption: String
+    @Binding var tip: String
+    @State private var hover = false
+    var body: some View {
+        Image(systemName: symbol).font(.system(size: 15, weight: .semibold))
+            .foregroundStyle(hover ? WZ.ink : WZ.accent)
+            .frame(width: 38, height: 38)
+            .background(RoundedRectangle(cornerRadius: 11).fill(hover ? AnyShapeStyle(WZ.gradient) : AnyShapeStyle(WZ.accent.opacity(0.12))))
+            .overlay(RoundedRectangle(cornerRadius: 11).stroke(WZ.goldLine, lineWidth: 1))
+            .scaleEffect(hover ? 1.06 : 1)
+            .animation(.easeOut(duration: 0.12), value: hover)
+            .contentShape(Rectangle())
+            .onHover { inside in hover = inside; tip = inside ? "\(title) \u{00B7} \(caption)" : (tip.hasPrefix(title) ? "" : tip) }
+            .help(title + ": " + caption)
     }
 }

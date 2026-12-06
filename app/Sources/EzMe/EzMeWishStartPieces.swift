@@ -208,42 +208,66 @@ enum WishLetterKinds {
     }
 }
 
-/// A text editor for a letter or agreement, with a few starting texts.
+/// A Word-style editor for a letter or agreement: paper that scrolls through the pages, with a toolbar of icons.
 struct WishLetterEditor: View {
     let appID: String
     var hasDocument: Bool
     var onUse: (String) -> Void
     @State private var kind = 0
-    @State private var text = ""
+    @State private var rtf: Data?
+    @StateObject private var controller = WishPaperController()
+
+    init(appID: String, hasDocument: Bool, onUse: @escaping (String) -> Void) {
+        self.appID = appID; self.hasDocument = hasDocument; self.onUse = onUse
+        _rtf = State(initialValue: UserDefaults.standard.data(forKey: "wishLetterRTF." + appID))
+    }
+
+    private var startText: String { UserDefaults.standard.string(forKey: "wishLetterText." + appID) ?? WishLetterKinds.all[0].text }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Text("Write the text").font(ZervaFonts.text(13, .semibold))
+                Text("WRITE THE TEXT").font(WZ.display(20)).tracking(0.5)
                 Menu {
-                    ForEach(Array(WishLetterKinds.all.enumerated()), id: \.offset) { index, item in Button(item.name) { kind = index; text = item.text; save() } }
-                } label: { Label(WishLetterKinds.all[kind].name, systemImage: "doc.text").font(ZervaFonts.text(12)) }
+                    ForEach(Array(WishLetterKinds.all.enumerated()), id: \.offset) { index, item in Button(item.name) { kind = index; controller.setPlain(item.text); save() } }
+                } label: { Label(WishLetterKinds.all[kind].name, systemImage: "doc.text").font(ZervaFonts.text(12, .semibold)) }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 Spacer()
-                Button { onUse(text) } label: { Label(hasDocument ? "Update the document" : "Use this document", systemImage: "doc.badge.gearshape") }
-                    .buttonStyle(.borderedProminent).tint(WishSimpleTheme.accent).disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                Button { use() } label: { Label(hasDocument ? "Update the document" : "Use this document", systemImage: "doc.badge.gearshape") }
+                    .buttonStyle(SimplePrimaryButton())
             }
-            TextEditor(text: $text).font(ZervaFonts.text(13)).scrollContentBackground(.hidden).padding(8)
-                .frame(minHeight: 230, maxHeight: .infinity)
-                .background(RoundedRectangle(cornerRadius: 10).fill(WishSimpleTheme.white))
-                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
-                .onChange(of: text) { _, _ in save() }
-            Text("Leave an empty line between paragraphs. Put a word in double curly brackets, like {{name}}, and you type it each time you make the letter.")
+            WishRichToolbar(controller: controller).zIndex(5)
+            ZStack {
+                WZ.stage
+                WishPaperEditor(rtf: $rtf, controller: controller, initialText: startText)
+                    .frame(width: WishRichText.paperWidth)
+                    .clipShape(RoundedRectangle(cornerRadius: 4))
+                    .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+                    .padding(.vertical, 14)
+            }
+            .frame(minHeight: 250, maxHeight: .infinity)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(RoundedRectangle(cornerRadius: 14).stroke(WZ.goldLine, lineWidth: 1))
+            Text("Scroll the paper for more pages. Leave an empty line between paragraphs. Each paragraph keeps its font, size, bold, italic, colour and alignment. Put a word in double curly brackets, like {{name}}, and you type it each time you make the letter.")
                 .font(ZervaFonts.text(11.5)).foregroundStyle(WishSimpleTheme.muted)
         }
         .onAppear {
-            text = UserDefaults.standard.string(forKey: "wishLetterText." + appID) ?? WishLetterKinds.all[0].text
             kind = min(UserDefaults.standard.integer(forKey: "wishLetterKind." + appID), WishLetterKinds.all.count - 1)
         }
+        .onChange(of: rtf) { _, _ in save() }
     }
 
     private func save() {
-        UserDefaults.standard.set(text, forKey: "wishLetterText." + appID)
+        if let rtf { UserDefaults.standard.set(rtf, forKey: "wishLetterRTF." + appID) }
+        if let view = controller.textView { UserDefaults.standard.set(view.string, forKey: "wishLetterText." + appID) }
         UserDefaults.standard.set(kind, forKey: "wishLetterKind." + appID)
+    }
+
+    private func use() {
+        guard let view = controller.textView else { return }
+        let found = WishRichText.paragraphs(of: view.attributedString())
+        guard !found.isEmpty else { onUse(""); return }
+        WishDocStyles.pending[appID] = found.map { $0.1 }
+        onUse(found.map { $0.0 }.joined(separator: "\n\n"))
     }
 }

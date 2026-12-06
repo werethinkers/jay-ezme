@@ -62,14 +62,14 @@ struct WishCanvas: View {
 
     var body: some View {
         ZStack {
-            WishSimpleTheme.stage
+            RadialGradient(colors: [WZ.panel2, WishSimpleTheme.stage], center: .center, startRadius: 40, endRadius: 520)
             if let template, let preview {
                 GeometryReader { geo in
                     let aspect = CGFloat(template.pixelWidth) / CGFloat(max(1, template.pixelHeight))
                     let w = max(50, min(geo.size.width - 32, (geo.size.height - 32) * aspect)), h = w / aspect
                     ZStack(alignment: .topLeading) {
                         Image(nsImage: preview).resizable().interpolation(.high).frame(width: w, height: h)
-                            .shadow(color: .black.opacity(0.18), radius: 8, y: 2)
+                            .overlay(Rectangle().stroke(WZ.goldLine, lineWidth: 1)).shadow(color: .black.opacity(0.35), radius: 14, y: 6)
                             .onTapGesture { selected = nil }
                         ForEach(template.slots) { slot in
                             let boxW = max(46, w * slot.w), boxH = max(28, h * slot.h)

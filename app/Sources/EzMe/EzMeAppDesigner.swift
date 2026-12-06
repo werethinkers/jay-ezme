@@ -239,9 +239,9 @@ struct AppDesign: Codable, Identifiable, Hashable {
     }
 
     /// Lays a document out on white A4 pages, one text box per paragraph.
-    func newFromDocument(name: String, paragraphs: [String]) -> AppDesign? {
+    func newFromDocument(name: String, paragraphs: [String], styles: [WishParaStyle] = []) -> AppDesign? {
         var design = AppDesign(name: name)
-        let layout = DocumentLayout.pages(for: paragraphs)
+        let layout = DocumentLayout.pages(for: paragraphs, styles: styles)
         for (number, boxes) in layout.enumerated() {
             guard var page = claim(TemplateStore.shared.blank(name: "Page \(number + 1)", width: 1654, height: 2339), for: design.id) else { continue }
             page.slots = boxes
@@ -484,16 +484,22 @@ enum DocumentLayout {
     }
 
     /// One text box per paragraph, flowed down white pages.
-    static func pages(for paragraphs: [String]) -> [[TemplateSlot]] {
+    static func pages(for paragraphs: [String], styles: [WishParaStyle] = []) -> [[TemplateSlot]] {
         var pages: [[TemplateSlot]] = [[]]
         var y: CGFloat = pageHeight * 0.06
         let bottom = pageHeight * 0.94
         let width = pageWidth * 0.82
         var number = 0
-        for paragraph in paragraphs {
-            let heading = isHeading(paragraph)
-            let size: CGFloat = heading ? 36 : 30
-            let font = NSFont(name: heading ? "HelveticaNeue-Bold" : "HelveticaNeue", size: size) ?? NSFont.systemFont(ofSize: size)
+        for (index, paragraph) in paragraphs.enumerated() {
+            let style: WishParaStyle? = index < styles.count ? styles[index] : nil
+            let heading = style?.bold ?? isHeading(paragraph)
+            let size: CGFloat = style.map { CGFloat(min(160, max(18, $0.size))) } ?? (heading ? 36 : 30)
+            var font = NSFont(name: heading ? "HelveticaNeue-Bold" : "HelveticaNeue", size: size) ?? NSFont.systemFont(ofSize: size)
+            if let style, let family = NSFont(name: style.fontName, size: size) {
+                font = family
+                if style.bold { font = NSFontManager.shared.convert(font, toHaveTrait: .boldFontMask) }
+                if style.italic { font = NSFontManager.shared.convert(font, toHaveTrait: .italicFontMask) }
+            }
             let measured = (paragraph as NSString).boundingRect(with: CGSize(width: width, height: 100000), options: [.usesLineFragmentOrigin, .usesFontLeading], attributes: [.font: font], context: nil).height
             let height = min(bottom - pageHeight * 0.06, ceil(measured) + 14)
             if y + height > bottom, !(pages.last ?? []).isEmpty {
@@ -508,10 +514,12 @@ enum DocumentLayout {
             slot.cy = Double((y + height / 2) / pageHeight)
             slot.sample = paragraph
             slot.content = paragraph
-            slot.align = "left"
+            slot.align = style?.align ?? "left"
             slot.bold = heading
+            slot.italic = style?.italic ?? false
             slot.fontSize = Double(size / pageHeight)
-            slot.colorHex = "#1F2A2E"
+            slot.colorHex = style?.colorHex ?? "#1F2A2E"
+            if let style { slot.fontName = style.fontName }
             pages[pages.count - 1].append(slot)
             y += height + (heading ? 22 : 16)
         }
