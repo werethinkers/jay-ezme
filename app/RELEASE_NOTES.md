@@ -1,5 +1,10 @@
 # KeyDo 5.17
 
+**Fix: text that was too faint to read (Clipboard history and other pages)**
+- KeyDo screens sit on a cream surface, but on a Mac set to Dark the system turned the grey and white text pale, so lines on the Clipboard page and other pages almost disappeared. KeyDo now always uses its light appearance for every window, sheet, menu and popup, so all text is dark on cream whatever the Mac setting is.
+- Clipboard page rows use dark brown text again (the clipboard popup keeps its dark Zerva look); the pin icon is readable.
+- Keyboard safety checked: appearance only; the key tap, popup and voice modes are unchanged.
+
 **New look, step 1: Zerva design (zerva-ai.pages.dev)**
 - All text in KeyDo now uses **Plus Jakarta Sans** (the font and sizes of the Zerva page); big headlines will use Big Shoulders Display. Fonts are built into the app.
 - The **clipboard window** is redesigned in Zerva style: near-black surface, warm cream text, peach highlight, large rounded corners, pill-shaped details. Every message there is cream on dark, easy to read.

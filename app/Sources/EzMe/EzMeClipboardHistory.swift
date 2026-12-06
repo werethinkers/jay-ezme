@@ -282,14 +282,14 @@ struct ClipboardHistoryView: View {
     private func row(_ entry: ClipboardEntry, number: Int?) -> some View {
         HStack(spacing: 6) {
             Button { store.copy(entry); copiedID = entry.id } label: {
-                ClipboardRowLabel(entry: entry, number: number, selected: copiedID == entry.id)
+                ClipboardRowLabel(entry: entry, number: number, selected: copiedID == entry.id, dark: false)
             }.buttonStyle(.plain).help("Click to copy")
             if copiedID == entry.id { Label("Copied", systemImage: "checkmark").font(KeyDoType.caption).foregroundStyle(Butter.coral) }
             if entry.isLink, let url = URL(string: entry.text.trimmingCharacters(in: .whitespacesAndNewlines)) {
                 Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Open the link")
             }
             ClipboardRowTools(entry: entry)
-            Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : .secondary).help(entry.pinned ? "Unpin" : "Pin so it is kept")
+            Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : Butter.inkMuted).help(entry.pinned ? "Unpin" : "Pin so it is kept")
             Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove").padding(.trailing, 8)
         }
         .background(Color.white.opacity(0.75), in: RoundedRectangle(cornerRadius: 12, style: .continuous))

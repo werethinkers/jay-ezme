@@ -119,31 +119,35 @@ struct ClipboardRowLabel: View {
     let entry: ClipboardEntry
     let number: Int?
     var selected = false
+    var dark = true
+    private var fg: Color { dark ? Zerva.text : Butter.cocoa }
+    private var fgMuted: Color { dark ? Zerva.muted : Butter.inkMuted }
+    private var accent: Color { dark ? Zerva.accent : Butter.coral }
 
     var body: some View {
         HStack(spacing: 10) {
             Text(number.map(String.init) ?? "")
-                .font(ZervaFonts.text(12, .heavy)).foregroundStyle(selected ? Zerva.ink : Zerva.text)
+                .font(ZervaFonts.text(12, .heavy)).foregroundStyle(selected ? (dark ? Zerva.ink : Butter.cocoa) : fg)
                 .frame(width: 22, height: 22)
-                .background((selected ? Zerva.accent : Color.white.opacity(number == nil ? 0 : 0.10)), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                .background((selected ? accent : (dark ? Color.white.opacity(number == nil ? 0 : 0.10) : Butter.honey.opacity(number == nil ? 0 : 0.6))), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             if entry.isImage {
                 ClipboardThumb(file: entry.imageFile).frame(width: 84, height: 56)
             } else {
-                Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(Zerva.muted).frame(width: 18)
+                Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(fgMuted).frame(width: 18)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(!entry.title.isEmpty ? entry.title : (entry.isImage ? "Image" : entry.text.trimmingCharacters(in: .whitespacesAndNewlines)))
-                    .font(entry.title.isEmpty ? KeyDoType.body : KeyDoType.rowTitle).foregroundStyle(Zerva.text).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                    .font(entry.title.isEmpty ? KeyDoType.body : KeyDoType.rowTitle).foregroundStyle(fg).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                 if !entry.title.isEmpty && !entry.isImage {
-                    Text(entry.text.trimmingCharacters(in: .whitespacesAndNewlines)).font(KeyDoType.small).foregroundStyle(Zerva.muted).lineLimit(1)
+                    Text(entry.text.trimmingCharacters(in: .whitespacesAndNewlines)).font(KeyDoType.small).foregroundStyle(fgMuted).lineLimit(1)
                 }
                 Text((entry.app.isEmpty ? "" : entry.app + " \u{00B7} ") + entry.date.formatted(.relative(presentation: .named)) + "  \u{00B7}  " + displayTrigger(KeyDoClipboard.shared.suggestedShortcut(for: entry)))
-                    .font(KeyDoType.caption).foregroundStyle(Zerva.muted)
+                    .font(KeyDoType.caption).foregroundStyle(fgMuted)
             }
-            if entry.pinned { Image(systemName: "pin.fill").font(.caption).foregroundStyle(Zerva.accent) }
+            if entry.pinned { Image(systemName: "pin.fill").font(.caption).foregroundStyle(accent) }
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(selected ? Color.white.opacity(0.09) : Color.clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .background(selected ? (dark ? Color.white.opacity(0.09) : Butter.coral.opacity(0.14)) : Color.clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contentShape(Rectangle())
     }
 }
