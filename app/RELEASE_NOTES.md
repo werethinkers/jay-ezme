@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**Clipboard history: rename, suggested shortcut names, one-click shortcut**
+- **Rename** any item with the pencil, in the Clipboard page and in the clipboard window. It is saved the moment you press Return or click away, and the name shows on the item.
+- **A suggested shortcut name on every item** (for example `\\invoice-march`, `\\github-keydo`, `\\email-rahul`, `\\number-4821`, `\\image-chrome`), made from your name for it or its content and the app it came from, and never the same as a shortcut you already have.
+- **One click on the + icon** adds the item as a shortcut in the "Clipboard History Shortcut" collection (created automatically). Pictures are copied, so the shortcut keeps working after the history forgets them.
+- Keyboard safety checked: clipboard screens only; the key tap, popup and voice modes are unchanged.
+
 **Enhance now adds real detail with AI (on your Mac, no API key, no credits)**
 - A Real-ESRGAN super-resolution model is built into KeyDo and runs on the Neural Engine or GPU. It enlarges four times with real added detail, then brings the result to the size you pick (Original, HD, Full HD or 4K), with light sharpening and colour on top. Pictures up to 1600 pixels and videos up to 1280 pixels get AI detail; larger ones are already big and only get the other improvements.
 - Nothing leaves the Mac and no internet is needed. Videos take time: the page shows a rough estimate before you start and the percentage while it works. Keep KeyDo open.

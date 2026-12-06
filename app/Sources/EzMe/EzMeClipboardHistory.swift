@@ -12,6 +12,8 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
     var imageFile: String = ""
     /// Fingerprint of the picture, so the same screenshot is not kept twice.
     var imageKey: String = ""
+    /// A name the person gave it. Empty means the copied text itself is shown.
+    var title: String = ""
 
     init(text: String, app: String = "", imageFile: String = "", imageKey: String = "") {
         self.text = text; self.app = app; self.imageFile = imageFile; self.imageKey = imageKey
@@ -26,6 +28,7 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         app = try c.decodeIfPresent(String.self, forKey: .app) ?? ""
         imageFile = try c.decodeIfPresent(String.self, forKey: .imageFile) ?? ""
         imageKey = try c.decodeIfPresent(String.self, forKey: .imageKey) ?? ""
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
     }
 
     var isImage: Bool { !imageFile.isEmpty }
@@ -42,6 +45,11 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
 
     @Published private(set) var entries: [ClipboardEntry] = []
     @Published var paused: Bool { didSet { UserDefaults.standard.set(paused, forKey: "keydoClipboardPaused") } }
+
+    /// Set by the main window: adds a shortcut, and lists the shortcut keys already in use.
+    var saveShortcut: ((Clip) -> Void)?
+    var shortcutKeys: () -> [String] = { [] }
+    static let shortcutGroup = "Clipboard History Shortcut"
 
     private var lastChange = NSPasteboard.general.changeCount
     private var ignoreChange = -1
@@ -155,6 +163,38 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         entries[index].pinned.toggle(); save()
     }
 
+    /// Saves a name for an item at once.
+    func rename(_ entry: ClipboardEntry, to name: String) {
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        let clean = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard entries[index].title != clean else { return }
+        entries[index].title = clean; save()
+    }
+
+    /// The shortcut name suggested for an item, from its name or content, the app it came from and the shortcuts already used.
+    func suggestedShortcut(for entry: ClipboardEntry) -> String {
+        ClipboardShortcutNamer.suggest(entry, taken: Set(shortcutKeys().map { $0.lowercased() }), history: entries)
+    }
+
+    /// One click: makes a shortcut from the item in the "Clipboard History Shortcut" collection. Returns the shortcut key.
+    @discardableResult func addShortcut(_ entry: ClipboardEntry) -> String? {
+        guard let saveShortcut else { return nil }
+        let key = suggestedShortcut(for: entry)
+        var files: [String] = []
+        if entry.isImage {
+            // A copy of the picture, so the shortcut keeps working after the history forgets the original.
+            let source = KeyDoClipboard.imageFolder.appendingPathComponent(entry.imageFile)
+            let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
+            let dir = base.appendingPathComponent("KeyDo/ClipboardShortcutImages", isDirectory: true)
+            try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let target = dir.appendingPathComponent(String(UUID().uuidString.prefix(8)) + "-" + entry.imageFile)
+            if (try? FileManager.default.copyItem(at: source, to: target)) != nil { files = [target.path] } else { return nil }
+        }
+        let name = entry.title.isEmpty ? String(key.dropFirst()).replacingOccurrences(of: "-", with: " ") : entry.title
+        saveShortcut(Clip(key: key, name: name, text: entry.isImage ? "" : entry.text, group: Self.shortcutGroup, files: files, directMediaPaste: entry.isImage))
+        return key
+    }
+
     func delete(_ entry: ClipboardEntry) { removeFiles(of: [entry]); entries.removeAll { $0.id == entry.id }; save() }
 
     /// Clears everything except pinned items.
@@ -248,6 +288,7 @@ struct ClipboardHistoryView: View {
             if entry.isLink, let url = URL(string: entry.text.trimmingCharacters(in: .whitespacesAndNewlines)) {
                 Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Open the link")
             }
+            ClipboardRowTools(entry: entry)
             Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : .secondary).help(entry.pinned ? "Unpin" : "Pin so it is kept")
             Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove").padding(.trailing, 8)
         }

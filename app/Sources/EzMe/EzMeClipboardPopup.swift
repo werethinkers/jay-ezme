@@ -132,9 +132,12 @@ struct ClipboardRowLabel: View {
                 Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(Butter.inkMuted).frame(width: 18)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.isImage ? "Image" : entry.text.trimmingCharacters(in: .whitespacesAndNewlines))
-                    .font(KeyDoType.body).foregroundStyle(Butter.cocoa).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
-                Text((entry.app.isEmpty ? "" : entry.app + " \u{00B7} ") + entry.date.formatted(.relative(presentation: .named)))
+                Text(!entry.title.isEmpty ? entry.title : (entry.isImage ? "Image" : entry.text.trimmingCharacters(in: .whitespacesAndNewlines)))
+                    .font(entry.title.isEmpty ? KeyDoType.body : KeyDoType.rowTitle).foregroundStyle(Butter.cocoa).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                if !entry.title.isEmpty && !entry.isImage {
+                    Text(entry.text.trimmingCharacters(in: .whitespacesAndNewlines)).font(KeyDoType.small).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                }
+                Text((entry.app.isEmpty ? "" : entry.app + " \u{00B7} ") + entry.date.formatted(.relative(presentation: .named)) + "  \u{00B7}  " + displayTrigger(KeyDoClipboard.shared.suggestedShortcut(for: entry)))
                     .font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
             }
             if entry.pinned { Image(systemName: "pin.fill").font(.caption).foregroundStyle(Butter.coral) }
@@ -181,9 +184,12 @@ struct ClipboardPopupView: View {
                     ScrollView {
                         LazyVStack(spacing: 2) {
                             ForEach(Array(shown.enumerated()), id: \.element.id) { index, entry in
-                                ClipboardRowLabel(entry: entry, number: index < 9 ? index + 1 : nil, selected: index == selection)
-                                    .id(entry.id)
-                                    .onTapGesture { pick(index) }
+                                HStack(spacing: 4) {
+                                    ClipboardRowLabel(entry: entry, number: index < 9 ? index + 1 : nil, selected: index == selection)
+                                        .onTapGesture { pick(index) }
+                                    ClipboardRowTools(entry: entry).padding(.trailing, 8)
+                                }
+                                .id(entry.id)
                             }
                         }
                         .padding(8)
