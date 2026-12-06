@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**Enhance now adds real detail with AI (on your Mac, no API key, no credits)**
+- A Real-ESRGAN super-resolution model is built into KeyDo and runs on the Neural Engine or GPU. It enlarges four times with real added detail, then brings the result to the size you pick (Original, HD, Full HD or 4K), with light sharpening and colour on top. Pictures up to 1600 pixels and videos up to 1280 pixels get AI detail; larger ones are already big and only get the other improvements.
+- Nothing leaves the Mac and no internet is needed. Videos take time: the page shows a rough estimate before you start and the percentage while it works. Keep KeyDo open.
+- The preview shows the AI result on a smaller copy of the current frame so it stays quick.
+- Keyboard safety checked: nothing here touches the key tap, popup or voice modes.
+
 **Video Editor: Enhance, HD and Full HD. Open KeyDo with Command-Space**
 - **New Enhance tab in the Video Editor** for pictures and videos: Auto, Crisp, Clean and Off presets, plus sliders for cleaning grain, sharpening detail and richer colour, and an automatic light and colour fix. Compare with the original, then save as a shortcut or to the Desktop.
 - **HD, Full HD and 4K:** choose the output size (long side 1280, 1920 or 3840 pixels). Videos keep their sound and shape; smaller pictures are enlarged smoothly. Videos up to 500 MB.

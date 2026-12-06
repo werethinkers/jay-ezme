@@ -18,6 +18,7 @@ struct EnhanceSettings: Equatable {
     var sharpen = 0.5        // crisper edges and detail
     var colour = 0.3         // richer colours and a little more contrast
     var size = "Original"    // Original, HD, Full HD, 4K
+    var ai = true            // AI super resolution: real added detail (needs the built-in model)
 
     static let sizes = ["Original", "HD", "Full HD", "4K"]
     /// Long side in pixels for a size name, nil for the original size.
@@ -46,7 +47,13 @@ enum KeyDoEnhance {
         return CGSize(width: even(extent.width), height: even(extent.height))
     }
 
-    static func apply(_ source: CIImage, _ s: EnhanceSettings) -> CIImage {
+    /// Whether AI enlarging may run on a picture or frame of this size.
+    static func aiAllowed(_ extent: CGRect, video: Bool) -> Bool {
+        guard KeyDoSuperRes.shared.available else { return false }
+        return max(extent.width, extent.height) <= (video ? KeyDoSuperRes.maxVideoSide : KeyDoSuperRes.maxPictureSide)
+    }
+
+    static func apply(_ source: CIImage, _ s: EnhanceSettings, video: Bool = false, enlarged: CIImage? = nil) -> CIImage {
         var image = source
         let origin = source.extent.origin
         if s.auto {
@@ -55,35 +62,46 @@ enum KeyDoEnhance {
                 image = filter.outputImage ?? image
             }
         }
-        // Scale first so the clean-up and sharpening work on the final pixels.
-        let k = scale(for: source.extent, size: s.size)
+        // AI enlarging four times adds real detail; the result is then brought to the size that was asked for.
+        var usedAI = false
+        if s.ai, aiAllowed(source.extent, video: video) {
+            if let big = enlarged ?? KeyDoSuperRes.shared.upscale(image) { image = big; usedAI = true }
+        }
+        let sourceLong = max(source.extent.width, source.extent.height)
+        let wanted = EnhanceSettings.longSide(s.size) ?? sourceLong
+        let current = max(image.extent.width, image.extent.height)
+        let k = current > 0 ? wanted / current : 1
         if abs(k - 1) > 0.001 {
             let lanczos = CIFilter.lanczosScaleTransform()
             lanczos.inputImage = image.clampedToExtent(); lanczos.scale = Float(k); lanczos.aspectRatio = 1
             if let out = lanczos.outputImage {
-                image = out.cropped(to: CGRect(x: origin.x * k, y: origin.y * k, width: source.extent.width * k, height: source.extent.height * k))
+                let box = image.extent
+                image = out.cropped(to: CGRect(x: box.origin.x * k, y: box.origin.y * k, width: box.width * k, height: box.height * k))
             }
         }
+        _ = origin
+        var tuned = s
+        if usedAI { tuned.sharpen *= 0.5; tuned.denoise *= 0.5 }   // the model already restores detail; less is needed on top
         let area = image.extent
-        if s.denoise > 0.01 {
+        if tuned.denoise > 0.01 {
             let noise = CIFilter.noiseReduction()
-            noise.inputImage = image; noise.noiseLevel = Float(0.01 + 0.04 * s.denoise); noise.sharpness = 0.4
+            noise.inputImage = image; noise.noiseLevel = Float(0.01 + 0.04 * tuned.denoise); noise.sharpness = 0.4
             image = noise.outputImage ?? image
         }
-        if s.sharpen > 0.01 {
+        if tuned.sharpen > 0.01 {
             let unsharp = CIFilter.unsharpMask()
-            unsharp.inputImage = image; unsharp.radius = Float(1.5 + 2.0 * s.sharpen); unsharp.intensity = Float(0.3 + 1.2 * s.sharpen)
+            unsharp.inputImage = image; unsharp.radius = Float(1.5 + 2.0 * tuned.sharpen); unsharp.intensity = Float(0.3 + 1.2 * tuned.sharpen)
             image = unsharp.outputImage ?? image
             let detail = CIFilter.sharpenLuminance()
-            detail.inputImage = image; detail.sharpness = Float(0.2 + 0.6 * s.sharpen)
+            detail.inputImage = image; detail.sharpness = Float(0.2 + 0.6 * tuned.sharpen)
             image = detail.outputImage ?? image
         }
-        if s.colour > 0.01 {
+        if tuned.colour > 0.01 {
             let vibrance = CIFilter.vibrance()
-            vibrance.inputImage = image; vibrance.amount = Float(0.5 * s.colour)
+            vibrance.inputImage = image; vibrance.amount = Float(0.5 * tuned.colour)
             image = vibrance.outputImage ?? image
             let controls = CIFilter.colorControls()
-            controls.inputImage = image; controls.contrast = Float(1 + 0.12 * s.colour); controls.saturation = Float(1 + 0.1 * s.colour); controls.brightness = 0
+            controls.inputImage = image; controls.contrast = Float(1 + 0.12 * tuned.colour); controls.saturation = Float(1 + 0.1 * tuned.colour); controls.brightness = 0
             image = controls.outputImage ?? image
         }
         return image.cropped(to: area)
@@ -104,6 +122,10 @@ enum KeyDoEnhance {
     @State private var comparing = false
     @State private var frameTime = 0.0
     @State private var duration = 0.0
+    @State private var frameRate = 30.0
+    @State private var sourceSize = CGSize.zero
+    @State private var aiCache: CIImage?
+    @State private var aiKey = ""
     @State private var name = "Enhanced"
     @State private var code = "enhanced"
     @State private var saveTo = "Save as shortcut"
@@ -118,6 +140,18 @@ enum KeyDoEnhance {
         let url = URL(fileURLWithPath: path)
         return Self.videoTypes.contains(url.pathExtension.lowercased()) || KeyDoImageFallback.isPicture(url)
     }
+    /// AI detail can run on this source (the model is built in and the picture or video is not already large).
+    private var aiPossible: Bool {
+        KeyDoEnhance.aiAllowed(CGRect(origin: .zero, size: sourceSize), video: isVideoSource)
+    }
+    /// A rough time for the whole video with AI detail on, so nobody is surprised.
+    private var timeNote: String {
+        guard isVideoSource, aiPossible, settings.ai, duration > 0 else { return "" }
+        let tiles = Double(KeyDoSuperRes.tiles(width: sourceSize.width, height: sourceSize.height))
+        let seconds = duration * frameRate * tiles * 0.02
+        let text = seconds < 90 ? "about \(Int(seconds.rounded(.up))) seconds" : "about \(Int((seconds / 60).rounded(.up))) minutes"
+        return "This video: \(text) on a typical Mac. Keep KeyDo open while it works."
+    }
     private var mediaShortcuts: [Clip] { clips.filter { clip in clip.files.contains { isMedia($0) } } }
 
     var body: some View {
@@ -126,7 +160,7 @@ enum KeyDoEnhance {
             inspector.frame(width: 300)
         }
         .padding(14)
-        .task(id: "\(settings.auto)-\(Int(settings.denoise * 20))-\(Int(settings.sharpen * 20))-\(Int(settings.colour * 20))-\(settings.size)-\(sourceURL?.path ?? "")") { await refresh() }
+        .task(id: "\(settings.ai)-\(settings.auto)-\(Int(settings.denoise * 20))-\(Int(settings.sharpen * 20))-\(Int(settings.colour * 20))-\(settings.size)-\(sourceURL?.path ?? "")") { await refresh() }
     }
 
     // MARK: Pieces
@@ -183,6 +217,8 @@ enum KeyDoEnhance {
                 preset("Clean", EnhanceSettings(auto: true, denoise: 0.8, sharpen: 0.4, colour: 0.2, size: settings.size))
                 preset("Off", EnhanceSettings(auto: false, denoise: 0, sharpen: 0, colour: 0, size: settings.size))
             }
+            Toggle("AI detail: sharper, cleaner, bigger", isOn: $settings.ai).toggleStyle(.switch).tint(Butter.coral).disabled(!KeyDoSuperRes.shared.available)
+            Text(aiNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Toggle("Fix light and colour automatically", isOn: $settings.auto).toggleStyle(.switch).tint(Butter.coral)
             slider("Clean grain and blocks", $settings.denoise)
             slider("Sharpen detail", $settings.sharpen)
@@ -203,11 +239,19 @@ enum KeyDoEnhance {
         }
     }
 
+    private var aiNote: String {
+        if !KeyDoSuperRes.shared.available { return "The AI model is not part of this build." }
+        if sourceURL != nil && !aiPossible { return "This one is already large (pictures up to \(Int(KeyDoSuperRes.maxPictureSide)) pixels, videos up to \(Int(KeyDoSuperRes.maxVideoSide))), so AI detail is skipped. The other improvements still apply." }
+        let base = "Adds real detail to soft, small or compressed pictures and video, on this Mac. Nothing is sent anywhere."
+        return timeNote.isEmpty ? base : base + " " + timeNote
+    }
+
     private var sizeNote: String {
         let target = EnhanceSettings.caption(settings.size)
         guard let original else { return target }
-        let out = KeyDoEnhance.outputSize(for: original.extent, size: settings.size)
-        let up = KeyDoEnhance.scale(for: original.extent, size: settings.size) > 1.001
+        let extent = sourceSize.width > 0 ? CGRect(origin: .zero, size: sourceSize) : original.extent
+        let out = KeyDoEnhance.outputSize(for: extent, size: settings.size)
+        let up = KeyDoEnhance.scale(for: extent, size: settings.size) > 1.001
         return "\(target): \(Int(out.width)) \u{00D7} \(Int(out.height)) pixels" + (up ? ". Smaller pictures are enlarged smoothly; the detail is sharpened, not invented." : ".")
     }
 
@@ -241,10 +285,20 @@ enum KeyDoEnhance {
         message = ""
         sourceURL = url
         sourceLabel = url.lastPathComponent
+        aiCache = nil; aiKey = ""
+        sourceSize = .zero
         frameTime = 0
         duration = 0
         if Self.videoTypes.contains(url.pathExtension.lowercased()) {
             let asset = AVURLAsset(url: url)
+            if let track = try? await asset.loadTracks(withMediaType: .video).first {
+                let natural = (try? await track.load(.naturalSize)) ?? .zero
+                let turn = (try? await track.load(.preferredTransform)) ?? .identity
+                let shownSize = natural.applying(turn)
+                sourceSize = CGSize(width: abs(shownSize.width), height: abs(shownSize.height))
+                let rate = (try? await track.load(.nominalFrameRate)) ?? 30
+                frameRate = rate > 0 ? Double(rate) : 30
+            }
             duration = ((try? await asset.load(.duration)).map { CMTimeGetSeconds($0) } ?? 0)
             if !duration.isFinite { duration = 0 }
             frameTime = min(1, duration / 2)
@@ -252,6 +306,7 @@ enum KeyDoEnhance {
         } else if let picture = NSImage(contentsOf: url) ?? KeyDoImageFallback.thumbnail(url, maxPixel: 4096),
                   let cg = picture.cgImage(forProposedRect: nil, context: nil, hints: nil) {
             original = CIImage(cgImage: cg)
+            sourceSize = CGSize(width: cg.width, height: cg.height)
         } else {
             original = nil
             message = "This file could not be opened as a picture or video."
@@ -270,12 +325,26 @@ enum KeyDoEnhance {
         guard let url = sourceURL else { shown = nil; return }
         if isVideoSource { original = await frame(of: AVURLAsset(url: url), at: frameTime) }
         guard let base = original else { shown = nil; return }
-        // The preview is made at a screen-friendly size; the saved file uses the full size.
+        // The preview is made on a smaller copy so it stays quick; the saved file uses the full size.
         var preview = settings
         preview.size = "Original"
-        let capped = base.extent.width > 1600 || base.extent.height > 1600
-        let source = capped ? base.transformed(by: CGAffineTransform(scaleX: 1600 / max(base.extent.width, base.extent.height), y: 1600 / max(base.extent.width, base.extent.height))) : base
-        shown = image(from: KeyDoEnhance.apply(source, preview))
+        preview.ai = settings.ai && aiPossible
+        let long = max(base.extent.width, base.extent.height)
+        let cap: CGFloat = preview.ai ? 960 : 1600
+        let shrink = long > cap ? cap / long : 1
+        let source = shrink < 1 ? base.transformed(by: CGAffineTransform(scaleX: shrink, y: shrink)) : base
+        var enlarged: CIImage?
+        if preview.ai {
+            let key = "\(url.path)-\(Int(frameTime * 10))"
+            if aiKey == key, let cached = aiCache { enlarged = cached }
+            else {
+                message = "Adding detail\u{2026}"
+                enlarged = await Task.detached(priority: .userInitiated) { KeyDoSuperRes.shared.upscale(source) }.value
+                aiCache = enlarged; aiKey = key
+                message = ""
+            }
+        }
+        shown = image(from: KeyDoEnhance.apply(source, preview, video: isVideoSource, enlarged: enlarged))
     }
 
     // MARK: Saving
@@ -302,7 +371,7 @@ enum KeyDoEnhance {
                 let extent = CGRect(x: 0, y: 0, width: abs(shownSize.width), height: abs(shownSize.height))
                 let size = KeyDoEnhance.outputSize(for: extent, size: chosen.size)
                 let composition = AVMutableVideoComposition(asset: asset, applyingCIFiltersWithHandler: { request in
-                    let changed = KeyDoEnhance.apply(request.sourceImage.clampedToExtent().cropped(to: request.sourceImage.extent), chosen)
+                    let changed = KeyDoEnhance.apply(request.sourceImage, chosen, video: true)
                     request.finish(with: changed, context: nil)
                 })
                 composition.renderSize = size
@@ -311,6 +380,14 @@ enum KeyDoEnhance {
                 session.outputURL = output
                 session.outputFileType = .mp4
                 session.shouldOptimizeForNetworkUse = true
+                let aiOn = chosen.ai && KeyDoEnhance.aiAllowed(extent, video: true)
+                let progress = Task { @MainActor in
+                    while !Task.isCancelled {
+                        message = "Improving the video\u{2026} \(Int(session.progress * 100))%" + (aiOn ? " (adding AI detail, this takes a while)" : "")
+                        try? await Task.sleep(nanoseconds: 1_000_000_000)
+                    }
+                }
+                defer { progress.cancel() }
                 try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
                     session.exportAsynchronously {
                         if session.status == .completed { continuation.resume() }
@@ -320,9 +397,12 @@ enum KeyDoEnhance {
             } else {
                 guard let picture = NSImage(contentsOf: url) ?? KeyDoImageFallback.thumbnail(url, maxPixel: 8192),
                       let cg = picture.cgImage(forProposedRect: nil, context: nil, hints: nil) else { throw EnhanceError(text: "Open a picture first.") }
-                let changed = KeyDoEnhance.apply(CIImage(cgImage: cg), chosen)
-                guard let out = KeyDoEnhance.context.createCGImage(changed, from: changed.extent) else { throw EnhanceError(text: "The picture could not be made.") }
-                guard let png = NSBitmapImageRep(cgImage: out).representation(using: .png, properties: [:]) else { throw EnhanceError(text: "The picture could not be saved.") }
+                let png: Data = try await Task.detached(priority: .userInitiated) { () throws -> Data in
+                    let changed = KeyDoEnhance.apply(CIImage(cgImage: cg), chosen)
+                    guard let out = KeyDoEnhance.context.createCGImage(changed, from: changed.extent) else { throw EnhanceError(text: "The picture could not be made.") }
+                    guard let data = NSBitmapImageRep(cgImage: out).representation(using: .png, properties: [:]) else { throw EnhanceError(text: "The picture could not be saved.") }
+                    return data
+                }.value
                 output = attachmentDirectory.appendingPathComponent(fileStem + ".png")
                 try png.write(to: output, options: .atomic)
             }
@@ -333,7 +413,7 @@ enum KeyDoEnhance {
             while clips.contains(where: { $0.key.caseInsensitiveCompare(key) == .orderedSame }) { key = normalizedTrigger(base + "-\(serial)"); serial += 1 }
             let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
             let made = Clip(key: key, name: title.isEmpty ? output.deletingPathExtension().lastPathComponent : title,
-                            text: "Enhanced \u{00B7} " + EnhanceSettings.caption(chosen.size), group: "Sound & media", files: [output.path], directMediaPaste: true)
+                            text: "Enhanced \u{00B7} " + EnhanceSettings.caption(chosen.size) + (chosen.ai && aiPossible ? " \u{00B7} AI detail" : ""), group: "Sound & media", files: [output.path], directMediaPaste: true)
             if saveTo == "Save to Desktop" { onExport(made); message = "Saved to the Desktop as \(output.lastPathComponent)." }
             else { onSave(made); message = "Saved as \(displayTrigger(made.key))." }
         } catch {
