@@ -131,9 +131,11 @@ enum KeyDoEnhance {
     @State private var saveTo = "Save as shortcut"
     @State private var busy = false
     @State private var message = ""
+    @State private var gifOutput = "GIF"
 
     private static let videoTypes = ["mp4", "mov", "m4v", "avi", "webm", "mpeg", "mpg"]
     private static let limit = 500 * 1_048_576
+    private var isGifSource: Bool { sourceURL.map { KeyDoGif.isGIF($0) } ?? false }
     private var isVideoSource: Bool { sourceURL.map { Self.videoTypes.contains($0.pathExtension.lowercased()) } ?? false }
     private func isMedia(_ path: String) -> Bool {
         guard FileManager.default.fileExists(atPath: path) else { return false }
@@ -187,7 +189,7 @@ enum KeyDoEnhance {
                 if let picture = shown {
                     Image(nsImage: comparing ? (original.flatMap { image(from: $0) } ?? picture) : picture).resizable().scaledToFit().padding(6)
                 } else {
-                    Text("Upload a picture or a video to improve it.").font(.system(size: 13)).foregroundStyle(Color.white.opacity(0.85))
+                    Text("Upload a picture, a GIF or a video to improve it.").font(.system(size: 13)).foregroundStyle(Color.white.opacity(0.85))
                 }
                 if comparing {
                     Text("ORIGINAL").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
@@ -233,7 +235,13 @@ enum KeyDoEnhance {
             TextField("Displayed name", text: $name).textFieldStyle(.roundedBorder)
             Picker("", selection: $saveTo) { Text("Save as shortcut").tag("Save as shortcut"); Text("Save to Desktop").tag("Save to Desktop") }
                 .pickerStyle(.segmented).labelsHidden()
-            Button { Task { await save() } } label: { Label(busy ? "Working\u{2026}" : "Save improved \(isVideoSource ? "video" : "picture")", systemImage: "wand.and.stars").frame(maxWidth: .infinity) }
+            if isGifSource {
+                Picker("", selection: $gifOutput) { Text("Keep as GIF").tag("GIF"); Text("Make an MP4").tag("MP4 video") }
+                    .pickerStyle(.segmented).labelsHidden()
+                Button { Task { await save(convertOnly: true) } } label: { Label("Convert to MP4 only (no changes)", systemImage: "film").frame(maxWidth: .infinity) }
+                    .buttonStyle(.bordered).disabled(busy)
+            }
+            Button { Task { await save() } } label: { Label(busy ? "Working\u{2026}" : "Save improved \(isVideoSource ? "video" : (isGifSource ? "GIF" : "picture"))", systemImage: "wand.and.stars").frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy || sourceURL == nil)
             if !message.isEmpty { Text(message).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
         }
@@ -349,7 +357,7 @@ enum KeyDoEnhance {
 
     // MARK: Saving
 
-    private func save() async {
+    private func save(convertOnly: Bool = false) async {
         guard let url = sourceURL else { return }
         busy = true
         message = isVideoSource ? "Improving the video\u{2026} this can take a few minutes." : "Improving the picture\u{2026}"
@@ -358,7 +366,7 @@ enum KeyDoEnhance {
             try FileManager.default.createDirectory(at: attachmentDirectory, withIntermediateDirectories: true)
             let stem = name.lowercased().replacingOccurrences(of: "[^a-z0-9_-]+", with: "-", options: .regularExpression).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
             let fileStem = (stem.isEmpty ? "enhanced" : stem) + "-" + String(UUID().uuidString.prefix(6))
-            let chosen = settings
+            let chosen = convertOnly ? EnhanceSettings(auto: false, denoise: 0, sharpen: 0, colour: 0, size: "Original", ai: false) : settings
             let output: URL
             if isVideoSource {
                 if ((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > Self.limit { throw EnhanceError(text: "Improving works on videos up to 500 MB.") }
@@ -393,6 +401,14 @@ enum KeyDoEnhance {
                         if session.status == .completed { continuation.resume() }
                         else { continuation.resume(throwing: session.error ?? EnhanceError(text: "The video could not be exported.")) }
                     }
+                }
+            } else if KeyDoGif.isGIF(url) {
+                if ((try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 200 * 1_048_576 { throw EnhanceError(text: "GIFs up to 200 MB can be improved or converted.") }
+                let asMP4 = convertOnly || gifOutput == "MP4 video"
+                output = attachmentDirectory.appendingPathComponent(fileStem + (asMP4 ? ".mp4" : ".gif"))
+                message = asMP4 ? "Making the MP4\u{2026}" : "Improving the GIF\u{2026}"
+                try await KeyDoGif.convert(url, to: output, settings: chosen, asMP4: asMP4) { value in
+                    Task { @MainActor in message = (asMP4 ? "Making the MP4\u{2026} " : "Improving the GIF\u{2026} ") + "\(Int(value * 100))%" }
                 }
             } else {
                 guard let picture = NSImage(contentsOf: url) ?? KeyDoImageFallback.thumbnail(url, maxPixel: 8192),

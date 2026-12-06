@@ -1,5 +1,10 @@
 # KeyDo 5.17
 
+**Video editor: GIF to MP4 and enhance GIFs**
+- In the **Enhance** tab you can now open a **GIF** (Upload, or From shortcut). Choose **Make an MP4** or **Keep as GIF**, set the improvements (AI detail, sharpen, clean, colour, HD / Full HD / 4K) and press Save. Every frame is improved, with the same timing as the original.
+- **Convert to MP4 only (no changes)** turns the GIF into an MP4 as it is, in one click. GIFs up to 200 MB and 800 frames. Everything runs on your Mac.
+- Keyboard safety checked: video editor screen only; the key tap, popup and voice modes are unchanged.
+
 **Finder: filter by file type**
 - A new **Types** menu next to the search box lists the file types in the current folder (for example .pdf, .png, .mp4) with how many files each has. Tick one or more to show only those; folders stay visible so you can keep browsing.
 - Quick groups on top: Images, Videos, Audio, Documents, Sheets and slides, Archives. "All types" clears the filter. The filter resets when you open another folder, and it works together with the search box.
