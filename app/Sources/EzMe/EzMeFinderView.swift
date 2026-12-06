@@ -99,6 +99,32 @@ struct FinderView: View {
     @State private var marqueeBase: Set<URL> = []
     @FocusState private var canvasFocused: Bool
 
+    /// Filter the list by file type (extension). Folders always stay visible so you can keep browsing.
+    private var typeMenu: some View {
+        let types = model.availableTypes
+        let on = !model.typeFilter.isEmpty
+        return Menu {
+            Button { model.typeFilter = [] } label: { Label("All types", systemImage: on ? "circle" : "checkmark") }
+            Divider()
+            ForEach(FinderModel.typeGroups, id: \.name) { group in
+                if types.contains(where: { group.exts.contains($0.ext) }) {
+                    Button { model.toggleGroup(group.exts) } label: { Label(group.name, systemImage: group.symbol) }
+                }
+            }
+            if !types.isEmpty { Divider() }
+            ForEach(types.prefix(40), id: \.ext) { item in
+                Button { model.toggleType(item.ext) } label: {
+                    Label((item.ext.isEmpty ? "No extension" : "." + item.ext) + "  (\(item.count))", systemImage: model.typeFilter.contains(item.ext) ? "checkmark.square.fill" : "square")
+                }
+            }
+        } label: {
+            Label(on ? "Types (\(model.typeFilter.count))" : "Types", systemImage: "line.3.horizontal.decrease.circle")
+                .foregroundStyle(Butter.cocoa)
+        }
+        .menuStyle(.borderlessButton).fixedSize()
+        .help("Show only some file types, for example .pdf or .png")
+    }
+
     var body: some View {
         HStack(spacing: 0) {
             sidebar
@@ -214,6 +240,7 @@ struct FinderView: View {
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
                 .background(Color.white, in: Capsule()).overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
+                typeMenu
             }
             HStack(spacing: 8) {
                 Picker("View", selection: $model.iconView) {

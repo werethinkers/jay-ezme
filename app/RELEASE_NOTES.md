@@ -1,5 +1,10 @@
 # KeyDo 5.17
 
+**Finder: filter by file type**
+- A new **Types** menu next to the search box lists the file types in the current folder (for example .pdf, .png, .mp4) with how many files each has. Tick one or more to show only those; folders stay visible so you can keep browsing.
+- Quick groups on top: Images, Videos, Audio, Documents, Sheets and slides, Archives. "All types" clears the filter. The filter resets when you open another folder, and it works together with the search box.
+- Keyboard safety checked: Finder screen only; the key tap, popup and voice modes are unchanged.
+
 **WishStudio in the Zerva look (zerva-ai.pages.dev)**
 - WishStudio now follows the Zerva guide: near-black surface, warm cream text, peach buttons shaped as pills, Plus Jakarta Sans text and Big Shoulders Display headlines. The app home, the four steps, the card preview, the layers, the shortcut and design tools and the bottom command bar all use it. No feature changed; only looks.
 - **Showcase strip** at the top of WishStudio: tilted rounded cards, one per app, with a pill label. It shows the real cover (picture, GIF or video) of each app. Birthday and anniversary apps without a cover show a real card drawn by KeyDo itself. Other apps show their icon until you add a cover.

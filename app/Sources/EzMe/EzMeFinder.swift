@@ -25,6 +25,8 @@ final class FinderModel: ObservableObject {
     @Published var entries: [FinderEntry] = []
     @Published var selection: Set<URL> = []
     @Published var query = ""
+    /// File types (lower-case extensions, "" for files without one) the list is limited to. Empty means all types.
+    @Published var typeFilter: Set<String> = []
     @Published var showHidden = false
     @Published var sortKey = "Name"
     @Published var ascending = true
@@ -119,6 +121,7 @@ final class FinderModel: ObservableObject {
         current = target
         selection = []
         query = ""
+        typeFilter = []
         if !isProtected(target) { UserDefaults.standard.set(target.path, forKey: FinderModel.lastKey) }
         syncButtons()
         reload()
@@ -175,6 +178,7 @@ final class FinderModel: ObservableObject {
         let q = query.trimmingCharacters(in: .whitespaces)
         var list = entries
         if !q.isEmpty { list = list.filter { $0.name.localizedCaseInsensitiveContains(q) } }
+        if !typeFilter.isEmpty { list = list.filter { $0.isFolder || typeFilter.contains(FinderModel.ext(of: $0)) } }
         if !showProtected && !hiddenPaths.isEmpty { list = list.filter { !isProtected($0.url) } }
         let up = ascending
         list.sort { a, b in
@@ -189,6 +193,32 @@ final class FinderModel: ObservableObject {
             return up ? result : !result
         }
         return list
+    }
+
+    static func ext(of entry: FinderEntry) -> String { entry.url.pathExtension.lowercased() }
+
+    /// The file types in this folder with how many files each has, most common first.
+    var availableTypes: [(ext: String, count: Int)] {
+        var counts: [String: Int] = [:]
+        for e in entries where !e.isFolder { counts[FinderModel.ext(of: e), default: 0] += 1 }
+        return counts.map { (ext: $0.key, count: $0.value) }.sorted { $0.count != $1.count ? $0.count > $1.count : $0.ext < $1.ext }
+    }
+
+    static let typeGroups: [(name: String, symbol: String, exts: [String])] = [
+        ("Images", "photo", ["jpg", "jpeg", "png", "gif", "webp", "heic", "heif", "tif", "tiff", "bmp", "svg"]),
+        ("Videos", "film", ["mp4", "mov", "m4v", "avi", "mkv", "webm"]),
+        ("Audio", "music.note", ["mp3", "wav", "m4a", "aac", "flac", "aiff"]),
+        ("Documents", "doc.text", ["pdf", "doc", "docx", "txt", "rtf", "pages", "md", "odt"]),
+        ("Sheets and slides", "tablecells", ["xls", "xlsx", "csv", "numbers", "ppt", "pptx", "key"]),
+        ("Archives", "archivebox", ["zip", "rar", "7z", "tar", "gz", "dmg"])
+    ]
+
+    func toggleType(_ ext: String) { if typeFilter.contains(ext) { typeFilter.remove(ext) } else { typeFilter.insert(ext) } }
+
+    func toggleGroup(_ exts: [String]) {
+        let present = Set(availableTypes.map { $0.ext }).intersection(exts)
+        guard !present.isEmpty else { return }
+        if present.isSubset(of: typeFilter) { typeFilter.subtract(present) } else { typeFilter.formUnion(present) }
     }
 
     func setSort(_ key: String) {
