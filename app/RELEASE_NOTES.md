@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**Video Editor: Enhance, HD and Full HD. Open KeyDo with Command-Space**
+- **New Enhance tab in the Video Editor** for pictures and videos: Auto, Crisp, Clean and Off presets, plus sliders for cleaning grain, sharpening detail and richer colour, and an automatic light and colour fix. Compare with the original, then save as a shortcut or to the Desktop.
+- **HD, Full HD and 4K:** choose the output size (long side 1280, 1920 or 3840 pixels). Videos keep their sound and shape; smaller pictures are enlarged smoothly. Videos up to 500 MB.
+- **Command-Space opens KeyDo** from any app, instead of Command-K. It is Spotlight's shortcut, so turn Spotlight's off in System Settings, Keyboard, Keyboard Shortcuts, Spotlight; the welcome tour and Settings have a button to open that page. Command-K or Off can still be chosen in Settings, and the backslash always works.
+- Keyboard safety checked: the hot key is a registered system hot key (no key tap, nothing is swallowed); it only changes which key opens the popup. The key tap, popup guard and voice modes are unchanged.
+
 **Clipboard window readable in every Mac appearance**
 - The hint line, app names, times and search placeholder in the clipboard window were white on cream in dark macOS and could not be read. The window is now always light with charcoal text, and the number badges use charcoal on coral. The same fix is in the Clipboard page.
 - New brand rule "Always readable" (in `brand/BRAND.md` and `CLAUDE.md`): every message and instruction must be clearly visible on its surface, in light and dark macOS.
