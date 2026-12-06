@@ -10,13 +10,13 @@ import AVFoundation
 import UniformTypeIdentifiers
 
 enum WishTheme {
-    // Zerva look (brand/ZERVA-DESIGN.md). Builder and Gifting pages keep WishLightTheme.
-    static let accent = Zerva.accent
-    static let accentSoft = Zerva.accent.opacity(0.16)
-    static let page = Zerva.bg
-    static let line = Zerva.line
-    static let ink = Zerva.text
-    static let muted = Zerva.muted
+    // Follows the WishStudio look switch (dark Zerva or light cream); see WZ. Builder and Gifting use WishLightTheme.
+    static var accent: Color { WZ.accent }
+    static var accentSoft: Color { WZ.accent.opacity(0.16) }
+    static var page: Color { WZ.bg }
+    static var line: Color { WZ.line }
+    static var ink: Color { WZ.text }
+    static var muted: Color { WZ.muted }
     static let swatches = ["#EC6AA8", "#D63B3B", "#F28A2E", "#F2C230", "#3FA66A", "#3B6FD6", "#7B52B8", "#1A1A1A", "#FFFFFF", "#8B5A2B"]
 }
 enum WishLightTheme {
@@ -1025,20 +1025,21 @@ struct WishStudioWorkspace: View {
     let clips: [Clip]
 
     @StateObject private var model = WishStudioModel()
+    @AppStorage(WZ.key) private var lightLook = false
 
     var body: some View {
         VStack(spacing: 0) {
-            WishHeader(model: model, store: model.store)
+            WishHeader(model: model, store: model.store).id(lightLook)
                 .sheet(isPresented: $model.showCreateChoice) { Group { WishCreateChoiceSheet(model: model, store: model.store) }.environment(\.colorScheme, .light) }
             Divider().overlay(WishTheme.line)
-            content
+            content.id(lightLook)
             if !model.designMode || model.simple {
                 Divider().overlay(WishTheme.line)
-                WishCommandBar(model: model, voice: model.voice)
+                WishCommandBar(model: model, voice: model.voice).id(lightLook)
             }
         }
         .background(WishTheme.page)
-        .environment(\.colorScheme, .dark)
+        .environment(\.colorScheme, WZ.scheme)
         .tint(WishTheme.accent)
         .foregroundStyle(WishTheme.ink)
         .modifier(WishNewRequestModifier(model: model))
@@ -1345,6 +1346,7 @@ struct WishHeader: View {
                 Button { model.goHome() } label: { Label("WishStudio", systemImage: "chevron.left").font(.subheadline.weight(.semibold)) }
                     .buttonStyle(.bordered).tint(Butter.coral)
                 Spacer()
+                WishThemeToggle()
             }
             .padding(.horizontal, 16).padding(.vertical, 6)
             .overlay(alignment: .bottom) { Rectangle().fill(Butter.coral.opacity(0.12)).frame(height: 1) }
@@ -1367,6 +1369,7 @@ struct WishHeader: View {
                     .foregroundStyle(WishTheme.muted)
             }
             Spacer()
+            WishThemeToggle()
             Button {
                 model.showCreateChoice = true
             } label: {
@@ -1402,7 +1405,7 @@ struct WishHeader: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 5)
-        .background(LinearGradient(colors: [Zerva.panel, Zerva.bg], startPoint: .leading, endPoint: .trailing))
+        .background(LinearGradient(colors: [WZ.panel, WZ.bg], startPoint: .leading, endPoint: .trailing))
         .overlay(alignment: .bottom) { Rectangle().fill(Butter.coral.opacity(0.12)).frame(height: 1) }
     }
 
@@ -1410,8 +1413,8 @@ struct WishHeader: View {
     private func tabBackground(active: Bool) -> some View {
         RoundedRectangle(cornerRadius: 14)
             .fill(active
-                  ? LinearGradient(colors: [Zerva.panel2, Zerva.panel], startPoint: .topLeading, endPoint: .bottomTrailing)
-                  : LinearGradient(colors: [Zerva.panel, Zerva.bg], startPoint: .topLeading, endPoint: .bottomTrailing))
+                  ? LinearGradient(colors: [WZ.panel2, WZ.panel], startPoint: .topLeading, endPoint: .bottomTrailing)
+                  : LinearGradient(colors: [WZ.panel, WZ.bg], startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 
     private func appTab(_ item: WishApp) -> some View {
@@ -1493,6 +1496,31 @@ struct WishHeader: View {
 struct WishHomeView: View {
     @ObservedObject var model: WishStudioModel
     @ObservedObject var store: WishStore
+    @State private var framingApp: String?
+
+    private func chooseCover(_ item: WishApp) {
+        let panel = NSOpenPanel()
+        panel.allowedContentTypes = [UTType.image, UTType.movie]
+        panel.allowsMultipleSelection = false
+        panel.message = "Choose the cover picture, GIF or video for \(item.name)"
+        guard panel.runModal() == .OK, let url = panel.url, let imported = store.importMedia(from: url) else { return }
+        var updated = store.app(id: item.id) ?? item
+        updated.coverFile = imported.file
+        updated.coverFraming = nil
+        store.updateApp(updated)
+    }
+
+    private func removeCover(_ item: WishApp) {
+        var updated = store.app(id: item.id) ?? item
+        updated.coverFile = nil
+        updated.coverFraming = nil
+        store.updateApp(updated)
+    }
+
+    private func isVideoFile(_ file: String?) -> Bool {
+        guard let file else { return false }
+        return ["mp4", "mov", "m4v", "webm"].contains(URL(fileURLWithPath: file).pathExtension.lowercased())
+    }
 
     var body: some View {
         ScrollView {
@@ -1508,7 +1536,14 @@ struct WishHomeView: View {
                                       coverPath: item.coverFile.flatMap { store.mediaURL($0)?.path } ?? "",
                                       framing: item.coverFraming ?? WishFraming(),
                                       sample: ZervaSamples.card(for: item.name), symbol: item.artwork,
-                                      open: { model.openApp(item.id) })
+                                      open: { model.openApp(item.id) },
+                                      hasCover: item.coverFile != nil,
+                                      choose: { chooseCover(item) },
+                                      create: { WishCoverArt.create(for: item, store: store) },
+                                      openFraming: { framingApp = item.id },
+                                      remove: { removeCover(item) })
+                }, createAll: {
+                    for item in store.apps where item.coverFile == nil { WishCoverArt.create(for: item, store: store) }
                 })
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 236, maximum: 300), spacing: 16)], alignment: .leading, spacing: 16) {
                     ForEach(store.apps) { item in
@@ -1532,6 +1567,20 @@ struct WishHomeView: View {
             .frame(maxWidth: 1260, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .sheet(isPresented: Binding(get: { framingApp != nil }, set: { if !$0 { framingApp = nil } })) {
+            Group {
+                if let id = framingApp, let item = store.app(id: id) {
+                    VStack(alignment: .leading, spacing: 12) {
+                        HStack { Text("Crop and position \u{00B7} \(item.name)").font(ZervaFonts.text(16, .bold)); Spacer(); Button("Done") { framingApp = nil }.keyboardShortcut(.defaultAction) }
+                        WishFramingControls(
+                            framing: Binding(get: { store.app(id: id)?.coverFraming ?? WishFraming() }, set: { value in var u = item; u.coverFraming = value; store.updateApp(u) }),
+                            isVideo: isVideoFile(item.coverFile), url: item.coverFile.flatMap { store.mediaURL($0) }, startsOpen: true)
+                    }
+                    .padding(20).frame(width: 520).foregroundStyle(WZ.text)
+                }
+            }
+            .background(WZ.bg).environment(\.colorScheme, WZ.scheme)
+        }
     }
 
     private func appCard(_ item: WishApp) -> some View {
@@ -1551,7 +1600,7 @@ struct WishHomeView: View {
             showsCredits: false,
             badge: "WISH"
         )
-        .environment(\.colorScheme, .light)
+        .environment(\.colorScheme, .light).foregroundStyle(Butter.cocoa)
         .overlay(alignment: .topTrailing) {
             Button { model.deleteCandidate = item } label: {
                 Image(systemName: "trash").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Color.white)
@@ -1582,7 +1631,7 @@ struct WishHomeView: View {
             showsCredits: false,
             badge: "WISH"
         )
-        .environment(\.colorScheme, .light)
+        .environment(\.colorScheme, .light).foregroundStyle(Butter.cocoa)
     }
 
     private var builderCard: some View {
@@ -1627,7 +1676,7 @@ struct WishHomeView: View {
                 Spacer()
             }
             .padding(10)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Zerva.panel2))
+            .background(RoundedRectangle(cornerRadius: 12).fill(WZ.panel2))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishTheme.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -1776,7 +1825,7 @@ struct WishInspector: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .background(RoundedRectangle(cornerRadius: 16).fill(Zerva.panel2))
+        .background(RoundedRectangle(cornerRadius: 16).fill(WZ.panel2))
         .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishTheme.line, lineWidth: 1))
     }
 }
@@ -1870,9 +1919,9 @@ struct WishFieldEditor: View {
                             let on = binding.wrappedValue == choice
                             Button { model.edit(field.key, to: choice) } label: {
                                 Text(choice).font(ZervaFonts.text(12, .semibold)).padding(.horizontal, 11).padding(.vertical, 6)
-                                    .background(Capsule().fill(on ? WishTheme.accent : Zerva.panel2))
+                                    .background(Capsule().fill(on ? WishTheme.accent : WZ.panel2))
                                     .overlay(Capsule().strokeBorder(on ? WishTheme.accent : WishTheme.line, lineWidth: 1))
-                                    .foregroundStyle(on ? Zerva.ink : WishTheme.ink)
+                                    .foregroundStyle(on ? WZ.ink : WishTheme.ink)
                             }.buttonStyle(.plain)
                         }
                     }
@@ -1884,7 +1933,7 @@ struct WishFieldEditor: View {
                     .focused($focused)
                     .frame(minHeight: field.type == .list ? 96 : 72)
                     .padding(4)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Zerva.panel2))
+                    .background(RoundedRectangle(cornerRadius: 8).fill(WZ.panel2))
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishTheme.line, lineWidth: 1))
             } else {
                 TextField(field.placeholder.isEmpty ? label : field.placeholder, text: binding)
@@ -1985,7 +2034,7 @@ struct WishFunctionShelf: View {
             .lineLimit(1)
             .padding(.horizontal, 8)
             .padding(.vertical, 5)
-            .background(Capsule().fill(mine ? Zerva.accent.opacity(0.28) : WishTheme.accentSoft))
+            .background(Capsule().fill(mine ? WZ.accent.opacity(0.28) : WishTheme.accentSoft))
             .overlay(Capsule().strokeBorder(WishTheme.line, lineWidth: 1))
             .draggable(formula)
             .onTapGesture { tap(formula) }
@@ -2037,7 +2086,7 @@ struct WishSelectionTools: View {
             Image(systemName: symbol)
                 .font(ZervaFonts.text(12))
                 .frame(width: 24, height: 24)
-                .background(RoundedRectangle(cornerRadius: 6).fill(Zerva.panel2))
+                .background(RoundedRectangle(cornerRadius: 6).fill(WZ.panel2))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(WishTheme.line, lineWidth: 1))
         }
         .buttonStyle(.plain)
@@ -2338,7 +2387,7 @@ struct WishTemplatesTab: View {
                         .buttonStyle(.plain)
                     }
                     .padding(10)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Zerva.panel2))
+                    .background(RoundedRectangle(cornerRadius: 10).fill(WZ.panel2))
                     .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishTheme.line, lineWidth: 1))
                 }
             }
@@ -2430,7 +2479,7 @@ struct WishCommandBar: View {
                                         .font(ZervaFonts.text(11))
                                         .padding(.horizontal, 9)
                                         .padding(.vertical, 4)
-                                        .background(Capsule().fill(Zerva.panel2))
+                                        .background(Capsule().fill(WZ.panel2))
                                         .overlay(Capsule().strokeBorder(WishTheme.line, lineWidth: 1))
                                 }
                                 .buttonStyle(.plain)
@@ -2470,7 +2519,7 @@ struct WishCommandBar: View {
                     .frame(width: 52, height: 52)
                 Image(systemName: voice.isListening ? "waveform" : "mic.fill")
                     .font(KeyDoType.title)
-                    .foregroundStyle(voice.isListening ? Color.white : Zerva.ink)
+                    .foregroundStyle(voice.isListening ? Color.white : WZ.ink)
             }
             .frame(width: 72, height: 72)
         }

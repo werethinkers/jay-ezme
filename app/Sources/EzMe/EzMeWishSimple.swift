@@ -5,16 +5,16 @@ import SwiftUI
 import AppKit
 
 enum WishSimpleTheme {
-    // Zerva palette (brand/ZERVA-DESIGN.md): cream text on near-black, peach accent.
-    static let ink = Zerva.text
-    static let muted = Zerva.muted
-    static let paper = Zerva.bg
-    static let white = Zerva.panel
-    static let line = Zerva.line
-    static let accent = Zerva.accent
-    static let soft = Zerva.accent.opacity(0.14)
-    static let green = Color(red: 0.56, green: 0.83, blue: 0.66)
-    static let stage = Color(red: 0.055, green: 0.055, blue: 0.065)
+    // Follows the WishStudio look switch (dark Zerva or light cream); see WZ.
+    static var ink: Color { WZ.text }
+    static var muted: Color { WZ.muted }
+    static var paper: Color { WZ.bg }
+    static var white: Color { WZ.panel }
+    static var line: Color { WZ.line }
+    static var accent: Color { WZ.accent }
+    static var soft: Color { WZ.accent.opacity(0.14) }
+    static var green: Color { WZ.green }
+    static var stage: Color { WZ.stage }
     static func serif(_ size: CGFloat) -> Font { .custom("Georgia", size: size) }
 }
 
@@ -44,9 +44,9 @@ private struct SimpleCard<Content: View>: View {
 
 private struct SimplePrimaryButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(Zerva.ink)
+        configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(WZ.ink)
             .padding(.horizontal, 16).padding(.vertical, 9)
-            .background(Capsule().fill(Zerva.gradient.opacity(configuration.isPressed ? 0.8 : 1)))
+            .background(Capsule().fill(WZ.gradient.opacity(configuration.isPressed ? 0.8 : 1)))
     }
 }
 
@@ -169,7 +169,7 @@ struct WishSimpleStudio: View {
             Button("Rename") { if let file = renameFile { WishLookNames.set(renameDraft, for: file); model.objectWillChange.send() }; renameFile = nil }
             Button("Cancel", role: .cancel) { renameFile = nil }
         } message: { Text("Pick templates by this name, by hand or by voice.") }
-        .sheet(isPresented: $showPrompt) { Group { WishPromptSheet(prompt: chatGPTPrompt) }.background(Zerva.bg).environment(\.colorScheme, .dark) }
+        .sheet(isPresented: $showPrompt) { Group { WishPromptSheet(prompt: chatGPTPrompt) }.background(WZ.bg).environment(\.colorScheme, WZ.scheme) }
         .sheet(isPresented: Binding(get: { fitFile != nil }, set: { if !$0 { fitFile = nil } })) { Group {
             if let file = fitFile, let image = WishLookStore.image(file) {
                 WishBackgroundFitSheet(image: image) { cropped, replace in useCropped(cropped, replacing: replace ? file : nil) }
@@ -204,17 +204,17 @@ struct WishSimpleStudio: View {
                         ZStack {
                             Circle().fill(step == index ? WishSimpleTheme.accent : done ? WishSimpleTheme.green.opacity(0.22) : Color.white.opacity(0.08))
                             if done && step != index { Image(systemName: "checkmark").font(ZervaFonts.text(9, .bold)).foregroundStyle(WishSimpleTheme.green) }
-                            else { Text("\(index + 1)").font(ZervaFonts.text(11, .semibold)).foregroundStyle(step == index ? Zerva.ink : Zerva.muted) }
+                            else { Text("\(index + 1)").font(ZervaFonts.text(11, .semibold)).foregroundStyle(step == index ? WZ.ink : WZ.muted) }
                         }
                         .frame(width: 22, height: 22)
                         Text(item.0).font(ZervaFonts.text(13, .semibold))
                     }
                     .padding(.horizontal, 12).padding(.vertical, 7)
-                    .background(Capsule().fill(step == index ? Zerva.accent.opacity(0.16) : Color.clear))
+                    .background(Capsule().fill(step == index ? WZ.accent.opacity(0.16) : Color.clear))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(step == index ? Zerva.accent : WishSimpleTheme.ink)
+                .foregroundStyle(step == index ? WZ.accent : WishSimpleTheme.ink)
                 .help(item.1)
             }
             Spacer()
@@ -858,7 +858,7 @@ struct WishSimpleStudio: View {
     private func tileLabel(_ title: String, _ symbol: String, _ caption: String) -> some View {
         HStack(spacing: 9) {
             Image(systemName: symbol).font(ZervaFonts.text(13, .semibold)).foregroundStyle(WishSimpleTheme.accent)
-                .frame(width: 28, height: 28).background(RoundedRectangle(cornerRadius: 8).fill(Zerva.accent.opacity(0.14)))
+                .frame(width: 28, height: 28).background(RoundedRectangle(cornerRadius: 8).fill(WZ.accent.opacity(0.14)))
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(WishSimpleTheme.ink).lineLimit(1)
                 Text(caption).font(ZervaFonts.text(10.5)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1)
@@ -888,12 +888,12 @@ struct WishSimpleStudio: View {
                 if must { Text("Required").font(ZervaFonts.text(10, .semibold)).foregroundStyle(WishSimpleTheme.accent) }
                 Text(dynamic ? "Dynamic" : "Fixed").font(ZervaFonts.text(10, .semibold))
                     .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Capsule().fill(dynamic ? Zerva.accent.opacity(0.16) : WishSimpleTheme.green.opacity(0.16)))
-                    .foregroundStyle(dynamic ? Zerva.accent : WishSimpleTheme.green)
+                    .background(Capsule().fill(dynamic ? WZ.accent.opacity(0.16) : WishSimpleTheme.green.opacity(0.16)))
+                    .foregroundStyle(dynamic ? WZ.accent : WishSimpleTheme.green)
             }
             .padding(8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(slot.id == selectedSlot ? Zerva.accent.opacity(0.14) : WishSimpleTheme.white))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(slot.id == selectedSlot ? Zerva.accent.opacity(0.5) : WishSimpleTheme.line, lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 8).fill(slot.id == selectedSlot ? WZ.accent.opacity(0.14) : WishSimpleTheme.white))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(slot.id == selectedSlot ? WZ.accent.opacity(0.5) : WishSimpleTheme.line, lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -1057,7 +1057,7 @@ struct WishSimpleStudio: View {
                     if lookFiles.count > 1 { Text(displayShortcut + "-3").font(.system(size: 14, design: .monospaced)) }
                 }
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 9).fill(Zerva.panel2))
+                .background(RoundedRectangle(cornerRadius: 9).fill(WZ.panel2))
                 Text(lookFiles.count > 1 ? "Type this in any app. Add -3 at the end for the third template." : "Type this in any app to make a card with your words.")
                     .font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
                 if lookFiles.count > 1 {
@@ -1519,7 +1519,7 @@ private struct PromptStep: View {
             content()
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Zerva.panel2))
+        .background(RoundedRectangle(cornerRadius: 10).fill(WZ.panel2))
     }
 
     private var appID: String { model.appID }
@@ -1551,7 +1551,7 @@ private struct PromptStep: View {
                         Button { showKeyDoPrompt = false; onDesign() } label: { Label("Draw 4 backgrounds", systemImage: "wand.and.stars") }.buttonStyle(SimplePrimaryButton())
                     }
                     .padding(14).frame(width: 340)
-                }.background(Zerva.bg).environment(\.colorScheme, .dark) }
+                }.background(WZ.bg).environment(\.colorScheme, WZ.scheme) }
             Menu {
                 Button("Library\u{2026}") { onLibrary() }
                 Button("Import PNG\u{2026}") { onImport() }
@@ -1571,7 +1571,7 @@ private struct PromptStep: View {
                         Button { showChatPrompt = false; showPrompt = true } label: { Label("Send to ChatGPT", systemImage: "paperplane") }.buttonStyle(SimplePrimaryButton())
                     }
                     .padding(14).frame(width: 340)
-                }.background(Zerva.bg).environment(\.colorScheme, .dark) }
+                }.background(WZ.bg).environment(\.colorScheme, WZ.scheme) }
             Spacer(minLength: 0)
         }
     }
@@ -1670,7 +1670,7 @@ struct LooksStrip: View {
         Button { onSelect(file) } label: {
             VStack(spacing: 4) {
                 ZStack(alignment: .topTrailing) {
-                    RoundedRectangle(cornerRadius: 5).fill(Zerva.accent.opacity(0.22))
+                    RoundedRectangle(cornerRadius: 5).fill(WZ.accent.opacity(0.22))
                     if let image = WishLookStore.image(file) { Image(nsImage: image).resizable().scaledToFit().padding(3) }
                     if file == selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(WishSimpleTheme.accent).background(Circle().fill(.white)).padding(4) }
                 }
@@ -1717,7 +1717,7 @@ struct WishPromptSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack { Text("Send to ChatGPT").font(ZervaFonts.text(16, .bold)); Spacer(); Button("Close") { dismiss() } }
             TextEditor(text: .constant(prompt)).font(ZervaFonts.text(12)).frame(minHeight: 200).padding(6)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Zerva.panel2))
+                .background(RoundedRectangle(cornerRadius: 8).fill(WZ.panel2))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
             HStack(spacing: 8) {
                 Button { send("ChatGPT") } label: { Label("Send to ChatGPT", systemImage: "paperplane.fill") }.buttonStyle(SimplePrimaryButton())

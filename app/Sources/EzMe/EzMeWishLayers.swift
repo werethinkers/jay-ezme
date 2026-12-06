@@ -265,7 +265,7 @@ struct WishLayerProperties: View {
                 Button { if !on { title == "Dynamic" ? makeDynamic() : makeFixed() } } label: {
                     Text(title).font(.system(size: 12, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 6)
                         .background(RoundedRectangle(cornerRadius: 6).fill(on ? WishSimpleTheme.accent : Color.clear))
-                        .foregroundStyle(on ? Zerva.ink : WishSimpleTheme.ink)
+                        .foregroundStyle(on ? WZ.ink : WishSimpleTheme.ink)
                 }.buttonStyle(.plain)
             }
         }

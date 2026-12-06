@@ -72,7 +72,7 @@ struct WishWordsCard: View {
             }
         }
         .padding(.horizontal, 9).padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Zerva.panel2))
+        .background(RoundedRectangle(cornerRadius: 8).fill(WZ.panel2))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 0.5))
     }
 

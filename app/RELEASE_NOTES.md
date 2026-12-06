@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**WishStudio: readable text, light/dark switch, cover options on the showcase**
+- Fixed the app names and descriptions on the WishStudio app cards that were too pale to read: they are dark brown on the white cards now.
+- **Light / Dark button** at the top of WishStudio (home and inside an app): switch between the dark Zerva look and the light cream look any time. KeyDo remembers your choice. The rest of KeyDo stays cream for now.
+- **Showcase cards now have a ⋯ menu with the same cover options as the app tabs:** choose a picture, GIF or video, crop and position, remove, and **Create an image from the name**. **Create images for apps without one** makes a cover for every app that has none: birthday and anniversary apps get a real card, other apps get a poster with their name, icon and colours. Free and on your Mac.
+- Keyboard safety checked: WishStudio screens only; the key tap, popup and voice modes are unchanged.
+
 **Video editor: GIF to MP4 and enhance GIFs**
 - In the **Enhance** tab you can now open a **GIF** (Upload, or From shortcut). Choose **Make an MP4** or **Keep as GIF**, set the improvements (AI detail, sharpen, clean, colour, HD / Full HD / 4K) and press Save. Every frame is improved, with the same timing as the original.
 - **Convert to MP4 only (no changes)** turns the GIF into an MP4 as it is, in one click. GIFs up to 200 MB and 800 frames. Everything runs on your Mac.

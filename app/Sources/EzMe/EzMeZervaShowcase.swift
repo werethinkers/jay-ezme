@@ -14,6 +14,11 @@ struct ZervaShowcaseItem: Identifiable {
     let sample: NSImage?
     let symbol: String
     let open: () -> Void
+    var hasCover = false
+    var choose: () -> Void = {}
+    var create: () -> Void = {}
+    var openFraming: () -> Void = {}
+    var remove: () -> Void = {}
 }
 
 @MainActor enum ZervaSamples {
@@ -36,10 +41,17 @@ struct ZervaShowcaseItem: Identifiable {
 
 struct ZervaShowcase: View {
     let items: [ZervaShowcaseItem]
+    var createAll: () -> Void = {}
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("SHOWCASE").font(ZervaFonts.display(30)).tracking(0.5).foregroundStyle(Zerva.text)
-            Text("Real cards and covers from your apps. Tap one to open it.").font(ZervaFonts.text(12, .medium)).foregroundStyle(Zerva.muted)
+            HStack(alignment: .firstTextBaseline) {
+                Text("SHOWCASE").font(ZervaFonts.display(30)).tracking(0.5).foregroundStyle(WZ.text)
+                Spacer()
+                Button { createAll() } label: { Label("Create images for apps without one", systemImage: "wand.and.stars") }
+                    .buttonStyle(.bordered).controlSize(.small)
+                    .help("Draws a cover from each app's name. Free, on this Mac.")
+            }
+            Text("Real cards and covers from your apps. Tap one to open it; use the \u{22EF} menu to change its cover.").font(ZervaFonts.text(12, .medium)).foregroundStyle(WZ.muted)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 18) {
                     ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
@@ -62,13 +74,27 @@ private struct ShowcaseCard: View {
             ZStack(alignment: .bottomLeading) {
                 surface.frame(width: 190, height: 262).clipped()
                 Text(item.label)
-                    .font(ZervaFonts.text(11, .bold)).foregroundStyle(Zerva.text)
+                    .font(ZervaFonts.text(11, .bold)).foregroundStyle(WZ.text)
                     .padding(.horizontal, 10).padding(.vertical, 5)
                     .background(Capsule().fill(Color.black.opacity(0.62)))
                     .padding(10)
             }
-            .clipShape(RoundedRectangle(cornerRadius: Zerva.cardRadius, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Zerva.cardRadius, style: .continuous).stroke(Zerva.line, lineWidth: 1))
+            .overlay(alignment: .topTrailing) {
+                Menu {
+                    Button { item.choose() } label: { Label("Choose picture, GIF or video\u{2026}", systemImage: "photo.on.rectangle") }
+                    Button { item.create() } label: { Label("Create an image from the name", systemImage: "wand.and.stars") }
+                    if item.hasCover {
+                        Button { item.openFraming() } label: { Label("Crop and position\u{2026}", systemImage: "crop") }
+                        Button(role: .destructive) { item.remove() } label: { Label("Remove cover", systemImage: "trash") }
+                    }
+                } label: {
+                    Image(systemName: "ellipsis").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.white)
+                        .frame(width: 28, height: 28).background(Circle().fill(Color.black.opacity(0.6)))
+                }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().padding(8)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: WZ.cardRadius, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: WZ.cardRadius, style: .continuous).stroke(WZ.line, lineWidth: 1))
             .rotationEffect(.degrees(hover ? 0 : tilt))
             .scaleEffect(hover ? 1.04 : 1)
             .shadow(color: .black.opacity(0.5), radius: hover ? 16 : 8, y: 8)
@@ -86,10 +112,10 @@ private struct ShowcaseCard: View {
             Image(nsImage: image).resizable().scaledToFill()
         } else {
             ZStack {
-                LinearGradient(colors: [Zerva.panel2, Zerva.panel], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [WZ.panel2, WZ.panel], startPoint: .top, endPoint: .bottom)
                 VStack(spacing: 10) {
-                    Image(systemName: item.symbol).font(.system(size: 44)).foregroundStyle(Zerva.accent)
-                    Text(item.title).font(ZervaFonts.text(14, .bold)).foregroundStyle(Zerva.text).multilineTextAlignment(.center).padding(.horizontal, 12)
+                    Image(systemName: item.symbol).font(.system(size: 44)).foregroundStyle(WZ.accent)
+                    Text(item.title).font(ZervaFonts.text(14, .bold)).foregroundStyle(WZ.text).multilineTextAlignment(.center).padding(.horizontal, 12)
                 }
             }
         }

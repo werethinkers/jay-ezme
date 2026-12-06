@@ -42,7 +42,7 @@ struct WishAccordion<Content: View>: View {
                     .padding(12)
             }
         }
-        .background(RoundedRectangle(cornerRadius: 12).fill(isOpen ? WishTheme.accentSoft : Zerva.panel2))
+        .background(RoundedRectangle(cornerRadius: 12).fill(isOpen ? WishTheme.accentSoft : WZ.panel2))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishTheme.line, lineWidth: 1))
     }
 }
