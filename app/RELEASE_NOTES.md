@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**WishStudio in the Zerva look (zerva-ai.pages.dev)**
+- WishStudio now follows the Zerva guide: near-black surface, warm cream text, peach buttons shaped as pills, Plus Jakarta Sans text and Big Shoulders Display headlines. The app home, the four steps, the card preview, the layers, the shortcut and design tools and the bottom command bar all use it. No feature changed; only looks.
+- **Showcase strip** at the top of WishStudio: tilted rounded cards, one per app, with a pill label. It shows the real cover (picture, GIF or video) of each app. Birthday and anniversary apps without a cover show a real card drawn by KeyDo itself. Other apps show their icon until you add a cover.
+- Sheets and pop-ups opened from WishStudio keep readable dark-on-light or cream-on-dark colours. The Builder and Gifting pages keep their cream look for now (they move next).
+- Keyboard safety checked: screens and fonts only; the key tap, popup and voice modes are unchanged.
+
 **Fix: text that was too faint to read (Clipboard history and other pages)**
 - KeyDo screens sit on a cream surface, but on a Mac set to Dark the system turned the grey and white text pale, so lines on the Clipboard page and other pages almost disappeared. KeyDo now always uses its light appearance for every window, sheet, menu and popup, so all text is dark on cream whatever the Mac setting is.
 - Clipboard page rows use dark brown text again (the clipboard popup keeps its dark Zerva look); the pin icon is readable.

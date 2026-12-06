@@ -42,7 +42,7 @@ struct WishAccordion<Content: View>: View {
                     .padding(12)
             }
         }
-        .background(RoundedRectangle(cornerRadius: 12).fill(isOpen ? WishTheme.accentSoft : Color.white))
+        .background(RoundedRectangle(cornerRadius: 12).fill(isOpen ? WishTheme.accentSoft : Zerva.panel2))
         .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishTheme.line, lineWidth: 1))
     }
 }
@@ -199,7 +199,7 @@ struct WishMoreLooksSection: View {
                 .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
             Button { showSheet = true } label: { Label("Find more looks in the browser", systemImage: "globe") }
                 .buttonStyle(.borderedProminent)
-                .sheet(isPresented: $showSheet) { DesignMoreLooksSheet(designID: id) }
+                .sheet(isPresented: $showSheet) { Group { DesignMoreLooksSheet(designID: id) }.environment(\.colorScheme, .light) }
         } else {
             Text("More looks work on an App Designer design. Press Redesign above the card once to turn this card into a design, then come back.")
                 .font(.system(size: 11)).foregroundStyle(WishTheme.muted)

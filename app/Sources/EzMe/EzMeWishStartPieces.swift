@@ -19,11 +19,11 @@ struct WishWordsCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Text(blank ? "Lines on the card" : "Words on the card").font(.system(size: 13, weight: .semibold))
+                Text(blank ? "Lines on the card" : "Words on the card").font(ZervaFonts.text(13, .semibold))
                 if !blank {
                     Menu {
                         ForEach(WishPromptStyle.all) { item in Button(item.name) { choose(item) } }
-                    } label: { Label(style.name, systemImage: "square.text.square").font(.system(size: 12)) }
+                    } label: { Label(style.name, systemImage: "square.text.square").font(ZervaFonts.text(12)) }
                         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 }
                 Spacer()
@@ -46,7 +46,7 @@ struct WishWordsCard: View {
                 ForEach($extras) { $extra in
                     HStack(spacing: 6) {
                         field(prompt: extra.fixed ? "Fixed text" : "Example", text: $extra.value, clear: { extra.value = "" })
-                        Button { extra.fixed.toggle() } label: { Text(extra.fixed ? "Fixed" : "Typed").font(.system(size: 11, weight: .semibold)) }
+                        Button { extra.fixed.toggle() } label: { Text(extra.fixed ? "Fixed" : "Typed").font(ZervaFonts.text(11, .semibold)) }
                             .buttonStyle(SimpleQuietButton()).help(extra.fixed ? "The same text every time. Press for: typed each time." : "Typed each time you make a card. Press for: fixed text.")
                         Button { extras.removeAll { $0.id == extra.id }; save() } label: { Image(systemName: "minus.circle") }
                             .buttonStyle(.plain).foregroundStyle(.secondary).help("Delete this line")
@@ -55,7 +55,7 @@ struct WishWordsCard: View {
                 }
             }
             if blank && extras.isEmpty {
-                Text("A Blank card has no words. Press Add line to put a line on it.").font(.system(size: 11.5)).foregroundStyle(WishSimpleTheme.muted)
+                Text("A Blank card has no words. Press Add line to put a line on it.").font(ZervaFonts.text(11.5)).foregroundStyle(WishSimpleTheme.muted)
             }
         }
         .padding(12)
@@ -66,13 +66,13 @@ struct WishWordsCard: View {
 
     private func field(prompt: String, text: Binding<String>, clear: @escaping () -> Void) -> some View {
         HStack(spacing: 4) {
-            TextField(prompt, text: text).textFieldStyle(.plain).font(.system(size: 13))
+            TextField(prompt, text: text).textFieldStyle(.plain).font(ZervaFonts.text(13))
             if !text.wrappedValue.isEmpty {
                 Button(action: clear) { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.buttonStyle(.plain).help("Clear this line")
             }
         }
         .padding(.horizontal, 9).padding(.vertical, 6)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color(wishHex: "#FAF7F2")))
+        .background(RoundedRectangle(cornerRadius: 8).fill(Zerva.panel2))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 0.5))
     }
 
@@ -219,22 +219,22 @@ struct WishLetterEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Text("Write the text").font(.system(size: 13, weight: .semibold))
+                Text("Write the text").font(ZervaFonts.text(13, .semibold))
                 Menu {
                     ForEach(Array(WishLetterKinds.all.enumerated()), id: \.offset) { index, item in Button(item.name) { kind = index; text = item.text; save() } }
-                } label: { Label(WishLetterKinds.all[kind].name, systemImage: "doc.text").font(.system(size: 12)) }
+                } label: { Label(WishLetterKinds.all[kind].name, systemImage: "doc.text").font(ZervaFonts.text(12)) }
                     .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 Spacer()
                 Button { onUse(text) } label: { Label(hasDocument ? "Update the document" : "Use this document", systemImage: "doc.badge.gearshape") }
                     .buttonStyle(.borderedProminent).tint(WishSimpleTheme.accent).disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
-            TextEditor(text: $text).font(.system(size: 13)).scrollContentBackground(.hidden).padding(8)
+            TextEditor(text: $text).font(ZervaFonts.text(13)).scrollContentBackground(.hidden).padding(8)
                 .frame(minHeight: 230, maxHeight: .infinity)
                 .background(RoundedRectangle(cornerRadius: 10).fill(WishSimpleTheme.white))
                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
                 .onChange(of: text) { _, _ in save() }
             Text("Leave an empty line between paragraphs. Put a word in double curly brackets, like {{name}}, and you type it each time you make the letter.")
-                .font(.system(size: 11.5)).foregroundStyle(WishSimpleTheme.muted)
+                .font(ZervaFonts.text(11.5)).foregroundStyle(WishSimpleTheme.muted)
         }
         .onAppear {
             text = UserDefaults.standard.string(forKey: "wishLetterText." + appID) ?? WishLetterKinds.all[0].text

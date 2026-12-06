@@ -26,4 +26,4 @@ Cards 22 pt, fields and nav 18 pt, big panels 28 pt, buttons and chips are pills
 Cream text on dark surfaces, ink text on peach. A dark Zerva surface forces a dark appearance so system text never turns black on it. Never mix Zerva dark surfaces with `Butter.cocoa` text.
 
 ## Rollout
-Done: type scale on every screen, clipboard window. Next, in this order: top bar and home, Clipboard page, popup, WishStudio, AppBuilder, Finder, Enhance. Screens not yet converted keep the cream look until they are moved, so nothing becomes unreadable half-way.
+Done: type scale on every screen, clipboard window, WishStudio (home, showcase, app steps, tools). Next, in this order: WishStudio Builder and Gifting pages, top bar and home, Clipboard page, AppBuilder, Finder, Enhance. Screens not yet converted keep the cream look until they are moved, so nothing becomes unreadable half-way.

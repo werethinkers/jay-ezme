@@ -302,14 +302,14 @@ struct WishTemplatePicker: View {
                 let keys = TemplateLinks.fieldKeys(for: selected)
                 let missing = keys.filter { key in !existingFieldKeys.contains(where: { TemplateFill.normal($0) == TemplateFill.normal(key) }) }
                 Text("Boxes and variables: \(keys.joined(separator: ", ")). A field with the same name fills its box.")
-                    .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                    .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
                 if !missing.isEmpty {
                     Button { onAddFields(missing) } label: { Label("Create \(missing.count) field\(missing.count == 1 ? "" : "s") from the boxes", systemImage: "plus.rectangle.on.rectangle") }
                         .buttonStyle(.bordered).controlSize(.small)
                 }
             } else {
                 Text("Upload a bill, invoice, challan or frame and the cards of this app are made on it.")
-                    .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                    .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
             }
         }
         .onAppear { selected = TemplateStore.wishTemplateID(appID: appID) }

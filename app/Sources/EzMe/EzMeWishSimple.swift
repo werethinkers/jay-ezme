@@ -5,15 +5,16 @@ import SwiftUI
 import AppKit
 
 enum WishSimpleTheme {
-    static let ink = Color(wishHex: "#26221F")
-    static let muted = Color(wishHex: "#655F58")
-    static let paper = Color(wishHex: "#F9F7F3")
-    static let white = Color(wishHex: "#FFFEFA")
-    static let line = Color(wishHex: "#E7E0D7")
-    static let accent = Color(wishHex: "#A9402D")
-    static let soft = Color(wishHex: "#F8E7E0")
-    static let green = Color(wishHex: "#3A654E")
-    static let stage = Color(wishHex: "#F2EDE6")
+    // Zerva palette (brand/ZERVA-DESIGN.md): cream text on near-black, peach accent.
+    static let ink = Zerva.text
+    static let muted = Zerva.muted
+    static let paper = Zerva.bg
+    static let white = Zerva.panel
+    static let line = Zerva.line
+    static let accent = Zerva.accent
+    static let soft = Zerva.accent.opacity(0.14)
+    static let green = Color(red: 0.56, green: 0.83, blue: 0.66)
+    static let stage = Color(red: 0.055, green: 0.055, blue: 0.065)
     static func serif(_ size: CGFloat) -> Font { .custom("Georgia", size: size) }
 }
 
@@ -26,9 +27,9 @@ private struct SimpleCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             if !title.isEmpty {
                 HStack {
-                    Text(title).font(.system(size: 14, weight: .semibold))
+                    Text(title).font(ZervaFonts.text(14, .semibold))
                     Spacer()
-                    if !trailing.isEmpty { Text(trailing).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted) }
+                    if !trailing.isEmpty { Text(trailing).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted) }
                 }
                 .padding(.horizontal, 16).padding(.vertical, 13)
                 Divider().overlay(WishSimpleTheme.line)
@@ -43,15 +44,15 @@ private struct SimpleCard<Content: View>: View {
 
 private struct SimplePrimaryButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
-            .padding(.horizontal, 14).padding(.vertical, 9)
-            .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.accent.opacity(configuration.isPressed ? 0.8 : 1)))
+        configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(Zerva.ink)
+            .padding(.horizontal, 16).padding(.vertical, 9)
+            .background(Capsule().fill(Zerva.gradient.opacity(configuration.isPressed ? 0.8 : 1)))
     }
 }
 
 struct SimpleQuietButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.system(size: 13, weight: .semibold)).foregroundStyle(WishSimpleTheme.ink)
+        configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(WishSimpleTheme.ink)
             .padding(.horizontal, 12).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white.opacity(configuration.isPressed ? 0.7 : 1)))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
@@ -131,8 +132,8 @@ struct WishSimpleStudio: View {
                             }
                         }
                         .frame(maxHeight: .infinity, alignment: .top)
-                        if !note.isEmpty { Text(note).font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 8) }
-                        Text(voiceHint).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 4)
+                        if !note.isEmpty { Text(note).font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 8) }
+                        Text(voiceHint).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 4)
                     }
                     .padding(.horizontal, 32).padding(.top, 22).padding(.bottom, 8)
                     .frame(maxWidth: 1400, maxHeight: .infinity, alignment: .topLeading)
@@ -168,13 +169,13 @@ struct WishSimpleStudio: View {
             Button("Rename") { if let file = renameFile { WishLookNames.set(renameDraft, for: file); model.objectWillChange.send() }; renameFile = nil }
             Button("Cancel", role: .cancel) { renameFile = nil }
         } message: { Text("Pick templates by this name, by hand or by voice.") }
-        .sheet(isPresented: $showPrompt) { WishPromptSheet(prompt: chatGPTPrompt) }
-        .sheet(isPresented: Binding(get: { fitFile != nil }, set: { if !$0 { fitFile = nil } })) {
+        .sheet(isPresented: $showPrompt) { Group { WishPromptSheet(prompt: chatGPTPrompt) }.background(Zerva.bg).environment(\.colorScheme, .dark) }
+        .sheet(isPresented: Binding(get: { fitFile != nil }, set: { if !$0 { fitFile = nil } })) { Group {
             if let file = fitFile, let image = WishLookStore.image(file) {
                 WishBackgroundFitSheet(image: image) { cropped, replace in useCropped(cropped, replacing: replace ? file : nil) }
             }
-        }
-        .sheet(isPresented: $showLibrary) { WishLibrarySheet(appID: appID) { images in useFromLibrary(images) } }
+        }.environment(\.colorScheme, .light) }
+        .sheet(isPresented: $showLibrary) { Group { WishLibrarySheet(appID: appID) { images in useFromLibrary(images) } }.environment(\.colorScheme, .light) }
         .onChange(of: model.appID) { _, _ in
             started = false
             step = 0
@@ -201,19 +202,19 @@ struct WishSimpleStudio: View {
                 Button { go(index) } label: {
                     HStack(spacing: 8) {
                         ZStack {
-                            Circle().fill(step == index ? WishSimpleTheme.accent : done ? Color(wishHex: "#E7EEE4") : Color(wishHex: "#EEE9E0"))
-                            if done && step != index { Image(systemName: "checkmark").font(.system(size: 9, weight: .bold)).foregroundStyle(WishSimpleTheme.green) }
-                            else { Text("\(index + 1)").font(.system(size: 11, weight: .semibold)).foregroundStyle(step == index ? .white : Color(wishHex: "#5E5149")) }
+                            Circle().fill(step == index ? WishSimpleTheme.accent : done ? WishSimpleTheme.green.opacity(0.22) : Color.white.opacity(0.08))
+                            if done && step != index { Image(systemName: "checkmark").font(ZervaFonts.text(9, .bold)).foregroundStyle(WishSimpleTheme.green) }
+                            else { Text("\(index + 1)").font(ZervaFonts.text(11, .semibold)).foregroundStyle(step == index ? Zerva.ink : Zerva.muted) }
                         }
                         .frame(width: 22, height: 22)
-                        Text(item.0).font(.system(size: 13, weight: .semibold))
+                        Text(item.0).font(ZervaFonts.text(13, .semibold))
                     }
                     .padding(.horizontal, 12).padding(.vertical, 7)
-                    .background(Capsule().fill(step == index ? Color(wishHex: "#F4E5DE") : Color.clear))
+                    .background(Capsule().fill(step == index ? Zerva.accent.opacity(0.16) : Color.clear))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.plain)
-                .foregroundStyle(step == index ? Color(wishHex: "#833625") : WishSimpleTheme.ink)
+                .foregroundStyle(step == index ? Zerva.accent : WishSimpleTheme.ink)
                 .help(item.1)
             }
             Spacer()
@@ -262,7 +263,7 @@ struct WishSimpleStudio: View {
     }
 
     private func stepPill(_ number: Int) -> some View {
-        Text("Step \(number) of 4").font(.system(size: 11.5, weight: .medium)).foregroundStyle(WishSimpleTheme.muted)
+        Text("Step \(number) of 4").font(ZervaFonts.text(11.5, .medium)).foregroundStyle(WishSimpleTheme.muted)
             .padding(.horizontal, 10).padding(.vertical, 4)
             .background(Capsule().fill(WishSimpleTheme.white))
             .overlay(Capsule().strokeBorder(WishSimpleTheme.line, lineWidth: 0.5))
@@ -270,12 +271,12 @@ struct WishSimpleStudio: View {
 
     private func header(_ title: String, _ detail: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(title).font(.system(size: 22, weight: .semibold)).tracking(-0.4)
-            Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
-            Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(.system(size: 11, weight: .semibold)) }
+            Text(title).font(ZervaFonts.text(22, .semibold)).tracking(-0.4)
+            Text("Wish Studio / \(model.app.name)").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
+            Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(ZervaFonts.text(11, .semibold)) }
                 .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
             if let word = WishAppLink.commandWord(for: model.app) { Text("\\" + word + "-").font(.system(size: 12, design: .monospaced)).foregroundStyle(WishSimpleTheme.accent) }
-            Text(detail).font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1).help(detail)
+            Text(detail).font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1).help(detail)
             Spacer()
             stepPill(step + 1)
         }
@@ -662,7 +663,7 @@ struct WishSimpleStudio: View {
                 HStack(spacing: 8) {
                     // Which thing a spoken command will change: the layer that is selected, or the whole card.
                     Label(selectedSlot.flatMap { id in (draft ?? workingTemplate)?.slots.first(where: { $0.id == id })?.key }.map { "Voice changes: \($0)" } ?? "Voice changes: whole card", systemImage: "mic")
-                        .font(.system(size: 11.5, weight: .medium)).foregroundStyle(WishSimpleTheme.muted)
+                        .font(ZervaFonts.text(11.5, .medium)).foregroundStyle(WishSimpleTheme.muted)
                     Button { undoDesign() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(SimpleQuietButton()).disabled(undoStack.isEmpty).help("Undo (say undo)")
                     Button { redoDesign() } label: { Image(systemName: "arrow.uturn.forward") }.buttonStyle(SimpleQuietButton()).disabled(redoStack.isEmpty).help("Redo (say redo)")
                 }
@@ -718,7 +719,7 @@ struct WishSimpleStudio: View {
     /// The template the Use step opens with. It is offered here and in the Name the App step.
     private var defaultTemplateRow: some View {
         HStack(spacing: 8) {
-            Text("Default template").font(.system(size: 12, weight: .semibold)).fixedSize()
+            Text("Default template").font(ZervaFonts.text(12, .semibold)).fixedSize()
             Picker("", selection: Binding(get: { defaultTemplate }, set: { setDefaultTemplate($0) })) {
                 ForEach(Array(lookFiles.enumerated()), id: \.offset) { index, file in Text("\(index + 1) \u{00B7} " + WishLookNames.name(file, index: index)).tag(index + 1) }
             }
@@ -739,12 +740,12 @@ struct WishSimpleStudio: View {
     private var backgroundBar: some View {
         let colours = ["#FFFFFF", "#FFF4DC", "#F6D1D5", "#EC6AA8", "#F28A2E", "#F2C230", "#CFEFD9", "#8FC8EE", "#E6DCF7", "#1B2A5C", "#111111"]
         return VStack(alignment: .leading, spacing: 6) {
-            Text("Background colour").font(.system(size: 12, weight: .semibold))
+            Text("Background colour").font(ZervaFonts.text(12, .semibold))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 22), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(colours, id: \.self) { item in
                     Button { setBackground(item) } label: {
                         Circle().fill(Color(wishHex: item)).frame(width: 18, height: 18)
-                            .overlay(Circle().strokeBorder(item == backgroundHex ? WishSimpleTheme.accent : Color.black.opacity(0.2), lineWidth: item == backgroundHex ? 2 : 1))
+                            .overlay(Circle().strokeBorder(item == backgroundHex ? WishSimpleTheme.accent : Color.white.opacity(0.3), lineWidth: item == backgroundHex ? 2 : 1))
                     }.buttonStyle(.plain)
                 }
             }
@@ -753,11 +754,11 @@ struct WishSimpleStudio: View {
                     Button { importPNGs() } label: { Label("Import PNGs", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }.buttonStyle(SimpleQuietButton())
                     filterRow
                     Text("PNGs with a transparent background take the colour. Right-click a template to rename it.")
-                        .font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                        .font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
                 }
                 .padding(.top, 6)
             }
-            .font(.system(size: 12, weight: .semibold))
+            .font(ZervaFonts.text(12, .semibold))
         }
         .padding(.horizontal, 16).padding(.vertical, 12)
         .overlay(alignment: .top) { Divider().overlay(WishSimpleTheme.line) }
@@ -768,18 +769,18 @@ struct WishSimpleStudio: View {
         let selection = WishFilterStore.selection(appID)
         let name = selection?.filter.name ?? ""
         return HStack(spacing: 10) {
-            Text("Filter").font(.system(size: 12, weight: .semibold))
+            Text("Filter").font(ZervaFonts.text(12, .semibold))
             Menu {
                 Button("No filter") { setFilter(nil) }
                 Divider()
                 ForEach(PrismFilter.all) { item in Button(item.name) { setFilter(item.id) } }
-            } label: { Label(name.isEmpty ? "No filter" : name, systemImage: "camera.filters").font(.system(size: 12, weight: .medium)) }
+            } label: { Label(name.isEmpty ? "No filter" : name, systemImage: "camera.filters").font(ZervaFonts.text(12, .medium)) }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
             if selection != nil {
-                Text("Strength").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                Text("Strength").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
                 Slider(value: Binding(get: { filterDraft ?? (selection?.amount ?? 0) }, set: { filterDraft = $0 }), in: selection?.filter.range ?? 0...1,
                        onEditingChanged: { editing in if !editing, let value = filterDraft { setFilterAmount(value); filterDraft = nil } })
                     .frame(maxWidth: 120)
@@ -819,14 +820,14 @@ struct WishSimpleStudio: View {
         SimpleCard(title: "Layers", trailing: "\(template?.slots.count ?? 0) placed") {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("ADD TO CARD").font(.system(size: 10.5, weight: .semibold)).tracking(0.8).foregroundStyle(WishSimpleTheme.muted)
-                    Text("Fixed").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
+                    Text("ADD TO CARD").font(ZervaFonts.text(10.5, .semibold)).tracking(0.8).foregroundStyle(WishSimpleTheme.muted)
+                    Text("Fixed").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(WishSimpleTheme.muted)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         addButton("Text", "textformat", "text", "Words that stay the same")
                         addButton("Image", "photo", "image", "A picture you place")
                         addButton("Logo", "flag", "logo", "Your logo")
                     }
-                    Text("Changes every time").font(.system(size: 11.5, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 4)
+                    Text("Changes every time").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 4)
                     LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
                         addButton("Variable", "curlybraces", "variable", "Typed in each time")
                         addButton("Choice", "list.bullet", "collection", "Pick from a list")
@@ -847,7 +848,7 @@ struct WishSimpleStudio: View {
                 if let page = template, let slot = page.slots.first(where: { $0.id == selectedSlot }) {
                     Divider().overlay(WishSimpleTheme.line)
                     WishLayerProperties(model: model, slotID: slot.id, template: Binding(get: { draft ?? workingTemplate ?? page }, set: { commit($0) }), onRemoved: { selectedSlot = nil })
-                } else { Text("Choose a layer to edit it.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted) }
+                } else { Text("Choose a layer to edit it.").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted) }
             }
             .padding(16)
         }
@@ -856,11 +857,11 @@ struct WishSimpleStudio: View {
     /// One "add" tile: a coloured icon, a title and a one-line reason, the same look for buttons and menus.
     private func tileLabel(_ title: String, _ symbol: String, _ caption: String) -> some View {
         HStack(spacing: 9) {
-            Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(WishSimpleTheme.accent)
-                .frame(width: 28, height: 28).background(RoundedRectangle(cornerRadius: 8).fill(Color(wishHex: "#FAF0EB")))
+            Image(systemName: symbol).font(ZervaFonts.text(13, .semibold)).foregroundStyle(WishSimpleTheme.accent)
+                .frame(width: 28, height: 28).background(RoundedRectangle(cornerRadius: 8).fill(Zerva.accent.opacity(0.14)))
             VStack(alignment: .leading, spacing: 1) {
-                Text(title).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(WishSimpleTheme.ink).lineLimit(1)
-                Text(caption).font(.system(size: 10.5)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1)
+                Text(title).font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(WishSimpleTheme.ink).lineLimit(1)
+                Text(caption).font(ZervaFonts.text(10.5)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1)
             }
             Spacer(minLength: 0)
         }
@@ -881,18 +882,18 @@ struct WishSimpleStudio: View {
         let must = dynamic && WishLayerOps.isRequired(key: slot.key, model: model)
         return Button { selectedSlot = slot.id } label: {
             HStack(spacing: 8) {
-                Image(systemName: kind.symbol).font(.system(size: 12)).frame(width: 18)
-                Text(slot.key).font(.system(size: 12)).lineLimit(1)
+                Image(systemName: kind.symbol).font(ZervaFonts.text(12)).frame(width: 18)
+                Text(slot.key).font(ZervaFonts.text(12)).lineLimit(1)
                 Spacer()
-                if must { Text("Required").font(.system(size: 10, weight: .semibold)).foregroundStyle(WishSimpleTheme.accent) }
-                Text(dynamic ? "Dynamic" : "Fixed").font(.system(size: 10, weight: .semibold))
+                if must { Text("Required").font(ZervaFonts.text(10, .semibold)).foregroundStyle(WishSimpleTheme.accent) }
+                Text(dynamic ? "Dynamic" : "Fixed").font(ZervaFonts.text(10, .semibold))
                     .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Capsule().fill(dynamic ? Color(wishHex: "#F6E4DC") : Color(wishHex: "#E9EFE6")))
-                    .foregroundStyle(dynamic ? Color(wishHex: "#8B3D2F") : Color(wishHex: "#3A6049"))
+                    .background(Capsule().fill(dynamic ? Zerva.accent.opacity(0.16) : WishSimpleTheme.green.opacity(0.16)))
+                    .foregroundStyle(dynamic ? Zerva.accent : WishSimpleTheme.green)
             }
             .padding(8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(slot.id == selectedSlot ? Color(wishHex: "#FAF0EB") : WishSimpleTheme.white))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(slot.id == selectedSlot ? Color(wishHex: "#DFBFB0") : WishSimpleTheme.line, lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: 8).fill(slot.id == selectedSlot ? Zerva.accent.opacity(0.14) : WishSimpleTheme.white))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(slot.id == selectedSlot ? Zerva.accent.opacity(0.5) : WishSimpleTheme.line, lineWidth: 1))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
@@ -979,7 +980,7 @@ struct WishSimpleStudio: View {
                         }
                         .frame(height: 360)
                         LooksStrip(files: lookFiles, selected: previewLook, row: true, tile: 84, onRename: { askRenameLook($0) }) { pickLook($0) }
-                        HStack { Text(active ? "Active \u{00B7} version \(design?.version ?? 0)" : "Not active yet").font(.system(size: 11)).foregroundStyle(active ? WishSimpleTheme.green : WishSimpleTheme.muted); Spacer() }
+                        HStack { Text(active ? "Active \u{00B7} version \(design?.version ?? 0)" : "Not active yet").font(ZervaFonts.text(11)).foregroundStyle(active ? WishSimpleTheme.green : WishSimpleTheme.muted); Spacer() }
                             .padding(.horizontal, 16).padding(.bottom, 10)
                     }
                 }
@@ -1004,12 +1005,12 @@ struct WishSimpleStudio: View {
     private var outputCard: some View {
         SimpleCard(title: "Output file") {
             VStack(alignment: .leading, spacing: 10) {
-                Text("What a finished card is saved as.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                Text("What a finished card is saved as.").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
                 Picker("Output", selection: Binding(get: { outputFormat }, set: { setOutputFormat($0) })) {
                     ForEach(DesignFormat.allCases) { item in Label(item.title, systemImage: item.symbol).tag(item) }
                 }
                 .labelsHidden().pickerStyle(.menu)
-                Text(outputFormat == .png ? "Image (PNG) is the default." : "Download in the Use step gives a \(outputFormat.title) file.").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                Text(outputFormat == .png ? "Image (PNG) is the default." : "Download in the Use step gives a \(outputFormat.title) file.").font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
             }
             .padding(16)
         }
@@ -1040,7 +1041,7 @@ struct WishSimpleStudio: View {
     private var shortcutCard: some View {
         SimpleCard(title: "App shortcut") {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Shortcut word").font(.system(size: 12, weight: .semibold))
+                Text("Shortcut word").font(ZervaFonts.text(12, .semibold))
                 HStack(spacing: 4) {
                     Text("\\").font(.system(size: 15, weight: .bold, design: .monospaced)).foregroundStyle(WishSimpleTheme.accent)
                     TextField("bday", text: $shortcut).textFieldStyle(.roundedBorder).frame(maxWidth: 180)
@@ -1056,25 +1057,25 @@ struct WishSimpleStudio: View {
                     if lookFiles.count > 1 { Text(displayShortcut + "-3").font(.system(size: 14, design: .monospaced)) }
                 }
                 .padding(12).frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 9).fill(Color(wishHex: "#F4EFE8")))
+                .background(RoundedRectangle(cornerRadius: 9).fill(Zerva.panel2))
                 Text(lookFiles.count > 1 ? "Type this in any app. Add -3 at the end for the third template." : "Type this in any app to make a card with your words.")
-                    .font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                    .font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
                 if lookFiles.count > 1 {
                     defaultTemplateRow
-                    Text("The default is the card Use opens with.").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                    Text("The default is the card Use opens with.").font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
                 }
                 Divider().overlay(WishSimpleTheme.line)
-                Text("What people fill in").font(.system(size: 13, weight: .semibold))
+                Text("What people fill in").font(ZervaFonts.text(13, .semibold))
                 let asked = askedFields
-                if asked.isEmpty { Text("Nothing. Every layer is fixed.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted) }
+                if asked.isEmpty { Text("Nothing. Every layer is fixed.").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted) }
                 ForEach(asked, id: \.id) { field in
                     HStack(spacing: 6) {
-                        Image(systemName: shortcutSub(field) != nil ? "text.quote" : ((field.choices ?? []).isEmpty ? "curlybraces" : "list.bullet")).font(.system(size: 11))
-                        Text(field.label).font(.system(size: 12))
-                        if let sub = shortcutSub(field) { Text(sub).font(.system(size: 10)).foregroundStyle(WishSimpleTheme.muted) }
-                        if !(field.choices ?? []).isEmpty { Text("choose one").font(.system(size: 10)).foregroundStyle(WishSimpleTheme.muted) }
+                        Image(systemName: shortcutSub(field) != nil ? "text.quote" : ((field.choices ?? []).isEmpty ? "curlybraces" : "list.bullet")).font(ZervaFonts.text(11))
+                        Text(field.label).font(ZervaFonts.text(12))
+                        if let sub = shortcutSub(field) { Text(sub).font(ZervaFonts.text(10)).foregroundStyle(WishSimpleTheme.muted) }
+                        if !(field.choices ?? []).isEmpty { Text("choose one").font(ZervaFonts.text(10)).foregroundStyle(WishSimpleTheme.muted) }
                         Spacer()
-                        Text(isRequired(field.key) ? "Required" : "Optional").font(.system(size: 10, weight: .semibold)).foregroundStyle(isRequired(field.key) ? WishSimpleTheme.accent : WishSimpleTheme.muted)
+                        Text(isRequired(field.key) ? "Required" : "Optional").font(ZervaFonts.text(10, .semibold)).foregroundStyle(isRequired(field.key) ? WishSimpleTheme.accent : WishSimpleTheme.muted)
                     }
                 }
             }
@@ -1085,8 +1086,8 @@ struct WishSimpleStudio: View {
     private var voiceCard: some View {
         SimpleCard(title: "Voice commands") {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Say one of these, then the details, to run the app by voice. One phrase per line.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
-                TextEditor(text: $phrases).font(.system(size: 12)).frame(height: 78).padding(6)
+                Text("Say one of these, then the details, to run the app by voice. One phrase per line.").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
+                TextEditor(text: $phrases).font(ZervaFonts.text(12)).frame(height: 78).padding(6)
                     .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
                     .onChange(of: phrases) { _, value in
@@ -1094,7 +1095,7 @@ struct WishSimpleStudio: View {
                         if let target = WishAppLink.builderApp(model) { BuilderPhrases.save(value.components(separatedBy: "\n"), for: target.name) }
                     }
                 Button("Use suggestions") { phrases = BuilderPhrases.suggested(for: model.app.name).joined(separator: "\n") }.buttonStyle(SimpleQuietButton())
-                Text(active ? "Saved with the app." : "Saved when you press Activate app.").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                Text(active ? "Saved with the app." : "Saved when you press Activate app.").font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
             }
             .padding(16)
         }
@@ -1207,18 +1208,18 @@ struct WishSimpleStudio: View {
                 SimpleCard(title: "Fill in") {
                     VStack(alignment: .leading, spacing: 14) {
                         let asked = askedFields
-                        if asked.isEmpty && askedPictures.isEmpty { Text("This card has nothing to fill in. Add a variable in Design.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted) }
+                        if asked.isEmpty && askedPictures.isEmpty { Text("This card has nothing to fill in. Add a variable in Design.").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted) }
                         ForEach(asked, id: \.id) { field in
                             VStack(alignment: .leading, spacing: 2) {
-                                if isRequired(field.key) { Text("Required").font(.system(size: 10, weight: .semibold)).foregroundStyle(WishSimpleTheme.accent) }
+                                if isRequired(field.key) { Text("Required").font(ZervaFonts.text(10, .semibold)).foregroundStyle(WishSimpleTheme.accent) }
                                 WishFieldEditor(model: model, field: field)
                             }
                         }
                         ForEach(askedPictures) { slot in
                             let has = (model.card.media ?? []).contains { $0.placement == slot.key }
                             HStack {
-                                Text(slot.key).font(.system(size: 12, weight: .semibold))
-                                if isRequired(slot.key) { Text("Required").font(.system(size: 10, weight: .semibold)).foregroundStyle(WishSimpleTheme.accent) }
+                                Text(slot.key).font(ZervaFonts.text(12, .semibold))
+                                if isRequired(slot.key) { Text("Required").font(ZervaFonts.text(10, .semibold)).foregroundStyle(WishSimpleTheme.accent) }
                                 Spacer()
                                 Button { chooseMedia(slot.key) } label: { Label(has ? "Change picture" : "Choose picture", systemImage: "photo") }.buttonStyle(SimpleQuietButton())
                             }
@@ -1233,9 +1234,9 @@ struct WishSimpleStudio: View {
                             Button { make { model.copyImage() } } label: { Label("Copy", systemImage: "doc.on.doc") }.buttonStyle(SimpleQuietButton())
                             Button { make { model.shareImage() } } label: { Image(systemName: "square.and.arrow.up") }.buttonStyle(SimpleQuietButton())
                         }
-                        if !missingRequired.isEmpty { Text("Required: " + missingRequired.joined(separator: ", ")).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.accent) }
-                        Text("\(model.useCost) credits for each card you save, copy or share.").font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
-                        if !model.status.isEmpty { Text(model.status).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted) }
+                        if !missingRequired.isEmpty { Text("Required: " + missingRequired.joined(separator: ", ")).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.accent) }
+                        Text("\(model.useCost) credits for each card you save, copy or share.").font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
+                        if !model.status.isEmpty { Text(model.status).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted) }
                     }
                     .padding(16)
                 }
@@ -1264,7 +1265,7 @@ struct WishSimpleStudio: View {
                                             VStack(spacing: 3) {
                                                 RoundedRectangle(cornerRadius: 8).fill(Color(wishHex: item.background)).frame(width: 64, height: 46)
                                                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(item.id == model.card.designID ? WishSimpleTheme.accent : WishSimpleTheme.line, lineWidth: item.id == model.card.designID ? 3 : 1))
-                                                Text(item.name).font(.system(size: 9)).lineLimit(1).frame(width: 70)
+                                                Text(item.name).font(ZervaFonts.text(9)).lineLimit(1).frame(width: 70)
                                             }
                                         }.buttonStyle(.plain)
                                     }
@@ -1276,7 +1277,7 @@ struct WishSimpleStudio: View {
                                 if let at = lookFiles.firstIndex(of: file) { selectTemplate(at + 1) }
                             }
                             HStack {
-                                Text(currentTemplateNumber == defaultTemplate ? "\(currentTemplateName) is the default" : currentTemplateName).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                                Text(currentTemplateNumber == defaultTemplate ? "\(currentTemplateName) is the default" : currentTemplateName).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
                                 Spacer()
                                 if currentTemplateNumber != defaultTemplate { Button("Make default") { setDefaultTemplate(currentTemplateNumber) }.buttonStyle(SimpleQuietButton()) }
                             }.padding(.horizontal, 14).padding(.bottom, 8)
@@ -1500,8 +1501,8 @@ private struct PromptStep: View {
 
     private var artworkPrompt: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Artwork prompt").font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
-            TextEditor(text: $brief).font(.system(size: 13)).frame(height: 72).padding(6)
+            Text("Artwork prompt").font(ZervaFonts.text(12, .semibold)).foregroundStyle(WishSimpleTheme.muted)
+            TextEditor(text: $brief).font(ZervaFonts.text(13)).frame(height: 72).padding(6)
                 .scrollContentBackground(.hidden)
                 .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
@@ -1512,23 +1513,23 @@ private struct PromptStep: View {
     private func optionBox<Content: View>(_ title: String, _ detail: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 13, weight: .semibold))
-                Text(detail).font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                Text(title).font(ZervaFonts.text(13, .semibold))
+                Text(detail).font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
             }
             content()
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color(wishHex: "#FAF7F2")))
+        .background(RoundedRectangle(cornerRadius: 10).fill(Zerva.panel2))
     }
 
     private var appID: String { model.appID }
 
     private func labelled(_ label: String, _ prompt: String, _ text: Binding<String>, lead: String = "") -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
+            Text(label).font(ZervaFonts.text(12, .semibold)).foregroundStyle(WishSimpleTheme.muted)
             HStack(spacing: 6) {
-                if !lead.isEmpty { Text(lead).font(.system(size: 14)).foregroundStyle(WishSimpleTheme.ink) }
-                TextField(prompt, text: text).textFieldStyle(.roundedBorder).font(.system(size: 14))
+                if !lead.isEmpty { Text(lead).font(ZervaFonts.text(14)).foregroundStyle(WishSimpleTheme.ink) }
+                TextField(prompt, text: text).textFieldStyle(.roundedBorder).font(ZervaFonts.text(14))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1544,33 +1545,33 @@ private struct PromptStep: View {
                 .help("A plain card with only a background. Add the lines you want below.")
             Button { showKeyDoPrompt = true } label: { Label(busy ? "Drawing\u{2026}" : "Design with KeyDo", systemImage: "wand.and.stars") }
                 .buttonStyle(SimplePrimaryButton()).disabled(busy)
-                .popover(isPresented: $showKeyDoPrompt, arrowEdge: .bottom) {
+                .popover(isPresented: $showKeyDoPrompt, arrowEdge: .bottom) { Group {
                     VStack(alignment: .leading, spacing: 10) {
                         artworkPrompt
                         Button { showKeyDoPrompt = false; onDesign() } label: { Label("Draw 4 backgrounds", systemImage: "wand.and.stars") }.buttonStyle(SimplePrimaryButton())
                     }
                     .padding(14).frame(width: 340)
-                }
+                }.background(Zerva.bg).environment(\.colorScheme, .dark) }
             Menu {
                 Button("Library\u{2026}") { onLibrary() }
                 Button("Import PNG\u{2026}") { onImport() }
                 Button("Paste picture") { onPaste() }
                 Divider()
                 Button("Crop & resize\u{2026}") { onCrop() }.disabled(lookFiles.isEmpty)
-            } label: { Label("My pictures", systemImage: "photo.stack").font(.system(size: 13, weight: .medium)) }
+            } label: { Label("My pictures", systemImage: "photo.stack").font(ZervaFonts.text(13, .medium)) }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 .padding(.horizontal, 10).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
             Button { showChatPrompt = true } label: { Label("ChatGPT", systemImage: "paperplane") }.buttonStyle(SimpleQuietButton())
-                .popover(isPresented: $showChatPrompt, arrowEdge: .bottom) {
+                .popover(isPresented: $showChatPrompt, arrowEdge: .bottom) { Group {
                     VStack(alignment: .leading, spacing: 10) {
                         artworkPrompt
-                        Text("Paste the pictures it makes with My pictures > Paste.").font(.system(size: 11.5)).foregroundStyle(WishSimpleTheme.muted)
+                        Text("Paste the pictures it makes with My pictures > Paste.").font(ZervaFonts.text(11.5)).foregroundStyle(WishSimpleTheme.muted)
                         Button { showChatPrompt = false; showPrompt = true } label: { Label("Send to ChatGPT", systemImage: "paperplane") }.buttonStyle(SimplePrimaryButton())
                     }
                     .padding(14).frame(width: 340)
-                }
+                }.background(Zerva.bg).environment(\.colorScheme, .dark) }
             Spacer(minLength: 0)
         }
     }
@@ -1581,7 +1582,7 @@ private struct PromptStep: View {
             SimpleCard(title: "Backgrounds", trailing: "\(lookFiles.count) available") {
                 if lookFiles.isEmpty {
                     Text("Nothing yet. Press Design with KeyDo, start with Blank, or add your own pictures.")
-                        .font(.system(size: 13)).foregroundStyle(WishSimpleTheme.muted).padding(16)
+                        .font(ZervaFonts.text(13)).foregroundStyle(WishSimpleTheme.muted).padding(16)
                 } else {
                     LooksStrip(files: lookFiles, selected: WishLookStore.selectedFile(appID), row: true, tile: 92, onRename: { onRename($0) }) { onPick($0, false) }
                 }
@@ -1593,13 +1594,13 @@ private struct PromptStep: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text("Start with a wish").font(.system(size: 22, weight: .semibold)).tracking(-0.4)
-                Text("Wish Studio / \(model.app.name)").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
-                Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(.system(size: 11, weight: .semibold)) }
+                Text("Start with a wish").font(ZervaFonts.text(22, .semibold)).tracking(-0.4)
+                Text("Wish Studio / \(model.app.name)").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
+                Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(ZervaFonts.text(11, .semibold)) }
                     .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
                 if let word = WishAppLink.commandWord(for: model.app) { Text("\\" + word + "-").font(.system(size: 12, design: .monospaced)).foregroundStyle(WishSimpleTheme.accent) }
                 Spacer()
-                Text("Step 1 of 4").font(.system(size: 11.5, weight: .medium)).foregroundStyle(WishSimpleTheme.muted)
+                Text("Step 1 of 4").font(ZervaFonts.text(11.5, .medium)).foregroundStyle(WishSimpleTheme.muted)
                     .padding(.horizontal, 10).padding(.vertical, 4)
                     .background(Capsule().fill(WishSimpleTheme.white))
                     .overlay(Capsule().strokeBorder(WishSimpleTheme.line, lineWidth: 0.5))
@@ -1618,7 +1619,7 @@ private struct PromptStep: View {
                     ZStack {
                         WishSimpleTheme.stage
                         if let preview { Image(nsImage: preview).resizable().interpolation(.high).scaledToFit().padding(14) }
-                        else { Text("Your card appears here.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted) }
+                        else { Text("Your card appears here.").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted) }
                     }
                     .frame(height: 380)
                 }
@@ -1669,12 +1670,12 @@ struct LooksStrip: View {
         Button { onSelect(file) } label: {
             VStack(spacing: 4) {
                 ZStack(alignment: .topTrailing) {
-                    RoundedRectangle(cornerRadius: 5).fill(Color(wishHex: "#FFF4DC"))
+                    RoundedRectangle(cornerRadius: 5).fill(Zerva.accent.opacity(0.22))
                     if let image = WishLookStore.image(file) { Image(nsImage: image).resizable().scaledToFit().padding(3) }
                     if file == selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(WishSimpleTheme.accent).background(Circle().fill(.white)).padding(4) }
                 }
                 .aspectRatio(1, contentMode: .fit)
-                Text(WishLookNames.name(file, index: index)).font(.system(size: 11.5, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.8)
+                Text(WishLookNames.name(file, index: index)).font(ZervaFonts.text(11.5, .semibold)).lineLimit(1).minimumScaleFactor(0.8)
             }
             .padding(5)
             .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
@@ -1714,17 +1715,17 @@ struct WishPromptSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            HStack { Text("Send to ChatGPT").font(.system(size: 16, weight: .bold)); Spacer(); Button("Close") { dismiss() } }
-            TextEditor(text: .constant(prompt)).font(.system(size: 12)).frame(minHeight: 200).padding(6)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
+            HStack { Text("Send to ChatGPT").font(ZervaFonts.text(16, .bold)); Spacer(); Button("Close") { dismiss() } }
+            TextEditor(text: .constant(prompt)).font(ZervaFonts.text(12)).frame(minHeight: 200).padding(6)
+                .background(RoundedRectangle(cornerRadius: 8).fill(Zerva.panel2))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
             HStack(spacing: 8) {
                 Button { send("ChatGPT") } label: { Label("Send to ChatGPT", systemImage: "paperplane.fill") }.buttonStyle(SimplePrimaryButton())
                 Button { send("Gemini") } label: { Text("Send to Gemini") }.buttonStyle(SimpleQuietButton())
                 Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(prompt, forType: .string); status = "Prompt copied." } label: { Text("Copy prompt") }.buttonStyle(SimpleQuietButton())
             }
-            if !status.isEmpty { Text(status).font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted) }
-            Text("After ChatGPT makes the PNGs, download them and choose Import PNGs here.").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+            if !status.isEmpty { Text(status).font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted) }
+            Text("After ChatGPT makes the PNGs, download them and choose Import PNGs here.").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
         }
         .padding(18).frame(width: 560, height: 400)
     }

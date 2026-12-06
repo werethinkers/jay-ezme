@@ -107,9 +107,9 @@ struct WishChooserRow: View {
                     .onSubmit { if !settled, let best = PickerRank.clips(text, in: collection, limit: 1).first { text = best.key } }
                 Button { open = true } label: { Label("Choose", systemImage: "list.bullet.rectangle") }
                     .buttonStyle(.bordered).controlSize(.small)
-                    .popover(isPresented: $open, arrowEdge: .bottom) {
+                    .popover(isPresented: $open, arrowEdge: .bottom) { Group {
                         WishListView(collection: collection) { clip in text = clip.key; open = false }.frame(width: 380, height: 420)
-                    }
+                    }.environment(\.colorScheme, .light) }
             }
             if !settled && !text.trimmingCharacters(in: .whitespaces).isEmpty {
                 let near = PickerRank.clips(text, in: collection, limit: 5)

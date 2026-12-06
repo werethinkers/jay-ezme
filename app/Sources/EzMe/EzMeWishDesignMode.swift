@@ -209,7 +209,7 @@ struct WishChooseBackground: View {
                                     Text(template.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
                                 }
                                 .padding(8)
-                                .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
+                                .background(RoundedRectangle(cornerRadius: 12).fill(Zerva.panel2))
                                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishTheme.line, lineWidth: 1))
                             }
                             .buttonStyle(.plain)
@@ -219,7 +219,7 @@ struct WishChooseBackground: View {
             }
             .padding(22)
         }
-        .sheet(isPresented: $showIdeas) { BackgroundIdeasSheet(appName: model.app.name) }
+        .sheet(isPresented: $showIdeas) { Group { BackgroundIdeasSheet(appName: model.app.name) }.environment(\.colorScheme, .light) }
     }
 
     private func link(_ design: AppDesign?) {

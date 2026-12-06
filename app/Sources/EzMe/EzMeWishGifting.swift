@@ -800,10 +800,10 @@ struct GiftingView: View {
     var body: some View {
         HStack(spacing: 0) {
             leftPane.frame(minWidth: 420)
-            Divider().overlay(WishTheme.line)
+            Divider().overlay(WishLightTheme.line)
             controls.frame(minWidth: 400, idealWidth: 470, maxWidth: 540)
         }
-        .background(WishTheme.page)
+        .background(WishLightTheme.page)
     }
 
     // MARK: Left: the box, drawn to scale
@@ -815,7 +815,7 @@ struct GiftingView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("VYBES gift box").font(.system(size: 20, weight: .bold, design: .serif))
                         Text("One box size, 34 \u{00D7} 24 \u{00D7} 9 cm. You change the finish, the jars, what is inside and the filling.")
-                            .font(.caption).foregroundStyle(WishTheme.muted)
+                            .font(.caption).foregroundStyle(WishLightTheme.muted)
                     }
                     Spacer()
                     VybesLogoView().frame(width: 92, height: 58)
@@ -826,7 +826,7 @@ struct GiftingView: View {
                     }
                     .pickerStyle(.segmented).labelsHidden()
                     Spacer(minLength: 12)
-                    Text(giftRupees(state.config.unitPrice)).font(KeyDoType.title).foregroundStyle(WishTheme.accent)
+                    Text(giftRupees(state.config.unitPrice)).font(KeyDoType.title).foregroundStyle(WishLightTheme.accent)
                 }
                 cameraRow
                 GiftStage(state: state).frame(height: 470)
@@ -843,7 +843,7 @@ struct GiftingView: View {
     private var stageCaption: some View {
         if state.view == .unbox {
             HStack {
-                Text(state.caption(state.unboxStep)).font(.system(size: 12)).foregroundStyle(WishTheme.muted)
+                Text(state.caption(state.unboxStep)).font(.system(size: 12)).foregroundStyle(WishLightTheme.muted)
                 Spacer()
                 Button(state.isPlaying ? "Stop" : "Replay") {
                     if state.isPlaying { state.stopUnbox() } else { state.startUnbox() }
@@ -858,13 +858,13 @@ struct GiftingView: View {
             .font(.system(size: 12, weight: .medium))
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 10).fill(WishTheme.accentSoft))
+            .background(RoundedRectangle(cornerRadius: 10).fill(WishLightTheme.accentSoft))
     }
 
     private func specRow(_ k: String, _ v: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(k).font(.system(size: 12, weight: .semibold)).frame(width: 110, alignment: .leading)
-            Text(v).font(.system(size: 12)).foregroundStyle(WishTheme.ink)
+            Text(v).font(.system(size: 12)).foregroundStyle(WishLightTheme.ink)
             Spacer()
         }
     }
@@ -881,29 +881,29 @@ struct GiftingView: View {
             specRow("Lid", "\(GiftBoxSpec.cm(GiftBoxSpec.lidH)) cm slab on a hinge, with a clasp. The sender's card is fixed under it.")
             specRow("Finish", f.material.detail)
             Text("Size is a proposed design size. Prices are placeholders until real ones are set.")
-                .font(.caption2).foregroundStyle(WishTheme.muted)
+                .font(.caption2).foregroundStyle(WishLightTheme.muted)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(WishTheme.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(WishLightTheme.line, lineWidth: 1))
     }
 
     private var cameraRow: some View {
         HStack(spacing: 6) {
-            Text("Look from").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishTheme.muted)
+            Text("Look from").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
             ForEach(GiftCameraPreset.allCases, id: \.self) { p in
                 chip(p.rawValue, on: state.cameraPreset == p && state.view != .card && state.view != .plan) { state.look(p) }
             }
             Spacer()
-            Text("or drag the box to turn it").font(.caption2).foregroundStyle(WishTheme.muted)
+            Text("or drag the box to turn it").font(.caption2).foregroundStyle(WishLightTheme.muted)
         }
     }
 
     private var jarStudio: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Your jars, from every side").font(.system(size: 14, weight: .bold))
-            Text("Each jar turns slowly. Drag to look from above or below.").font(.caption).foregroundStyle(WishTheme.muted)
+            Text("Each jar turns slowly. Drag to look from above or below.").font(.caption).foregroundStyle(WishLightTheme.muted)
             GiftJarStudio(config: state.config)
                 .frame(height: 230)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -914,7 +914,7 @@ struct GiftingView: View {
                 let dia = i < slots.count ? GiftCatalogue.jarDiameter(slot: slots[i], size: j.sizeID) : 0
                 let hgt = GiftCatalogue.jarHeight(j.styleID, j.sizeID)
                 Text("Jar \(i + 1): \(style.name), \(GiftCatalogue.jarMaterial(j.materialID).name), \u{00D8} \(GiftBoxSpec.cm(dia)) \u{00D7} \(GiftBoxSpec.cm(hgt)) cm, \(GiftCatalogue.content(j.contentID).name.lowercased())")
-                    .font(.system(size: 11)).foregroundStyle(WishTheme.ink)
+                    .font(.system(size: 11)).foregroundStyle(WishLightTheme.ink)
             }
         }
     }
@@ -941,7 +941,7 @@ struct GiftingView: View {
     private func sectionTitle(_ t: String, _ sub: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(t).font(.system(size: 14, weight: .bold))
-            Text(sub).font(.caption).foregroundStyle(WishTheme.muted)
+            Text(sub).font(.caption).foregroundStyle(WishLightTheme.muted)
         }
     }
 
@@ -949,8 +949,8 @@ struct GiftingView: View {
         Button(action: action) {
             Text(title).font(.system(size: 12)).lineLimit(1)
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(RoundedRectangle(cornerRadius: 8).fill(on ? WishTheme.accentSoft : Color.white))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(on ? WishTheme.accent : WishTheme.line, lineWidth: on ? 2 : 1))
+                .background(RoundedRectangle(cornerRadius: 8).fill(on ? WishLightTheme.accentSoft : Color.white))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(on ? WishLightTheme.accent : WishLightTheme.line, lineWidth: on ? 2 : 1))
         }
         .buttonStyle(.plain)
     }
@@ -973,8 +973,8 @@ struct GiftingView: View {
                             Text(f.name).font(.system(size: 11, weight: .semibold)).lineLimit(1)
                         }
                         .padding(5)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(state.config.finishID == f.id ? WishTheme.accentSoft : Color.white))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(state.config.finishID == f.id ? WishTheme.accent : WishTheme.line, lineWidth: state.config.finishID == f.id ? 2 : 1))
+                        .background(RoundedRectangle(cornerRadius: 10).fill(state.config.finishID == f.id ? WishLightTheme.accentSoft : Color.white))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(state.config.finishID == f.id ? WishLightTheme.accent : WishLightTheme.line, lineWidth: state.config.finishID == f.id ? 2 : 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -995,8 +995,8 @@ struct GiftingView: View {
                             Text(l.name).font(.system(size: 11, weight: .semibold)).lineLimit(1)
                         }
                         .padding(6)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(state.config.layoutID == l.id ? WishTheme.accentSoft : Color.white))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(state.config.layoutID == l.id ? WishTheme.accent : WishTheme.line, lineWidth: state.config.layoutID == l.id ? 2 : 1))
+                        .background(RoundedRectangle(cornerRadius: 10).fill(state.config.layoutID == l.id ? WishLightTheme.accentSoft : Color.white))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(state.config.layoutID == l.id ? WishLightTheme.accent : WishLightTheme.line, lineWidth: state.config.layoutID == l.id ? 2 : 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -1039,26 +1039,26 @@ struct GiftingView: View {
                                 Text(style.name).font(.system(size: 10, weight: .semibold)).lineLimit(2).multilineTextAlignment(.center).frame(width: 84)
                             }
                             .padding(4)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(on ? WishTheme.accentSoft : Color.white))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(on ? WishTheme.accent : WishTheme.line, lineWidth: on ? 2 : 1))
+                            .background(RoundedRectangle(cornerRadius: 10).fill(on ? WishLightTheme.accentSoft : Color.white))
+                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(on ? WishLightTheme.accent : WishLightTheme.line, lineWidth: on ? 2 : 1))
                         }
                         .buttonStyle(.plain)
                     }
                 }
             }
-            Text("Material").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishTheme.muted)
+            Text("Material").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
             HStack(spacing: 6) {
                 ForEach(GiftCatalogue.jarMaterials) { m in
                     chip(m.name, on: jar.materialID == m.id) { state.setJar(i) { $0.materialID = m.id } }
                 }
             }
-            Text("Size").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishTheme.muted)
+            Text("Size").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
             HStack(spacing: 6) {
                 chip("Small", on: jar.sizeID == "S") { state.setJar(i) { $0.sizeID = "S" } }
                 chip("Medium", on: jar.sizeID == "M") { state.setJar(i) { $0.sizeID = "M" } }
                 chip("Large", on: jar.sizeID == "L") { state.setJar(i) { $0.sizeID = "L" } }
             }
-            Text("Inside the jar").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishTheme.muted)
+            Text("Inside the jar").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(GiftCatalogue.contents) { ct in
                     chip(ct.price > 0 ? "\(ct.name) +\(giftRupees(ct.price))" : ct.name, on: jar.contentID == ct.id) { state.setJar(i) { $0.contentID = ct.id } }
@@ -1072,7 +1072,7 @@ struct GiftingView: View {
         }
         .padding(10)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(WishTheme.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(WishLightTheme.line, lineWidth: 1))
     }
 
     // 4. Filling
@@ -1089,8 +1089,8 @@ struct GiftingView: View {
                 ForEach(GiftColor.swatches, id: \.self) { hex in
                     Button { state.change { $0.fillingHex = hex } } label: {
                         Circle().fill(Color(wishHex: hex)).frame(width: 22, height: 22)
-                            .overlay(Circle().stroke(WishTheme.line, lineWidth: 1))
-                            .overlay(Circle().stroke(WishTheme.accent, lineWidth: state.config.fillingHex.lowercased() == hex.lowercased() ? 3 : 0).padding(-3))
+                            .overlay(Circle().stroke(WishLightTheme.line, lineWidth: 1))
+                            .overlay(Circle().stroke(WishLightTheme.accent, lineWidth: state.config.fillingHex.lowercased() == hex.lowercased() ? 3 : 0).padding(-3))
                     }
                     .buttonStyle(.plain)
                 }
@@ -1136,7 +1136,7 @@ struct GiftingView: View {
             HStack {
                 Text("One gift").font(.system(size: 14, weight: .bold))
                 Spacer()
-                Text(giftRupees(c.unitPrice)).font(.system(size: 16, weight: .bold)).foregroundStyle(WishTheme.accent)
+                Text(giftRupees(c.unitPrice)).font(.system(size: 16, weight: .bold)).foregroundStyle(WishLightTheme.accent)
             }
             if c.unitPrice < GiftRange.min {
                 Text("Add contents or a lid decoration: a gift starts at \(giftRupees(GiftRange.min)).").font(.caption).foregroundStyle(Color(wishHex: "#B45309"))
@@ -1146,14 +1146,14 @@ struct GiftingView: View {
         }
         .padding(12)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color.white))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(WishTheme.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(WishLightTheme.line, lineWidth: 1))
     }
 
     // Card
 
     private func field(_ label: String, _ placeholder: String, _ binding: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(WishTheme.muted)
+            Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
             TextField(placeholder, text: binding).textFieldStyle(.roundedBorder)
         }
     }
@@ -1165,24 +1165,24 @@ struct GiftingView: View {
                 field("To", "Priya", Binding(get: { state.config.cardTo }, set: { state.config.cardTo = $0 }))
                 field("From", "Rahul", Binding(get: { state.config.cardFrom }, set: { state.config.cardFrom = $0 }))
             }
-            Text("Occasion").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishTheme.muted)
+            Text("Occasion").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(GiftMessages.occasions, id: \.id) { o in
                     chip(o.name, on: state.config.occasion == o.id) { state.writeMessage(occasion: o.id, tone: nil) }
                 }
             }
-            Text("Tone").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishTheme.muted)
+            Text("Tone").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
             HStack(spacing: 6) {
                 ForEach(GiftMessages.tones, id: \.id) { t in
                     chip(t.name, on: state.config.tone == t.id) { state.writeMessage(occasion: nil, tone: t.id) }
                 }
             }
             Text("Message from the sender (written from the occasion, the names and what is in the box; edit freely)")
-                .font(.caption).foregroundStyle(WishTheme.muted)
+                .font(.caption).foregroundStyle(WishLightTheme.muted)
             TextEditor(text: Binding(get: { state.config.cardMessage }, set: { state.config.cardMessage = $0 }))
                 .font(.system(size: 12))
                 .frame(height: 110)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishTheme.line, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishLightTheme.line, lineWidth: 1))
             Picker("", selection: Binding(get: { state.config.cardStyle }, set: { state.config.cardStyle = $0 })) {
                 Text("Classic").tag("classic")
                 Text("Modern").tag("modern")
@@ -1200,7 +1200,7 @@ struct GiftingView: View {
             TextEditor(text: Binding(get: { state.config.note.isEmpty ? state.suggestedNote : state.config.note }, set: { state.config.note = $0 }))
                 .font(.system(size: 12))
                 .frame(height: 84)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishTheme.line, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishLightTheme.line, lineWidth: 1))
             HStack {
                 Button("Use suggested note") { state.config.note = "" }.buttonStyle(.bordered).controlSize(.small)
                 Button("Save picture to Desktop") { state.savePicture() }.buttonStyle(.bordered).controlSize(.small)
@@ -1221,7 +1221,7 @@ struct GiftingView: View {
             HStack {
                 Text("Total for \(state.config.quantity)").font(.system(size: 14, weight: .bold))
                 Spacer()
-                Text(giftRupees(state.config.total)).font(.system(size: 16, weight: .bold)).foregroundStyle(WishTheme.accent)
+                Text(giftRupees(state.config.total)).font(.system(size: 16, weight: .bold)).foregroundStyle(WishLightTheme.accent)
             }
             Button { state.placeOrder() } label: {
                 Label("Place order", systemImage: "bag.fill").frame(maxWidth: .infinity)
@@ -1230,7 +1230,7 @@ struct GiftingView: View {
             if let order = state.placed {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Order \(order.id) placed").font(.system(size: 13, weight: .bold))
-                    Text("Saved on this Mac. The summary is copied, so you can paste it anywhere.").font(.caption).foregroundStyle(WishTheme.muted)
+                    Text("Saved on this Mac. The summary is copied, so you can paste it anywhere.").font(.caption).foregroundStyle(WishLightTheme.muted)
                     HStack {
                         Button("Send on WhatsApp") { state.shareWhatsApp() }.buttonStyle(.bordered).controlSize(.small)
                         Button("Send by email") { state.shareEmail() }.buttonStyle(.bordered).controlSize(.small)
@@ -1241,7 +1241,7 @@ struct GiftingView: View {
                 .background(RoundedRectangle(cornerRadius: 10).fill(Color(wishHex: "#E8F3EC")))
             }
             Text("Online payment and delivery are not connected yet: an order is saved here and sent as a message.")
-                .font(.caption2).foregroundStyle(WishTheme.muted)
+                .font(.caption2).foregroundStyle(WishLightTheme.muted)
         }
     }
 }

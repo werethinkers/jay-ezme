@@ -77,7 +77,7 @@ struct WishCanvas: View {
                             let spot = live[slot.id] ?? CGPoint(x: slot.cx, y: slot.cy)
                             RoundedRectangle(cornerRadius: 5)
                                 .strokeBorder(slot.id == selected ? WishSimpleTheme.accent : Color.clear, style: StrokeStyle(lineWidth: 1.3, dash: [4, 3]))
-                                .background(RoundedRectangle(cornerRadius: 5).fill(dragging ? Color.white.opacity(0.55) : (slot.id == selected ? Color.white.opacity(0.12) : Color.clear)))
+                                .background(RoundedRectangle(cornerRadius: 5).fill(dragging ? Color.white.opacity(0.22) : (slot.id == selected ? Color.white.opacity(0.12) : Color.clear)))
                                 .overlay {
                                     if dragging && slot.kind == .text {
                                         Text(slot.sample).font(.custom(slot.fontName, size: max(9, h * slot.fontSize * 0.9))).foregroundStyle(Color(wishHex: slot.colorHex))
@@ -265,12 +265,12 @@ struct WishLayerProperties: View {
                 Button { if !on { title == "Dynamic" ? makeDynamic() : makeFixed() } } label: {
                     Text(title).font(.system(size: 12, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 6)
                         .background(RoundedRectangle(cornerRadius: 6).fill(on ? WishSimpleTheme.accent : Color.clear))
-                        .foregroundStyle(on ? Color.white : WishSimpleTheme.ink)
+                        .foregroundStyle(on ? Zerva.ink : WishSimpleTheme.ink)
                 }.buttonStyle(.plain)
             }
         }
         .padding(2)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Color(wishHex: "#EEE9E0")))
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.white.opacity(0.08)))
     }
 
     // MARK: Values

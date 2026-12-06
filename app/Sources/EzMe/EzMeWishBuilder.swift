@@ -82,7 +82,7 @@ struct WishBuilderView: View {
             .frame(width: 360)
             Text(builder.mode == .create ? "Describe an app in your own words. WishBuilder asks for what is missing." : "Change what an app asks for, which collections it uses, its functions and its voice commands.")
                 .font(.system(size: 12))
-                .foregroundStyle(WishTheme.muted)
+                .foregroundStyle(WishLightTheme.muted)
                 .lineLimit(1)
             Spacer()
         }
@@ -101,7 +101,7 @@ struct WishBuilderView: View {
                     }
                 }
                 .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishTheme.line, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishLightTheme.line, lineWidth: 1))
             }
         }
     }
@@ -138,13 +138,13 @@ struct WishBuilderView: View {
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(item.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                                    Text("\(item.kind.title) \u{00B7} \(item.fields.count) fields").font(.system(size: 10)).foregroundStyle(WishTheme.muted)
+                                    Text("\(item.kind.title) \u{00B7} \(item.fields.count) fields").font(.system(size: 10)).foregroundStyle(WishLightTheme.muted)
                                 }
                                 Spacer()
                             }
                             .padding(8)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(active ? WishTheme.accentSoft : Color.clear))
-                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(active ? WishTheme.accent : WishTheme.line, lineWidth: 1))
+                            .background(RoundedRectangle(cornerRadius: 10).fill(active ? WishLightTheme.accentSoft : Color.clear))
+                            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(active ? WishLightTheme.accent : WishLightTheme.line, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                         .contextMenu {
@@ -175,7 +175,7 @@ struct WishBuilderView: View {
             Button("Restore starter apps") { store.resetStarterApps() }
                 .buttonStyle(.plain)
                 .font(.system(size: 11))
-                .foregroundStyle(WishTheme.muted)
+                .foregroundStyle(WishLightTheme.muted)
             Spacer(minLength: 0)
             if let item = current {
                 Button {
@@ -188,7 +188,7 @@ struct WishBuilderView: View {
         }
         .padding(14)
         .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishTheme.line, lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishLightTheme.line, lineWidth: 1))
         .sheet(isPresented: Binding(get: { deleteCandidate != nil }, set: { if !$0 { deleteCandidate = nil } })) {
             if let item = deleteCandidate {
                 DeleteAppSheet(appName: item.name, onDelete: { deleteWishApp(item) }, onCancel: { deleteCandidate = nil })
@@ -209,19 +209,19 @@ struct WishBuilderView: View {
                         Text("\(item.rawValue + 1)")
                             .font(.system(size: 12, weight: .bold))
                             .frame(width: 22, height: 22)
-                            .background(Circle().fill(active ? WishTheme.accent : WishTheme.accentSoft))
-                            .foregroundStyle(active ? Color.white : WishTheme.accent)
+                            .background(Circle().fill(active ? WishLightTheme.accent : WishLightTheme.accentSoft))
+                            .foregroundStyle(active ? Color.white : WishLightTheme.accent)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(item.title).font(.system(size: 13, weight: .semibold))
-                            Text(item.hint).font(.system(size: 9)).foregroundStyle(WishTheme.muted).lineLimit(1)
+                            Text(item.hint).font(.system(size: 9)).foregroundStyle(WishLightTheme.muted).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, 10)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(active ? WishTheme.accentSoft : Color.white))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(active ? WishTheme.accent : WishTheme.line, lineWidth: active ? 1.4 : 1))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(active ? WishLightTheme.accentSoft : Color.white))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(active ? WishLightTheme.accent : WishLightTheme.line, lineWidth: active ? 1.4 : 1))
                 }
                 .buttonStyle(.plain)
             }
@@ -301,7 +301,7 @@ enum WishBuilderTools {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(KeyDoType.section)
             if !detail.isEmpty {
-                Text(detail).font(.system(size: 12)).foregroundStyle(WishTheme.muted)
+                Text(detail).font(.system(size: 12)).foregroundStyle(WishLightTheme.muted)
             }
         }
     }
@@ -344,10 +344,10 @@ struct WishApplicationStep: View {
                     .frame(minHeight: 110)
                     .padding(6)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishTheme.line, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line, lineWidth: 1))
             }
             Text("The prompt is kept with the app. Step 2 can suggest fields from the words in it.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
             WishTemplatePicker(appID: app.id, existingFieldKeys: app.fields.map { $0.key }) { keys in
                 for key in keys { app.fields.append(WishField(key: key, label: key.prefix(1).uppercased() + key.dropFirst())) }
             }
@@ -361,8 +361,8 @@ struct WishApplicationStep: View {
                         } label: {
                             Image(systemName: choice.symbol)
                                 .frame(width: 30, height: 30)
-                                .background(RoundedRectangle(cornerRadius: 8).fill(active ? WishTheme.accentSoft : Color.clear))
-                                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(active ? WishTheme.accent : WishTheme.line, lineWidth: 1))
+                                .background(RoundedRectangle(cornerRadius: 8).fill(active ? WishLightTheme.accentSoft : Color.clear))
+                                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(active ? WishLightTheme.accent : WishLightTheme.line, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                         .help(choice.name)
@@ -417,11 +417,11 @@ struct WishInformationStep: View {
                 Spacer()
             }
             Text("Tip: drag a function chip from the Function step onto a starting text box to make it a formula like =Date+1.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
             Text("Suggestions come from keywords in your prompt (name, date, venue, chart...). There is no AI behind them, so check the list.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
             if app.fields.isEmpty {
-                Text("No fields yet.").foregroundStyle(WishTheme.muted)
+                Text("No fields yet.").foregroundStyle(WishLightTheme.muted)
             }
             ForEach($app.fields) { $field in
                 fieldRow($field)
@@ -447,7 +447,7 @@ struct WishInformationStep: View {
                 .buttonStyle(.plain)
             }
             HStack(spacing: 10) {
-                Text("Key").font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                Text("Key").font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
                 TextField("key", text: field.key)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 140)
@@ -468,8 +468,8 @@ struct WishInformationStep: View {
             }
         }
         .padding(10)
-        .background(RoundedRectangle(cornerRadius: 10).fill(WishTheme.page))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishTheme.line, lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 10).fill(WishLightTheme.page))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishLightTheme.line, lineWidth: 1))
     }
 }
 
@@ -495,10 +495,10 @@ struct WishCollectionStep: View {
         VStack(alignment: .leading, spacing: 14) {
             WishBuilderTools.section("3 \u{00B7} Collection", "Choose which of your collections are shown while you use voice. Their values become tap-to-fill chips, and you can say \u{201C}use <name>\u{201D}.")
             if collections.isEmpty {
-                Text("You have no collections yet. Create one in KeyDo and it will appear here.").foregroundStyle(WishTheme.muted)
+                Text("You have no collections yet. Create one in KeyDo and it will appear here.").foregroundStyle(WishLightTheme.muted)
             }
             if app.fields.isEmpty {
-                Text("Add fields in step 2 first, so a collection has somewhere to go.").foregroundStyle(WishTheme.muted)
+                Text("Add fields in step 2 first, so a collection has somewhere to go.").foregroundStyle(WishLightTheme.muted)
             }
             ForEach(collections, id: \.self) { name in
                 row(name)
@@ -525,7 +525,7 @@ struct WishCollectionStep: View {
                 )) {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(name).font(.system(size: 13, weight: .semibold))
-                        Text("\(counts.records) records \u{00B7} \(counts.shortcuts) shortcuts").font(.system(size: 10)).foregroundStyle(WishTheme.muted)
+                        Text("\(counts.records) records \u{00B7} \(counts.shortcuts) shortcuts").font(.system(size: 10)).foregroundStyle(WishLightTheme.muted)
                     }
                 }
                 Spacer()
@@ -548,8 +548,8 @@ struct WishCollectionStep: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 10).fill(existing == nil ? WishTheme.page : WishTheme.accentSoft.opacity(0.6)))
-        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishTheme.line, lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 10).fill(existing == nil ? WishLightTheme.page : WishLightTheme.accentSoft.opacity(0.6)))
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishLightTheme.line, lineWidth: 1))
     }
 }
 
@@ -609,7 +609,7 @@ struct WishFunctionStep: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text("Drag a function").font(.system(size: 12, weight: .semibold))
                 Text("Drag a chip onto a box in the Information step, or into any box in the Studio. Click one to try it above.")
-                    .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                    .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
                 WishFunctionShelf(store: store, tap: { tester = $0 }, expanded: true)
             }
             examplesView
@@ -623,7 +623,7 @@ struct WishFunctionStep: View {
             Text("Try a function").font(.system(size: 12, weight: .semibold))
             HStack {
                 TextField("=Date+1", text: $tester).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
-                Image(systemName: "arrow.right").foregroundStyle(WishTheme.muted)
+                Image(systemName: "arrow.right").foregroundStyle(WishLightTheme.muted)
                 Text(result(tester).isEmpty ? "\u{2014}" : result(tester))
                     .font(.system(size: 14, weight: .semibold))
                     .frame(minWidth: 200, alignment: .leading)
@@ -631,7 +631,7 @@ struct WishFunctionStep: View {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 10).fill(WishTheme.accentSoft))
+        .background(RoundedRectangle(cornerRadius: 10).fill(WishLightTheme.accentSoft))
     }
 
     private var examplesView: some View {
@@ -644,12 +644,12 @@ struct WishFunctionStep: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(example.0).font(.system(size: 11, design: .monospaced)).lineLimit(1)
-                            Text("\(example.1) \u{2192} \(result(example.0))").font(.system(size: 10)).foregroundStyle(WishTheme.muted).lineLimit(1)
+                            Text("\(example.1) \u{2192} \(result(example.0))").font(.system(size: 10)).foregroundStyle(WishLightTheme.muted).lineLimit(1)
                         }
                         .padding(8)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(WishTheme.page))
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishTheme.line, lineWidth: 1))
+                        .background(RoundedRectangle(cornerRadius: 8).fill(WishLightTheme.page))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line, lineWidth: 1))
                     }
                     .buttonStyle(.plain)
                 }
@@ -661,12 +661,12 @@ struct WishFunctionStep: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("My global functions").font(.system(size: 12, weight: .semibold))
             Text("Make your own, then use it anywhere with =Name. For example Tomorrow = Date+1 lets you type =Tomorrow.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
             ForEach($store.functions) { $function in
                 HStack(spacing: 10) {
                     Text("=" + function.name).font(.system(size: 12, weight: .semibold, design: .monospaced)).frame(width: 130, alignment: .leading)
                     TextField("expression", text: $function.expression).textFieldStyle(.roundedBorder).font(.system(size: 12, design: .monospaced))
-                    Text(result("=" + function.name)).font(.system(size: 12)).foregroundStyle(WishTheme.accent).frame(width: 190, alignment: .leading).lineLimit(1)
+                    Text(result("=" + function.name)).font(.system(size: 12)).foregroundStyle(WishLightTheme.accent).frame(width: 190, alignment: .leading).lineLimit(1)
                     Button(role: .destructive) {
                         store.functions.removeAll { $0.id == function.id }
                     } label: {
@@ -701,7 +701,7 @@ struct WishFunctionStep: View {
                 TextField("Search", text: $query).textFieldStyle(.roundedBorder).frame(width: 200)
             }
             Text("These work in any box, with brackets, like =TEXT(Date,\"dddd\"). This is a popular subset, not every Sheets function.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
             let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
             let list = WishFunctionCatalog.words + WishFunctionCatalog.all
             ForEach(WishFunctionCatalog.categories, id: \.self) { category in
@@ -715,7 +715,7 @@ struct WishFunctionStep: View {
                                 } label: {
                                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                                         Text(item.syntax).font(.system(size: 11, weight: .semibold, design: .monospaced)).frame(width: 250, alignment: .leading)
-                                        Text(item.summary).font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                                        Text(item.summary).font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
                                         Spacer()
                                     }
                                 }
@@ -802,7 +802,7 @@ struct WishLiveStep: View {
                     Button("Test") { test() }.buttonStyle(.borderedProminent)
                 }
                 if dryRun.isEmpty {
-                    Text("Press Test to see what the mic would do with that sentence.").font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                    Text("Press Test to see what the mic would do with that sentence.").font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
                 } else {
                     ForEach(dryRun, id: \.self) { line in
                         Text(line).font(.system(size: 12))
@@ -810,18 +810,18 @@ struct WishLiveStep: View {
                 }
             }
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 10).fill(WishTheme.accentSoft))
+            .background(RoundedRectangle(cornerRadius: 10).fill(WishLightTheme.accentSoft))
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Things you can say").font(.system(size: 12, weight: .semibold))
                 ForEach(cheatSheet, id: \.0) { row in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(row.0).font(.system(size: 11, weight: .semibold)).frame(width: 90, alignment: .leading)
-                        Text(row.1).font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                        Text(row.1).font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
                     }
                 }
                 Text("Hindi works too, like \u{201C}\u{0907}\u{0938}\u{0947} \u{0917}\u{0941}\u{0932}\u{093E}\u{092C}\u{0940} \u{0915}\u{0930}\u{094B}\u{201D}. One sentence can hold several changes, joined with \u{201C}and\u{201D} or \u{201C}\u{0914}\u{0930}\u{201D}.")
-                    .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                    .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
             }
         }
     }
@@ -831,10 +831,10 @@ struct WishLiveStep: View {
             HStack {
                 Text(title).font(.system(size: 12, weight: .semibold))
                 Spacer()
-                Text(String(format: format, value.wrappedValue)).font(.system(size: 12)).foregroundStyle(WishTheme.accent)
+                Text(String(format: format, value.wrappedValue)).font(.system(size: 12)).foregroundStyle(WishLightTheme.accent)
             }
             Slider(value: value, in: range)
-            Text(note).font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+            Text(note).font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
         }
         .frame(maxWidth: 520)
     }

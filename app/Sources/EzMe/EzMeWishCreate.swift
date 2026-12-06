@@ -510,7 +510,7 @@ struct WishCreateView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .background(RoundedRectangle(cornerRadius: 16).fill(Color.white))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishTheme.line, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishLightTheme.line, lineWidth: 1))
 
             if builder.draft != nil && builder.stage != .describe {
                 draftPreview.frame(width: 360)
@@ -527,10 +527,10 @@ struct WishCreateView: View {
                 let done = builder.stage.rawValue > item.1
                 HStack(spacing: 6) {
                     Image(systemName: done ? "checkmark.circle.fill" : "\(item.1 + 1).circle.fill")
-                        .foregroundStyle(active || done ? WishTheme.accent : WishTheme.line)
-                    Text(item.0).font(.system(size: 12, weight: active ? .semibold : .regular)).foregroundStyle(active ? WishTheme.ink : WishTheme.muted)
+                        .foregroundStyle(active || done ? WishLightTheme.accent : WishLightTheme.line)
+                    Text(item.0).font(.system(size: 12, weight: active ? .semibold : .regular)).foregroundStyle(active ? WishLightTheme.ink : WishLightTheme.muted)
                 }
-                if item.1 < 2 { Rectangle().fill(WishTheme.line).frame(height: 1).frame(maxWidth: 40) }
+                if item.1 < 2 { Rectangle().fill(WishLightTheme.line).frame(height: 1).frame(maxWidth: 40) }
             }
             Spacer()
         }
@@ -542,7 +542,7 @@ struct WishCreateView: View {
                 Text("What app do you want to make?").font(KeyDoType.title)
                 Text("Say it in your own words, in English or \u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}. WishBuilder builds the app and asks for anything it does not know.")
                     .font(.system(size: 13))
-                    .foregroundStyle(WishTheme.muted)
+                    .foregroundStyle(WishLightTheme.muted)
             }
             ZStack(alignment: .topLeading) {
                 TextEditor(text: $builder.prompt)
@@ -550,12 +550,12 @@ struct WishCreateView: View {
                     .scrollContentBackground(.hidden)
                     .padding(8)
                     .frame(minHeight: 130)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(WishTheme.page))
-                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishTheme.line, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: 12).fill(WishLightTheme.page))
+                    .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishLightTheme.line, lineWidth: 1))
                 if builder.prompt.isEmpty {
                     Text("For example: a Rakhi card for my brother Rahul from Priya")
                         .font(.system(size: 15))
-                        .foregroundStyle(WishTheme.muted.opacity(0.7))
+                        .foregroundStyle(WishLightTheme.muted.opacity(0.7))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 16)
                         .allowsHitTesting(false)
@@ -573,8 +573,8 @@ struct WishCreateView: View {
                                 .multilineTextAlignment(.leading)
                                 .padding(10)
                                 .frame(maxWidth: .infinity, alignment: .leading)
-                                .background(RoundedRectangle(cornerRadius: 10).fill(WishTheme.accentSoft.opacity(0.6)))
-                                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishTheme.line, lineWidth: 1))
+                                .background(RoundedRectangle(cornerRadius: 10).fill(WishLightTheme.accentSoft.opacity(0.6)))
+                                .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishLightTheme.line, lineWidth: 1))
                         }
                         .buttonStyle(.plain)
                     }
@@ -589,11 +589,11 @@ struct WishCreateView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(builder.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                Text("or tap the mic below and talk").font(.system(size: 12)).foregroundStyle(WishTheme.muted)
+                Text("or tap the mic below and talk").font(.system(size: 12)).foregroundStyle(WishLightTheme.muted)
             }
             Text("WishBuilder reads your words for the occasion, names, dates and lists. It does not use AI, so check the result and edit it in the five steps.")
                 .font(.system(size: 11))
-                .foregroundStyle(WishTheme.muted)
+                .foregroundStyle(WishLightTheme.muted)
         }
     }
 
@@ -603,7 +603,7 @@ struct WishCreateView: View {
                 Text("A few things I need").font(KeyDoType.title)
                 Text("These were not in your description. Fill what you know, or leave a box and the default stays.")
                     .font(.system(size: 13))
-                    .foregroundStyle(WishTheme.muted)
+                    .foregroundStyle(WishLightTheme.muted)
             }
             ForEach(builder.draft?.questions ?? []) { question in
                 questionCard(question)
@@ -623,7 +623,7 @@ struct WishCreateView: View {
     private func questionCard(_ question: WishQuestion) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(question.ask).font(.system(size: 14, weight: .semibold))
-            Text(question.askHi).font(.system(size: 12)).foregroundStyle(WishTheme.muted)
+            Text(question.askHi).font(.system(size: 12)).foregroundStyle(WishLightTheme.muted)
             switch question.kind {
             case .text:
                 if question.longAnswer {
@@ -633,7 +633,7 @@ struct WishCreateView: View {
                         .frame(minHeight: 70)
                         .padding(4)
                         .background(RoundedRectangle(cornerRadius: 8).fill(Color.white))
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishTheme.line, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line, lineWidth: 1))
                 } else {
                     TextField(question.placeholder, text: Binding(get: { question.answer }, set: { builder.setAnswer(question.id, $0) }))
                         .textFieldStyle(.roundedBorder)
@@ -651,8 +651,8 @@ struct WishCreateView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 12).fill(WishTheme.page))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishTheme.line, lineWidth: 1))
+        .background(RoundedRectangle(cornerRadius: 12).fill(WishLightTheme.page))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishLightTheme.line, lineWidth: 1))
     }
 
     private var summary: some View {
@@ -661,7 +661,7 @@ struct WishCreateView: View {
                 Text("Ready to create").font(KeyDoType.title)
                 Text("Check the preview on the right. You can change everything later in the Studio and in the five steps.")
                     .font(.system(size: 13))
-                    .foregroundStyle(WishTheme.muted)
+                    .foregroundStyle(WishLightTheme.muted)
             }
             if builder.draft != nil {
                 VStack(alignment: .leading, spacing: 5) {
@@ -674,17 +674,17 @@ struct WishCreateView: View {
                     wishCaption("What it will have")
                     ForEach(builder.draft?.app.fields ?? []) { field in
                         HStack(spacing: 8) {
-                            Image(systemName: "checkmark.circle.fill").foregroundStyle(WishTheme.accent).font(.system(size: 11))
+                            Image(systemName: "checkmark.circle.fill").foregroundStyle(WishLightTheme.accent).font(.system(size: 11))
                             Text(field.label).font(.system(size: 12, weight: .medium))
                             Text(field.value.replacingOccurrences(of: "\n", with: " \u{00B7} "))
                                 .font(.system(size: 12))
-                                .foregroundStyle(WishTheme.muted)
+                                .foregroundStyle(WishLightTheme.muted)
                                 .lineLimit(1)
                         }
                     }
                     if let link = builder.draft?.app.links.first {
                         HStack(spacing: 8) {
-                            Image(systemName: "tray.full.fill").foregroundStyle(WishTheme.accent).font(.system(size: 11))
+                            Image(systemName: "tray.full.fill").foregroundStyle(WishLightTheme.accent).font(.system(size: 11))
                             Text("Names from \(link.collection)").font(.system(size: 12, weight: .medium))
                         }
                     }
@@ -692,7 +692,7 @@ struct WishCreateView: View {
                 if !builder.unanswered.isEmpty {
                     Text("Still using defaults for: " + builder.unanswered.compactMap { builder.draft?.app.field($0.fieldKey)?.label }.joined(separator: ", ") + ".")
                         .font(.system(size: 11))
-                        .foregroundStyle(WishTheme.muted)
+                        .foregroundStyle(WishLightTheme.muted)
                 }
             }
             HStack {
@@ -712,12 +712,12 @@ struct WishCreateView: View {
         VStack(spacing: 8) {
             HStack {
                 Circle().fill(Color.green.opacity(0.7)).frame(width: 7, height: 7)
-                Text("PREVIEW").font(.system(size: 10, weight: .semibold)).tracking(2).foregroundStyle(WishTheme.muted)
+                Text("PREVIEW").font(.system(size: 10, weight: .semibold)).tracking(2).foregroundStyle(WishLightTheme.muted)
                 Spacer()
             }
             WishWebView(stateJSON: previewJSON)
                 .clipShape(RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishTheme.line, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishLightTheme.line, lineWidth: 1))
         }
     }
 

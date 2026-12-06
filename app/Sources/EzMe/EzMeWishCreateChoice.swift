@@ -30,10 +30,10 @@ struct WishCreateChoiceSheet: View {
             switch mode {
             case "prompt":
                 Text("Say what you want, for example \u{201C}anniversary card for my wife, warm and romantic\u{201D}. KeyDo copies the app you choose as the template and changes the name, heading and sign-off to match.")
-                    .font(.callout).foregroundStyle(WishTheme.muted)
+                    .font(.callout).foregroundStyle(WishLightTheme.muted)
                 TextEditor(text: $prompt).font(.system(size: 13)).frame(height: 90).padding(6)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
-                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishTheme.line))
+                    .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line))
                 Picker("Template app", selection: $baseID) {
                     Text("None, start fresh").tag("")
                     ForEach(bases) { item in Text(item.name).tag(item.id) }
@@ -41,7 +41,7 @@ struct WishCreateChoiceSheet: View {
                 Button { Task { await createFromPrompt() } } label: { Label(busy ? "Building\u{2026}" : "Build the app", systemImage: "wand.and.stars") }
                     .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy || prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             case "copy":
-                Text("Make a copy of an app, with its fields, then change it.").font(.callout).foregroundStyle(WishTheme.muted)
+                Text("Make a copy of an app, with its fields, then change it.").font(.callout).foregroundStyle(WishLightTheme.muted)
                 Picker("App to copy", selection: $copyID) {
                     Text("Choose\u{2026}").tag("")
                     ForEach(bases) { item in Text(item.name).tag(item.id) }
@@ -50,13 +50,13 @@ struct WishCreateChoiceSheet: View {
                     .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(copyID.isEmpty)
             default:
                 Text("Start an empty app and set it up in four simple steps: Prompt, Design, Activate, Use.")
-                    .font(.callout).foregroundStyle(WishTheme.muted)
+                    .font(.callout).foregroundStyle(WishLightTheme.muted)
                 TextField("App name, for example Happy Onam", text: $blankName).textFieldStyle(.roundedBorder)
                     .onSubmit { createBlank() }
                 Button { createBlank() } label: { Label("Create app", systemImage: "plus") }
                     .buttonStyle(.borderedProminent).tint(Butter.coral)
             }
-            if !message.isEmpty { Text(message).font(.caption).foregroundStyle(WishTheme.muted) }
+            if !message.isEmpty { Text(message).font(.caption).foregroundStyle(WishLightTheme.muted) }
         }
         .padding(22).frame(width: 540)
     }

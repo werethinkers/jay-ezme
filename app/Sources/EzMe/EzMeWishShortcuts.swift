@@ -58,7 +58,7 @@ struct WishShortcutsMenu<Label: View>: View {
     var body: some View {
         Button { open = true } label: { label() }
             .buttonStyle(.plain)
-            .popover(isPresented: $open, arrowEdge: .bottom) { chooser }
+            .popover(isPresented: $open, arrowEdge: .bottom) { Group { chooser }.environment(\.colorScheme, .light) }
     }
 
     private var chooser: some View {
@@ -139,9 +139,9 @@ struct WishShortcutRow: View {
                     .onSubmit { if chosen == nil, let best = PickerRank.clips(text, in: collection, limit: 1).first { text = WishShortcutLayer.typedKey(best) } }
                 Button { open = true } label: { Label("Choose", systemImage: "list.bullet.rectangle") }
                     .buttonStyle(.bordered).controlSize(.small)
-                    .popover(isPresented: $open, arrowEdge: .bottom) {
+                    .popover(isPresented: $open, arrowEdge: .bottom) { Group {
                         WishListView(collection: collection) { clip in text = WishShortcutLayer.typedKey(clip); open = false }.frame(width: 380, height: 420)
-                    }
+                    }.environment(\.colorScheme, .light) }
             }
             if let chosen {
                 HStack(alignment: .top, spacing: 6) {
