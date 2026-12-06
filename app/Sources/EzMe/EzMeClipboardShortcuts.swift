@@ -51,6 +51,7 @@ enum ClipboardShortcutNamer {
 /// Rename (saved as soon as you press Return or click away) and one-click add as shortcut.
 struct ClipboardRowTools: View {
     let entry: ClipboardEntry
+    var dark = false
     @ObservedObject private var store = KeyDoClipboard.shared
     @State private var renaming = false
     @State private var draft = ""
@@ -67,13 +68,13 @@ struct ClipboardRowTools: View {
                     .onAppear { focused = true }
             } else {
                 Button { draft = entry.title; renaming = true } label: { Image(systemName: "pencil") }
-                    .buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Rename (saved right away)")
+                    .buttonStyle(.plain).foregroundStyle(dark ? Zerva.muted : Butter.inkMuted).help("Rename (saved right away)")
             }
             if let addedKey {
-                Label("Added " + displayTrigger(addedKey), systemImage: "checkmark").font(KeyDoType.caption).foregroundStyle(Butter.coral)
+                Label("Added " + displayTrigger(addedKey), systemImage: "checkmark").font(KeyDoType.caption).foregroundStyle(dark ? Zerva.accent : Butter.coral)
             } else {
                 Button { added() } label: { Image(systemName: "plus.circle.fill") }
-                    .buttonStyle(.plain).foregroundStyle(Butter.coral)
+                    .buttonStyle(.plain).foregroundStyle(dark ? Zerva.accent : Butter.coral)
                     .help("Add as shortcut " + displayTrigger(store.suggestedShortcut(for: entry)) + " in " + KeyDoClipboard.shortcutGroup)
             }
         }

@@ -69,7 +69,7 @@ private final class ClipboardKeyPanel: NSPanel {
         returnApp = NSWorkspace.shared.frontmostApplication
         let size = NSSize(width: 560, height: 520)
         let p = ClipboardKeyPanel(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        p.appearance = NSAppearance(named: .aqua)   // cream surface: always light, so text never turns white on cream
+        p.appearance = NSAppearance(named: .darkAqua)   // Zerva dark surface: always dark, so cream text stays readable
         p.isFloatingPanel = true
         p.level = .floating
         p.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -123,27 +123,27 @@ struct ClipboardRowLabel: View {
     var body: some View {
         HStack(spacing: 10) {
             Text(number.map(String.init) ?? "")
-                .font(.system(size: 12, weight: .bold, design: .rounded)).foregroundStyle(Butter.cocoa)
+                .font(ZervaFonts.text(12, .heavy)).foregroundStyle(selected ? Zerva.ink : Zerva.text)
                 .frame(width: 22, height: 22)
-                .background((selected ? Butter.coral : Butter.honey.opacity(number == nil ? 0 : 0.6)), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                .background((selected ? Zerva.accent : Color.white.opacity(number == nil ? 0 : 0.10)), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             if entry.isImage {
                 ClipboardThumb(file: entry.imageFile).frame(width: 84, height: 56)
             } else {
-                Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(Butter.inkMuted).frame(width: 18)
+                Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(Zerva.muted).frame(width: 18)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(!entry.title.isEmpty ? entry.title : (entry.isImage ? "Image" : entry.text.trimmingCharacters(in: .whitespacesAndNewlines)))
-                    .font(entry.title.isEmpty ? KeyDoType.body : KeyDoType.rowTitle).foregroundStyle(Butter.cocoa).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
+                    .font(entry.title.isEmpty ? KeyDoType.body : KeyDoType.rowTitle).foregroundStyle(Zerva.text).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                 if !entry.title.isEmpty && !entry.isImage {
-                    Text(entry.text.trimmingCharacters(in: .whitespacesAndNewlines)).font(KeyDoType.small).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                    Text(entry.text.trimmingCharacters(in: .whitespacesAndNewlines)).font(KeyDoType.small).foregroundStyle(Zerva.muted).lineLimit(1)
                 }
                 Text((entry.app.isEmpty ? "" : entry.app + " \u{00B7} ") + entry.date.formatted(.relative(presentation: .named)) + "  \u{00B7}  " + displayTrigger(KeyDoClipboard.shared.suggestedShortcut(for: entry)))
-                    .font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
+                    .font(KeyDoType.caption).foregroundStyle(Zerva.muted)
             }
-            if entry.pinned { Image(systemName: "pin.fill").font(.caption).foregroundStyle(Butter.coral) }
+            if entry.pinned { Image(systemName: "pin.fill").font(.caption).foregroundStyle(Zerva.accent) }
         }
         .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(selected ? Butter.coral.opacity(0.14) : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(selected ? Color.white.opacity(0.09) : Color.clear, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         .contentShape(Rectangle())
     }
 }
@@ -165,8 +165,8 @@ struct ClipboardPopupView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Image(systemName: "doc.on.clipboard.fill").foregroundStyle(Butter.coral)
-                TextField("Search your clipboard", text: $query).textFieldStyle(.plain).font(.system(size: 16)).focused($focused)
+                Image(systemName: "doc.on.clipboard.fill").foregroundStyle(Zerva.accent)
+                TextField("Search your clipboard", text: $query).textFieldStyle(.plain).font(ZervaFonts.text(16, .medium)).foregroundStyle(Zerva.text).focused($focused)
                     .onSubmit { pick(selection) }
                     .onChange(of: query) { _ in selection = 0 }
                     .onKeyPress(.downArrow) { move(1); return .handled }
@@ -177,7 +177,7 @@ struct ClipboardPopupView: View {
             Divider()
             if shown.isEmpty {
                 Spacer()
-                Text(store.entries.isEmpty ? "Nothing yet. Copy something and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(Butter.inkMuted)
+                Text(store.entries.isEmpty ? "Nothing yet. Copy something and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(Zerva.muted)
                 Spacer()
             } else {
                 ScrollViewReader { proxy in
@@ -187,7 +187,7 @@ struct ClipboardPopupView: View {
                                 HStack(spacing: 4) {
                                     ClipboardRowLabel(entry: entry, number: index < 9 ? index + 1 : nil, selected: index == selection)
                                         .onTapGesture { pick(index) }
-                                    ClipboardRowTools(entry: entry).padding(.trailing, 8)
+                                    ClipboardRowTools(entry: entry, dark: true).padding(.trailing, 8)
                                 }
                                 .id(entry.id)
                             }
@@ -204,7 +204,7 @@ struct ClipboardPopupView: View {
                 Spacer()
                 Text("Esc closes").font(KeyDoType.caption)
             }
-            .foregroundStyle(Butter.inkMuted).padding(.horizontal, 16).padding(.vertical, 8)
+            .foregroundStyle(Zerva.muted).padding(.horizontal, 16).padding(.vertical, 8)
             // Command 1 to 9, kept out of sight.
             ZStack {
                 ForEach(1..<10, id: \.self) { n in
@@ -213,10 +213,10 @@ struct ClipboardPopupView: View {
             }
             .frame(width: 0, height: 0).opacity(0)
         }
-        .preferredColorScheme(.light)
+        .preferredColorScheme(.dark)
         .frame(width: 560, height: 520)
-        .background(Butter.cream, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Butter.cocoa.opacity(0.15), lineWidth: 0.5))
+        .background(Zerva.bg, in: RoundedRectangle(cornerRadius: Zerva.bigRadius, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: Zerva.bigRadius, style: .continuous).stroke(Zerva.line, lineWidth: 1))
         .onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { focused = true } }
     }
 

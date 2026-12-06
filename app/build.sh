@@ -25,6 +25,8 @@ xcrun swiftc "${SWIFT_OPT:--O}" -wmo -num-threads "$(sysctl -n hw.ncpu)" -parse-
 cp Sources/EzMe/Resources/*.png Sources/EzMe/Resources/AppIcon.icns "$APP/Contents/Resources/"
 # The AI super-resolution model (Real-ESRGAN general x4v3, converted to Core ML) is compiled here and loaded by Enhance in the Video Editor.
 xcrun coremlcompiler compile Sources/EzMe/Resources/KeyDoSuperRes.mlpackage "$APP/Contents/Resources/"
+mkdir -p "$APP/Contents/Resources/Fonts"
+cp Sources/EzMe/Resources/Fonts/*.ttf "$APP/Contents/Resources/Fonts/"
 mkdir -p "$APP/Contents/Resources/Gifting"
 cp Sources/EzMe/Resources/Gifting/*.jpg "$APP/Contents/Resources/Gifting/"
 # The installed file stays EzMe.app so existing installs update in place; Finder and the menu bar show KeyDo.

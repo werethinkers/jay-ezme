@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**New look, step 1: Zerva design (zerva-ai.pages.dev)**
+- All text in KeyDo now uses **Plus Jakarta Sans** (the font and sizes of the Zerva page); big headlines will use Big Shoulders Display. Fonts are built into the app.
+- The **clipboard window** is redesigned in Zerva style: near-black surface, warm cream text, peach highlight, large rounded corners, pill-shaped details. Every message there is cream on dark, easy to read.
+- Design rules are written in `brand/ZERVA-DESIGN.md`. The remaining screens (top bar, home, WishStudio, AppBuilder, Finder, Enhance) are moved one by one so no screen is left half-dark and unreadable.
+- Keyboard safety checked: visual and font changes only; the key tap, popup and voice modes are unchanged.
+
 **Clipboard history: rename, suggested shortcut names, one-click shortcut**
 - **Rename** any item with the pencil, in the Clipboard page and in the clipboard window. It is saved the moment you press Return or click away, and the name shows on the item.
 - **A suggested shortcut name on every item** (for example `\\invoice-march`, `\\github-keydo`, `\\email-rahul`, `\\number-4821`, `\\image-chrome`), made from your name for it or its content and the app it came from, and never the same as a shortcut you already have.
