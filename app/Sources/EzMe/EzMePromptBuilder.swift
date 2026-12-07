@@ -722,6 +722,7 @@ struct PromptBuilderView: View {
                         .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
                 }
                 .buttonStyle(.plain).help("Fill the box with a random prompt idea. Press again for another.")
+                PromptSmartToggle()
                 Spacer(minLength: 4)
                 Text("\(text.split(whereSeparator: { $0.isWhitespace }).count)w").font(.caption2).foregroundStyle(.tertiary).help("Words in the prompt")
                 Menu {
@@ -738,6 +739,7 @@ struct PromptBuilderView: View {
                 Button { text = ""; notice = ""; heard = ""; voiceHint = ""; dismissed = [] } label: { iconChip("xmark.circle", "Clear the prompt") }.buttonStyle(.plain).disabled(text.isEmpty)
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden)
+            PromptSmartEditPanel(text: $text, attachPicture: { chooseFiles() })
             attachmentChips
             statusRow
             VStack(alignment: .leading, spacing: 6) {

@@ -1,5 +1,12 @@
 # KeyDo 5.17
 
+**Prompt Builder: Smart edit (off by default)**
+- A new **Smart edit** button (wand) next to the dice in the Prompt Builder. Turn it on and KeyDo reads the prompt you typed or pasted and finds the parts people usually change: **person or subject, camera angle, action or situation, background or place, lighting, time and weather, style, mood, colours, clothing, quality and format**. Each kind has its own colour.
+- **Tabs under the prompt**, one per kind (icon and a count; point at one to read what it is). The prompt is shown below the tabs with the changeable parts highlighted; the kind you picked is strong, the others faint. **Click a highlighted part**, or a tab, then choose a suggestion, or type your own, and only that part of the prompt changes. Kinds that are not in the prompt yet can be added at the end with one click.
+- For the person or subject there is **My picture** to attach your own picture from your Mac instead of describing someone.
+- Works on this Mac, no AI call and no credits. The prompt box itself is unchanged and you can keep typing.
+- Keyboard safety checked: Prompt Builder screen only; the key tap, popup and voice modes are unchanged.
+
 **WishStudio Canvas: zoom, readable documents, colour for every kind of changing element**
 - **Zoom icons on the canvas** (top right): zoom out, zoom in, fit the whole page, and readable size. The canvas scrolls up, down and sideways when zoomed. Documents open at page width so the text is readable at once; the preview of a document is now drawn sharper for zooming.
 - **Each kind of changing element has its own colour** on the canvas and in the Layers list: Fill-in {{words}} orange, Choice purple, Shortcut category teal, Live data blue, Picture pink. Fixed text and logos stay plain. A small coloured icon marks each box.
