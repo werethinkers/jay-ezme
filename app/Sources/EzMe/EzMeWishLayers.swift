@@ -88,6 +88,33 @@ struct WishCanvas: View {
                        y: Double(h * slot.cy) + halfW * sin(radians) + halfH * cos(radians))
     }
 
+    /// The outlined, tinted box of one layer on the canvas (kept apart so the compiler can check the canvas quickly).
+    private func slotBox(_ slot: TemplateSlot, _ boxW: CGFloat, _ boxH: CGFloat, _ h: CGFloat, _ dragging: Bool, _ tint: (Color, String, String)?) -> some View {
+        let isSelected: Bool = slot.id == selected
+        let edge: Color = isSelected ? WishSimpleTheme.accent : (tint?.0 ?? Color.clear)
+        let wash: Color = dragging ? Color.white.opacity(0.22) : (isSelected ? Color.white.opacity(0.12) : (tint?.0.opacity(0.16) ?? Color.clear))
+        return RoundedRectangle(cornerRadius: 5)
+            .strokeBorder(edge, style: StrokeStyle(lineWidth: isSelected ? 1.6 : 1.3, dash: isSelected ? [4, 3] : []))
+            .background(RoundedRectangle(cornerRadius: 5).fill(wash))
+            .overlay(alignment: .topLeading) { slotBadge(tint) }
+            .overlay { slotDragText(slot, h, dragging) }
+            .frame(width: boxW, height: boxH)
+    }
+
+    @ViewBuilder private func slotBadge(_ tint: (Color, String, String)?) -> some View {
+        if let tint {
+            Image(systemName: tint.1).font(.system(size: 9, weight: .bold)).foregroundStyle(Color.white)
+                .padding(3).background(Circle().fill(tint.0)).offset(x: -4, y: -9).allowsHitTesting(false)
+        }
+    }
+
+    @ViewBuilder private func slotDragText(_ slot: TemplateSlot, _ h: CGFloat, _ dragging: Bool) -> some View {
+        if dragging && slot.kind == .text {
+            Text(slot.sample).font(.custom(slot.fontName, size: max(9, h * slot.fontSize * 0.9))).foregroundStyle(Color(wishHex: slot.colorHex))
+                .multilineTextAlignment(.center).minimumScaleFactor(0.3).lineLimit(4).padding(2).allowsHitTesting(false)
+        }
+    }
+
     var body: some View {
         ZStack {
             RadialGradient(colors: [WZ.panel2, WishSimpleTheme.stage], center: .center, startRadius: 40, endRadius: 520)
@@ -108,22 +135,7 @@ struct WishCanvas: View {
                             let dragging = live[slot.id] != nil
                             let spot = live[slot.id] ?? CGPoint(x: slot.cx, y: slot.cy)
                             let tint = tintFor(slot)
-                            RoundedRectangle(cornerRadius: 5)
-                                .strokeBorder(slot.id == selected ? WishSimpleTheme.accent : (tint?.0 ?? Color.clear), style: StrokeStyle(lineWidth: slot.id == selected ? 1.6 : 1.3, dash: slot.id == selected ? [4, 3] : []))
-                                .background(RoundedRectangle(cornerRadius: 5).fill(dragging ? Color.white.opacity(0.22) : (slot.id == selected ? Color.white.opacity(0.12) : (tint?.0.opacity(0.16) ?? Color.clear))))
-                                .overlay(alignment: .topLeading) {
-                                    if let tint {
-                                        Image(systemName: tint.1).font(.system(size: 9, weight: .bold)).foregroundStyle(Color.white)
-                                            .padding(3).background(Circle().fill(tint.0)).offset(x: -4, y: -9).allowsHitTesting(false).help(tint.2)
-                                    }
-                                }
-                                .overlay {
-                                    if dragging && slot.kind == .text {
-                                        Text(slot.sample).font(.custom(slot.fontName, size: max(9, h * slot.fontSize * 0.9))).foregroundStyle(Color(wishHex: slot.colorHex))
-                                            .multilineTextAlignment(.center).minimumScaleFactor(0.3).lineLimit(4).padding(2).allowsHitTesting(false)
-                                    }
-                                }
-                                .frame(width: boxW, height: boxH)
+                            slotBox(slot, boxW, boxH, h, dragging, tint)
                                 .contentShape(Rectangle())
                                 .rotationEffect(.degrees(slot.angle))
                                 .position(x: w * spot.x, y: h * spot.y)
