@@ -600,6 +600,10 @@ struct EzMeOpenRequests: ViewModifier {
                 section = "WishStudio"
                 NSApp.activate(ignoringOtherApps: true)
             }
+            .onReceive(NotificationCenter.default.publisher(for: .keydoPromptFill)) { _ in
+                section = "Dashboard"
+                NSApp.activate(ignoringOtherApps: true)
+            }
             .onReceive(NotificationCenter.default.publisher(for: .keydoSendPrompt)) { note in
                 if let request = note.object as? PromptDispatchRequest { sendPrompt(request) }
             }

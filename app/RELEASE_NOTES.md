@@ -1,5 +1,14 @@
 # KeyDo 5.17
 
+**Clipboard Next actions (learns), tasks, and WhatsApp inside the Prompt Builder**
+- **Next actions on every clipboard item.** KeyDo works out what you copied (link, picture, email, phone number, number or amount, date, file on your Mac, code, long or short text) and the new icon beside each item opens a small panel of what to do next: open or summarize a link, write an email, call or open WhatsApp on a number, add a date to Calendar, show a file in Finder, explain code, translate, rewrite, save as shortcut and more. Point at an action to read why it helps.
+- **It learns.** Each pick is counted per kind of item; the ones you use most move to the top, and the panel says what you usually do ("You usually: Open the link"). Nothing leaves your Mac.
+- **Tasks from what you copy.** The panel has a task line already filled in from the item (for example "Read example.com", "Call +91…"); press + to add it. Tasks are listed at the top of the Clipboard page with check boxes.
+- **Summarize, Translate, Rewrite, Explain code** send the copied text into the Prompt Builder, ready to send to an AI site.
+- **WhatsApp in the Prompt Builder.** A small box under the prompt: type a saved code such as **wa-Jay** and press Return. KeyDo copies the message, opens WhatsApp on that chat and puts the message in its box; press Send in WhatsApp. Say **"send to WhatsApp Jay"** and it does the same by voice. The person icon beside the box saves chats: a code (Jay), a name and a number with country code (+919993055511), or a group's invite link. A person opens straight to their chat with the text written; a group opens from its invite link and the message is copied for you to paste. KeyDo does not press Send for you.
+- Saved WhatsApp chats also show as wa- buttons in the Clipboard Next actions panel, to send a copied text, or a copied picture (pasted with Command V).
+- Keyboard safety checked: new screens and buttons only; the key tap, popup and the existing voice modes are unchanged. The one voice change only removes the words "send to WhatsApp <saved code>" from the prompt and acts on a saved chat.
+
 **Prompt Builder: Smart edit (off by default)**
 - A new **Smart edit** button (wand) next to the dice in the Prompt Builder. Turn it on and KeyDo reads the prompt you typed or pasted and finds the parts people usually change: **person or subject, camera angle, action or situation, background or place, lighting, time and weather, style, mood, colours, clothing, quality and format**. Each kind has its own colour.
 - **Tabs under the prompt**, one per kind (icon and a count; point at one to read what it is). The prompt is shown below the tabs with the changeable parts highlighted; the kind you picked is strong, the others faint. **Click a highlighted part**, or a tab, then choose a suggestion, or type your own, and only that part of the prompt changes. Kinds that are not in the prompt yet can be added at the end with one click.

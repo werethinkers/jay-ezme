@@ -512,7 +512,8 @@ struct PromptBuilderView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(12)
         }
-        .onAppear { if clearsWhenOff { text = ""; programmatic = nil }; recompute(); lastText = text }
+        .onAppear { if clearsWhenOff { text = ""; programmatic = nil }; takePrefill(); recompute(); lastText = text }
+        .onReceive(NotificationCenter.default.publisher(for: .keydoPromptFill)) { _ in takePrefill(); recompute() }
         .onDisappear { if clearsWhenOff { text = "" } }
         .task(id: clips.count + records.count + builderApps.count) {
             vocabulary = PromptComposer.vocabulary(clips: clips, records: records)
@@ -747,6 +748,7 @@ struct PromptBuilderView: View {
                 suggestionStrip
             }
             sendStrip
+            WhatsAppSendBox(message: { whatsAppMessage() }, onNotice: { notice = $0 })
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .onDrop(of: ["public.file-url"], isTargeted: nil) { dropFiles($0) }
@@ -874,7 +876,10 @@ struct PromptBuilderView: View {
 
     // MARK: Voice
 
-    private func heardSpeech(_ rawSpoken: String, final: Bool) {
+    private func heardSpeech(_ spokenIn: String, final: Bool) {
+        // "send to WhatsApp Jay" (a saved chat): the words are not part of the prompt; the message goes there once the sentence is final.
+        let whatsApp = WhatsAppCommand.parse(spokenIn)
+        let rawSpoken = whatsApp?.rest ?? spokenIn
         lastSpeechAt = Date()
         if final { pendingSend?.cancel() }
         // The same finished sentence arriving twice is one sentence.
@@ -926,7 +931,25 @@ struct PromptBuilderView: View {
             voiceBase = marked
             voiceSent = 0
             heard = ""
+            if let whatsApp { notice = WhatsAppLauncher.open(contact: whatsApp.contact, message: whatsAppMessage(marked)); voiceHint = "WhatsApp: " + (whatsApp.contact.name.isEmpty ? "wa-" + whatsApp.contact.code : whatsApp.contact.name) }
         }
+    }
+
+    /// Text sent here from the Clipboard page ("Summarize this", "Translate this" and so on).
+    private func takePrefill() {
+        guard let incoming = PromptPrefill.pending else { return }
+        PromptPrefill.pending = nil
+        text = incoming
+        editorFocused = true
+    }
+
+    /// The message for WhatsApp: the prompt as it reads once shortcuts and media markers are worked out.
+    private func whatsAppMessage(_ source: String? = nil) -> String {
+        let written = source ?? text
+        let fresh = PromptComposer.compose(written, clips: clips, records: records, apps: apps, vocabulary: vocabulary, autocorrect: autoCorrect)
+        var message = plainPrompt(source == nil ? (aiText ?? fresh.text) : fresh.text, fresh.attachments)
+        if message.isEmpty { message = plainPrompt(written, fresh.attachments) }
+        return message
     }
 
     private func sendByVoice(_ target: PromptTarget) {

@@ -259,6 +259,7 @@ struct ClipboardHistoryView: View {
                     .onChange(of: hotKey) { _ in KeyDoClipboardHotKey.apply() }
                     .help("Opens a small clipboard window over any app. Press Command 1 to 9 to paste one of the latest nine.")
             }
+            ClipboardTasksCard()
             if shown.isEmpty {
                 Spacer()
                 Text(store.entries.isEmpty ? "Nothing yet. Copy some text anywhere and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(Butter.inkMuted).frame(maxWidth: .infinity)
@@ -289,6 +290,7 @@ struct ClipboardHistoryView: View {
                 Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Open the link")
             }
             ClipboardRowTools(entry: entry)
+            ClipboardNextButton(entry: entry)
             Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : Butter.inkMuted).help(entry.pinned ? "Unpin" : "Pin so it is kept")
             Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove").padding(.trailing, 8)
         }
