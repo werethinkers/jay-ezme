@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**WishStudio Canvas: zoom, readable documents, colour for every kind of changing element**
+- **Zoom icons on the canvas** (top right): zoom out, zoom in, fit the whole page, and readable size. The canvas scrolls up, down and sideways when zoomed. Documents open at page width so the text is readable at once; the preview of a document is now drawn sharper for zooming.
+- **Each kind of changing element has its own colour** on the canvas and in the Layers list: Fill-in {{words}} orange, Choice purple, Shortcut category teal, Live data blue, Picture pink. Fixed text and logos stay plain. A small coloured icon marks each box.
+- The canvas uses the free height of the window.
+- Keyboard safety checked: WishStudio canvas only; the key tap, popup and voice modes are unchanged.
+
 **Fix: WishStudio steps no longer push the top menu and bottom bar out of the window**
 - The card preview areas on Name the App, Preview the App and Use now shrink to the space available instead of a fixed height, and WishStudio keeps its own header, steps and command bar in view. The KeyDo header is unchanged.
 - Keyboard safety checked: WishStudio layout only; the key tap, popup and voice modes are unchanged.

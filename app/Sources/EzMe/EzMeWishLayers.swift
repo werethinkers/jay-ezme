@@ -28,6 +28,30 @@ enum WishLayerKind {
         }
     }
 
+    /// One colour per kind of changing element, so they are told apart at a glance on the canvas and in the list. Fixed text and logos have none.
+    var tint: Color? {
+        switch self {
+        case .variable: return Color(wishHex: "#E8832A")
+        case .collection: return Color(wishHex: "#9B6BFF")
+        case .shortcuts: return Color(wishHex: "#14B8A6")
+        case .function: return Color(wishHex: "#3B9BFF")
+        case .image: return Color(wishHex: "#F0529C")
+        case .text, .logo: return nil
+        }
+    }
+
+    var kindName: String {
+        switch self {
+        case .variable: return "Fill-in"
+        case .collection: return "Choice"
+        case .shortcuts: return "Shortcut"
+        case .function: return "Live data"
+        case .image: return "Picture"
+        case .text: return "Text"
+        case .logo: return "Logo"
+        }
+    }
+
     func isDynamic(_ slot: TemplateSlot) -> Bool {
         switch self {
         case .variable, .collection, .shortcuts, .function: return true
@@ -47,6 +71,10 @@ struct WishCanvas: View {
     var onEnd: () -> Void
     /// Resize from a handle: id, centre x, centre y, width, height (all as fractions of the card).
     var onResize: (String, Double, Double, Double, Double) -> Void = { _, _, _, _, _ in }
+    /// Colour and icon of a changing layer (nil for fixed ones).
+    var tintFor: (TemplateSlot) -> (Color, String, String)? = { _ in nil }
+    /// 1 = fitted (page width for a tall page, the whole card otherwise). Bigger zooms in; the canvas scrolls.
+    @State private var zoom: CGFloat = 1
     @State private var origin: [String: CGPoint] = [:]
     /// Where a box being dragged is right now. Only this small view redraws while dragging; the studio is told once, on release.
     @State private var live: [String: CGPoint] = [:]
@@ -66,7 +94,11 @@ struct WishCanvas: View {
             if let template, let preview {
                 GeometryReader { geo in
                     let aspect = CGFloat(template.pixelWidth) / CGFloat(max(1, template.pixelHeight))
-                    let w = max(50, min(geo.size.width - 32, (geo.size.height - 32) * aspect)), h = w / aspect
+                    let fitBoth = max(50, min(geo.size.width - 32, (geo.size.height - 32) * aspect))
+                    let base = aspect < 0.9 ? max(50, geo.size.width - 32) : fitBoth
+                    let w = base * zoom, h = w / aspect
+                    ScrollView([.horizontal, .vertical]) {
+                    ZStack {
                     ZStack(alignment: .topLeading) {
                         Image(nsImage: preview).resizable().interpolation(.high).frame(width: w, height: h)
                             .overlay(Rectangle().stroke(WZ.goldLine, lineWidth: 1)).shadow(color: .black.opacity(0.35), radius: 14, y: 6)
@@ -75,9 +107,16 @@ struct WishCanvas: View {
                             let boxW = max(46, w * slot.w), boxH = max(28, h * slot.h)
                             let dragging = live[slot.id] != nil
                             let spot = live[slot.id] ?? CGPoint(x: slot.cx, y: slot.cy)
+                            let tint = tintFor(slot)
                             RoundedRectangle(cornerRadius: 5)
-                                .strokeBorder(slot.id == selected ? WishSimpleTheme.accent : Color.clear, style: StrokeStyle(lineWidth: 1.3, dash: [4, 3]))
-                                .background(RoundedRectangle(cornerRadius: 5).fill(dragging ? Color.white.opacity(0.22) : (slot.id == selected ? Color.white.opacity(0.12) : Color.clear)))
+                                .strokeBorder(slot.id == selected ? WishSimpleTheme.accent : (tint?.0 ?? Color.clear), style: StrokeStyle(lineWidth: slot.id == selected ? 1.6 : 1.3, dash: slot.id == selected ? [4, 3] : []))
+                                .background(RoundedRectangle(cornerRadius: 5).fill(dragging ? Color.white.opacity(0.22) : (slot.id == selected ? Color.white.opacity(0.12) : (tint?.0.opacity(0.16) ?? Color.clear))))
+                                .overlay(alignment: .topLeading) {
+                                    if let tint {
+                                        Image(systemName: tint.1).font(.system(size: 9, weight: .bold)).foregroundStyle(Color.white)
+                                            .padding(3).background(Circle().fill(tint.0)).offset(x: -4, y: -9).allowsHitTesting(false).help(tint.2)
+                                    }
+                                }
                                 .overlay {
                                     if dragging && slot.kind == .text {
                                         Text(slot.sample).font(.custom(slot.fontName, size: max(9, h * slot.fontSize * 0.9))).foregroundStyle(Color(wishHex: slot.colorHex))
@@ -133,14 +172,39 @@ struct WishCanvas: View {
                     }
                     .coordinateSpace(name: "wishCanvas")
                     .frame(width: w, height: h)
-                    .position(x: geo.size.width / 2, y: geo.size.height / 2)
+                    }
+                    .frame(width: max(geo.size.width, w + 32), height: max(geo.size.height, h + 32))
+                    }
+                    .overlay(alignment: .topTrailing) { zoomBar(fitScale: fitBoth / base) }
                 }
             } else {
                 Text("Choose a background in step 1.").font(.system(size: 13)).foregroundStyle(WishSimpleTheme.muted)
             }
         }
-        .frame(height: 480)
+        .frame(minHeight: 420, maxHeight: .infinity)
     }
+
+    /// Zoom icons over the canvas: out, the level (click for fit), in, and fit the whole page.
+    private func zoomBar(fitScale: CGFloat) -> some View {
+        HStack(spacing: 2) {
+            zoomButton("minus.magnifyingglass", "Zoom out") { zoom = max(0.4, (zoom - 0.25).rounded(toNearest: 0.05)) }
+            Text("\(Int((zoom * 100).rounded()))%").font(ZervaFonts.text(11, .semibold)).frame(minWidth: 40)
+            zoomButton("plus.magnifyingglass", "Zoom in") { zoom = min(4, zoom + 0.25) }
+            zoomButton("arrow.up.left.and.arrow.down.right", "Fit the whole page") { zoom = fitScale }
+            zoomButton("textformat.size", "Readable size: page width") { zoom = 1 }
+        }
+        .padding(4).background(Capsule().fill(WZ.panel.opacity(0.92))).overlay(Capsule().strokeBorder(WZ.goldLine, lineWidth: 1))
+        .foregroundStyle(WZ.text).padding(10)
+    }
+
+    private func zoomButton(_ symbol: String, _ tip: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) { Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).frame(width: 28, height: 26).contentShape(Rectangle()) }
+            .buttonStyle(.plain).help(tip)
+    }
+}
+
+private extension CGFloat {
+    func rounded(toNearest step: CGFloat) -> CGFloat { (self / step).rounded() * step }
 }
 
 // MARK: - One layer

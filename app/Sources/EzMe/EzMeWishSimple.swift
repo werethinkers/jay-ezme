@@ -632,7 +632,7 @@ struct WishSimpleStudio: View {
             base = TemplateBackground.composite(TemplateImages.limited(art, maxSide: 2000), hex: backgroundHex)
         }
         guard let image = base ?? TemplateStore.shared.basePicture(for: page) else { preview = nil; return }
-        preview = TemplateRenderer.render(page, base: image, texts: nil, images: [:], useSamples: true, maxSide: 1000)
+        preview = TemplateRenderer.render(page, base: image, texts: nil, images: [:], useSamples: true, maxSide: isDocument ? 2000 : 1000)
     }
 
     private func undoDesign() {
@@ -687,7 +687,12 @@ struct WishSimpleStudio: View {
                     VStack(spacing: 0) {
                         WishCanvas(template: canvasTemplate, preview: preview, selected: $selectedSlot,
                                    onMove: { id, x, y in moveSlot(id, x, y) }, onEnd: { if let page = draft { commit(page) } },
-                                   onResize: { id, x, y, w, h in resizeSlot(id, x, y, w, h) })
+                                   onResize: { id, x, y, w, h in resizeSlot(id, x, y, w, h) },
+                                   tintFor: { slot in
+                                       let kind = WishLayerKind.of(slot, app: model.app)
+                                       guard kind.isDynamic(slot), let tint = kind.tint else { return nil }
+                                       return (tint, kind.symbol, kind.kindName)
+                                   })
                         if isDocument, let pages = design?.pages, !pages.isEmpty { pager(count: pages.count) }
                     }
                 }
@@ -919,14 +924,14 @@ struct WishSimpleStudio: View {
         let must = dynamic && WishLayerOps.isRequired(key: slot.key, model: model)
         return Button { selectedSlot = slot.id } label: {
             HStack(spacing: 8) {
-                Image(systemName: kind.symbol).font(ZervaFonts.text(12)).frame(width: 18)
+                Image(systemName: kind.symbol).font(ZervaFonts.text(12)).frame(width: 18).foregroundStyle(dynamic ? (kind.tint ?? WZ.accent) : WishSimpleTheme.ink)
                 Text(slot.key).font(ZervaFonts.text(12)).lineLimit(1)
                 Spacer()
                 if must { Text("Required").font(ZervaFonts.text(10, .semibold)).foregroundStyle(WishSimpleTheme.accent) }
-                Text(dynamic ? "Dynamic" : "Fixed").font(ZervaFonts.text(10, .semibold))
+                Text(dynamic ? kind.kindName : "Fixed").font(ZervaFonts.text(10, .semibold))
                     .padding(.horizontal, 7).padding(.vertical, 3)
-                    .background(Capsule().fill(dynamic ? WZ.accent.opacity(0.16) : WishSimpleTheme.green.opacity(0.16)))
-                    .foregroundStyle(dynamic ? WZ.accent : WishSimpleTheme.green)
+                    .background(Capsule().fill((dynamic ? (kind.tint ?? WZ.accent) : WishSimpleTheme.green).opacity(0.18)))
+                    .foregroundStyle(dynamic ? (kind.tint ?? WZ.accent) : WishSimpleTheme.green)
             }
             .padding(8)
             .background(RoundedRectangle(cornerRadius: 8).fill(slot.id == selectedSlot ? WZ.accent.opacity(0.14) : WishSimpleTheme.white))
