@@ -979,7 +979,7 @@ struct HelpGuideView:View{
    ScrollView{VStack(spacing:12){
     GuideCard(number:"01",title:"Find and expand a shortcut",detail:"Type a backslash and the shortcut letters. Select a result in the popup, or finish the shortcut and press Space. Enable Accessibility and Input Monitoring for other apps.",kind:"shortcuts")
     GuideCard(number:"02",title:"Create your first shortcut",detail:"Choose My Shortcuts, then New shortcut. Enter a short key, a display name, and the phrase or media to attach. Choose a collection if you want one; otherwise KeyDo saves it in Imported. Save, then type a backslash and the key, for example \\thanks, and press Space or choose it from the popup.",kind:"shortcuts")
-    GuideCard(number:"03",title:"Add a code prefix or suffix",detail:"In Collection Builder, Prefix is placed before every generated code and Suffix after it. Example: prefix ACC + code rev + suffix .pmt creates \\ACCrev.pmt. Both are optional. Built-in types can add .app, .ai, .web, or .media automatically; use .web for a website and .media for an attachment.",kind:"collections")
+    GuideCard(number:"03",title:"Add a code prefix or suffix",detail:"In Shortcut Builder, Prefix is placed before every generated code and Suffix after it. Example: prefix ACC + code rev + suffix .pmt creates \\ACCrev.pmt. Both are optional. Built-in types can add .app, .ai, .web, or .media automatically; use .web for a website and .media for an attachment.",kind:"collections")
     GuideCard(number:"04",title:"Use the built-in calculator",detail:"Type expressions such as \\2+2, \\45+45, \\(12+8)*3, or \\sqrt(81). KeyDo shows the result in the popup and pastes it when selected or followed by Space. Supports +, −, ×, ÷, modulo, powers, percentages, parentheses, and common functions.",kind:"calculator")
     GuideCard(number:"05",title:"Use live clipboard and date values",detail:"Save {{clipboard}} in a phrase to insert the text currently copied to your clipboard. Other tokens include {{date}}, {{time}}, {{datetime}}, {{uuid}}, and {{worldclock:London}}.",kind:"dynamic")
     GuideCard(number:"06",title:"Organize by collection",detail:"Choose Applications, AI Engines, Websites & URLs, or Media files. KeyDo adds .app, .ai, .web, or .media to matching shortcut keys. Create your own collections from Collections.",kind:"collections")
@@ -2006,7 +2006,7 @@ struct AppIconGallerySheet:View{
    Button("Manage API configuration",systemImage:"key.horizontal") { NotificationCenter.default.post(name:.ezmeOpenAPIConfiguration,object:nil) }
     .font(.caption.weight(.semibold)).buttonStyle(.plain).foregroundStyle(Butter.coral)
    HStack(spacing:6){Image(systemName:"info.circle").foregroundStyle(.secondary);Text(selectedModel.estimateUSD(promptCharacters:makeExternalAIPrompt().count).map{"Approx. API cost ~ $\(String(format:"%.4f",$0))"} ?? "Cost depends on this provider’s rates").font(.caption.weight(.semibold)).foregroundStyle(.secondary)}.help("Rough estimate from prompt length plus 1,000 assumed output tokens. Actual input/output, images, tools, caching, and provider rates change the final charge. \(selectedModel.pricingHelp)")
-   Text("Shared with Collection Builder.").font(.caption2).foregroundStyle(.secondary)
+   Text("Shared with Shortcut Builder.").font(.caption2).foregroundStyle(.secondary)
   }.padding(13).frame(maxWidth:.infinity,alignment:.leading).background(Butter.cream,in:RoundedRectangle(cornerRadius:15))
    .overlay(RoundedRectangle(cornerRadius:15).stroke(Butter.coral.opacity(0.17)))
  }
@@ -2680,7 +2680,7 @@ enum SharedAIClient{
       .frame(width:52,height:52).background(LinearGradient(colors:[Butter.coral,.pink],startPoint:.topLeading,endPoint:.bottomTrailing),in:RoundedRectangle(cornerRadius:15))
      VStack(alignment:.leading,spacing:4) {
       Text("API configuration").font(.system(size:25,weight:.bold))
-      Text("One shared model library for AppBuilder and Collection Builder.").font(.subheadline).foregroundStyle(.secondary)
+      Text("One shared model library for AppBuilder and Shortcut Builder.").font(.subheadline).foregroundStyle(.secondary)
      }
      Spacer()
      Button("Add model",systemImage:"plus") { showAdd=true }.buttonStyle(.borderedProminent).tint(Butter.coral)

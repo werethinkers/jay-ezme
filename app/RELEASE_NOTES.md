@@ -1,5 +1,9 @@
 # KeyDo 5.17
 
+**Collection Builder is now called Shortcut Builder everywhere you read it**
+- The Manage menu, the Home builder cards, hover text and help lines now say Shortcut Builder. Saying "open collection builder" still works, as does "shortcut builder". Settings and saved data are unchanged.
+- Keyboard safety checked: names only; the key tap, popup and voice modes are unchanged.
+
 **Daily Brief, WhatsApp groups and files, website and LinkedIn details**
 - **New page Manage > Daily Brief.** KeyDo reads, on this Mac only, your **Apple Mail** (who, subject, unread; no mail body), the **Mac call history**, **WhatsApp Desktop calls** and **WhatsApp groups**, and lists what looks important today with plain rules: unread or flagged mail, words like invoice, urgent, payment, meeting, senders who write often, missed calls (more if repeated), WhatsApp groups with unread messages. Each item has icon buttons: **make a shortcut** (the sender's address, the number, or a wa- chat for a group), **add a task**, **open the app**. Newsletters and no-reply mail are skipped. Nothing is uploaded and no AI is used. macOS asks for **Full Disk Access** once: the lock button opens the right settings page.
 - **WhatsApp groups.** The page lists every group with its members (name and number) and last activity, searchable. **Add all as wa- chats** saves each group with a short code, so `wa-teamname` works in the Prompt Builder. The same **Import all my WhatsApp groups** button is in the Prompt Builder's WhatsApp chats window.

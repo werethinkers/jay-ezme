@@ -53,7 +53,7 @@ enum ButterNav {
     static let areas: [ButterArea] = {
         let src = EzMeNavigation.areas
         func items(_ i: Int) -> [EzMeNavigation.Item] { i < src.count ? src[i].items : [] }
-        let collectionBuilder = EzMeNavigation.Item(id: "Collection Builder", title: "Collection Builder", hint: "Make a whole collection of shortcuts with AI.")
+        let collectionBuilder = EzMeNavigation.Item(id: "Collection Builder", title: "Shortcut Builder", hint: "Make a whole set of shortcuts with AI.")
         let myFiles = EzMeNavigation.Item(id: "My Files", title: "My Files", hint: "Browse every folder like Finder, and organize files, contacts, links and tables.")
         let clipboard = EzMeNavigation.Item(id: "Clipboard", title: "Clipboard", hint: "Everything you copied, searchable, to copy again.")
         let dailyBrief = EzMeNavigation.Item(id: "Daily Brief", title: "Daily Brief", hint: "What matters today from your mail, calls and WhatsApp, and your WhatsApp groups.")
