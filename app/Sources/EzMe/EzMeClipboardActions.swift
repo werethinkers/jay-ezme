@@ -124,6 +124,7 @@ enum ClipActionCatalog {
         case .link:
             return [a("open", "Open the link", "arrow.up.right.square", "See the page now."),
                     a("browser", "Open in KeyDo browser", "globe", "Open it in KeyDo's own browser, next to your work."),
+                    a("details", "Get website details", "doc.text.magnifyingglass", "Reads the page (title, summary, main text) and sends it to the Prompt Builder so the AI knows what it is about."),
                     a("summarize", "Summarize the page", "text.append", "Opens the Prompt Builder with a request to summarize this page, ready to send to an AI site."),
                     a("shortcut", "Save as shortcut", "bolt", "Type a short code later to paste this link anywhere."),
                     a("task", "Read later (task)", "checklist", "Adds a task so it is not forgotten.")]
@@ -311,6 +312,9 @@ struct KeyDoTask: Identifiable, Codable, Equatable {
             return "Searching the web."
         case "calendar":
             return addToCalendar(text)
+        case "details":
+            Task { let details = await WebContext.fetch(text); PromptPrefill.pending = details.promptBlock + "\n\nUsing these details, "; NotificationCenter.default.post(name: .keydoPromptFill, object: nil) }
+            return "Reading the website\u{2026} it will appear in the Prompt Builder."
         case "summarize":
             return toPrompt(kind == .link ? "Open this page and summarize it in 5 short bullet points:\n\n" + text : "Summarize this in 5 short bullet points:\n\n" + text)
         case "translate":

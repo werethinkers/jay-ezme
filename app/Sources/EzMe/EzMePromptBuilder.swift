@@ -748,7 +748,10 @@ struct PromptBuilderView: View {
                 suggestionStrip
             }
             sendStrip
-            WhatsAppSendBox(message: { whatsAppMessage() }, onNotice: { notice = $0 })
+            HStack(spacing: 8) {
+                WhatsAppSendBox(message: { whatsAppMessage() }, files: { whatsAppFiles() }, onNotice: { notice = $0 })
+                WebDetailsChip(text: $text, onNotice: { notice = $0 })
+            }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .onDrop(of: ["public.file-url"], isTargeted: nil) { dropFiles($0) }
@@ -931,7 +934,7 @@ struct PromptBuilderView: View {
             voiceBase = marked
             voiceSent = 0
             heard = ""
-            if let whatsApp { notice = WhatsAppLauncher.open(contact: whatsApp.contact, message: whatsAppMessage(marked)); voiceHint = "WhatsApp: " + (whatsApp.contact.name.isEmpty ? "wa-" + whatsApp.contact.code : whatsApp.contact.name) }
+            if let whatsApp { let message = whatsAppMessage(marked), attached = whatsAppFiles(), contact = whatsApp.contact; Task { await WhatsAppLauncher.send(contact: contact, message: message, files: attached, progress: { notice = $0 }) }; voiceHint = "WhatsApp: " + (whatsApp.contact.name.isEmpty ? "wa-" + whatsApp.contact.code : whatsApp.contact.name) }
         }
     }
 
@@ -941,6 +944,13 @@ struct PromptBuilderView: View {
         PromptPrefill.pending = nil
         text = incoming
         editorFocused = true
+    }
+
+    /// Pictures and files in the prompt (shortcuts that carry them), to go to WhatsApp with the text.
+    private func whatsAppFiles() -> [URL] {
+        let fresh = PromptComposer.compose(text, clips: clips, records: records, apps: apps, vocabulary: vocabulary, autocorrect: autoCorrect)
+        var seen = Set<String>()
+        return fresh.attachments.flatMap { $0.paths }.filter { FileManager.default.fileExists(atPath: $0) && seen.insert($0).inserted }.map { URL(fileURLWithPath: $0) }
     }
 
     /// The message for WhatsApp: the prompt as it reads once shortcuts and media markers are worked out.

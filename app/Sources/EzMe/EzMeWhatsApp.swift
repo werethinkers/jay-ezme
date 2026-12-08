@@ -2,6 +2,7 @@
 // Builder that copy the message, open WhatsApp on that chat and put the text in the message box, ready to send.
 import SwiftUI
 import AppKit
+import Carbon.HIToolbox
 
 struct WAContact: Codable, Identifiable, Equatable {
     var id = UUID().uuidString
@@ -12,7 +13,10 @@ struct WAContact: Codable, Identifiable, Equatable {
     var number: String = ""
     /// Invite link of a group (https://chat.whatsapp.com/...). Groups cannot be opened by name, only by their invite link.
     var groupLink: String = ""
-    var isGroup: Bool { number.isEmpty && !groupLink.isEmpty }
+    /// The group's name in WhatsApp, found by reading WhatsApp Desktop. Used to open the group by searching for it.
+    var groupName: String? = nil
+    var memberCount: Int? = nil
+    var isGroup: Bool { number.isEmpty && (!groupLink.isEmpty || !(groupName ?? "").isEmpty) }
 }
 
 enum WhatsAppBook {
@@ -39,6 +43,23 @@ enum WhatsAppBook {
         if wanted.isEmpty { return nil }
         let list = load()
         return list.first { normal($0.code) == wanted } ?? list.first { normal($0.name) == wanted }
+    }
+
+    /// Adds every group found in WhatsApp Desktop as a saved chat with a short code made from its name. Returns how many were new.
+    @discardableResult static func importGroups(_ groups: [WAGroupInfo]) -> Int {
+        var list = load()
+        var added = 0
+        for group in groups {
+            if list.contains(where: { $0.groupName == group.name }) { continue }
+            var base = normal(String(group.name.lowercased().filter { $0.isLetter || $0.isNumber }.prefix(14)))
+            if base.isEmpty { base = "group" }
+            var code = base, serial = 2
+            while list.contains(where: { normal($0.code) == code }) { code = base + String(serial); serial += 1 }
+            list.append(WAContact(code: code, name: group.name, groupName: group.name, memberCount: group.members.count))
+            added += 1
+        }
+        save(list)
+        return added
     }
 
     static func digits(_ raw: String) -> String {
@@ -84,6 +105,84 @@ enum WhatsAppLauncher {
     }
 }
 
+/// Presses keys in the front app. Only used after checking that WhatsApp is the front app.
+@MainActor enum WAKeys {
+    static var whatsAppIsFront: Bool { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "net.whatsapp.WhatsApp" }
+
+    static func press(_ key: Int, command: Bool = false) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        for down in [true, false] {
+            let event = CGEvent(keyboardEventSource: source, virtualKey: UInt16(key), keyDown: down)
+            if command { event?.flags = .maskCommand }
+            event?.post(tap: .cghidEventTap)
+        }
+    }
+
+    static func type(_ text: String) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        for character in text {
+            let units = Array(String(character).utf16)
+            for down in [true, false] {
+                let event = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: down)
+                event?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
+                event?.post(tap: .cghidEventTap)
+            }
+        }
+    }
+}
+
+extension WhatsAppLauncher {
+    /// Opens the chat or group, then pastes the files and the text into it. KeyDo never presses Send: you read it first.
+    /// Pasting needs the Accessibility permission KeyDo already uses for shortcuts. If WhatsApp is not in front when a paste is due, nothing is pasted.
+    @MainActor static func send(contact: WAContact?, number: String = "", message: String, files: [URL], progress: @escaping (String) -> Void) async {
+        let text = message.trimmingCharacters(in: .whitespacesAndNewlines)
+        let phone = WhatsAppBook.digits(contact?.number ?? number)
+        let link = contact?.groupLink ?? ""
+        let byName = phone.isEmpty && link.isEmpty && !(contact?.groupName ?? "").isEmpty
+        if files.isEmpty && !byName { progress(open(contact: contact, number: number, message: message)); return }
+        let board = NSPasteboard.general
+        guard AXIsProcessTrusted() else {
+            if !text.isEmpty { board.clearContents(); board.setString(text, forType: .string) }
+            progress("KeyDo needs the Accessibility permission to paste into WhatsApp. The text is copied: open the chat and press \u{2318}V. Allow KeyDo in System Settings, Privacy & Security, Accessibility.")
+            return
+        }
+        // 1. Open the chat. With files, the text goes in later as the caption, so it is not put in the link.
+        if !phone.isEmpty { _ = open(contact: contact, number: number, message: "") }
+        else if !link.isEmpty { _ = open(contact: contact, number: number, message: "") }
+        else if let app = NSRunningApplication.runningApplications(withBundleIdentifier: "net.whatsapp.WhatsApp").first { app.activate(options: []) }
+        else if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "net.whatsapp.WhatsApp") { NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) }
+        else { progress("WhatsApp Desktop was not found on this Mac."); return }
+        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        guard WAKeys.whatsAppIsFront else { progress("WhatsApp did not come to the front, so nothing was pasted. The message is copied."); if !text.isEmpty { board.clearContents(); board.setString(text, forType: .string) }; return }
+        // 2. A group with no invite link: find it by searching for its name.
+        if byName, let name = contact?.groupName {
+            WAKeys.press(kVK_ANSI_F, command: true)
+            try? await Task.sleep(nanoseconds: 600_000_000)
+            WAKeys.type(name)
+            try? await Task.sleep(nanoseconds: 1_500_000_000)
+            WAKeys.press(kVK_Return)
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            guard WAKeys.whatsAppIsFront else { progress("WhatsApp lost focus, so nothing was pasted."); return }
+        }
+        // 3. Files, then the text.
+        if !files.isEmpty {
+            board.clearContents()
+            board.writeObjects(files.map { $0 as NSURL })
+            WAKeys.press(kVK_ANSI_V, command: true)
+            try? await Task.sleep(nanoseconds: 1_800_000_000)
+        }
+        if !text.isEmpty {
+            guard WAKeys.whatsAppIsFront else { progress("WhatsApp lost focus before the text was pasted. The text is copied."); board.clearContents(); board.setString(text, forType: .string); return }
+            board.clearContents()
+            board.setString(text, forType: .string)
+            WAKeys.press(kVK_ANSI_V, command: true)
+        }
+        let who = contact.map { $0.name.isEmpty ? "wa-" + $0.code : $0.name } ?? "WhatsApp"
+        let what = files.isEmpty ? "the message" : (files.count == 1 ? "1 file" : "\(files.count) files") + (text.isEmpty ? "" : " and the message")
+        progress("Pasted \(what) into \(who). Check it is the right chat, then press Send.")
+    }
+}
+
 enum WhatsAppCommand {
     /// Finds "send to whatsapp jay", "whatsapp jay", "wa jay", "wa-jay" and "send to jay on whatsapp" in what was said or typed.
     /// Only a saved code counts, so ordinary words are never taken for a command. Returns the saved chat and the rest of the words.
@@ -114,6 +213,7 @@ enum WhatsAppCommand {
 struct WhatsAppSendBox: View {
     /// The message to send: the prompt as it stands.
     var message: () -> String
+    var files: () -> [URL] = { [] }
     var onNotice: (String) -> Void
     @State private var command = ""
     @State private var contacts = WhatsAppBook.load()
@@ -151,10 +251,12 @@ struct WhatsAppSendBox: View {
     private func send() {
         let typed = command.trimmingCharacters(in: .whitespaces)
         let text = message()
-        if typed.isEmpty { onNotice(WhatsAppLauncher.open(contact: nil, message: text)); return }
-        if let contact = WhatsAppBook.find(typed) { onNotice(WhatsAppLauncher.open(contact: contact, message: text)); return }
+        let attached = files()
+        let notice = onNotice
+        if typed.isEmpty { Task { await WhatsAppLauncher.send(contact: nil, message: text, files: attached, progress: notice) }; return }
+        if let contact = WhatsAppBook.find(typed) { Task { await WhatsAppLauncher.send(contact: contact, message: text, files: attached, progress: notice) }; return }
         let number = WhatsAppBook.digits(typed)
-        if number.count >= 8 { onNotice(WhatsAppLauncher.open(contact: nil, number: number, message: text)); return }
+        if number.count >= 8 { Task { await WhatsAppLauncher.send(contact: nil, number: number, message: text, files: attached, progress: notice) }; return }
         onNotice("No saved WhatsApp chat called \u{201C}\(typed)\u{201D}. Press the person-plus icon to save it with a code.")
     }
 }
@@ -167,6 +269,7 @@ struct WhatsAppManagerSheet: View {
     @State private var number = ""
     @State private var link = ""
     @State private var message = ""
+    @State private var needsAccess = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -186,7 +289,7 @@ struct WhatsAppManagerSheet: View {
                             Text("wa-" + contact.code).font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
                             Text(contact.name).font(KeyDoType.body).foregroundStyle(Butter.inkMuted)
                             Spacer()
-                            Text(contact.isGroup ? "Group link" : "+" + contact.number).font(KeyDoType.small).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                            Text(contact.isGroup ? (contact.groupLink.isEmpty ? "Group" + (contact.memberCount.map { ", \($0) members" } ?? "") : "Group link") : "+" + contact.number).font(KeyDoType.small).foregroundStyle(Butter.inkMuted).lineLimit(1)
                             Button { list.removeAll { $0.id == contact.id }; WhatsAppBook.save(list) } label: { Image(systemName: "trash") }
                                 .buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove")
                         }
@@ -195,6 +298,11 @@ struct WhatsAppManagerSheet: View {
                 }
             }
             .frame(minHeight: 120, maxHeight: 260)
+            HStack(spacing: 8) {
+                Button { importGroups() } label: { Label("Import all my WhatsApp groups", systemImage: "person.3.sequence.fill") }.buttonStyle(.bordered)
+                    .help("Reads the group names and members from WhatsApp Desktop on this Mac (needs Full Disk Access) and saves each group with a short code")
+                if needsAccess { Button { FullDiskAccess.openSettings() } label: { Label("Allow access", systemImage: "lock.open") }.buttonStyle(.bordered) }
+            }
             Divider()
             Text("Add a person or a group").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             HStack(spacing: 8) {
@@ -221,6 +329,15 @@ struct WhatsAppManagerSheet: View {
             .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Butter.cocoa.opacity(0.2), lineWidth: 1))
             .frame(width: width)
+    }
+
+    private func importGroups() {
+        let found = WhatsAppLocal.groups()
+        needsAccess = found.needsAccess
+        if found.items.isEmpty { message = found.note; return }
+        let added = WhatsAppBook.importGroups(found.items)
+        list = WhatsAppBook.load()
+        message = added == 0 ? "All \(found.items.count) groups were already saved." : "\(added) groups saved. Use them as wa-code, for example wa-" + (list.last?.code ?? "group") + "."
     }
 
     private func add() {
