@@ -28,6 +28,9 @@ final class FinderModel: ObservableObject {
     /// File types (lower-case extensions, "" for files without one) the list is limited to. Empty means all types.
     @Published var typeFilter: Set<String> = []
     @Published var showHidden = false
+    /// When a person is chosen in People, only the pictures with that person (full paths) are listed.
+    @Published var facePaths: Set<String>? = nil
+    @Published var facePerson = ""
     @Published var sortKey = "Name"
     @Published var ascending = true
     @Published var iconView: Bool = UserDefaults.standard.object(forKey: "keydoFinderIconView") as? Bool ?? true { didSet { UserDefaults.standard.set(iconView, forKey: "keydoFinderIconView") } }
@@ -122,6 +125,7 @@ final class FinderModel: ObservableObject {
         selection = []
         query = ""
         typeFilter = []
+        facePaths = nil; facePerson = ""
         if !isProtected(target) { UserDefaults.standard.set(target.path, forKey: FinderModel.lastKey) }
         syncButtons()
         reload()
@@ -178,6 +182,7 @@ final class FinderModel: ObservableObject {
         let q = query.trimmingCharacters(in: .whitespaces)
         var list = entries
         if !q.isEmpty { list = list.filter { $0.name.localizedCaseInsensitiveContains(q) } }
+        if let faces = facePaths { list = list.filter { !$0.isFolder && faces.contains($0.url.path) } }
         if !typeFilter.isEmpty { list = list.filter { $0.isFolder || typeFilter.contains(FinderModel.ext(of: $0)) } }
         if !showProtected && !hiddenPaths.isEmpty { list = list.filter { !isProtected($0.url) } }
         let up = ascending
@@ -213,6 +218,8 @@ final class FinderModel: ObservableObject {
         ("Archives", "archivebox", ["zip", "rar", "7z", "tar", "gz", "dmg"])
     ]
 
+    func showFaces(of id: String, name: String, paths: Set<String>) { facePaths = paths; facePerson = name }
+    func clearFaceFilter() { facePaths = nil; facePerson = "" }
     func toggleType(_ ext: String) { if typeFilter.contains(ext) { typeFilter.remove(ext) } else { typeFilter.insert(ext) } }
 
     func toggleGroup(_ exts: [String]) {

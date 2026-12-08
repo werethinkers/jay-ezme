@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**My Files: People (group pictures by face)**
+- A new **People** button in My Files' toolbar. **Scan this folder** looks at the pictures in the current folder (JPG, PNG, HEIC, TIFF) and groups the faces that look alike into people. Name each person, press **Show** to list only their pictures, **Merge** two groups that are the same person, and **Show all pictures** to go back. Opening another folder clears the filter.
+- Everything runs on this Mac with Apple's Vision framework: no picture or face leaves it. The groups are saved in KeyDo's folder in Application Support, and **Delete all face data** removes them.
+- This groups faces by how alike they look. It is not exact face recognition, so it can split one person across different angles or mix similar faces: use the Looser/Stricter slider before a scan, then rename and merge.
+- Keyboard safety checked: My Files only; the key tap, popup and voice modes are unchanged.
+
 **WhatsApp numbers, quiet groups, category-random and tone rewrites**
 - **WhatsApp numbers.** Type exactly 10 digits and KeyDo opens `https://wa.me/91` + the number. Fewer or more digits open `https://wa.me/` + the digits as typed, so a full number with its country code opens the right contact.
 - **Clean up groups.** In the WhatsApp chats window there is now a search box and a menu: *All*, *No message in 1 month*, *No message in 3 months*. With a quiet filter on, **Remove from KeyDo** deletes those groups from your saved chats. KeyDo cannot leave a group inside WhatsApp, so leave it there yourself. Press **Import all my WhatsApp groups** first so the last-message dates are fresh.

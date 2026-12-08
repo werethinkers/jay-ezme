@@ -241,6 +241,7 @@ struct FinderView: View {
                 .padding(.horizontal, 10).padding(.vertical, 6)
                 .background(Butter.surface, in: Capsule()).overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
                 typeMenu
+                FacePeopleButton(model: model)
             }
             HStack(spacing: 8) {
                 Picker("View", selection: $model.iconView) {
