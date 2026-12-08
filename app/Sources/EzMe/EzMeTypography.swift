@@ -26,12 +26,14 @@ enum ZervaFonts {
 }
 
 enum KeyDoType {
-    static let hero = ZervaFonts.display(44)
-    static let title = ZervaFonts.text(26, .bold)
-    static let section = ZervaFonts.text(17, .bold)
-    static let rowTitle = ZervaFonts.text(16, .semibold)
-    static let body = ZervaFonts.text(15)
-    static let small = ZervaFonts.text(14)
-    static let caption = ZervaFonts.text(13, .medium)
-    static let code = Font.system(size: 13, weight: .semibold, design: .monospaced)
+    /// Every size below is the original size times 1.2 (+20%), all in Plus Jakarta Sans like WishStudio.
+    static let scale: CGFloat = 1.2
+    static let hero = ZervaFonts.display(44 * scale)
+    static let title = ZervaFonts.text(26 * scale, .bold)
+    static let section = ZervaFonts.text(17 * scale, .bold)
+    static let rowTitle = ZervaFonts.text(16 * scale, .semibold)
+    static let body = ZervaFonts.text(15 * scale)
+    static let small = ZervaFonts.text(14 * scale)
+    static let caption = ZervaFonts.text(13 * scale, .medium)
+    static let code = Font.system(size: 13 * scale, weight: .semibold, design: .monospaced)
 }

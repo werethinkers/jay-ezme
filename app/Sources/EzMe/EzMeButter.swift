@@ -95,6 +95,7 @@ struct ButterTopBar: View {
     var browserExtra: AnyView? = nil
     /// The row of sub-menus and the tip row under the top bar can each be hidden to give the page more room. Remembered across launches.
     @AppStorage("keydoHideTipRow") private var hideTipRow = false
+    @AppStorage(KeyDoTour.liveKey) private var liveGuidelines = false
     /// Where the browser opens: a new window (default), this KeyDo window or the side panel.
     @AppStorage("keydoBrowserOpens") private var browserOpens = "window"
     @Environment(\.openWindow) private var openWindow
@@ -309,14 +310,15 @@ struct ButterTopBar: View {
                 .help("Hide or show the tip row (\u{21E7}\u{2318}M)")
                 if let browserExtra { browserExtra }
                 ButterThemeToggle()
+                ButterTourButton(section: $section)
                 ButterUpdateButton()
             }
             .padding(.horizontal, 18).padding(.vertical, 10)
 
-            if !hideTipRow, let item = ButterNav.item(for: section) {
+            if !hideTipRow || liveGuidelines, let item = ButterNav.item(for: section) {
                 HStack(spacing: 8) {
                     Image(systemName: "lightbulb.fill").foregroundStyle(Butter.coral)
-                    Text(item.hint).font(.system(size: 13, weight: .medium)).foregroundStyle(Butter.cocoa)
+                    Text(liveGuidelines ? item.hint + "  " + KeyDoTour.guideline(for: section) : item.hint).font(.system(size: 13, weight: .medium)).foregroundStyle(Butter.cocoa)
                     Spacer()
                     Button { hideTipRow = true } label: {
                         Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.cocoa.opacity(0.55)).padding(4)

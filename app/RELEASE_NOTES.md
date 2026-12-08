@@ -1,5 +1,18 @@
 # KeyDo 5.17
 
+**What's new, guided tour and live guidelines**
+- A **?** button in the top bar. **What's new in this version** shows these notes; **Take the tour** walks through every page and opens each one in turn (Back, Next, Skip tour). After every update KeyDo shows What's new once and offers the tour; **Skip** closes it, and **Don't show What's new after updates** turns it off.
+- **Live guidelines on every page** keeps the tip row open on every page and adds a short how-to line for it.
+- Keyboard safety checked: the top bar only; the key tap, popup and voice modes are unchanged.
+
+**Clipboard remembers where and when, with analytics**
+- Each copied item now also keeps the **app**, the **front window's title** (needs the Accessibility permission KeyDo already asks for), the **apps that were open**, and the time, shown as Morning, Afternoon, Evening or Night. This stays on this Mac. KeyDo does **not** record what you type.
+- **Clipboard analytics and suggestions** in the Clipboard: where, when and what you copy as bars, with suggestions (shortcuts for the app you copy from most, queue night copies as tasks, and more).
+- **Adult content, asked once.** If copied text contains common adult-content words, KeyDo asks once whether to keep saving such items, and remembers the answer. This is a word check on text only: it cannot judge pictures and can be wrong either way.
+
+**Bigger text**
+- KeyDo's main text styles are 20% larger. Text set at a fixed size elsewhere is unchanged for now, and a few places may need a follow-up if text is cut off.
+
 **My Files: People (group pictures by face)**
 - A new **People** button in My Files' toolbar. **Scan this folder** looks at the pictures in the current folder (JPG, PNG, HEIC, TIFF) and groups the faces that look alike into people. Name each person, press **Show** to list only their pictures, **Merge** two groups that are the same person, and **Show all pictures** to go back. Opening another folder clears the filter.
 - Everything runs on this Mac with Apple's Vision framework: no picture or face leaves it. The groups are saved in KeyDo's folder in Application Support, and **Delete all face data** removes them.

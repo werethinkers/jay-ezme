@@ -14,6 +14,9 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
     var imageKey: String = ""
     /// A name the person gave it. Empty means the copied text itself is shown.
     var title: String = ""
+    /// Where and when it was copied: the front window's title and the apps that were open. Kept on this Mac only.
+    var window: String = ""
+    var openApps: String = ""
 
     init(text: String, app: String = "", imageFile: String = "", imageKey: String = "") {
         self.text = text; self.app = app; self.imageFile = imageFile; self.imageKey = imageKey
@@ -29,6 +32,8 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         imageFile = try c.decodeIfPresent(String.self, forKey: .imageFile) ?? ""
         imageKey = try c.decodeIfPresent(String.self, forKey: .imageKey) ?? ""
         title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        window = try c.decodeIfPresent(String.self, forKey: .window) ?? ""
+        openApps = try c.decodeIfPresent(String.self, forKey: .openApps) ?? ""
     }
 
     var isImage: Bool { !imageFile.isEmpty }
@@ -126,7 +131,11 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
             return
         }
         if text.count > longest { text = String(text.prefix(longest)) }
-        var entry = ClipboardEntry(text: text, app: NSWorkspace.shared.frontmostApplication?.localizedName ?? "")
+        if ClipAdult.looksAdult(text) && !ClipAdult.allowed() { return }
+        let front = NSWorkspace.shared.frontmostApplication
+        var entry = ClipboardEntry(text: text, app: front?.localizedName ?? "")
+        entry.window = ClipContext.windowTitle(of: front)
+        entry.openApps = ClipContext.openApps()
         if let old = entries.firstIndex(where: { $0.text == text }) { entry.pinned = entries[old].pinned; entries.remove(at: old) }
         entries.insert(entry, at: 0)
         trim()
@@ -259,6 +268,7 @@ struct ClipboardHistoryView: View {
                     .onChange(of: hotKey) { _ in KeyDoClipboardHotKey.apply() }
                     .help("Opens a small clipboard window over any app. Press Command 1 to 9 to paste one of the latest nine.")
             }
+            ClipboardAnalyticsCard(entries: store.entries)
             ClipboardTasksCard()
             if shown.isEmpty {
                 Spacer()

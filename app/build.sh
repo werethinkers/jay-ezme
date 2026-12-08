@@ -23,6 +23,8 @@ xcrun swiftc "${SWIFT_OPT:--O}" -wmo -num-threads "$(sysctl -n hw.ncpu)" -parse-
   -o "$APP/Contents/MacOS/EzMe"
 
 cp Sources/EzMe/Resources/*.png Sources/EzMe/Resources/AppIcon.icns "$APP/Contents/Resources/"
+# The notes of this build, shown by What's new after an update.
+cp RELEASE_NOTES.md "$APP/Contents/Resources/WhatsNew.md"
 # The AI super-resolution model (Real-ESRGAN general x4v3, converted to Core ML) is compiled here and loaded by Enhance in the Video Editor.
 xcrun coremlcompiler compile Sources/EzMe/Resources/KeyDoSuperRes.mlpackage "$APP/Contents/Resources/"
 mkdir -p "$APP/Contents/Resources/Fonts"
