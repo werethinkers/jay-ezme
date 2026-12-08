@@ -150,7 +150,7 @@ extension WhatsAppLauncher {
         if !phone.isEmpty { _ = open(contact: contact, number: number, message: "") }
         else if !link.isEmpty { _ = open(contact: contact, number: number, message: "") }
         else if let app = NSRunningApplication.runningApplications(withBundleIdentifier: "net.whatsapp.WhatsApp").first { app.activate(options: []) }
-        else if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "net.whatsapp.WhatsApp") { NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration()) }
+        else if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "net.whatsapp.WhatsApp") { NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil) }
         else { progress("WhatsApp Desktop was not found on this Mac."); return }
         try? await Task.sleep(nanoseconds: 2_000_000_000)
         guard WAKeys.whatsAppIsFront else { progress("WhatsApp did not come to the front, so nothing was pasted. The message is copied."); if !text.isEmpty { board.clearContents(); board.setString(text, forType: .string) }; return }
