@@ -436,6 +436,9 @@ struct PromptBuilderView: View {
     @State private var vocabulary = Set<String>()
     @State private var composition = PromptComposition(text: "", attachments: [], fixes: [])
     @State private var aiText: String?
+    @AppStorage("keydoRewriteTone") private var rewriteTone = "Clear"
+    @AppStorage("keydoAboutMe") private var aboutMe = ""
+    @State private var showAboutMe = false
     @State private var aiBusy = false
     @State private var notice = ""
     @State private var voiceBase = ""
@@ -1234,8 +1237,13 @@ struct PromptBuilderView: View {
                 Text("Fixed: " + composition.fixes.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(3)
             }
             HStack(spacing: 8) {
-                Button { polishWithAI() } label: { Label(aiBusy ? "Polishing…" : "Polish with AI", systemImage: "wand.and.stars") }
+                Button { polishWithAI() } label: { Label(aiBusy ? "Writing…" : "Rewrite with AI", systemImage: "wand.and.stars") }
                     .disabled(aiBusy || composition.text.isEmpty)
+                Picker("Tone", selection: $rewriteTone) { ForEach(RewriteTone.all, id: \.self) { Text($0).tag($0) } }
+                    .labelsHidden().pickerStyle(.menu).frame(width: 150).help("The tone the rewrite or rephrase is written in")
+                Button { showAboutMe.toggle() } label: { Image(systemName: aboutMe.isEmpty ? "person.crop.circle.badge.plus" : "person.crop.circle.fill") }
+                    .buttonStyle(.plain).foregroundStyle(Butter.coral).help("Tell KeyDo about you so rewrites sound like you")
+                    .popover(isPresented: $showAboutMe) { aboutMePopover }
                 if aiText != nil { Button("Use my words") { aiText = nil } }
                 Spacer()
                 Button { copyPrompt() } label: { Label("Copy", systemImage: "doc.on.doc") }.disabled(finalPrompt.isEmpty)
@@ -1280,6 +1288,18 @@ struct PromptBuilderView: View {
         notice = files.count == 1 ? "Media copied. Click the box where it goes and press \u{2318}V." : "\(files.count) media files copied. Click the box where they go and press \u{2318}V."
     }
 
+    private var aboutMePopover: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("About you").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
+            Text("Your role, business, how you speak, who you write to. It stays on this Mac and goes to your AI only when you rewrite.")
+                .font(KeyDoType.small).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
+            TextEditor(text: $aboutMe).font(KeyDoType.body).foregroundStyle(Butter.cocoa).scrollContentBackground(.hidden)
+                .padding(6).frame(width: 340, height: 140)
+                .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        }
+        .padding(14).background(Butter.cream).environment(\.colorScheme, Butter.scheme)
+    }
+
     private func polishWithAI() {
         let profiles = AIModelProfileStore.load()
         let selectedID = UserDefaults.standard.string(forKey: "ezmeSelectedAIModelProfile") ?? UserDefaults.standard.string(forKey: "ezmeCollectionSelectedProfile") ?? CollectionAIModelProfile.starter.id
@@ -1292,7 +1312,9 @@ struct PromptBuilderView: View {
         notice = ""
         Task { @MainActor in
             do {
-                let instruction = "Rewrite the text below as one clear, well-structured prompt for an AI assistant. Keep every name, number, date and bracketed attachment label such as [Image: Name] exactly as written. Remove any word, phrase or sentence that is said twice. Do not add facts or ask questions. Return only the prompt.\n\n" + source
+                let me = aboutMe.trimmingCharacters(in: .whitespacesAndNewlines)
+                let known = me.isEmpty ? "" : "What you know about the person writing (use it to choose words, examples and level of detail, never to invent facts): \(me)\n\n"
+                let instruction = known + RewriteTone.guidance(rewriteTone) + "\n\nRewrite the text below as one clear, well-structured prompt for an AI assistant. Keep every name, number, date and bracketed attachment label such as [Image: Name] exactly as written. Remove any word, phrase or sentence that is said twice. Do not add facts or ask questions. Return only the prompt.\n\n" + source
                 let result = try await SharedAIClient.generate(profile: profile, key: key, prompt: instruction, maxTokens: 2000)
                 let clean = result.trimmingCharacters(in: .whitespacesAndNewlines)
                 if clean.isEmpty { notice = "The AI returned nothing. Your own words are kept." } else if snapshot != text { notice = "You changed the prompt while the AI was working, so its version was not used." } else { aiText = clean }
@@ -2008,5 +2030,26 @@ struct PromptStepper: View {
         .background(Butter.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.14)))
         .transaction { $0.animation = nil }
+    }
+}
+
+
+/// Tones for rewriting and rephrasing a prompt.
+enum RewriteTone {
+    static let all = ["Clear", "Professional", "Friendly", "Persuasive", "Concise", "Detailed", "Creative", "Formal", "Casual", "Confident"]
+
+    static func guidance(_ tone: String) -> String {
+        switch tone {
+        case "Professional": return "Tone: professional, precise and calm, like a senior colleague."
+        case "Friendly": return "Tone: warm and friendly, plain words, short sentences."
+        case "Persuasive": return "Tone: persuasive. Lead with the benefit, give one strong reason, end with a clear ask."
+        case "Concise": return "Tone: as short as possible. Cut every word that does not change the meaning."
+        case "Detailed": return "Tone: thorough. State the goal, the context, the format wanted and what good looks like."
+        case "Creative": return "Tone: vivid and original, with concrete images, never clich\u{E9}s."
+        case "Formal": return "Tone: formal and respectful, complete sentences, no slang."
+        case "Casual": return "Tone: relaxed and conversational, like a message to a friend."
+        case "Confident": return "Tone: confident and direct, no hedging words such as maybe or just."
+        default: return "Tone: clear, natural and easy to follow."
+        }
     }
 }

@@ -1,5 +1,12 @@
 # KeyDo 5.17
 
+**WhatsApp numbers, quiet groups, category-random and tone rewrites**
+- **WhatsApp numbers.** Type exactly 10 digits and KeyDo opens `https://wa.me/91` + the number. Fewer or more digits open `https://wa.me/` + the digits as typed, so a full number with its country code opens the right contact.
+- **Clean up groups.** In the WhatsApp chats window there is now a search box and a menu: *All*, *No message in 1 month*, *No message in 3 months*. With a quiet filter on, **Remove from KeyDo** deletes those groups from your saved chats. KeyDo cannot leave a group inside WhatsApp, so leave it there yourself. Press **Import all my WhatsApp groups** first so the last-message dates are fresh.
+- **`category-random`.** In the popup, type a category, a hyphen and the word random (for example `birthday-random`) and one shortcut of that category is picked at random each time.
+- **Tone for rewriting.** The Prompt Builder button is now **Rewrite with AI** with a **Tone** menu (Clear, Professional, Friendly, Persuasive, Concise, Detailed, Creative, Formal, Casual, Confident). The small person icon holds **About you**: what you write about and how you speak. It stays on this Mac and is sent to your own AI only when you rewrite.
+- Keyboard safety checked: the key tap, watchdog and every mode that swallows keys are unchanged. `category-random` only picks a result in the popup's search and never returns or swallows a key.
+
 **Collection Builder is now called Shortcut Builder everywhere you read it**
 - The Manage menu, the Home builder cards, hover text and help lines now say Shortcut Builder. Saying "open collection builder" still works, as does "shortcut builder". Settings and saved data are unchanged.
 - Keyboard safety checked: names only; the key tap, popup and voice modes are unchanged.

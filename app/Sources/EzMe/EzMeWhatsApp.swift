@@ -16,6 +16,8 @@ struct WAContact: Codable, Identifiable, Equatable {
     /// The group's name in WhatsApp, found by reading WhatsApp Desktop. Used to open the group by searching for it.
     var groupName: String? = nil
     var memberCount: Int? = nil
+    /// When the group last had a message, read from WhatsApp Desktop on the last import.
+    var lastActive: Date? = nil
     var isGroup: Bool { number.isEmpty && (!groupLink.isEmpty || !(groupName ?? "").isEmpty) }
 }
 
@@ -50,12 +52,12 @@ enum WhatsAppBook {
         var list = load()
         var added = 0
         for group in groups {
-            if list.contains(where: { $0.groupName == group.name }) { continue }
+            if let at = list.firstIndex(where: { $0.groupName == group.name }) { list[at].lastActive = group.lastActive; list[at].memberCount = group.members.count; continue }
             var base = normal(String(group.name.lowercased().filter { $0.isLetter || $0.isNumber }.prefix(14)))
             if base.isEmpty { base = "group" }
             var code = base, serial = 2
             while list.contains(where: { normal($0.code) == code }) { code = base + String(serial); serial += 1 }
-            list.append(WAContact(code: code, name: group.name, groupName: group.name, memberCount: group.members.count))
+            var made = WAContact(code: code, name: group.name, groupName: group.name, memberCount: group.members.count); made.lastActive = group.lastActive; list.append(made)
             added += 1
         }
         save(list)
@@ -65,6 +67,8 @@ enum WhatsAppBook {
     static func digits(_ raw: String) -> String {
         var text = raw.filter { $0.isNumber }
         if text.hasPrefix("00") { text = String(text.dropFirst(2)) }
+        // Exactly 10 digits is an Indian number: wa.me/91 + the number. Any other length is used as typed, so wa.me/ + digits.
+        if text.count == 10 { text = "91" + text }
         return text
     }
 }
@@ -256,7 +260,7 @@ struct WhatsAppSendBox: View {
         if typed.isEmpty { Task { await WhatsAppLauncher.send(contact: nil, message: text, files: attached, progress: notice) }; return }
         if let contact = WhatsAppBook.find(typed) { Task { await WhatsAppLauncher.send(contact: contact, message: text, files: attached, progress: notice) }; return }
         let number = WhatsAppBook.digits(typed)
-        if number.count >= 8 { Task { await WhatsAppLauncher.send(contact: nil, number: number, message: text, files: attached, progress: notice) }; return }
+        if number.count >= 5 { Task { await WhatsAppLauncher.send(contact: nil, number: number, message: text, files: attached, progress: notice) }; return }
         onNotice("No saved WhatsApp chat called \u{201C}\(typed)\u{201D}. Press the person-plus icon to save it with a code.")
     }
 }
@@ -270,6 +274,8 @@ struct WhatsAppManagerSheet: View {
     @State private var link = ""
     @State private var message = ""
     @State private var needsAccess = false
+    @State private var search = ""
+    @State private var quiet = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -280,10 +286,11 @@ struct WhatsAppManagerSheet: View {
             }
             Text("Give each person or group a short code. Then type wa-code in the Prompt Builder, or say \u{201C}send to WhatsApp\u{201D} and the code.")
                 .font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
+            cleanupBar
             ScrollView {
                 VStack(spacing: 6) {
                     if list.isEmpty { Text("Nothing saved yet.").font(KeyDoType.body).foregroundStyle(Butter.inkMuted).padding(.vertical, 12) }
-                    ForEach(list) { contact in
+                    ForEach(shown) { contact in
                         HStack(spacing: 10) {
                             Image(systemName: contact.isGroup ? "person.3.fill" : "person.fill").foregroundStyle(Color(red: 0.14, green: 0.7, blue: 0.4)).frame(width: 22)
                             Text("wa-" + contact.code).font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
@@ -329,6 +336,45 @@ struct WhatsAppManagerSheet: View {
             .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Butter.cocoa.opacity(0.2), lineWidth: 1))
             .frame(width: width)
+    }
+
+    private var shown: [WAContact] {
+        let words = search.lowercased().split(separator: " ").map(String.init)
+        let cutoff = quiet == 0 ? nil : Calendar.current.date(byAdding: .month, value: -quiet, to: Date())
+        return list.filter { contact in
+            let haystack = (contact.code + " " + contact.name + " " + contact.number).lowercased()
+            if !words.allSatisfy({ haystack.contains($0) }) { return false }
+            if let cutoff { return contact.isGroup && (contact.lastActive.map { $0 < cutoff } ?? false) }
+            return true
+        }
+    }
+
+    private var cleanupBar: some View {
+        HStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
+                TextField("Search chats and groups", text: $search).textFieldStyle(.plain).font(KeyDoType.body).foregroundStyle(Butter.cocoa)
+            }
+            .padding(.horizontal, 10).padding(.vertical, 7)
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Butter.cocoa.opacity(0.2), lineWidth: 1))
+            Picker("", selection: $quiet) {
+                Text("All").tag(0)
+                Text("No message in 1 month").tag(1)
+                Text("No message in 3 months").tag(3)
+            }.labelsHidden().pickerStyle(.menu).frame(width: 190)
+            if quiet > 0 {
+                Button(role: .destructive) { removeShown() } label: { Label("Remove \(shown.count) from KeyDo", systemImage: "trash") }
+                    .buttonStyle(.bordered).disabled(shown.isEmpty)
+            }
+        }
+    }
+
+    private func removeShown() {
+        let ids = Set(shown.map { $0.id })
+        list.removeAll { ids.contains($0.id) }
+        WhatsAppBook.save(list)
+        message = "\(ids.count) quiet groups removed from KeyDo. They are still in WhatsApp: leave them there yourself."
     }
 
     private func importGroups() {
