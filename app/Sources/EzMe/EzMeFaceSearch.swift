@@ -75,7 +75,9 @@ final class FaceIndex: ObservableObject {
         }
         people[b].mean = FaceIndex.unit(mean)
         people[b].count = total
-        for key in files.keys { files[key]?.persons = files[key]?.persons.map { $0 == from ? into : $0 } ?? [] }
+        var updated = files
+        for (key, file) in files { updated[key] = FaceFile(modified: file.modified, persons: file.persons.map { $0 == from ? into : $0 }) }
+        files = updated
         people.remove(at: a)
         save()
     }
