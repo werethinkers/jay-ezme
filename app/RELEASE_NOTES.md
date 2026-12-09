@@ -1,5 +1,10 @@
 # KeyDo 5.17
 
+**Apps & Links: folders and Import links**
+- Apps & Links now groups your links into **folders** (one per category), each with a heading and a count.
+- **Import links** next to Add link: paste a list where a heading line (for example `CRM`, `TGS`, `KundKund`) starts a folder and the links below it go in that folder. It reads `[Title](https://...)` lines and plain web addresses, turns "Ungrouped" into the folder **Other**, shows how many links and folders it found before you press Import, and skips links already saved.
+- Keyboard safety checked: Apps & Links only; the key tap, popup and voice modes are unchanged.
+
 **What's new, guided tour and live guidelines**
 - A **?** button in the top bar. **What's new in this version** shows these notes; **Take the tour** walks through every page and opens each one in turn (Back, Next, Skip tour). After every update KeyDo shows What's new once and offers the tour; **Skip** closes it, and **Don't show What's new after updates** turns it off.
 - **Live guidelines on every page** keeps the tip row open on every page and adds a short how-to line for it.
