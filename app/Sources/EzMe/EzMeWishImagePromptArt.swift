@@ -834,62 +834,259 @@ enum IPProductArt {
         var fill: NSImage
     }
 
-    private static let context = CIContext(options: nil)
+    /// Everything that does not depend on the detail slider, kept so dragging the slider is quick.
+    private struct Prepared {
+        var id: ObjectIdentifier
+        var keep: NSImage      // held so the id cannot be reused by another picture
+        var w: Int
+        var h: Int
+        var alpha: [UInt8]
+        var thin: [Float]      // edge strength, one pixel wide ridges only
+        var mag: [Float]       // edge strength everywhere (used to pick the threshold)
+        var hasSeeThrough: Bool
+    }
+    private static var cache: Prepared?
 
     /// Black lines on a see-through background, plus a white silhouette to sit under them.
+    /// The lines are traced like an illustrator would: flat, even strokes, every ridge and pattern kept,
+    /// no shading and no speckle.
     static func make(from image: NSImage, detail: Double) -> Art? {
-        guard let tiff = image.tiffRepresentation, var ci = CIImage(data: tiff) else { return nil }
-        let longest = max(ci.extent.width, ci.extent.height)
-        if longest > 1000 {
-            let k = 1000 / longest
-            ci = ci.transformed(by: CGAffineTransform(scaleX: k, y: k))
+        let id = ObjectIdentifier(image)
+        if cache == nil || cache?.id != id {
+            cache = prepare(image, id: id)
         }
-        ci = ci.transformed(by: CGAffineTransform(translationX: -ci.extent.origin.x, y: -ci.extent.origin.y))
-        let extent = ci.extent
-        let white = CIImage(color: CIColor(red: 1, green: 1, blue: 1, alpha: 1)).cropped(to: extent)
-        let flat = ci.composited(over: white)
+        guard let p = cache else { return nil }
+        let w = p.w, h = p.h, n = w * h
 
-        // Inner edges of the picture
-        let gray = flat.applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 0.0])
-        let strength = 2.0 + detail * 10.0
-        let edges = gray.applyingFilter("CIEdges", parameters: [kCIInputIntensityKey: strength])
+        // Threshold from the strength list: keep the strongest few percent as sure lines
+        let share = (6.0 + Swift.min(1.0, Swift.max(0.0, detail)) * 10.0) / 100.0
+        var top: Float = 0
+        for v in p.mag where v > top { top = v }
+        if top <= 0 { return nil }
+        let bins = 2048
+        var hist = [Int](repeating: 0, count: bins)
+        for v in p.mag { hist[min(bins - 1, Int(v / top * Float(bins - 1)))] += 1 }
+        var acc = 0
+        var cut = bins - 1
+        let want = Int(Double(n) * share)
+        while cut > 0 && acc < want { acc += hist[cut]; cut -= 1 }
+        let hi = Float(cut) / Float(bins - 1) * top
+        let lo = hi * 0.3
 
-        // The outline of the product, from its see-through edge
-        let alphaOnly = ci.applyingFilter("CIColorMatrix", parameters: [
-            "inputRVector": CIVector(x: 0, y: 0, z: 0, w: 1),
-            "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 1),
-            "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 1),
-            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 0),
-            "inputBiasVector": CIVector(x: 0, y: 0, z: 0, w: 1)
-        ])
-        let outline = alphaOnly.applyingFilter("CIEdges", parameters: [kCIInputIntensityKey: 6.0])
+        // Lines that join a sure line are kept; short stray bits are dropped
+        var keep = [Bool](repeating: false, count: n)
+        var seen = [Bool](repeating: false, count: n)
+        var stack: [Int32] = []
+        var members: [Int32] = []
+        for start in 0..<n where !seen[start] && p.thin[start] >= lo {
+            stack.removeAll(keepingCapacity: true)
+            members.removeAll(keepingCapacity: true)
+            stack.append(Int32(start)); seen[start] = true
+            var strong = false
+            while let cur = stack.popLast() {
+                let c = Int(cur)
+                members.append(cur)
+                if p.thin[c] >= hi { strong = true }
+                let cx = c % w, cy = c / w
+                for dy in -1...1 {
+                    let ny = cy + dy
+                    if ny < 0 || ny >= h { continue }
+                    for dx in -1...1 {
+                        let nx = cx + dx
+                        if nx < 0 || nx >= w || (dx == 0 && dy == 0) { continue }
+                        let q = ny * w + nx
+                        if !seen[q] && p.thin[q] >= lo { seen[q] = true; stack.append(Int32(q)) }
+                    }
+                }
+            }
+            if strong && members.count >= 18 {
+                for m in members { keep[Int(m)] = true }
+            }
+        }
 
-        // Lines are bright on black here; add the two, then turn brightness into see-through
-        let both = outline.applyingFilter("CIAdditionCompositing", parameters: [kCIInputBackgroundImageKey: edges])
-        let boosted = both.applyingFilter("CIColorControls", parameters: [kCIInputContrastKey: 2.4, kCIInputBrightnessKey: -0.05])
-        let mask = boosted.applyingFilter("CIMaskToAlpha")
-        let black = mask.applyingFilter("CIColorMatrix", parameters: [
-            "inputRVector": CIVector(x: 0, y: 0, z: 0, w: 0),
-            "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 0),
-            "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 0),
-            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
-            "inputBiasVector": CIVector(x: 0, y: 0, z: 0, w: 0)
-        ])
-        let silhouette = ci.applyingFilter("CIColorMatrix", parameters: [
-            "inputRVector": CIVector(x: 0, y: 0, z: 0, w: 0),
-            "inputGVector": CIVector(x: 0, y: 0, z: 0, w: 0),
-            "inputBVector": CIVector(x: 0, y: 0, z: 0, w: 0),
-            "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
-            "inputBiasVector": CIVector(x: 1, y: 1, z: 1, w: 0)
-        ])
-        guard let linesCG = context.createCGImage(black.cropped(to: extent), from: extent),
-              let fillCG = context.createCGImage(silhouette.cropped(to: extent), from: extent) else { return nil }
+        // The outline of the product from its see-through edge
+        if p.hasSeeThrough {
+            for y in 0..<h {
+                for x in 0..<w {
+                    let i = y * w + x
+                    let inside = p.alpha[i] > 127
+                    if x + 1 < w && (p.alpha[i + 1] > 127) != inside { keep[i] = true; keep[i + 1] = true }
+                    if y + 1 < h && (p.alpha[i + w] > 127) != inside { keep[i] = true; keep[i + w] = true }
+                }
+            }
+        }
+
+        // Make the strokes two pixels wide so they stay clean when the picture is shown smaller
+        var lineBytes = [UInt8](repeating: 0, count: n * 4)
+        for y in 0..<h {
+            for x in 0..<w {
+                let i = y * w + x
+                var on = keep[i]
+                if !on && x > 0 && keep[i - 1] { on = true }
+                if !on && y > 0 && keep[i - w] { on = true }
+                if !on && x > 0 && y > 0 && keep[i - w - 1] { on = true }
+                if on { lineBytes[i * 4 + 3] = 255 }
+            }
+        }
+        var fillBytes = [UInt8](repeating: 0, count: n * 4)
+        for i in 0..<n {
+            let a = p.alpha[i]
+            fillBytes[i * 4] = a; fillBytes[i * 4 + 1] = a; fillBytes[i * 4 + 2] = a; fillBytes[i * 4 + 3] = a
+        }
+        guard let linesCG = makeImage(&lineBytes, w, h), let fillCG = makeImage(&fillBytes, w, h) else { return nil }
         let pointSize = NSSize(width: image.size.width, height: image.size.height)
-        let lines = NSImage(cgImage: linesCG, size: pointSize)
-        let fill = NSImage(cgImage: fillCG, size: pointSize)
-        return Art(lines: lines, fill: fill)
+        return Art(lines: NSImage(cgImage: linesCG, size: pointSize), fill: NSImage(cgImage: fillCG, size: pointSize))
+    }
+
+    private static func makeImage(_ bytes: inout [UInt8], _ w: Int, _ h: Int) -> CGImage? {
+        let space = CGColorSpaceCreateDeviceRGB()
+        let info = CGImageAlphaInfo.premultipliedLast.rawValue
+        return bytes.withUnsafeMutableBytes { buf -> CGImage? in
+            guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                      bytesPerRow: w * 4, space: space, bitmapInfo: info) else { return nil }
+            return ctx.makeImage()
+        }
+    }
+
+    /// Smooths one plane with a short kernel, one direction then the other. Edges repeat.
+    private static func smooth(_ a: [Float], _ w: Int, _ h: Int, _ kernel: [Float]) -> [Float] {
+        let r = kernel.count / 2
+        var tmp = [Float](repeating: 0, count: a.count)
+        for y in 0..<h {
+            let row = y * w
+            for x in 0..<w {
+                var s: Float = 0
+                for k in -r...r {
+                    let xx = min(w - 1, max(0, x + k))
+                    s += a[row + xx] * kernel[k + r]
+                }
+                tmp[row + x] = s
+            }
+        }
+        var out = [Float](repeating: 0, count: a.count)
+        for y in 0..<h {
+            for x in 0..<w {
+                var s: Float = 0
+                for k in -r...r {
+                    let yy = min(h - 1, max(0, y + k))
+                    s += tmp[yy * w + x] * kernel[k + r]
+                }
+                out[y * w + x] = s
+            }
+        }
+        return out
+    }
+
+    private static func prepare(_ image: NSImage, id: ObjectIdentifier) -> Prepared? {
+        guard let source = image.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return nil }
+        let longest = Double(max(source.width, source.height))
+        guard longest > 4 else { return nil }
+        let target = longest < 900 ? 1000.0 : min(longest, 1400.0)
+        let k = target / longest
+        let w = max(8, Int((Double(source.width) * k).rounded()))
+        let h = max(8, Int((Double(source.height) * k).rounded()))
+        let n = w * h
+
+        var raw = [UInt8](repeating: 0, count: n * 4)
+        let space = CGColorSpaceCreateDeviceRGB()
+        let info = CGImageAlphaInfo.premultipliedLast.rawValue
+        let drawn: Bool = raw.withUnsafeMutableBytes { buf -> Bool in
+            guard let ctx = CGContext(data: buf.baseAddress, width: w, height: h, bitsPerComponent: 8,
+                                      bytesPerRow: w * 4, space: space, bitmapInfo: info) else { return false }
+            ctx.interpolationQuality = .high
+            ctx.draw(source, in: CGRect(x: 0, y: 0, width: w, height: h))
+            return true
+        }
+        guard drawn else { return nil }
+
+        // Colour planes on white, and the see-through map
+        var planes = [[Float]](repeating: [Float](repeating: 255, count: n), count: 3)
+        var alpha = [UInt8](repeating: 0, count: n)
+        var seeThrough = false
+        for i in 0..<n {
+            let a = raw[i * 4 + 3]
+            alpha[i] = a
+            if a < 250 { seeThrough = true }
+            let gap = 255 - Float(a)
+            for c in 0..<3 { planes[c][i] = min(255, Float(raw[i * 4 + c]) + gap) }
+        }
+
+        // Even out lighting: divide by the brightness of the surroundings so dim ridges show as clearly as bright ones
+        let block = 12
+        let gw = (w + block - 1) / block, gh = (h + block - 1) / block
+        let wide: [Float] = [Float](repeating: 0.2, count: 5)
+        let soft: [Float] = [0.25, 0.5, 0.25]
+        var smoothed: [[Float]] = []
+        for c in 0..<3 {
+            var grid = [Float](repeating: 0, count: gw * gh)
+            var count = [Float](repeating: 0, count: gw * gh)
+            for y in 0..<h {
+                for x in 0..<w {
+                    let g = (y / block) * gw + (x / block)
+                    grid[g] += planes[c][y * w + x]; count[g] += 1
+                }
+            }
+            for g in 0..<(gw * gh) { grid[g] /= max(1, count[g]) }
+            for _ in 0..<3 { grid = smooth(grid, gw, gh, wide) }
+            var plane = planes[c]
+            for y in 0..<h {
+                let fy = min(Float(gh - 1), max(0, (Float(y) + 0.5) / Float(block) - 0.5))
+                let y0 = Int(fy), y1 = min(gh - 1, y0 + 1), ty = fy - Float(y0)
+                for x in 0..<w {
+                    let fx = min(Float(gw - 1), max(0, (Float(x) + 0.5) / Float(block) - 0.5))
+                    let x0 = Int(fx), x1 = min(gw - 1, x0 + 1), tx = fx - Float(x0)
+                    let top = grid[y0 * gw + x0] * (1 - tx) + grid[y0 * gw + x1] * tx
+                    let bottom = grid[y1 * gw + x0] * (1 - tx) + grid[y1 * gw + x1] * tx
+                    let local = top * (1 - ty) + bottom * ty
+                    plane[y * w + x] = plane[y * w + x] / (local * 0.5 + 40) * 100
+                }
+            }
+            var s = smooth(plane, w, h, soft)
+            s = smooth(s, w, h, soft)
+            smoothed.append(s)
+        }
+        planes = []
+
+        // Edge strength and direction (Sobel on each colour, added together)
+        var mag = [Float](repeating: 0, count: n)
+        var dir = [UInt8](repeating: 0, count: n)
+        for y in 1..<(h - 1) {
+            for x in 1..<(w - 1) {
+                var m2: Float = 0, sx: Float = 0, sy: Float = 0
+                let i = y * w + x
+                for c in 0..<3 {
+                    let p = smoothed[c]
+                    let gx = (p[i - w + 1] + 2 * p[i + 1] + p[i + w + 1]) - (p[i - w - 1] + 2 * p[i - 1] + p[i + w - 1])
+                    let gy = (p[i + w - 1] + 2 * p[i + w] + p[i + w + 1]) - (p[i - w - 1] + 2 * p[i - w] + p[i - w + 1])
+                    m2 += gx * gx + gy * gy
+                    sx += gx; sy += gy
+                }
+                mag[i] = m2.squareRoot()
+                let angle = atan2(Double(sy), Double(sx))
+                let q = Int((angle / (Double.pi / 4)).rounded())
+                dir[i] = UInt8(((q % 4) + 4) % 4)
+            }
+        }
+
+        // Keep only the crest of each edge, one pixel wide
+        var thin = [Float](repeating: 0, count: n)
+        let ox = [1, 1, 0, -1], oy = [0, 1, 1, 1]
+        for y in 1..<(h - 1) {
+            for x in 1..<(w - 1) {
+                let i = y * w + x
+                let m = mag[i]
+                if m <= 0 { continue }
+                let q = Int(dir[i])
+                let a = (y + oy[q]) * w + (x + ox[q])
+                let b = (y - oy[q]) * w + (x - ox[q])
+                if m >= mag[a] && m >= mag[b] { thin[i] = m }
+            }
+        }
+        return Prepared(id: id, keep: image, w: w, h: h, alpha: alpha, thin: thin, mag: mag, hasSeeThrough: seeThrough)
     }
 }
+
+
 
 // MARK: - GIF
 

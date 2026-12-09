@@ -5,6 +5,7 @@
 - **Arms:** raise forward or back, out to the side, elbow bend (how far the hand reaches) and forearm swing, for each arm, with **Copy to the other arm**. **Legs:** swing, knee bend and how far apart, with **Copy to the other leg**. **Chest and back:** bend forward or back, lean sideways, shoulder width. **Stomach:** size from slim to round, plus bend and lean. **Head:** nod and turn. **Hands** and **Feet:** size and length.
 - **Hair:** Ponytail, Bun, Pigtails, Short, Bob, Long loose, Curly puff, Braid or Bald, with length and six colours. **Face:** Smile, Neutral, Sad or Surprised. **Outfit:** Skirt, Trousers or Shorts, skirt flare and length, colours. **Whole body:** height, build, skin tone (six shades) and lift off the ground.
 - **The prompt follows.** Anything you change by hand adds words to the prompt (for example "with right arm raised straight up, feet planted wide apart", "with long auburn hair worn long and loose", "with a round belly, broad shoulders"), and the new words flash yellow. **Reset** puts a part back to how the action draws it.
+- **Cleaner product line art.** Uploaded products are now traced like an illustrator's drawing: even thin strokes, every ridge, border and pattern kept, no shading or speckle. The "line detail" slider still adds or removes the finer lines, and it now responds quickly.
 - Limits: the figure is a simple jointed drawing, so very extreme settings can look odd. The words only describe what you changed by hand.
 - Keyboard safety checked: WishStudio screen only; the key tap, popup and voice modes are unchanged.
 
