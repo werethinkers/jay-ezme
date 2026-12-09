@@ -1,5 +1,12 @@
 # KeyDo 5.17
 
+**Browser: Smart find**
+- A new **Smart find** button (sparkle and magnifier) in the browser's top bar, also in the More menu. Type what you want in plain words with limits, for example "an image edit model under 20 credits" on a site like seaart.ai.
+- **Search the site** turns your request into searches limited to that site's domain (and a try at the site's own search) and opens the one you pick in a new tab.
+- **Ask this page** reads the page you are on and lists the items that match, obeying limits such as price or credits, with **Show on page** (jumps to and selects the spot) and **Open** (the item's link).
+- **Smart (AI)** uses your own AI key. Without a key, Search the site still works with your plain words and Ask this page finds the lines that contain them, but limits like "under 20" need the AI. The page text is sent to your AI model only when you press a button with Smart (AI) on. The AI can misread, so check any limit on the page itself.
+- Keyboard safety checked: browser only; the key tap, popup and voice modes are unchanged.
+
 **Daily Brief: you choose your action words**
 - Each time the Daily Brief opens, **Your action words** asks up to two new questions, such as "What word do you use to block my calendar?", with **four suggested words** and a box to **write your own**. Questions that suit today's mail, calls and chats come first, and every visit brings new ones.
 - Purposes: block my calendar, schedule a meeting, reply to an email, follow up, call someone back, summarize, decide the next steps, plan something, explain it simply, look something up. **Add a purpose of your own** (for example "sending a quote") with your own word.
