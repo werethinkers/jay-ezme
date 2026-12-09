@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**Text extractor: Crop screen and the browser**
+- **Crop screen now reads the text.** After you crop, KeyDo reads the text in the picture (on this Mac, with Apple's Vision; nothing is uploaded) and copies the **picture and its text together** as one clipboard item: paste into a picture field and you get the picture, paste into a text field and you get the text. It is on by default; the browser's More menu can stop it.
+- **Browser: Extract text from page…** (More menu in the browser). It shows the page; drag a box over the part to read, or leave it empty for the whole page, press **Extract text**, and the picture and text are copied. The text can be edited, then **Copy text only** or **Copy picture and text**.
+- The Clipboard history keeps such a copy as a picture that carries its text, so the text is searchable. Handwriting and unusual fonts may be read wrongly: check important text.
+- Keyboard safety checked: screen capture and clipboard only; the key tap, popup and voice modes are unchanged.
+
 **My words, and the Clipboard dashboard**
 - **First start: tell KeyDo the words of your life.** A **My words** sheet (also the book icon in the top bar) asks for names, family, drivers and vendors, places, activities, websites, and reels and creators, separated by commas. You can skip it, and rename, add or remove any word later.
 - **Clipboard learns from them.** Text, links and pictures you copy are matched against your words (in the text and the window title). A matched item shows its words, and its suggested shortcut is named from your word (for example `/rahul`). Words and websites you copy three or more times that are not in My words yet are suggested for you to add.
