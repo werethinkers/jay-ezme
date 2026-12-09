@@ -122,6 +122,7 @@ struct DailyBriefView: View {
                 header
                 sources
                 if !message.isEmpty { Label(message, systemImage: "info.circle").font(KeyDoType.small).foregroundStyle(Butter.coral) }
+                ActionWordsCard(items: model.items)
                 important
                 groupsSection
                 knowMore
@@ -181,6 +182,15 @@ struct DailyBriefView: View {
     }
 
     private func row(_ item: BriefItem) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            rowMain(item)
+            ActionChips(item: item).padding(.leading, 44)
+        }
+        .padding(10).background(Butter.surface.opacity(0.8), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(item.tint.opacity(0.5), lineWidth: 1))
+    }
+
+    private func rowMain(_ item: BriefItem) -> some View {
         HStack(spacing: 10) {
             Image(systemName: item.icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa)
                 .frame(width: 34, height: 34).background(Circle().fill(item.tint.opacity(0.3))).help(item.source)
@@ -193,8 +203,6 @@ struct DailyBriefView: View {
             iconButton("checklist", "Add a task") { KeyDoTasks.shared.add(item.taskTitle, kind: .text); message = "Task added: " + item.taskTitle }
             iconButton("arrow.up.right.square", "Open the app") { item.open() }
         }
-        .padding(10).background(Butter.surface.opacity(0.8), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(item.tint.opacity(0.5), lineWidth: 1))
     }
 
     private func iconButton(_ symbol: String, _ tip: String, _ action: @escaping () -> Void) -> some View {

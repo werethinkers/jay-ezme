@@ -1,5 +1,12 @@
 # KeyDo 5.17
 
+**Daily Brief: you choose your action words**
+- Each time the Daily Brief opens, **Your action words** asks up to two new questions, such as "What word do you use to block my calendar?", with **four suggested words** and a box to **write your own**. Questions that suit today's mail, calls and chats come first, and every visit brings new ones.
+- Purposes: block my calendar, schedule a meeting, reply to an email, follow up, call someone back, summarize, decide the next steps, plan something, explain it simply, look something up. **Add a purpose of your own** (for example "sending a quote") with your own word.
+- **Consent:** a choice is remembered only when you tick **Remember my choice and learn from it**. Without the tick nothing is stored. **My words** lets you rename or remove any word.
+- **It learns:** on each important item, the remembered words that suit it show as chips (for example `/block`); the ones you use most come first. Tapping a chip sends a ready prompt for that item to the Prompt Builder. Nothing is sent or booked by itself.
+- Keyboard safety checked: Daily Brief only; the key tap, popup and voice modes are unchanged.
+
 **Text extractor: Crop screen and the browser**
 - **Crop screen now reads the text.** After you crop, KeyDo reads the text in the picture (on this Mac, with Apple's Vision; nothing is uploaded) and copies the **picture and its text together** as one clipboard item: paste into a picture field and you get the picture, paste into a text field and you get the text. It is on by default; the browser's More menu can stop it.
 - **Browser: Extract text from page…** (More menu in the browser). It shows the page; drag a box over the part to read, or leave it empty for the whole page, press **Extract text**, and the picture and text are copied. The text can be edited, then **Copy text only** or **Copy picture and text**.
