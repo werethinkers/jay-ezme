@@ -1,5 +1,10 @@
 # KeyDo 5.17
 
+**Fix: WhatsApp message went into the search box**
+- Sending from the Prompt Builder to a person or a group could put the message in WhatsApp's search box. KeyDo now finds WhatsApp's **message box** and puts the cursor there before it pastes. A field called Search is never used. If the message box cannot be found, nothing is pasted: the message stays copied and KeyDo says so, so you can click the box and press Command V.
+- A person is now opened empty and the message is pasted into the box (when the Accessibility permission is on); without it, the message goes in the link as before. For a group found by name, KeyDo now presses the Down arrow before Return so the first search result is opened.
+- Keyboard safety checked: this only presses keys in WhatsApp after you ask, after a delay and only while WhatsApp is the front app; the key tap, popup and voice modes are unchanged.
+
 **Apps & Links: folders and Import links**
 - Apps & Links now groups your links into **folders** (one per category), each with a heading and a count.
 - **Import links** next to Add link: paste a list where a heading line (for example `CRM`, `TGS`, `KundKund`) starts a folder and the links below it go in that folder. It reads `[Title](https://...)` lines and plain web addresses, turns "Ungrouped" into the folder **Other**, shows how many links and folders it found before you press Import, and skips links already saved.

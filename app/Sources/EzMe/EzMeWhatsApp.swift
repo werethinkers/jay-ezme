@@ -3,6 +3,7 @@
 import SwiftUI
 import AppKit
 import Carbon.HIToolbox
+import ApplicationServices
 
 struct WAContact: Codable, Identifiable, Equatable {
     var id = UUID().uuidString
@@ -143,7 +144,10 @@ extension WhatsAppLauncher {
         let phone = WhatsAppBook.digits(contact?.number ?? number)
         let link = contact?.groupLink ?? ""
         let byName = phone.isEmpty && link.isEmpty && !(contact?.groupName ?? "").isEmpty
-        if files.isEmpty && !byName { progress(open(contact: contact, number: number, message: message)); return }
+        // Without the Accessibility permission, or without WhatsApp Desktop, the message goes in the link as before.
+        // With both, the chat is opened empty and the text is pasted into its message box, never into the search box.
+        let canPaste = installed && AXIsProcessTrusted()
+        if files.isEmpty && !byName && !canPaste { progress(open(contact: contact, number: number, message: message)); return }
         let board = NSPasteboard.general
         guard AXIsProcessTrusted() else {
             if !text.isEmpty { board.clearContents(); board.setString(text, forType: .string) }
@@ -164,11 +168,20 @@ extension WhatsAppLauncher {
             try? await Task.sleep(nanoseconds: 600_000_000)
             WAKeys.type(name)
             try? await Task.sleep(nanoseconds: 1_500_000_000)
+            WAKeys.press(kVK_DownArrow)
+            try? await Task.sleep(nanoseconds: 250_000_000)
             WAKeys.press(kVK_Return)
-            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
             guard WAKeys.whatsAppIsFront else { progress("WhatsApp lost focus, so nothing was pasted."); return }
         }
-        // 3. Files, then the text.
+        // 3. Put the cursor in the message box (never the search box), then files, then the text.
+        let focused = await Task.detached(priority: .userInitiated) { WAAX.focusCompose() }.value
+        guard focused, WAKeys.whatsAppIsFront else {
+            if !text.isEmpty { board.clearContents(); board.setString(text, forType: .string) }
+            progress("KeyDo could not find WhatsApp's message box, so nothing was pasted. The message is copied: click the message box and press \u{2318}V.")
+            return
+        }
+        try? await Task.sleep(nanoseconds: 200_000_000)
         if !files.isEmpty {
             board.clearContents()
             board.writeObjects(files.map { $0 as NSURL })
@@ -184,6 +197,47 @@ extension WhatsAppLauncher {
         let who = contact.map { $0.name.isEmpty ? "wa-" + $0.code : $0.name } ?? "WhatsApp"
         let what = files.isEmpty ? "the message" : (files.count == 1 ? "1 file" : "\(files.count) files") + (text.isEmpty ? "" : " and the message")
         progress("Pasted \(what) into \(who). Check it is the right chat, then press Send.")
+    }
+}
+
+/// Finds WhatsApp's message box through the Accessibility tree and puts the cursor in it. The search box is never chosen:
+/// a text field called Search is skipped, and of the rest the one lowest on the screen wins (the message box is at the bottom).
+enum WAAX {
+    nonisolated static func focusCompose() -> Bool {
+        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: "net.whatsapp.WhatsApp").first else { return false }
+        let root = AXUIElementCreateApplication(app.processIdentifier)
+        AXUIElementSetMessagingTimeout(root, 0.4)
+        var best: AXUIElement?
+        var bestY: CGFloat = -1
+        var visited = 0
+
+        func value(_ element: AXUIElement, _ name: String) -> CFTypeRef? {
+            var out: CFTypeRef?
+            return AXUIElementCopyAttributeValue(element, name as CFString, &out) == .success ? out : nil
+        }
+        func text(_ element: AXUIElement, _ name: String) -> String { (value(element, name) as? String) ?? "" }
+
+        func walk(_ element: AXUIElement, _ depth: Int) {
+            visited += 1
+            if depth > 16 || visited > 4000 { return }
+            let role = text(element, kAXRoleAttribute)
+            if role == kAXTextAreaRole || role == kAXTextFieldRole {
+                let label = (text(element, kAXDescriptionAttribute) + " " + text(element, kAXPlaceholderValueAttribute) + " " + text(element, kAXTitleAttribute)).lowercased()
+                if !label.contains("search") {
+                    var y: CGFloat = 0
+                    if let position = value(element, kAXPositionAttribute), CFGetTypeID(position) == AXValueGetTypeID() {
+                        var point = CGPoint.zero
+                        AXValueGetValue(position as! AXValue, .cgPoint, &point)
+                        y = point.y
+                    }
+                    if y > bestY { bestY = y; best = element }
+                }
+            }
+            if let children = value(element, kAXChildrenAttribute) as? [AXUIElement] { for child in children { walk(child, depth + 1) } }
+        }
+        walk(root, 0)
+        guard let field = best else { return false }
+        return AXUIElementSetAttributeValue(field, kAXFocusedAttribute as CFString, kCFBooleanTrue) == .success
     }
 }
 
