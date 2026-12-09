@@ -286,6 +286,23 @@ struct IPSettings: Equatable {
     var mood: IPMood = .joyful
     var spin = false
     var extra = ""
+    // Touch-a-part options. Defaults leave the picture exactly as the action draws it.
+    var poseOverride: [String: Double] = [:]
+    var headTurn = 0.0
+    var expression: IPExpression = .smile
+    var hairStyle: IPHair = .auto
+    var hairLength = 1.0
+    var hairColor = 1
+    var skin = 1
+    var belly = 0.0
+    var build = 1.0
+    var height = 1.0
+    var shoulders = 1.0
+    var bottom: IPBottom = .auto
+    var skirtFlare = 1.0
+    var skirtLength = 1.0
+    var handSize = 1.0
+    var footLength = 1.0
 }
 
 /// One finished idea: pick it and the line art, the controls and the prompt all match.
@@ -395,6 +412,12 @@ enum IPPromptBuilder {
             if s.pitch < -8 || s.pitch >= 8 { out.append(IPPart(id: "camera", sep: ", ", text: cameraPhrase(pitch: s.pitch))) }
             out.append(IPPart(id: "background", sep: ", ", text: s.background.phrase))
         } else {
+            if !isProduct {
+                let extras: [(String, String)] = [("pose", IPBodyWords.pose(s)), ("expression", IPBodyWords.expression(s)),
+                                                  ("hair", IPBodyWords.hair(s)), ("body", IPBodyWords.body(s)),
+                                                  ("outfit", IPBodyWords.outfit(s))]
+                for item in extras where !item.1.isEmpty { out.append(IPPart(id: item.0, sep: ", ", text: item.1)) }
+            }
             out.append(IPPart(id: "camera", sep: ", ", text: cameraPhrase(pitch: s.pitch)))
             if abs(s.roll) > 6 { out.append(IPPart(id: "roll", sep: ", ", text: "dutch angle tilted \(Int(abs(s.roll))) degrees")) }
             out.append(IPPart(id: "shot", sep: ", ", text: s.shot.phrase))
@@ -470,7 +493,85 @@ final class ImagePromptState: ObservableObject {
     @Published var productMaterial = "" { didSet { productTextChanged() } }
     @Published var lineDetail = 0.5 { didSet { rebuildLines() } }
 
+    @Published var selectedPart: IPBodyPart? = nil
+
     private var flashToken = 0
+
+    // MARK: touching body parts
+
+    /// Value of a pose angle now: the person's own setting, or what the move gives at this moment.
+    func poseValue(_ key: String) -> Double {
+        if let v = s.poseOverride[key] { return v }
+        let t = playing ? animationPhase(time: Date.timeIntervalSinceReferenceDate) : phase
+        let p = IPPose.effective(s, phase: t)
+        if let entry = IPPose.table.first(where: { $0.0 == key }) { return p[keyPath: entry.1] }
+        return 0
+    }
+
+    func poseBinding(_ key: String) -> Binding<Double> {
+        Binding(get: { self.poseValue(key) }, set: { value in
+            var n = self.s
+            n.poseOverride[key] = value
+            self.s = n
+        })
+    }
+
+    var headTurnBinding: Binding<Double> {
+        Binding(get: { self.s.headTurn }, set: { self.s.headTurn = $0 })
+    }
+
+    func select(_ part: IPBodyPart?) {
+        guard let part else { selectedPart = nil; return }
+        if playing {
+            phase = animationPhase(time: Date.timeIntervalSinceReferenceDate)
+            playing = false
+        }
+        selectedPart = part
+        message = "\(part.title) selected. Set how much with the sliders on the left, or touch another part."
+    }
+
+    func tap(at point: CGPoint, size: CGSize) {
+        guard mode == .person else { return }
+        let t = Date.timeIntervalSinceReferenceDate
+        var f = frame(time: t)
+        f.selected = nil
+        if let part = IPDrawer.hit(f, size: size, at: point) { select(part) } else { selectedPart = nil }
+    }
+
+    func resetPart(_ part: IPBodyPart) {
+        var n = s
+        for key in part.poseKeys { n.poseOverride.removeValue(forKey: key) }
+        switch part {
+        case .head: n.headTurn = 0
+        case .face: n.expression = .smile; n.headTurn = 0
+        case .hair: n.hairStyle = .auto; n.hairLength = 1; n.hairColor = 1
+        case .torso: n.shoulders = 1
+        case .stomach: n.belly = 0
+        case .hands: n.handSize = 1
+        case .feet: n.footLength = 1
+        case .outfit: n.bottom = .auto; n.skirtFlare = 1; n.skirtLength = 1
+        case .body: n.height = 1; n.build = 1; n.skin = 1
+        default: break
+        }
+        s = n
+        message = "\(part.title) is back to how the action draws it."
+    }
+
+    func mirrorArm(from prefix: String) {
+        let other = prefix == "l" ? "r" : "l"
+        var n = s
+        for k in ["Arm", "Out", "Elbow", "Wave"] { n.poseOverride[other + k] = poseValue(prefix + k) }
+        s = n
+        message = "Copied to the other arm."
+    }
+
+    func mirrorLeg(from prefix: String) {
+        let other = prefix == "l" ? "r" : "l"
+        var n = s
+        for k in ["Thigh", "Knee"] { n.poseOverride[other + k] = poseValue(prefix + k) }
+        s = n
+        message = "Copied to the other leg."
+    }
 
     // MARK: prompt
 
@@ -520,13 +621,15 @@ final class ImagePromptState: ObservableObject {
         var yawOffset = 0.0
         if s.spin { yawOffset = 360 * (t / 6.0).truncatingRemainder(dividingBy: 1) }
         return IPFrame(s: s, mode: mode, phase: animationPhase(time: t), yawOffset: yawOffset,
-                       product: productImage, productLines: productLines, productFill: productFill)
+                       product: productImage, productLines: productLines, productFill: productFill,
+                       selected: mode == .person ? selectedPart : nil)
     }
 
     // MARK: actions
 
     func apply(_ scene: IPScene) {
         mode = .person
+        selectedPart = nil
         s = scene.settings
         playing = true
         message = "Loaded \u{201C}\(scene.title)\u{201D}. Change anything and the prompt changes with it."

@@ -101,6 +101,21 @@ struct ImagePromptView: View {
     private var controls: some View {
         VStack(spacing: 12) {
             if state.mode == .person {
+                IPCard("Touch a body part") {
+                    LazyVGrid(columns: pillColumns, spacing: 6) {
+                        ForEach(IPBodyPart.allCases) { part in
+                            IPPill(title: part.title, emoji: part.emoji, on: state.selectedPart == part) {
+                                state.select(state.selectedPart == part ? nil : part)
+                            }
+                        }
+                    }
+                    Text("You can also touch the figure on the stage. Its options open here.")
+                        .font(.caption).foregroundStyle(WishLightTheme.muted)
+                    if let part = state.selectedPart {
+                        Divider()
+                        IPBodyPanel(state: state, part: part)
+                    }
+                }
                 IPCard("Who") {
                     LazyVGrid(columns: pillColumns, spacing: 6) {
                         ForEach(IPWho.allCases) { who in
@@ -246,9 +261,15 @@ struct ImagePromptView: View {
 
     private var stage: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !(state.playing || state.s.spin))) { timeline in
-                let frame = state.frame(time: timeline.date.timeIntervalSinceReferenceDate)
-                IPCanvas(frame: frame)
+            GeometryReader { geo in
+                TimelineView(.animation(minimumInterval: 1.0 / 30.0, paused: !(state.playing || state.s.spin))) { timeline in
+                    let frame = state.frame(time: timeline.date.timeIntervalSinceReferenceDate)
+                    IPCanvas(frame: frame)
+                }
+                .contentShape(Rectangle())
+                .gesture(SpatialTapGesture().onEnded { value in
+                    state.tap(at: value.location, size: geo.size)
+                })
             }
             .frame(height: 470)
             .frame(maxWidth: .infinity)

@@ -140,9 +140,11 @@ struct IPRig {
     var forward: V3
     var up: V3
     var torsoDir: V3
+    var torsoFwd: V3
+    var right: V3
 
-    static func build(_ p: IPPose, who: IPWho) -> IPRig {
-        let k = who.scale
+    static func build(_ p: IPPose, who: IPWho, settings st: IPSettings) -> IPRig {
+        let k = who.scale * st.height
         func rad(_ d: Double) -> Double { d * Double.pi / 180 }
         let thigh = 0.46 * k
         let shin = 0.46 * k
@@ -150,7 +152,7 @@ struct IPRig {
         let upper = 0.30 * k
         let fore = 0.28 * k
         let hipHalf = 0.095 * k
-        let shHalf = 0.19 * k
+        let shHalf = 0.19 * k * st.shoulders
         let hip = V3(0, 1.0 * k, 0)
         var j: [String: V3] = ["hip": hip]
 
@@ -166,7 +168,7 @@ struct IPRig {
             j["hj" + leg.0] = hj
             j["kn" + leg.0] = kn
             j["an" + leg.0] = an
-            j["to" + leg.0] = an + V3(0, 0, 0.13 * k)
+            j["to" + leg.0] = an + V3(0, 0, 0.13 * k * st.footLength)
         }
 
         let bend = rad(p.bend)
@@ -182,7 +184,12 @@ struct IPRig {
         let hd = V3(0.3 * sin(lean), cos(hb), sin(hb)).normalized
         j["neck"] = chest + hd * (0.07 * k)
         j["head"] = chest + hd * (0.20 * k)
-        let forward = V3(0, -sin(hb), cos(hb))
+        let turn = rad(st.headTurn)
+        let fwd0 = V3(0, -sin(hb), cos(hb))
+        let right0 = V3(1, 0, 0)
+        let forward = fwd0 * cos(turn) + right0 * sin(turn)
+        let rightVec = right0 * cos(turn) - fwd0 * sin(turn)
+        let torsoFwd = V3(0, -sin(bend), cos(bend))
 
         let arms: [(String, Double, Double, Double, Double, Double)] = [
             ("L", -1.0, p.lArm, p.lOut, p.lElbow, p.lWave),
@@ -210,7 +217,7 @@ struct IPRig {
         for key in Array(j.keys) {
             if let v = j[key] { j[key] = v + V3(-cx, dy, -cz) }
         }
-        return IPRig(j: j, forward: forward, up: hd, torsoDir: td)
+        return IPRig(j: j, forward: forward, up: hd, torsoDir: td, torsoFwd: torsoFwd, right: rightVec)
     }
 }
 
@@ -224,6 +231,7 @@ struct IPFrame {
     var product: NSImage? = nil
     var productLines: NSImage? = nil
     var productFill: NSImage? = nil
+    var selected: IPBodyPart? = nil
 
     /// A frame of a loop with `count` frames (for the scene thumbnails and the GIF).
     static func loop(_ s: IPSettings, mode: IPMode, index: Int, count: Int,
@@ -256,6 +264,7 @@ enum IPDrawer {
         var fill: Color
         var ink: Color
         var outline: CGFloat
+        var part: IPBodyPart? = nil
     }
 
     static func draw(_ ctx: inout GraphicsContext, size: CGSize, frame f: IPFrame) {
@@ -285,8 +294,31 @@ enum IPDrawer {
                         center: CGPoint(x: size.width / 2, y: size.height * 0.52), focusY: focus)
     }
 
-    private static func paint(_ ctx: inout GraphicsContext, _ shapes: [IPItem]) {
-        for sh in shapes.sorted(by: { $0.z < $1.z }) {
+    private static func paint(_ ctx: inout GraphicsContext, _ shapes: [IPItem], selected: IPBodyPart? = nil) {
+        let sorted = shapes.sorted(by: { $0.z < $1.z })
+        if let sel = selected {
+            let halo = Butter.coral.opacity(0.8)
+            for sh in sorted where sh.part == sel || (sel == .stomach && sh.part == .torso) {
+                switch sh.kind {
+                case .limb(let a, let b, let w):
+                    var p = Path()
+                    p.move(to: a)
+                    p.addLine(to: b)
+                    ctx.stroke(p, with: .color(halo), style: StrokeStyle(lineWidth: w + 2 * sh.outline + 12, lineCap: .round, lineJoin: .round))
+                case .disc(let c, let r):
+                    let rr = r + sh.outline + 6
+                    ctx.fill(Path(ellipseIn: CGRect(x: c.x - rr, y: c.y - rr, width: 2 * rr, height: 2 * rr)), with: .color(halo))
+                case .poly(let pts):
+                    var p = Path()
+                    p.addLines(pts)
+                    p.closeSubpath()
+                    ctx.stroke(p, with: .color(halo), style: StrokeStyle(lineWidth: 12, lineJoin: .round))
+                default:
+                    break
+                }
+            }
+        }
+        for sh in sorted {
             switch sh.kind {
             case .limb(let a, let b, let w):
                 var p = Path()
@@ -336,13 +368,68 @@ enum IPDrawer {
 
     // MARK: person
 
-    private static func drawPerson(_ ctx: inout GraphicsContext, size: CGSize, f: IPFrame, line: Bool) {
+    private struct IPBuild {
+        var items: [IPItem]
+        var cam: IPCamera
+        var ink: Color
+        var k: Double
+    }
+
+    private static func segmentDistance(_ p: CGPoint, _ a: CGPoint, _ b: CGPoint) -> CGFloat {
+        let dx = b.x - a.x
+        let dy = b.y - a.y
+        let len2 = dx * dx + dy * dy
+        if len2 < 0.0001 { return hypot(p.x - a.x, p.y - a.y) }
+        let t = max(0, min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2))
+        return hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy))
+    }
+
+    private static func touches(_ it: IPItem, _ p: CGPoint) -> Bool {
+        switch it.kind {
+        case .limb(let a, let b, let w):
+            return segmentDistance(p, a, b) <= w / 2 + it.outline + 4
+        case .disc(let c, let r):
+            return hypot(p.x - c.x, p.y - c.y) <= r + it.outline + 4
+        case .poly(let pts):
+            var path = Path()
+            path.addLines(pts)
+            path.closeSubpath()
+            return path.contains(p)
+        case .dot(let c, let r):
+            return hypot(p.x - c.x, p.y - c.y) <= r + 8
+        case .stroke(let pts, _):
+            if pts.count < 2 { return false }
+            for i in 0..<(pts.count - 1) where segmentDistance(p, pts[i], pts[i + 1]) <= 8 { return true }
+            return false
+        }
+    }
+
+    /// Which body part is under a touch? The nearest drawn part wins.
+    static func hit(_ f: IPFrame, size: CGSize, at p: CGPoint) -> IPBodyPart? {
+        guard f.mode == .person else { return nil }
+        let built = personItems(f, size: size, line: f.s.style == .lineArt)
+        for it in built.items.sorted(by: { $0.z > $1.z }) {
+            guard let part = it.part, touches(it, p) else { continue }
+            if part == .torso, case .limb(let a, let b, _) = it.kind {
+                // The lower part of the trunk is the stomach, the upper part the chest and back.
+                let dx = b.x - a.x
+                let dy = b.y - a.y
+                let len2 = max(0.0001, dx * dx + dy * dy)
+                let t = ((p.x - a.x) * dx + (p.y - a.y) * dy) / len2
+                return t < 0.55 ? .stomach : .torso
+            }
+            return part
+        }
+        return nil
+    }
+
+    private static func personItems(_ f: IPFrame, size: CGSize, line: Bool) -> IPBuild {
         let s = f.s
         let who = s.who
-        let k = who.scale
-        let ends = IPPose.pair(s.action)
-        let pose = IPPose.mix(ends.0, ends.1, f.phase)
-        let rig = IPRig.build(pose, who: who)
+        let k = who.scale * s.height
+        let bw = s.build
+        let pose = IPPose.effective(s, phase: f.phase)
+        let rig = IPRig.build(pose, who: who, settings: s)
         let cam = camera(f, size: size, fit: 2.15, focus: s.shot.focus * k)
         let pal = IPPalette.all[s.palette % IPPalette.all.count]
 
@@ -353,117 +440,181 @@ enum IPDrawer {
         let ink: Color = line ? Color(wishHex: "#1B1B1B") : Color(wishHex: "#3A2A22")
         let o: CGFloat = line ? 2.6 : 2.0
         func col(_ hex: String) -> Color { line ? Color.white : Color(wishHex: hex) }
-        let skin = col("#F4C7A8")
-        let hairColor = col("#5B3425")
+        let skin = col(IPColors.skin[s.skin % IPColors.skin.count].hex)
+        let hairColor = col(IPColors.hair[s.hairColor % IPColors.hair.count].hex)
         let topColor = col(pal.top)
         let skirtColor = col(pal.skirt)
         let shoeColor = col(pal.shoes)
         let trouserColor = col(pal.skirt)
-
-        // Ground: a soft shadow and a turntable ring.
-        var ring: [CGPoint] = []
-        for i in 0..<48 {
-            let a = 2 * Double.pi * Double(i) / 48
-            ring.append(cam.project(V3(cos(a) * 0.55 * k, 0, sin(a) * 0.55 * k)).pt)
-        }
-        var ringPath = Path()
-        ringPath.addLines(ring)
-        ringPath.closeSubpath()
-        ctx.fill(ringPath, with: .color(Color.black.opacity(line ? 0.04 : 0.10)))
-        ctx.stroke(ringPath, with: .color(ink.opacity(0.35)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
+        let bottom = IPBodyWords.effectiveBottom(s)
 
         var shapes: [IPItem] = []
         var order = 0.0
-        func add(_ z: Double, _ kind: IPItem.Kind, _ fill: Color, _ outline: CGFloat? = nil) {
+        func add(_ z: Double, _ kind: IPItem.Kind, _ fill: Color, _ part: IPBodyPart) {
             order += 0.000001
-            shapes.append(IPItem(z: z + order, kind: kind, fill: fill, ink: ink, outline: outline ?? o))
+            shapes.append(IPItem(z: z + order, kind: kind, fill: fill, ink: ink, outline: o, part: part))
         }
-        func limb(_ a: String, _ b: String, _ meters: Double, _ fill: Color, bias: Double = 0) {
+        func limb(_ a: String, _ b: String, _ meters: Double, _ fill: Color, _ part: IPBodyPart, bias: Double = 0) {
             let pa = pr(a)
             let pb = pr(b)
-            let w = CGFloat(max(2, meters * k * (pa.scale + pb.scale) / 2))
-            add((pa.z + pb.z) / 2 + bias, .limb(pa.pt, pb.pt, w), fill)
+            let w = CGFloat(max(2, meters * k * bw * (pa.scale + pb.scale) / 2))
+            add((pa.z + pb.z) / 2 + bias, .limb(pa.pt, pb.pt, w), fill, part)
         }
 
-        // Legs
-        let manLegs = who == .man
+        // Legs: the person's right leg is at negative x ("L" keys)
+        let thighWide = bottom == .trousers || bottom == .shorts
         for side in ["L", "R"] {
-            limb("hj" + side, "kn" + side, manLegs ? 0.15 : 0.12, manLegs ? trouserColor : skin)
-            limb("kn" + side, "an" + side, manLegs ? 0.12 : 0.085, manLegs ? trouserColor : skin)
-            limb("an" + side, "to" + side, 0.07, shoeColor)
+            let part: IPBodyPart = side == "L" ? .legRight : .legLeft
+            limb("hj" + side, "kn" + side, thighWide ? 0.15 : 0.12, thighWide ? trouserColor : skin, part)
+            limb("kn" + side, "an" + side, bottom == .trousers ? 0.12 : 0.085, bottom == .trousers ? trouserColor : skin, part)
+            limb("an" + side, "to" + side, 0.07, shoeColor, .feet)
         }
 
-        // Skirt or dress
-        if who != .man {
+        // Skirt
+        if bottom == .skirt {
             let hip = rig.j["hip"] ?? V3(0, 1, 0)
             let waist = hip + rig.torsoDir * (0.03 * k)
             let kneeZ = ((rig.j["knL"]?.z ?? 0) + (rig.j["knR"]?.z ?? 0)) / 2
-            let hem = V3(hip.x, hip.y - 0.32 * k, hip.z + (kneeZ - hip.z) * 0.35)
-            let rw = 0.12 * k
-            let rh = (who == .child ? 0.20 : 0.24) * k
+            let hem = V3(hip.x, hip.y - 0.32 * k * s.skirtLength, hip.z + (kneeZ - hip.z) * 0.35)
+            let rw = 0.12 * k * bw
+            let rh = (who == .child ? 0.20 : 0.24) * k * s.skirtFlare * bw
             var pts: [CGPoint] = []
             for i in 0..<10 {
                 let a = 2 * Double.pi * Double(i) / 10
                 pts.append(cam.project(waist + V3(cos(a) * rw, 0, sin(a) * rw)).pt)
                 pts.append(cam.project(hem + V3(cos(a) * rh, 0, sin(a) * rh)).pt)
             }
-            add(pr("hip").z + 0.08, .poly(hull(pts)), skirtColor)
+            add(pr("hip").z + 0.08, .poly(hull(pts)), skirtColor, .outfit)
         }
 
-        // Torso and neck
-        limb("hip", "chest", who == .man ? 0.27 : 0.22, topColor)
-        limb("neck", "chest", 0.06, skin, bias: -0.01)
+        // Torso, stomach and neck
+        let trunkWidth = (who == .man ? 0.27 : 0.22) * (1 + 0.3 * s.belly)
+        limb("hip", "chest", trunkWidth, topColor, .torso)
+        limb("neck", "chest", 0.06, skin, .head, bias: -0.01)
+        if s.belly > 0.05, let hipV = rig.j["hip"], let chestV = rig.j["chest"] {
+            let center = hipV + (chestV - hipV) * 0.32 + rig.torsoFwd * (0.045 * k * s.belly)
+            let c = cam.project(center)
+            let r = CGFloat(0.115 * k * bw * (1 + 0.55 * s.belly) * c.scale)
+            add(c.z + 0.02, .disc(c.pt, r), topColor, .stomach)
+        }
 
-        // Arms: sleeves on the upper arm, skin below
+        // Arms: sleeves on the upper arm, skin below. The person's right arm is at negative x.
         for side in ["L", "R"] {
-            limb("sh" + side, "el" + side, 0.075, topColor)
-            limb("el" + side, "ha" + side, 0.06, skin)
+            let part: IPBodyPart = side == "L" ? .armRight : .armLeft
+            limb("sh" + side, "el" + side, 0.075, topColor, part)
+            limb("el" + side, "ha" + side, 0.06, skin, part)
             let hand = pr("ha" + side)
-            add(hand.z + 0.001, .disc(hand.pt, CGFloat(max(2, 0.04 * k * hand.scale))), skin)
+            add(hand.z + 0.001, .disc(hand.pt, CGFloat(max(2, 0.04 * k * s.handSize * hand.scale))), skin, .hands)
         }
 
-        // Head, hair and face
+        // Head
         let head3 = rig.j["head"] ?? V3(0, 1.6, 0)
         let hp = cam.project(head3)
         let headR = CGFloat(max(4, 0.105 * k * hp.scale))
-        add(hp.z, .disc(hp.pt, headR), skin)
+        add(hp.z, .disc(hp.pt, headR), skin, .head)
         let facing = cam.project(head3 + rig.forward * 0.1).z - hp.z
-        let hairCenter = cam.project(head3 - rig.forward * (0.03 * k) + rig.up * (0.02 * k))
-        let hairScale: CGFloat = who == .man ? 1.06 : 1.13
-        add(facing >= 0 ? hp.z - 0.03 : hp.z + 0.06, .disc(hairCenter.pt, headR * hairScale), hairColor)
 
-        if who == .woman {
-            let base = head3 - rig.forward * (0.085 * k) + rig.up * (0.03 * k)
-            let mid = base + V3(0, -0.12 * k, 0) - rig.forward * (0.02 * k)
-            let tip = mid + V3(0.01 * k, -0.13 * k, 0)
-            let b = cam.project(base)
-            let m = cam.project(mid)
-            let t = cam.project(tip)
-            add((b.z + m.z) / 2, .limb(b.pt, m.pt, CGFloat(0.055 * k * b.scale)), hairColor)
-            add((m.z + t.z) / 2, .limb(m.pt, t.pt, CGFloat(0.04 * k * m.scale)), hairColor)
-        } else if who == .child {
-            for sgn in [-1.0, 1.0] {
-                let base = head3 + V3(sgn * 0.10 * k, -0.01 * k, 0)
-                let tip = base + V3(sgn * 0.05 * k, -0.12 * k, 0)
-                let b = cam.project(base)
-                let t = cam.project(tip)
-                add((b.z + t.z) / 2, .limb(b.pt, t.pt, CGFloat(0.045 * k * b.scale)), hairColor)
+        // Hair
+        var style = s.hairStyle
+        if style == .auto { style = who == .woman ? .ponytail : (who == .child ? .pigtails : .short) }
+        let len = s.hairLength
+        if style != .bald {
+            let hairCenter = cam.project(head3 - rig.forward * (0.03 * k) + rig.up * (0.02 * k))
+            var capScale: CGFloat = who == .man ? 1.06 : 1.13
+            if style == .puff { capScale = 1.5 }
+            let capZ = facing >= 0 ? hp.z - 0.03 : hp.z + 0.06
+            add(capZ, .disc(hairCenter.pt, headR * capScale), hairColor, .hair)
+            switch style {
+            case .ponytail, .braid:
+                let base = head3 - rig.forward * (0.085 * k) + rig.up * (0.03 * k)
+                var points: [V3] = [base]
+                let steps = style == .braid ? 4 : 2
+                for i in 1...steps {
+                    let drop = (style == .braid ? 0.075 : 0.125) * k * len
+                    let wiggle = style == .braid ? (i % 2 == 0 ? 0.012 : -0.012) * k : 0.0
+                    points.append(points[i - 1] + V3(wiggle, -drop, 0) - rig.forward * (0.012 * k))
+                }
+                for i in 0..<steps {
+                    let a = cam.project(points[i])
+                    let b = cam.project(points[i + 1])
+                    let w = CGFloat((style == .braid ? 0.05 : 0.055 - 0.015 * Double(i)) * k * a.scale)
+                    add((a.z + b.z) / 2, .limb(a.pt, b.pt, w), hairColor, .hair)
+                }
+            case .pigtails:
+                for sgn in [-1.0, 1.0] {
+                    let base = head3 + rig.right * (sgn * 0.10 * k) - rig.up * (0.01 * k)
+                    let tip = base + rig.right * (sgn * 0.05 * k) + V3(0, -0.12 * k * len, 0)
+                    let a = cam.project(base)
+                    let b = cam.project(tip)
+                    add((a.z + b.z) / 2, .limb(a.pt, b.pt, CGFloat(0.045 * k * a.scale)), hairColor, .hair)
+                }
+            case .bun:
+                let c = cam.project(head3 + rig.up * (0.125 * k) - rig.forward * (0.02 * k))
+                add(hp.z + 0.02, .disc(c.pt, headR * 0.5), hairColor, .hair)
+            case .bob:
+                for sgn in [-1.0, 1.0] {
+                    let base = head3 + rig.right * (sgn * 0.095 * k) - rig.up * (0.02 * k)
+                    let tip = base + V3(0, -0.11 * k * len, 0)
+                    let a = cam.project(base)
+                    let b = cam.project(tip)
+                    add(facing >= 0 ? hp.z - 0.02 : hp.z + 0.05, .limb(a.pt, b.pt, CGFloat(0.06 * k * a.scale)), hairColor, .hair)
+                }
+            case .long:
+                let base = head3 - rig.forward * (0.06 * k) + rig.up * (0.02 * k)
+                let tip = base + V3(0, -0.38 * k * len, 0) - rig.forward * (0.02 * k)
+                let a = cam.project(base)
+                let b = cam.project(tip)
+                add((a.z + b.z) / 2, .limb(a.pt, b.pt, CGFloat(0.19 * k * a.scale)), hairColor, .hair)
+            default:
+                break
             }
         }
 
         // Face: only the parts that turn toward the camera show.
-        let right = V3(1, 0, 0)
-        let eyeScale = CGFloat(max(1.6, 0.013 * k * hp.scale))
+        let eyeBig: Double = s.expression == .surprised ? 1.5 : 1.0
+        let eyeScale = CGFloat(max(1.6, 0.013 * k * eyeBig * hp.scale))
         for sgn in [-1.0, 1.0] {
-            let e = cam.project(head3 + rig.forward * (0.095 * k) + right * (sgn * 0.04 * k) + rig.up * (0.012 * k))
-            if e.z > hp.z + 0.004 { add(hp.z + 0.5, .dot(e.pt, eyeScale), ink) }
+            let e = cam.project(head3 + rig.forward * (0.095 * k) + rig.right * (sgn * 0.04 * k) + rig.up * (0.012 * k))
+            if e.z > hp.z + 0.004 { add(hp.z + 0.5, .dot(e.pt, eyeScale), ink, .face) }
         }
-        let m0 = cam.project(head3 + rig.forward * (0.093 * k) + right * (-0.032 * k) + rig.up * (-0.042 * k))
-        let m1 = cam.project(head3 + rig.forward * (0.096 * k) + rig.up * (-0.056 * k))
-        let m2 = cam.project(head3 + rig.forward * (0.093 * k) + right * (0.032 * k) + rig.up * (-0.042 * k))
-        if m1.z > hp.z + 0.004 { add(hp.z + 0.5, .stroke([m0.pt, m1.pt, m2.pt], 1.8), ink) }
+        var endsY = -0.042
+        var midY = -0.056
+        switch s.expression {
+        case .smile: break
+        case .neutral: endsY = -0.05; midY = -0.05
+        case .sad: endsY = -0.058; midY = -0.044
+        case .surprised: endsY = -0.05; midY = -0.05
+        }
+        let m0 = cam.project(head3 + rig.forward * (0.093 * k) + rig.right * (-0.032 * k) + rig.up * (endsY * k))
+        let m1 = cam.project(head3 + rig.forward * (0.096 * k) + rig.up * (midY * k))
+        let m2 = cam.project(head3 + rig.forward * (0.093 * k) + rig.right * (0.032 * k) + rig.up * (endsY * k))
+        if m1.z > hp.z + 0.004 {
+            if s.expression == .surprised {
+                add(hp.z + 0.5, .dot(m1.pt, CGFloat(max(2, 0.017 * k * hp.scale))), ink, .face)
+            } else {
+                add(hp.z + 0.5, .stroke([m0.pt, m1.pt, m2.pt], 1.8), ink, .face)
+            }
+        }
+        return IPBuild(items: shapes, cam: cam, ink: ink, k: k)
+    }
 
-        paint(&ctx, shapes)
+    private static func drawPerson(_ ctx: inout GraphicsContext, size: CGSize, f: IPFrame, line: Bool) {
+        let built = personItems(f, size: size, line: line)
+        let cam = built.cam
+
+        // Ground: a soft shadow and a turntable ring.
+        var ring: [CGPoint] = []
+        for i in 0..<48 {
+            let a = 2 * Double.pi * Double(i) / 48
+            ring.append(cam.project(V3(cos(a) * 0.55 * built.k, 0, sin(a) * 0.55 * built.k)).pt)
+        }
+        var ringPath = Path()
+        ringPath.addLines(ring)
+        ringPath.closeSubpath()
+        ctx.fill(ringPath, with: .color(Color.black.opacity(line ? 0.04 : 0.10)))
+        ctx.stroke(ringPath, with: .color(built.ink.opacity(0.35)), style: StrokeStyle(lineWidth: 1.5, dash: [5, 5]))
+
+        paint(&ctx, built.items, selected: f.selected)
     }
 
     // MARK: product
