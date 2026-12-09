@@ -1,5 +1,11 @@
 # KeyDo 5.17
 
+**My words, and the Clipboard dashboard**
+- **First start: tell KeyDo the words of your life.** A **My words** sheet (also the book icon in the top bar) asks for names, family, drivers and vendors, places, activities, websites, and reels and creators, separated by commas. You can skip it, and rename, add or remove any word later.
+- **Clipboard learns from them.** Text, links and pictures you copy are matched against your words (in the text and the window title). A matched item shows its words, and its suggested shortcut is named from your word (for example `/rahul`). Words and websites you copy three or more times that are not in My words yet are suggested for you to add.
+- **Clipboard dashboard** (Manage menu, and a new **Clipboard** card on Home with links to Clipboard history, the dashboard and My words): how many items are saved, today, in 7 days, with your words, reels and pinned; breakdowns by type, app, time of day and word; **filters** by type, app, time of day, date range and word; and the latest matching items with Copy and Shortcut.
+- Reels are recognised from the link (Instagram reels, YouTube Shorts, Facebook reels, TikTok). Pictures can only be matched by the app and window title, not by what is in them. All of this stays on this Mac. Keyboard safety checked: clipboard and dashboard only; the key tap, popup and voice modes are unchanged.
+
 **Browser: On startup (like Chrome)**
 - **Browse > Browser on startup…** opens a small settings card with three choices: **Open the home tab** (as before), **Continue where you left off** (the browser starts on the tab you last used, with your tabs as you left them) and **Open a specific page or set of pages** (one web address per line, opened as tabs when KeyDo starts; pages already open are not added twice). It applies the next time KeyDo starts and covers the browser in the window, the side panel and the browser window.
 - Keyboard safety checked: browser settings only; the key tap, popup and voice modes are unchanged.

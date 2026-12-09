@@ -56,6 +56,7 @@ enum ButterNav {
         let collectionBuilder = EzMeNavigation.Item(id: "Collection Builder", title: "Shortcut Builder", hint: "Make a whole set of shortcuts with AI.")
         let myFiles = EzMeNavigation.Item(id: "My Files", title: "My Files", hint: "Browse every folder like Finder, and organize files, contacts, links and tables.")
         let clipboard = EzMeNavigation.Item(id: "Clipboard", title: "Clipboard", hint: "Everything you copied, searchable, to copy again.")
+        let clipboardDashboard = EzMeNavigation.Item(id: "Clipboard Dashboard", title: "Clipboard Dashboard", hint: "Counts and patterns of what you copy, with filters by type, app, time and your words.")
         let dailyBrief = EzMeNavigation.Item(id: "Daily Brief", title: "Daily Brief", hint: "What matters today from your mail, calls and WhatsApp, and your WhatsApp groups.")
         let ezTools = EzMeNavigation.Item(id: "Ez Studio", title: "Ez Tools", hint: "Draw and fix pictures, resize media, edit video and more.")
         let appItems = items(3).filter { $0.id != "Browser" }
@@ -65,7 +66,7 @@ enum ButterNav {
         return [
             ButterArea(id: "Home", title: "Home", icon: "house", items: items(0)),
             ButterArea(id: "Create", title: "Create", icon: "wand.and.stars", items: items(2).filter { $0.id != "Ez Studio" } + [collectionBuilder]),
-            ButterArea(id: "Manage", title: "Manage", icon: "books.vertical", items: items(1) + [myFiles, clipboard, dailyBrief, collectionBuilder, ezTools] + appItems),
+            ButterArea(id: "Manage", title: "Manage", icon: "books.vertical", items: items(1) + [myFiles, clipboard, clipboardDashboard, dailyBrief, collectionBuilder, ezTools] + appItems),
             ButterArea(id: "Browse", title: "Browse", icon: "globe", items: browser),
             ButterArea(id: "Setup", title: "Setup", icon: "gearshape", items: items(4), iconOnly: true),
         ]
@@ -134,6 +135,7 @@ struct ButterTopBar: View {
         case "My Files": return "folder.fill"
         case "Clipboard": return "doc.on.clipboard.fill"
         case "Daily Brief": return "sun.max.fill"
+        case "Clipboard Dashboard": return "chart.bar.xaxis"
         case "Collection Builder": return "square.stack.3d.up.fill"
         case "Ask KeyDo": return "bubble.left.and.text.bubble.right.fill"
         case "Shortcut ideas": return "lightbulb.fill"
@@ -314,6 +316,7 @@ struct ButterTopBar: View {
                 .help("Hide or show the tip row (\u{21E7}\u{2318}M)")
                 if let browserExtra { browserExtra }
                 ButterThemeToggle()
+                LifeWordsButton()
                 ButterTourButton(section: $section)
                 ButterUpdateButton()
             }
