@@ -1,3 +1,11 @@
+# KeyDo 5.20
+
+**Updates no longer time out, and show progress**
+- **Percentage and time left.** While KeyDo downloads an update the window shows the percentage and an estimate of the time left, refreshed every second. If nothing arrives for a while it says it is waiting for the connection.
+- **It keeps going.** The download no longer fails after a short pause when the Mac is idle or the mouse is not moving: KeyDo keeps the Mac awake and out of App Nap while it downloads, waits for the network to return, and retries a broken piece by itself. Closing the window does not stop it.
+- **Cancel download** is the only thing that stops it. After cancelling, the update stays available.
+- Keyboard safety checked: the updater window only; the key tap, popup and voice modes are unchanged.
+
 # KeyDo 5.19
 
 **Image Prompt Writer: touch any body part and set how much**

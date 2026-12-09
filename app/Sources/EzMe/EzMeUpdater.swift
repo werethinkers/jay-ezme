@@ -43,6 +43,11 @@ final class EzMeUpdater: ObservableObject {
     @Published private(set) var latest: EzMeUpdateManifest?
 
     private var progressObservation: NSKeyValueObservation?
+    private var installTask: Task<Void, Never>?
+    private var activity: NSObjectProtocol?
+    private(set) var downloadStarted = Date()
+    private(set) var lastProgressAt = Date()
+    private(set) var downloadFraction = 0.0
     private let lastCheckKey = "ezmeUpdateLastCheck"
     private let skippedBuildKey = "ezmeUpdateSkippedBuild"
 
@@ -169,7 +174,31 @@ final class EzMeUpdater: ObservableObject {
 
     func install() {
         guard case .available(let manifest) = phase else { return }
-        Task { await performInstall(manifest) }
+        installTask = Task { await performInstall(manifest) }
+    }
+
+    /// Stops the download. Closing the window does not stop it; only this does.
+    func cancelInstall() {
+        installTask?.cancel()
+    }
+
+    /// "42% · about 1 min 10 s left", or a waiting message when nothing has arrived for a while.
+    func downloadSummary(now: Date = Date()) -> String {
+        let percent = Int((downloadFraction * 100).rounded())
+        var text = "\(percent)%"
+        if now.timeIntervalSince(lastProgressAt) > 20 {
+            return text + " · Waiting for the connection. KeyDo keeps trying and carries on by itself."
+        }
+        let elapsed = now.timeIntervalSince(downloadStarted)
+        if downloadFraction > 0.02 && elapsed > 3 {
+            let left = Int((elapsed * (1 - downloadFraction) / downloadFraction).rounded())
+            if left < 10 { text += " · less than 10 seconds left" }
+            else if left < 60 { text += " · about \(left) seconds left" }
+            else { text += " · about \(left / 60) min \(left % 60) s left" }
+        } else {
+            text += " · working out the time left"
+        }
+        return text
     }
 
     // MARK: - Install
@@ -184,8 +213,13 @@ final class EzMeUpdater: ObservableObject {
             try fm.createDirectory(at: work, withIntermediateDirectories: true)
             Self.logEvent("update_started", targetBuild: manifest.build)
             phase = .downloading(0)
+            downloadStarted = Date(); lastProgressAt = Date(); downloadFraction = 0
+            // Keep the Mac awake and KeyDo out of App Nap while the update downloads, so it does not stall when nobody is touching the mouse.
+            activity = ProcessInfo.processInfo.beginActivity(options: [.userInitiated, .idleSystemSleepDisabled], reason: "Downloading the KeyDo update")
+            defer { if let held = activity { ProcessInfo.processInfo.endActivity(held); activity = nil } }
             let zip = work.appendingPathComponent("EzMe.zip")
             try await download(url, to: zip)
+            try Task.checkCancellation()
 
             phase = .installing
             // Checking, unpacking and verifying are heavy: do them off the main thread so the window stays smooth.
@@ -238,6 +272,10 @@ final class EzMeUpdater: ObservableObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + 4) { exit(0) }
         } catch {
             try? fm.removeItem(at: work)
+            if Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled {
+                phase = .available(manifest)
+                return
+            }
             Self.logEvent("update_failed", targetBuild: manifest.build, detail: Self.describe(error))
             phase = .failed(Self.describe(error))
         }
@@ -255,8 +293,25 @@ final class EzMeUpdater: ObservableObject {
         return URLSession(configuration: configuration)
     }()
 
+    /// A second session for the big download: it waits for the network to come back instead of failing,
+    /// and gives a slow connection plenty of time. Only Cancel stops it.
+    nonisolated static let downloadSession: URLSession = {
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.httpMaximumConnectionsPerHost = 6
+        configuration.waitsForConnectivity = true
+        configuration.timeoutIntervalForRequest = 120
+        configuration.timeoutIntervalForResource = 6 * 3600
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configuration.httpAdditionalHeaders = ["User-Agent": userAgent]
+        return URLSession(configuration: configuration)
+    }()
+
     private func setProgress(_ value: Double) {
-        if case .downloading = phase { phase = .downloading(min(1, max(0, value))) }
+        guard case .downloading = phase else { return }
+        let next = max(downloadFraction, min(1, max(0, value)))   // never goes backwards, even when a piece is retried
+        if next > downloadFraction { lastProgressAt = Date() }
+        downloadFraction = next
+        phase = .downloading(next)
     }
 
     /// Downloads in four pieces at once when the server allows it, which is much faster than one connection.
@@ -271,9 +326,20 @@ final class EzMeUpdater: ObservableObject {
                 return
             } catch {
                 try? FileManager.default.removeItem(at: destination)
+                if Self.wasCancelled(error) { throw error }
             }
         }
-        try await Self.downloadWhole(url, to: destination, report: report)
+        var attempt = 0
+        while true {
+            do {
+                try await Self.downloadWhole(url, to: destination, report: report)
+                return
+            } catch {
+                attempt += 1
+                if Self.wasCancelled(error) || attempt >= 4 { throw error }
+                try await Task.sleep(nanoseconds: UInt64(attempt) * 3_000_000_000)
+            }
+        }
     }
 
     /// The size of the file, read with a one-byte range request (works with signed download links).
@@ -300,7 +366,25 @@ final class EzMeUpdater: ObservableObject {
         }
     }
 
-    private final class ObservationBox: @unchecked Sendable { var value: NSKeyValueObservation? }
+    private final class ObservationBox: @unchecked Sendable { var value: NSKeyValueObservation?; var task: URLSessionTask? }
+
+    nonisolated private static func wasCancelled(_ error: Error) -> Bool {
+        Task.isCancelled || error is CancellationError || (error as? URLError)?.code == .cancelled
+    }
+
+    /// One piece, tried again a few times if the connection drops.
+    nonisolated private static func fetchPartWithRetry(_ url: URL, range: ClosedRange<Int64>, index: Int, progress: PartProgress, report: @escaping @Sendable (Double) -> Void) async throws -> URL {
+        var attempt = 0
+        while true {
+            do {
+                return try await fetchPart(url, range: range, index: index, progress: progress, report: report)
+            } catch {
+                attempt += 1
+                if wasCancelled(error) || attempt >= 5 { throw error }
+                try await Task.sleep(nanoseconds: UInt64(attempt) * 3_000_000_000)
+            }
+        }
+    }
 
     nonisolated private static func downloadInParts(_ url: URL, total: Int64, to destination: URL, report: @escaping @Sendable (Double) -> Void) async throws {
         let pieces: Int64 = 4
@@ -312,7 +396,7 @@ final class EzMeUpdater: ObservableObject {
         var parts = [URL?](repeating: nil, count: ranges.count)
         try await withThrowingTaskGroup(of: (Int, URL).self) { group in
             for (index, range) in ranges.enumerated() {
-                group.addTask { (index, try await fetchPart(url, range: range, index: index, progress: progress, report: report)) }
+                group.addTask { (index, try await fetchPartWithRetry(url, range: range, index: index, progress: progress, report: report)) }
             }
             for try await (index, part) in group { parts[index] = part }
         }
@@ -332,8 +416,9 @@ final class EzMeUpdater: ObservableObject {
         request.setValue("bytes=\(range.lowerBound)-\(range.upperBound)", forHTTPHeaderField: "Range")
         let box = ObservationBox()
         defer { box.value = nil }
-        return try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<URL, Error>) in
-            let task = fastSession.downloadTask(with: request) { location, response, error in
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<URL, Error>) in
+            let task = downloadSession.downloadTask(with: request) { location, response, error in
                 if let error { continuation.resume(throwing: error); return }
                 guard let location, let http = response as? HTTPURLResponse, http.statusCode == 206 else {
                     continuation.resume(throwing: EzMeUpdateError.message("The download failed. Try again later."))
@@ -350,15 +435,20 @@ final class EzMeUpdater: ObservableObject {
             box.value = task.progress.observe(\.fractionCompleted) { value, _ in
                 report(progress.set(index, value.fractionCompleted))
             }
+            box.task = task
             task.resume()
+            }
+        } onCancel: {
+            box.task?.cancel()
         }
     }
 
     nonisolated private static func downloadWhole(_ url: URL, to destination: URL, report: @escaping @Sendable (Double) -> Void) async throws {
         let box = ObservationBox()
         defer { box.value = nil }
-        try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
-            let session = isLocalTestURL(url) ? URLSession.shared : fastSession
+        try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
+            let session = isLocalTestURL(url) ? URLSession.shared : downloadSession
             let task = session.downloadTask(with: url) { location, response, error in
                 if let error { continuation.resume(throwing: error); return }
                 guard let location, let http = response as? HTTPURLResponse, http.statusCode == 200 else {
@@ -374,7 +464,11 @@ final class EzMeUpdater: ObservableObject {
                 }
             }
             box.value = task.progress.observe(\.fractionCompleted) { value, _ in report(value.fractionCompleted) }
+            box.task = task
             task.resume()
+            }
+        } onCancel: {
+            box.task?.cancel()
         }
     }
 
@@ -544,6 +638,9 @@ struct EzMeUpdateSheet: View {
                     Button("Skip this version") { updater.skipThisVersion() }
                 }
                 Spacer()
+                if case .downloading = updater.phase {
+                    Button("Cancel download") { updater.cancelInstall() }
+                }
                 Button(closeTitle) { updater.showSheet = false }
                     .keyboardShortcut(.cancelAction)
                     .disabled(updater.phase == .installing)
@@ -585,9 +682,14 @@ struct EzMeUpdateSheet: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
         case .downloading(let value):
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Downloading update...")
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Downloading update...").font(.headline)
                 ProgressView(value: value)
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    Text(updater.downloadSummary(now: context.date)).font(.callout.monospacedDigit())
+                }
+                Text("The download keeps going even if you close this window or leave the Mac idle. It stops only when you press Cancel download.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
         case .installing:
             HStack(spacing: 10) { ProgressView().controlSize(.small); Text("Installing. KeyDo will reopen in a moment.") }
