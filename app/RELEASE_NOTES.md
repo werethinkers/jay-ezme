@@ -1,5 +1,9 @@
 # KeyDo 5.17
 
+**Browser: On startup (like Chrome)**
+- **Browse > Browser on startup…** opens a small settings card with three choices: **Open the home tab** (as before), **Continue where you left off** (the browser starts on the tab you last used, with your tabs as you left them) and **Open a specific page or set of pages** (one web address per line, opened as tabs when KeyDo starts; pages already open are not added twice). It applies the next time KeyDo starts and covers the browser in the window, the side panel and the browser window.
+- Keyboard safety checked: browser settings only; the key tap, popup and voice modes are unchanged.
+
 **Fix: WhatsApp message went into the search box**
 - Sending from the Prompt Builder to a person or a group could put the message in WhatsApp's search box. KeyDo now finds WhatsApp's **message box** and puts the cursor there before it pastes. A field called Search is never used. If the message box cannot be found, nothing is pasted: the message stays copied and KeyDo says so, so you can click the box and press Command V.
 - A person is now opened empty and the message is pasted into the box (when the Accessibility permission is on); without it, the message goes in the link as before. For a group found by name, KeyDo now presses the Down arrow before Return so the first search result is opened.

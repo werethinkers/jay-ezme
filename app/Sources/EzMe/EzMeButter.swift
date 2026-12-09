@@ -96,6 +96,7 @@ struct ButterTopBar: View {
     /// The row of sub-menus and the tip row under the top bar can each be hidden to give the page more room. Remembered across launches.
     @AppStorage("keydoHideTipRow") private var hideTipRow = false
     @AppStorage(KeyDoTour.liveKey) private var liveGuidelines = false
+    @State private var showStartup = false
     /// Where the browser opens: a new window (default), this KeyDo window or the side panel.
     @AppStorage("keydoBrowserOpens") private var browserOpens = "window"
     @Environment(\.openWindow) private var openWindow
@@ -173,6 +174,8 @@ struct ButterTopBar: View {
             Button("Huge panel") { onPanelSize(1100) }
             Divider()
             Button("Full screen browser") { onFullScreen() }
+            Divider()
+            Button("Browser on startup…") { showStartup = true }
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: area.icon).font(.system(size: 12, weight: .bold))
@@ -186,6 +189,7 @@ struct ButterTopBar: View {
             .contentShape(Capsule())
         }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .popover(isPresented: $showStartup, arrowEdge: .bottom) { BrowserStartupSettings() }
     }
 
     @ViewBuilder private func areaPill(_ area: ButterArea, current: ButterArea) -> some View {
@@ -623,6 +627,7 @@ struct EzMeOpenRequests: ViewModifier {
 /// A small menu in the browser header: where the browser opens (new window by default, this KeyDo window or the side panel).
 struct BrowserOpensMenu: View {
     @AppStorage(BrowserOpenMode.key) private var opens = "window"
+    @State private var showStartup = false
 
     var body: some View {
         Menu {
@@ -631,12 +636,15 @@ struct BrowserOpensMenu: View {
                 Text("This KeyDo window").tag("here")
                 Text("Side panel").tag("panel")
             }
+            Divider()
+            Button("On startup…") { showStartup = true }
         } label: {
             Image(systemName: "slider.horizontal.3").font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa)
                 .frame(width: 26, height: 26)
                 .background(Butter.cocoa.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
         }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-        .help("Where the browser opens")
+        .popover(isPresented: $showStartup, arrowEdge: .bottom) { BrowserStartupSettings() }
+        .help("Where the browser opens, and what it opens on startup")
     }
 }
