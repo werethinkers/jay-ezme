@@ -5,7 +5,7 @@
 import SwiftUI
 import WebKit
 
-struct SmartHit: Identifiable {
+struct SiteHit: Identifiable {
     let id = UUID()
     var title: String
     var why: String
@@ -54,7 +54,7 @@ enum SmartFindEngine {
     private static let stop: Set<String> = ["the", "and", "for", "with", "find", "show", "that", "this", "under", "below", "over", "above", "less", "than", "more", "from", "into", "which", "what", "where", "any", "all", "give", "get", "me", "a", "an", "of", "in", "on", "to", "is", "are", "i", "want"]
 
     /// Without an AI key: the lines of the page that contain the most words of the request.
-    static func keywordHits(query: String, pageText: String) -> [SmartHit] {
+    static func keywordHits(query: String, pageText: String) -> [SiteHit] {
         let words = query.lowercased().components(separatedBy: CharacterSet.alphanumerics.inverted).filter { $0.count > 2 && !stop.contains($0) }
         guard !words.isEmpty else { return [] }
         var scored: [(Int, String)] = []
@@ -65,7 +65,7 @@ enum SmartFindEngine {
             let score = words.filter { lowered.contains($0) }.count
             if score > 0 { scored.append((score, clean)) }
         }
-        return scored.sorted { $0.0 > $1.0 }.prefix(8).map { SmartHit(title: $0.1, why: "Matches \($0.0) of your words", url: "", find: String($0.1.prefix(60))) }
+        return scored.sorted { $0.0 > $1.0 }.prefix(8).map { SiteHit(title: $0.1, why: "Matches \($0.0) of your words", url: "", find: String($0.1.prefix(60))) }
     }
 }
 
@@ -76,7 +76,7 @@ final class SmartFindModel: ObservableObject {
     let openTab: (String) -> Void
     @Published var query = ""
     @Published var useAI = SmartFindEngine.hasKey
-    @Published var hits: [SmartHit] = []
+    @Published var hits: [SiteHit] = []
     @Published var links: [SmartLink] = []
     @Published var status = "Say what you are looking for. For example: an image edit model under 20 credits."
     @Published var busy = false
@@ -142,11 +142,11 @@ final class SmartFindModel: ObservableObject {
                 let prompt = "A person is on the web page \(webView.url?.absoluteString ?? domain) and wants: \"\(request)\".\nFrom the page text and links below, find up to 8 items that match, and obey any limit they gave (price, credits, date, size): leave out items that break a limit, and say why each one fits. Reply with JSON only, an array: [{\"title\":\"...\",\"why\":\"...\",\"url\":\"one of the links below or empty\",\"find\":\"an exact short piece of text copied from the page, at most 60 characters, that locates the item\"}]. Reply [] if nothing matches.\n\nPAGE TEXT:\n\(page.text)\n\nLINKS:\n\(page.links.joined(separator: "\n"))"
                 let answer = try await SmartFindEngine.ask(prompt, tokens: 1500)
                 guard let array = SmartFindEngine.json(in: answer) as? [[String: Any]] else { status = "The AI did not return a list. Try again."; return }
-                var found: [SmartHit] = []
+                var found: [SiteHit] = []
                 for entry in array.prefix(8) {
                     let title = (entry["title"] as? String) ?? ""
                     if title.isEmpty { continue }
-                    found.append(SmartHit(title: title, why: (entry["why"] as? String) ?? "", url: (entry["url"] as? String) ?? "", find: (entry["find"] as? String) ?? ""))
+                    found.append(SiteHit(title: title, why: (entry["why"] as? String) ?? "", url: (entry["url"] as? String) ?? "", find: (entry["find"] as? String) ?? ""))
                 }
                 hits = found
                 status = hits.isEmpty ? "Nothing on this page matches. Try Search the site." : "\(hits.count) matches. Show on page jumps to the spot. Check any limit on the page itself: the AI can misread."
@@ -154,7 +154,7 @@ final class SmartFindModel: ObservableObject {
         }
     }
 
-    func show(_ hit: SmartHit) {
+    func show(_ hit: SiteHit) {
         guard !hit.find.isEmpty, let data = try? JSONSerialization.data(withJSONObject: [hit.find]), let literal = String(data: data, encoding: .utf8) else { return }
         webView.evaluateJavaScript("(function(){var t=\(literal)[0];window.getSelection().removeAllRanges();return window.find(t,false,false,true,false,false,false);})()") { [weak self] value, _ in
             DispatchQueue.main.async { if (value as? Bool) == false { self?.status = "That text is not on the page any more." } }
@@ -188,7 +188,7 @@ struct SmartFindView: View {
     @ObservedObject var model: SmartFindModel
     var close: () -> Void
 
-    private func hitRow(_ hit: SmartHit) -> some View {
+    private func hitRow(_ hit: SiteHit) -> some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(hit.title).font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true)
