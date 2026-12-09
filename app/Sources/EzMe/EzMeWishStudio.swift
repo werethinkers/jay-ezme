@@ -71,6 +71,7 @@ enum WishPage: Equatable {
     case app(String)
     case builder
     case gifting
+    case imagePrompt
 }
 
 enum WishInspectorTab: String, CaseIterable {
@@ -89,6 +90,7 @@ final class WishStudioModel: ObservableObject {
     let web = WishWebController()
     let builder = WishBuilderState()
     let gifting = GiftingState()
+    let imagePrompt = ImagePromptState()
 
     @Published var page: WishPage = .home
     /// The app the person asked to delete; the confirmation asks before it goes (see EzMeWishNew.swift).
@@ -174,6 +176,7 @@ final class WishStudioModel: ObservableObject {
         case .home: return "Pick an app, or say its name."
         case .builder: return "Describe the app you want, or say it with the mic."
         case .gifting: return "Pick a finish and jars, then say what to change."
+        case .imagePrompt: return imagePrompt.message
         case .app: return "Tap the mic and say one thing to change, like \u{201C}make it pink\u{201D}."
         }
     }
@@ -182,6 +185,13 @@ final class WishStudioModel: ObservableObject {
         voiceGuard()
         gifting.stopUnbox()
         page = .home
+        selected = nil
+        status = defaultStatus
+    }
+
+    func openImagePrompt() {
+        voiceGuard()
+        page = .imagePrompt
         selected = nil
         status = defaultStatus
     }
@@ -582,6 +592,9 @@ final class WishStudioModel: ObservableObject {
         case .gifting:
             gifting.handle(text)
             status = gifting.message
+        case .imagePrompt:
+            imagePrompt.handle(text)
+            status = imagePrompt.message
         case .home:
             handleHome(text)
         case .app:
@@ -591,6 +604,10 @@ final class WishStudioModel: ObservableObject {
 
     private func handleHome(_ text: String) {
         let lower = text.lowercased()
+        if lower.contains("image prompt") || lower.contains("prompt writer") {
+            openImagePrompt()
+            return
+        }
         if lower.contains("gifting") || lower.contains("gift box") || lower.contains("vybes") || lower.contains("hamper") {
             openGifting()
             return
@@ -865,6 +882,8 @@ final class WishStudioModel: ObservableObject {
             return builder.hints
         case .gifting:
             return ["black leather box", "trio", "jar 2 octagon crystal with chocolates", "golden beads filling", "gold flowers", "show unboxing", "card to Priya from Rahul", "place order"]
+        case .imagePrompt:
+            return imagePrompt.hints
         case .app:
             if selected != nil {
                 return ["bigger", "smaller", "make it gold", "move left", "bold", "hide it", "done"]
@@ -881,6 +900,7 @@ final class WishStudioModel: ObservableObject {
         case .home: return "Say or type an app name, like \u{201C}Happy Birthday\u{201D}"
         case .builder: return builder.placeholder
         case .gifting: return "Say or type, like \u{201C}teak box, trio, octagon jars with chocolates, show unboxing\u{201D}"
+        case .imagePrompt: return "Say or type, like \u{201C}side view, low angle, 360 spin, close-up\u{201D}"
         case .app: return "Say or type one command, like \u{201C}make it pink\u{201D}"
         }
     }
@@ -890,6 +910,7 @@ final class WishStudioModel: ObservableObject {
         case .home: return "WishStudio \u{00B7} Home"
         case .builder: return "WishBuilder \u{00B7} " + builder.contextLine
         case .gifting: return "Gifting \u{00B7} " + gifting.config.boxName
+        case .imagePrompt: return "Image Prompt Writer \u{00B7} " + (imagePrompt.mode == .person ? imagePrompt.s.action.title : "Product")
         case .app: return app.name + " \u{00B7} " + (selected.map { "\($0) selected" } ?? "whole card")
         }
     }
@@ -1076,6 +1097,9 @@ struct WishStudioWorkspace: View {
                 .foregroundStyle(WishLightTheme.ink).background(WishLightTheme.page).environment(\.colorScheme, .light)
         case .gifting:
             GiftingView(state: model.gifting)
+                .foregroundStyle(WishLightTheme.ink).background(WishLightTheme.page).environment(\.colorScheme, .light)
+        case .imagePrompt:
+            ImagePromptView(state: model.imagePrompt)
                 .foregroundStyle(WishLightTheme.ink).background(WishLightTheme.page).environment(\.colorScheme, .light)
         case .app:
             WishStudioView(model: model, store: model.store)
@@ -1552,6 +1576,7 @@ struct WishHomeView: View {
                         appCard(item)
                     }
                     giftingCard
+                    imagePromptCard
                     builderCard
                 }
                 if !store.templates.isEmpty {
@@ -1629,6 +1654,25 @@ struct WishHomeView: View {
             credits: "",
             colors: [Color(wishHex: "#7A1F3D"), Color(wishHex: "#D4A84A"), Color(wishHex: "#F2C9D2")],
             action: { model.openGifting() },
+            coverFraming: WishFraming(),
+            showsCredits: false,
+            badge: "WISH"
+        )
+        .environment(\.colorScheme, .light).foregroundStyle(Butter.cocoa)
+    }
+
+    private var imagePromptCard: some View {
+        AppGalleryCard(
+            title: "Image Prompt Writer",
+            description: "Play with a line-art person or your own product: turn it 360 degrees, change the camera angle, lens, light and place, and the image prompt rewrites itself. Ten ready scenes, each a GIF. Upload a product PNG to get its line art and prompt.",
+            sample: "",
+            category: "Image Prompt Writer",
+            icon: "figure.walk",
+            iconPath: "",
+            coverPath: "",
+            credits: "",
+            colors: [Color(wishHex: "#EC6AA8"), Color(wishHex: "#3B8FD6"), Color(wishHex: "#F2C230")],
+            action: { model.openImagePrompt() },
             coverFraming: WishFraming(),
             showsCredits: false,
             badge: "WISH"

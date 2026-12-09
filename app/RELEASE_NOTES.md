@@ -1,3 +1,16 @@
+# KeyDo 5.18
+
+**WishStudio: Image Prompt Writer (new)**
+- A new **Image Prompt Writer** card on the WishStudio home. Play with a line-art person and the image prompt rewrites itself with every move; the words you just changed flash yellow.
+- **Turn it:** Front, three-quarter, Side, Back, a free angle slider and a **360 spin**. **Camera:** Low, Eye level, High, Top-down, a height slider, Dutch tilt, 24/35/50/85 mm lens and Close-up, Medium, Full body, Wide. **Look and place:** Line art, Flat colour, Watercolor, 3D clay, Anime, Photoreal, six colour palettes, eight places, five lights and five moods.
+- **Ten actions:** Bend down, Wave, Walk, Jump, Stretch, Crouch, Dance, Reach up, Side bend, Hero pose, for a woman, a man or a child. **Play, Pause and a Move slider** let you stop on any moment.
+- **Prompt:** Brief, Detailed or Pro (with a negative prompt). **Copy prompt**, **Enhance with AI** (uses your own AI key; without a key the live prompt still works), **Surprise me**, and your own extra words. You can also type or say commands such as "side view", "low angle", "360 spin", "close-up", "wave".
+- **10 ready scenes**, each a looping animated picture with its prompt: Pick a flower, Friendly hello, Morning walk, Jump for joy, Sunrise stretch, Tie the shoelace, Dance turntable (360 spin), Book on the top shelf, Side-bend yoga, Hero at dusk. **Play** opens one for editing, **Copy** copies its prompt, **GIF** saves it as a GIF.
+- **Save as GIF** makes a seamless looping GIF of whatever you built.
+- **Product mode:** upload a product picture (a PNG with a see-through background works best, or drop it on the stage). KeyDo draws its **line art on this Mac** (nothing is uploaded), you can turn it 360 degrees, tilt the camera and zoom, and the prompt describes the product from that view. A sample gift box shows until you upload one.
+- Limits: the person is a simple jointed figure, not a portrait, and the product is a flat cut-out that turns with a little depth, not a true 3D model. The AI is only used when you press Enhance with AI.
+- Keyboard safety checked: WishStudio screen only; the key tap, popup and voice modes are unchanged.
+
 # KeyDo 5.17
 
 **Browser: Smart find**
