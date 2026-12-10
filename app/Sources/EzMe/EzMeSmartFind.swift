@@ -75,6 +75,8 @@ final class SmartFindModel: ObservableObject {
     let domain: String
     let openTab: (String) -> Void
     @Published var query = ""
+    /// Search the whole site, including its subdomains (example.com), or only the page's own host.
+    @Published var wholeSite = true
     @Published var useAI = SmartFindEngine.hasKey
     @Published var hits: [SiteHit] = []
     @Published var links: [SmartLink] = []
@@ -89,6 +91,18 @@ final class SmartFindModel: ObservableObject {
         self.domain = host
     }
 
+    /// The main domain of the host: docs.shop.example.com becomes example.com, news.bbc.co.uk becomes bbc.co.uk.
+    var rootDomain: String {
+        let parts = domain.split(separator: ".").map(String.init)
+        guard parts.count > 2 else { return domain }
+        let second: Set<String> = ["co", "com", "org", "net", "gov", "ac", "edu"]
+        let keep = (parts[parts.count - 1].count == 2 && second.contains(parts[parts.count - 2])) ? 3 : 2
+        return parts.suffix(keep).joined(separator: ".")
+    }
+
+    /// What the searches are limited to.
+    var scope: String { wholeSite ? rootDomain : domain }
+
     // MARK: Search the site
 
     func searchSite() {
@@ -96,18 +110,18 @@ final class SmartFindModel: ObservableObject {
         guard !request.isEmpty, !domain.isEmpty else { status = "Open a website first, then ask."; return }
         hits = []; links = []
         guard useAI, SmartFindEngine.hasKey else {
-            links = [SmartLink(label: request, url: SmartFindEngine.siteSearchURL(domain: domain, phrase: request)), SmartLink(label: "The site's own search", url: "https://" + domain + "/search?q=" + (request.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? request))]
-            status = "Searches limited to \(domain). Add an AI key for smarter searches that use your limits."
+            links = [SmartLink(label: request, url: SmartFindEngine.siteSearchURL(domain: scope, phrase: request)), SmartLink(label: "The site's own search", url: "https://" + domain + "/search?q=" + (request.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? request))]
+            status = "Searches limited to \(scope)\(wholeSite && scope != domain ? " and its subdomains" : ""). Add an AI key for smarter searches that use your limits."
             return
         }
         busy = true; status = "Working out the best searches\u{2026}"
         Task {
             defer { busy = false }
             do {
-                let prompt = "The person is browsing the website \(domain). They want: \"\(request)\".\nWrite up to 4 short web-search phrases that would find it on that site, using the words the site itself would use, and keep any limit they gave (price, credits, date, size) as words in at least one phrase. Reply with JSON only: {\"phrases\":[\"...\"],\"note\":\"one short sentence on how to check the limit on the page\"}"
+                let prompt = "The person is browsing the website \(scope). They want: \"\(request)\".\nWrite up to 4 short web-search phrases that would find it on that site, using the words the site itself would use, and keep any limit they gave (price, credits, date, size) as words in at least one phrase. Reply with JSON only: {\"phrases\":[\"...\"],\"note\":\"one short sentence on how to check the limit on the page\"}"
                 let answer = try await SmartFindEngine.ask(prompt, tokens: 400)
                 guard let object = SmartFindEngine.json(in: answer) as? [String: Any], let phrases = object["phrases"] as? [String], !phrases.isEmpty else { status = "The AI did not return searches. Try again, or turn off Smart (AI)."; return }
-                links = phrases.prefix(4).map { SmartLink(label: $0, url: SmartFindEngine.siteSearchURL(domain: domain, phrase: $0)) }
+                links = phrases.prefix(4).map { SmartLink(label: $0, url: SmartFindEngine.siteSearchURL(domain: scope, phrase: $0)) }
                 links.append(SmartLink(label: "The site's own search", url: "https://" + domain + "/search?q=" + (request.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? request)))
                 status = (object["note"] as? String) ?? "Open a search to see the results."
             } catch { status = "The AI could not answer: \(error.localizedDescription)" }
@@ -205,6 +219,11 @@ struct SmartFindView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Smart find").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
             Text(model.domain.isEmpty ? "Open a website first." : "On " + model.domain).font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
+            if !model.domain.isEmpty {
+                Toggle(model.rootDomain == model.domain ? "Include subdomains of \(model.rootDomain)" : "Whole site and all subdomains (\(model.rootDomain))", isOn: $model.wholeSite)
+                    .toggleStyle(.switch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                    .help("On: search example.com and every subdomain such as docs.example.com. Off: only this page's own host.")
+            }
             TextField("What are you looking for? Add limits like price or credits", text: $model.query)
                 .textFieldStyle(.plain).font(KeyDoType.body).foregroundStyle(Butter.cocoa)
                 .padding(.horizontal, 12).padding(.vertical, 9)

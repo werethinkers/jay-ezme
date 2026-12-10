@@ -1,5 +1,11 @@
 # KeyDo 5.20
 
+**Browser: the address bar comes back, and Smart find is always in reach**
+- **Fix: hidden address bar.** After choosing Hide address bar, nothing showed how to bring it back unless the tools row was open. A slim strip now stays in its place with a **Show address bar** button, the **Smart find** button and the page address.
+- **Smart find is in the address bar** (sparkle and magnifier, next to Home), so it also shows in the browser window and the side panel, not only in the top bar.
+- **Search the site and its subdomains.** Smart find searches the whole main domain by default (for example example.com, which includes docs.example.com and shop.example.com). Switch **Whole site and all subdomains** off to search only the page's own host.
+- Keyboard safety checked: browser screens only; the key tap, popup and voice modes are unchanged.
+
 **Updates no longer time out, and show progress**
 - **Percentage and time left.** While KeyDo downloads an update the window shows the percentage and an estimate of the time left, refreshed every second. If nothing arrives for a while it says it is waiting for the connection.
 - **It keeps going.** The download no longer fails after a short pause when the Mac is idle or the mouse is not moving: KeyDo keeps the Mac awake and out of App Nap while it downloads, waits for the network to return, and retries a broken piece by itself. Closing the window does not stop it.
