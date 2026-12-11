@@ -38,6 +38,10 @@
 
 # KeyDo 5.17
 
+**Prompt Builder: Attach button**
+- A visible **Attach** button (paperclip) now sits next to the prompt box with: **Pictures and images**, **Videos and audio**, **Documents (PDF, Word, Excel, text)**, **Any file**, and **Paste the picture or file on the clipboard** (a file copied in Finder, or a picture copied anywhere, which is saved as a PNG first). Attached files show as chips under the box and go to the AI site or WhatsApp with your prompt, as before. Dropping files on the box still works.
+- Keyboard safety checked: Prompt Builder attachments only; the key tap, popup and voice modes are unchanged.
+
 **Browser: Smart find**
 - A new **Smart find** button (sparkle and magnifier) in the browser's top bar, also in the More menu. Type what you want in plain words with limits, for example "an image edit model under 20 credits" on a site like seaart.ai.
 - **Search the site** turns your request into searches limited to that site's domain (and a try at the site's own search) and opens the one you pick in a new tab.

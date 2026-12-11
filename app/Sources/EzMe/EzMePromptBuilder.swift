@@ -727,6 +727,7 @@ struct PromptBuilderView: View {
                 }
                 .buttonStyle(.plain).help("Fill the box with a random prompt idea. Press again for another.")
                 PromptSmartToggle()
+                attachMenu
                 Spacer(minLength: 4)
                 Text("\(text.split(whereSeparator: { $0.isWhitespace }).count)w").font(.caption2).foregroundStyle(.tertiary).help("Words in the prompt")
                 Menu {
@@ -1131,13 +1132,52 @@ struct PromptBuilderView: View {
         if !urls.isEmpty { notice = "Attached \(urls.count) file\(urls.count == 1 ? "" : "s"). They go to the AI site with your prompt." }
     }
 
-    private func chooseFiles() {
+    /// The Attach button next to the prompt box: pictures, videos and audio, documents, any file, or what is on the clipboard.
+    private var attachMenu: some View {
+        Menu {
+            Button("Pictures and images\u{2026}") { chooseFiles("images") }
+            Button("Videos and audio\u{2026}") { chooseFiles("media") }
+            Button("Documents: PDF, Word, Excel, text\u{2026}") { chooseFiles("documents") }
+            Button("Any file\u{2026}") { chooseFiles("any") }
+            Divider()
+            Button("Paste the picture or file on the clipboard") { attachFromClipboard() }
+        } label: {
+            Label("Attach", systemImage: "paperclip").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.coral)
+                .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
+        }
+        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+        .help("Attach pictures, images, videos, documents or any file. You can also drop files on the prompt box.")
+    }
+
+    private func chooseFiles(_ kind: String = "any") {
         let panel = NSOpenPanel()
-        panel.title = "Attach pictures, videos or other files"
+        panel.title = "Attach pictures, videos, documents or other files"
         panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
+        switch kind {
+        case "images": panel.allowedContentTypes = [.image]
+        case "media": panel.allowedContentTypes = [.movie, .audio]
+        case "documents":
+            var types: [UTType] = [.pdf, .plainText, .rtf, .html, .commaSeparatedText, .spreadsheet, .presentation]
+            for ext in ["docx", "doc", "xlsx", "xls", "pptx", "ppt", "pages", "numbers", "key", "md", "epub"] { if let type = UTType(filenameExtension: ext) { types.append(type) } }
+            panel.allowedContentTypes = types
+        default: break
+        }
         guard panel.runModal() == .OK else { return }
         addFiles(panel.urls)
+    }
+
+    /// A file copied in Finder, or a picture copied anywhere, is attached. A picture is saved as a PNG first.
+    private func attachFromClipboard() {
+        let board = NSPasteboard.general
+        if let urls = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty { addFiles(urls); return }
+        if let image = NSImage(pasteboard: board), let tiff = image.tiffRepresentation, let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent("KeyDoAttachments", isDirectory: true)
+            try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let file = folder.appendingPathComponent("Pasted picture \(Int(Date().timeIntervalSince1970)).png")
+            if (try? png.write(to: file)) != nil { addFiles([file]); return }
+        }
+        notice = "The clipboard has no picture or file to attach."
     }
 
     private func dropFiles(_ providers: [NSItemProvider]) -> Bool {
