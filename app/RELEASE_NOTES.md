@@ -1,5 +1,13 @@
 # KeyDo 5.20
 
+**Browser: Advanced search now searches deeply (Deep search)**
+- Advanced search no longer depends on one search-engine page. **Deep search** (on by default) reads the website itself: it collects pages from the site's **sitemap**, from the search engines and from the **links on the pages it reads**, then reads the most promising pages in **three rounds**, following links whose words match. Each page is scored on its title, headings, address and text.
+- With **AI judges the pages** on (your own AI key), KeyDo first widens your request into related words, then, after reading, checks each best page against your request **including limits** (price, credits, date) and writes a short answer. Results are marked **Matches** or **Possible**, with one line of why, and pages that do not fit are dropped.
+- Without a key it still reads and ranks pages by your words; limits such as "under 20 credits" need the AI. Turn **Deep search** off for the quick search-engine-only list.
+- Limits: pages are read as plain HTML, so content a site draws only with JavaScript (some shops and apps) may be missed, and a site that blocks automatic readers will give fewer pages. It reads up to about 50 pages per search, so it takes a short while. Check any limit on the page itself.
+- Pages are fetched directly from the website. Only short excerpts of the best pages go to your AI, and only when AI is on.
+- Keyboard safety checked: browser screens only; the key tap, popup and voice modes are unchanged.
+
 **Browser: Advanced search (find the exact page of a website)**
 - New **Advanced search** button (magnifier with lines) in the browser top row, in the hidden-bar reveal, and in the **More** menu. Type what you want and KeyDo searches only the website you are on, with its subdomains if you like, and lists the matching pages with their title, full link and a text snippet. **Open in new tab** or **Copy link** on each result.
 - Extra filters: link contains a word (such as blog), file type (such as pdf), exact phrase, and a section picker to show only one subdomain.

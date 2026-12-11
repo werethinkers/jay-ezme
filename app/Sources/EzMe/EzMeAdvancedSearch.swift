@@ -9,6 +9,8 @@ struct AdvancedHit: Identifiable, Hashable {
     var title: String
     var url: String
     var snippet: String
+    var why = ""
+    var score = 0
     var host: String { URL(string: url)?.host ?? "" }
     var path: String { guard let u = URL(string: url) else { return url }; let p = u.path + (u.query.map { "?" + $0 } ?? ""); return p.isEmpty ? "/" : p }
 }
@@ -96,6 +98,10 @@ final class AdvancedSearchModel: ObservableObject {
     @Published var busy = false
     @Published var status = "Type what you are looking for. Results are pages of this website only."
     @Published var hostFilter = ""
+    /// Deep: reads the website itself (sitemap, pages, links) instead of one search page.
+    @Published var deep = true
+    @Published var useAI = SmartFindEngine.hasKey
+    @Published var answer = ""
 
     init(webView: WKWebView, openTab: @escaping (String) -> Void) {
         self.openTab = openTab
@@ -114,7 +120,16 @@ final class AdvancedSearchModel: ObservableObject {
     func run() {
         let phrase = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !phrase.isEmpty, !scope.isEmpty else { status = "Open a website first, then search."; return }
-        busy = true; hits = []; hostFilter = ""; status = "Searching \(scope)\u{2026}"
+        busy = true; hits = []; hostFilter = ""; answer = ""; status = "Searching \(scope)\u{2026}"
+        if deep {
+            let scopeDeep = scope, wantAI = useAI
+            Task {
+                let out = await DeepSearch.run(scope: scopeDeep, request: phrase, useAI: wantAI, progress: { [weak self] text in self?.status = text })
+                hits = out.hits; answer = out.answer; busy = false
+                status = out.hits.isEmpty ? "Read \(out.pagesRead) pages of \(scopeDeep) and found nothing that matches. Try other words, or turn on subdomains." : "Read \(out.pagesRead) pages of \(scopeDeep); \(out.hits.count) match" + (out.hits.count == 1 ? "." : "es.") + (wantAI && SmartFindEngine.hasKey ? "" : " Add an AI key to have each page judged against your limits.")
+            }
+            return
+        }
         let scopeNow = scope, ft = fileType.trimmingCharacters(in: .whitespaces).lowercased(), pc = pathContains.trimmingCharacters(in: .whitespaces), ex = exact
         Task {
             let result = await AdvancedSearchEngine.search(domain: scopeNow, phrase: phrase, exact: ex, fileType: ft, pathContains: pc)
@@ -162,6 +177,7 @@ struct AdvancedSearchView: View {
     private func row(_ hit: AdvancedHit) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(hit.title.isEmpty ? hit.url : hit.title).font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa).lineLimit(2)
+            if !hit.why.isEmpty { Text(hit.why).font(KeyDoType.small).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true) }
             Text(hit.url).font(KeyDoType.small).foregroundStyle(Butter.coralInk).lineLimit(2).textSelection(.enabled)
             if !hit.snippet.isEmpty { Text(hit.snippet).font(KeyDoType.small).foregroundStyle(Butter.inkMuted).lineLimit(3) }
             HStack(spacing: 8) {
@@ -181,6 +197,13 @@ struct AdvancedSearchView: View {
                 Toggle("Whole site and all subdomains (\(model.rootDomain))", isOn: $model.wholeSite).toggleStyle(.switch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
             }
             field("What are you looking for?", $model.query).onSubmit { model.run() }
+            HStack(spacing: 14) {
+                Toggle("Deep search (reads the site's pages)", isOn: $model.deep).toggleStyle(.switch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                    .help("Reads the sitemap and the pages themselves and follows links, in three rounds. Slower, much more thorough.")
+                Toggle("AI judges the pages", isOn: $model.useAI).toggleStyle(.switch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                    .disabled(!SmartFindEngine.hasKey || !model.deep).help(SmartFindEngine.hasKey ? "Uses your own AI key; short excerpts of the best pages are sent to it" : "Add an AI key in API configuration to turn this on")
+                Spacer()
+            }
             HStack(spacing: 8) {
                 field("Link contains (e.g. blog)", $model.pathContains).frame(maxWidth: 200)
                 field("File type (e.g. pdf)", $model.fileType).frame(maxWidth: 150)
@@ -200,8 +223,9 @@ struct AdvancedSearchView: View {
                 }
             }
             Text(model.status).font(KeyDoType.small).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true)
+            if !model.answer.isEmpty { Text(model.answer).font(KeyDoType.body).foregroundStyle(Butter.cocoa).padding(10).frame(maxWidth: .infinity, alignment: .leading).background(Butter.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous)) }
             ScrollView { VStack(spacing: 8) { ForEach(model.shown) { row($0) } } }
-            HStack { Text("Only your search words and the domain are sent to the search engine, never the page you are on.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted); Spacer(); Button("Close") { close() } }
+            HStack { Text("Quick search sends only your words and the domain to a search engine. Deep search reads the site directly; only short excerpts go to your AI, when on.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted); Spacer(); Button("Close") { close() } }
         }
         .padding(16).background(Butter.cream)
         .environment(\.colorScheme, Butter.scheme)
