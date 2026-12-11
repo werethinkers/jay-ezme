@@ -1,5 +1,9 @@
 # KeyDo 5.20
 
+**Browser: the hidden address bar comes back when the cursor reaches the top**
+- After **Hide address bar**, the page now gets the whole space. A thin strip at the top waits for the cursor: move the cursor to the top edge and the address bar slides back over the page (with **Smart find** and a **pin** button that keeps it showing). Move away and it hides again after a moment. It stays while you are typing in it, so it never disappears under your cursor.
+- Keyboard safety checked: browser screens only; the key tap, popup and voice modes are unchanged.
+
 **Browser: the address bar comes back, and Smart find is always in reach**
 - **Fix: hidden address bar.** After choosing Hide address bar, nothing showed how to bring it back unless the tools row was open. A slim strip now stays in its place with a **Show address bar** button, the **Smart find** button and the page address.
 - **Smart find is in the address bar** (sparkle and magnifier, next to Home), so it also shows in the browser window and the side panel, not only in the top bar.
