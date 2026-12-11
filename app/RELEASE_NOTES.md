@@ -1,5 +1,11 @@
 # KeyDo 5.20
 
+**Browser: Advanced search (find the exact page of a website)**
+- New **Advanced search** button (magnifier with lines) in the browser top row, in the hidden-bar reveal, and in the **More** menu. Type what you want and KeyDo searches only the website you are on, with its subdomains if you like, and lists the matching pages with their title, full link and a text snippet. **Open in new tab** or **Copy link** on each result.
+- Extra filters: link contains a word (such as blog), file type (such as pdf), exact phrase, and a section picker to show only one subdomain.
+- Only your search words and the domain go to the search engine (DuckDuckGo, then Bing if needed), never the page you are viewing. Results depend on the search engine having indexed the site.
+- Keyboard safety checked: browser screens only; the key tap, popup and voice modes are unchanged.
+
 **Browser: the hidden address bar comes back when the cursor reaches the top**
 - After **Hide address bar**, the page now gets the whole space. A thin strip at the top waits for the cursor: move the cursor to the top edge and the address bar slides back over the page (with **Smart find** and a **pin** button that keeps it showing). Move away and it hides again after a moment. It stays while you are typing in it, so it never disappears under your cursor.
 - Keyboard safety checked: browser screens only; the key tap, popup and voice modes are unchanged.
