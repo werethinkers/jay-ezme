@@ -1,0 +1,42 @@
+name: Build KeyDo for iPhone (compile check)
+
+# Swift cannot be compiled in the Claude workspace, so this is the compile check for the iPhone
+# app and keyboard. It builds for the simulator without signing and publishes nothing.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios-build.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build app and keyboard
+        working-directory: ios
+        run: |
+          set -o pipefail
+          xcodebuild -project KeyDo.xcodeproj -scheme KeyDo \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | tail -40
+
+      - name: Show compiler errors
+        if: failure()
+        working-directory: ios
+        run: grep -E "error:" build.log | sort -u | head -40 || true

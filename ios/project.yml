@@ -1,0 +1,82 @@
+name: KeyDo
+options:
+  bundleIdPrefix: com.ezme.keydo
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1"
+    CURRENT_PROJECT_VERSION: "1"
+    # Set your Apple developer team here (or in Xcode, Signing & Capabilities) to run on a phone.
+    DEVELOPMENT_TEAM: ""
+targets:
+  KeyDo:
+    type: application
+    platform: iOS
+    sources:
+      - KeyDoApp
+      - Shared
+    dependencies:
+      - target: KeyDoKeyboard
+    entitlements:
+      path: KeyDoApp/KeyDo.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.ezme.keydo
+    info:
+      path: KeyDoApp/Info.plist
+      properties:
+        CFBundleDisplayName: KeyDo
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSMicrophoneUsageDescription: KeyDo listens when you tap Dictate, so you can speak instead of type.
+        NSSpeechRecognitionUsageDescription: KeyDo turns your speech into text when you tap Dictate.
+        LSApplicationQueriesSchemes:
+          - whatsapp
+          - tg
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ezme.keydo.ios
+            CFBundleURLSchemes:
+              - keydo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ezme.keydo.ios
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1"
+  KeyDoKeyboard:
+    type: app-extension
+    platform: iOS
+    sources:
+      - KeyDoKeyboard
+      - Shared
+    entitlements:
+      path: KeyDoKeyboard/KeyDoKeyboard.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.ezme.keydo
+    info:
+      path: KeyDoKeyboard/Info.plist
+      properties:
+        CFBundleDisplayName: KeyDo
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.keyboard-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
+          NSExtensionAttributes:
+            IsASCIICapable: false
+            PrefersRightToLeft: false
+            PrimaryLanguage: en-US
+            RequestsOpenAccess: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ezme.keydo.ios.keyboard
+        TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  KeyDo:
+    build:
+      targets:
+        KeyDo: all
+    run:
+      config: Debug
