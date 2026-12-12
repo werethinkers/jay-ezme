@@ -1,5 +1,12 @@
 # KeyDo 5.20
 
+**Clipboard: hide items, and unhide them with your passcode**
+- Every Clipboard item has a new **eye** button. **Hide** takes it out of the list at once, and hidden items are **not shown by default**: not on the Clipboard page, not in the clipboard window over other apps (Control Command C), and not in the counts, analytics or word suggestions.
+- To see them, turn on **Show hidden** on the Clipboard page. KeyDo asks for the **same passcode that unlocks hidden shortcuts** (it asks you to create one the first time). Once shown, press the eye again on an item to **unhide** it. Leaving the Clipboard page, or restarting KeyDo, hides them again.
+- Copying the same text again keeps it hidden. **Clear** removes only what is shown, so hidden items stay unless you unlock them first. Hidden items are not dropped when the history reaches 300 items.
+- Hiding is a privacy screen on this Mac, not encryption: the history file itself is stored as before.
+- Keyboard safety checked: Clipboard screens only; the key tap, popup key handling and voice modes are unchanged.
+
 **Browser: Advanced search now searches deeply (Deep search)**
 - Advanced search no longer depends on one search-engine page. **Deep search** (on by default) reads the website itself: it collects pages from the site's **sitemap**, from the search engines and from the **links on the pages it reads**, then reads the most promising pages in **three rounds**, following links whose words match. Each page is scored on its title, headings, address and text.
 - With **AI judges the pages** on (your own AI key), KeyDo first widens your request into related words, then, after reading, checks each best page against your request **including limits** (price, credits, date) and writes a short answer. Results are marked **Matches** or **Possible**, with one line of why, and pages that do not fit are dropped.

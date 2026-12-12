@@ -229,7 +229,7 @@ struct ClipboardDashboardView: View {
             default: return nil
             }
         }()
-        return store.entries.filter { entry in
+        return store.openEntries.filter { entry in
             if let since, entry.date < since { return false }
             if kind != "All" && kindName(entry) != kind { return false }
             if app != "All" && entry.app != app { return false }
@@ -278,7 +278,7 @@ struct ClipboardDashboardView: View {
     }
 
     private var filters: some View {
-        let apps = ["All"] + Array(Set(store.entries.map { $0.app }.filter { !$0.isEmpty })).sorted()
+        let apps = ["All"] + Array(Set(store.openEntries.map { $0.app }.filter { !$0.isEmpty })).sorted()
         let kinds = ["All"] + ClipKind.allCases.map { $0.rawValue } + ["reel"]
         return HStack(spacing: 10) {
             menu("Type", $kind, kinds)
@@ -296,7 +296,7 @@ struct ClipboardDashboardView: View {
     }
 
     private var learned: some View {
-        let found = words.suggestions(from: store.entries)
+        let found = words.suggestions(from: store.openEntries)
         return VStack(alignment: .leading, spacing: 6) {
             Text("Words KeyDo noticed").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
             if found.isEmpty { Text("When you copy the same name or website three times, it is suggested here.").font(KeyDoType.small).foregroundStyle(Butter.inkMuted) }
@@ -346,15 +346,15 @@ struct ClipboardDashboardView: View {
                 }
                 Text("What you copy, where, when and with which of your words. Use the filters to see a pattern.").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
                 HStack(spacing: 10) {
-                    tile("Saved in clipboard", store.entries.count)
-                    tile("Today", store.entries.filter { $0.date >= today }.count)
-                    tile("Last 7 days", store.entries.filter { $0.date >= week }.count)
-                    tile("With my words", store.entries.filter { !$0.wordIDs.isEmpty }.count)
-                    tile("Reels", store.entries.filter { $0.isReel }.count)
-                    tile("Pinned", store.entries.filter { $0.pinned }.count)
+                    tile("Saved in clipboard", store.openEntries.count)
+                    tile("Today", store.openEntries.filter { $0.date >= today }.count)
+                    tile("Last 7 days", store.openEntries.filter { $0.date >= week }.count)
+                    tile("With my words", store.openEntries.filter { !$0.wordIDs.isEmpty }.count)
+                    tile("Reels", store.openEntries.filter { $0.isReel }.count)
+                    tile("Pinned", store.openEntries.filter { $0.pinned }.count)
                 }
                 filters
-                Text("\(list.count) of \(store.entries.count) items match").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
+                Text("\(list.count) of \(store.openEntries.count) items match").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
                 HStack(alignment: .top, spacing: 12) {
                     bars("By type", counts(list.map { kindName($0) }))
                     bars("By app", counts(list.map { $0.app }))
@@ -401,10 +401,10 @@ struct ClipboardDashboardLinks: View {
 
     var body: some View {
         let today = Calendar.current.startOfDay(for: Date())
-        let todayCount = store.entries.filter { $0.date >= today }.count
+        let todayCount = store.openEntries.filter { $0.date >= today }.count
         return VStack(alignment: .leading, spacing: 8) {
             Text("Clipboard").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-            link("Clipboard history", "\(store.entries.count) saved, \(todayCount) today. Search and copy again.", "doc.on.clipboard") { go("Clipboard") }
+            link("Clipboard history", "\(store.openEntries.count) saved, \(todayCount) today. Search and copy again.", "doc.on.clipboard") { go("Clipboard") }
             link("Clipboard dashboard", "Counts, patterns and filters by type, app, time and your words.", "chart.bar.xaxis") { go("Clipboard Dashboard") }
             link("My words", "The names and things KeyDo watches for in what you copy.", "text.book.closed") { showWords = true }
         }

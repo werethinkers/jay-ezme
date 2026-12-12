@@ -162,7 +162,8 @@ struct ClipboardPopupView: View {
 
     private var shown: [ClipboardEntry] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        let list = q.isEmpty ? store.entries : store.entries.filter { ($0.isImage ? "image picture screenshot" : $0.text.lowercased()).contains(q) || $0.app.lowercased().contains(q) }
+        let all = store.openEntries
+        let list = q.isEmpty ? all : all.filter { ($0.isImage ? "image picture screenshot" : $0.text.lowercased()).contains(q) || $0.app.lowercased().contains(q) }
         return Array(list.prefix(60))
     }
 
@@ -181,7 +182,7 @@ struct ClipboardPopupView: View {
             Divider()
             if shown.isEmpty {
                 Spacer()
-                Text(store.entries.isEmpty ? "Nothing yet. Copy something and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(Zerva.muted)
+                Text(store.openEntries.isEmpty ? "Nothing yet. Copy something and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(Zerva.muted)
                 Spacer()
             } else {
                 ScrollViewReader { proxy in

@@ -19,6 +19,8 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
     var openApps: String = ""
     /// Ids of the My words found in this item (see LifeWords). A renamed word keeps its history.
     var wordIDs: [String] = []
+    /// Hidden items are listed nowhere until the person unlocks them with the same passcode as hidden shortcuts.
+    var hidden = false
 
     init(text: String, app: String = "", imageFile: String = "", imageKey: String = "") {
         self.text = text; self.app = app; self.imageFile = imageFile; self.imageKey = imageKey
@@ -37,6 +39,7 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         window = try c.decodeIfPresent(String.self, forKey: .window) ?? ""
         openApps = try c.decodeIfPresent(String.self, forKey: .openApps) ?? ""
         wordIDs = try c.decodeIfPresent([String].self, forKey: .wordIDs) ?? []
+        hidden = try c.decodeIfPresent(Bool.self, forKey: .hidden) ?? false
     }
 
     var isImage: Bool { !imageFile.isEmpty }
@@ -53,6 +56,27 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
 
     @Published private(set) var entries: [ClipboardEntry] = []
     @Published var paused: Bool { didSet { UserDefaults.standard.set(paused, forKey: "keydoClipboardPaused") } }
+    /// True only after the person unlocked hidden items with their passcode. Never saved: it is off every time KeyDo starts and when the Clipboard page is left.
+    @Published var showHidden = false
+
+    /// What the Clipboard page lists: hidden items only while unlocked.
+    var visibleEntries: [ClipboardEntry] { showHidden ? entries : entries.filter { !$0.hidden } }
+    /// What every other place lists (the popup over other apps, counts, word suggestions): never hidden items.
+    var openEntries: [ClipboardEntry] { entries.filter { !$0.hidden } }
+    var hiddenCount: Int { entries.filter { $0.hidden }.count }
+
+    /// Turning it on asks for the same passcode as hidden shortcuts. Turning it off never asks.
+    func setShowHidden(_ on: Bool) {
+        if !on { showHidden = false; return }
+        if HiddenAccess.unlock("clipboard items") { showHidden = true }
+    }
+
+    /// Hides an item at once. Putting a hidden item back is only possible while hidden items are unlocked.
+    func toggleHidden(_ entry: ClipboardEntry) {
+        guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
+        if entries[index].hidden && !showHidden { return }
+        entries[index].hidden.toggle(); save()
+    }
 
     /// Set by the main window: adds a shortcut, and lists the shortcut keys already in use.
     var saveShortcut: ((Clip) -> Void)?
@@ -100,6 +124,7 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         var entry = ClipboardEntry(text: "", app: NSWorkspace.shared.frontmostApplication?.localizedName ?? "", imageFile: name, imageKey: key)
         if let old = entries.firstIndex(where: { $0.imageKey == key }) {
             entry.pinned = entries[old].pinned
+            entry.hidden = entries[old].hidden
             removeFiles(of: [entries[old]])
             entries.remove(at: old)
         }
@@ -155,7 +180,7 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         entry.openApps = ClipContext.openApps()
         entry.wordIDs = LifeWords.shared.match(text + " " + entry.window).map { $0.id }
         LifeWords.shared.noteHits(entry.wordIDs)
-        if let old = entries.firstIndex(where: { $0.text == text }) { entry.pinned = entries[old].pinned; entries.remove(at: old) }
+        if let old = entries.firstIndex(where: { $0.text == text }) { entry.pinned = entries[old].pinned; entry.hidden = entries[old].hidden; entries.remove(at: old) }
         entries.insert(entry, at: 0)
         trim()
         save()
@@ -176,7 +201,7 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         var kept = 0
         var dropped: [ClipboardEntry] = []
         entries = entries.filter { item in
-            if item.pinned { return true }
+            if item.pinned || item.hidden { return true }
             kept += 1
             if kept <= limit { return true }
             dropped.append(item)
@@ -246,8 +271,14 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
 
     func delete(_ entry: ClipboardEntry) { removeFiles(of: [entry]); entries.removeAll { $0.id == entry.id }; save() }
 
-    /// Clears everything except pinned items.
-    func clearUnpinned() { removeFiles(of: entries.filter { !$0.pinned }); entries.removeAll { !$0.pinned }; save() }
+    /// Clears everything shown except pinned items. Hidden items stay unless they are unlocked and shown.
+    func clearUnpinned() {
+        let gone = entries.filter { !$0.pinned && (showHidden || !$0.hidden) }
+        removeFiles(of: gone)
+        let ids = Set(gone.map { $0.id })
+        entries.removeAll { ids.contains($0.id) }
+        save()
+    }
 
     private func save() {
         let url = file, snapshot = entries
@@ -267,7 +298,8 @@ struct ClipboardHistoryView: View {
 
     private var shown: [ClipboardEntry] {
         let q = query.trimmingCharacters(in: .whitespaces).lowercased()
-        let list = q.isEmpty ? store.entries : store.entries.filter { (!$0.isImage && $0.text.lowercased().contains(q)) || ($0.isImage && "image picture screenshot".contains(q)) || $0.app.lowercased().contains(q) }
+        let all = store.visibleEntries
+        let list = q.isEmpty ? all : all.filter { (!$0.isImage && $0.text.lowercased().contains(q)) || ($0.isImage && "image picture screenshot".contains(q)) || $0.app.lowercased().contains(q) }
         let kept = list.filter { entry in
             switch filter {
             case "Text": return !entry.isImage && !entry.isLink
@@ -290,7 +322,7 @@ struct ClipboardHistoryView: View {
                 }
                 Spacer()
                 Button { store.paused.toggle() } label: { Label(store.paused ? "Resume" : "Pause", systemImage: store.paused ? "play.fill" : "pause.fill") }.buttonStyle(.bordered)
-                Button(role: .destructive) { confirmClear = true } label: { Label("Clear", systemImage: "trash") }.buttonStyle(.bordered).disabled(store.entries.isEmpty)
+                Button(role: .destructive) { confirmClear = true } label: { Label("Clear", systemImage: "trash") }.buttonStyle(.bordered).disabled(store.visibleEntries.isEmpty)
             }
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
@@ -304,15 +336,18 @@ struct ClipboardHistoryView: View {
                 Picker("", selection: $filter) { ForEach(["All", "Text", "Links", "Images", "Pinned"], id: \.self) { Text($0).tag($0) } }
                     .pickerStyle(.segmented).labelsHidden().frame(width: 300)
                 Spacer()
+                Toggle("Show hidden (\(store.hiddenCount))", isOn: Binding(get: { store.showHidden }, set: { store.setShowHidden($0) }))
+                    .toggleStyle(.switch).controlSize(.small).foregroundStyle(Butter.cocoa)
+                    .help("Hidden items stay out of sight until you turn this on and enter your passcode, the same one that unlocks hidden shortcuts.")
                 Toggle("Open anywhere with \u{2303}\u{2318}C", isOn: $hotKey).toggleStyle(.switch).controlSize(.small)
                     .onChange(of: hotKey) { _ in KeyDoClipboardHotKey.apply() }
                     .help("Opens a small clipboard window over any app. Press Command 1 to 9 to paste one of the latest nine.")
             }
-            ClipboardAnalyticsCard(entries: store.entries)
+            ClipboardAnalyticsCard(entries: store.visibleEntries)
             ClipboardTasksCard()
             if shown.isEmpty {
                 Spacer()
-                Text(store.entries.isEmpty ? "Nothing yet. Copy some text anywhere and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(Butter.inkMuted).frame(maxWidth: .infinity)
+                Text(store.visibleEntries.isEmpty ? "Nothing yet. Copy some text anywhere and it appears here." : "No match.").font(KeyDoType.body).foregroundStyle(Butter.inkMuted).frame(maxWidth: .infinity)
                 Spacer()
             } else {
                 ScrollView {
@@ -324,10 +359,11 @@ struct ClipboardHistoryView: View {
         .padding(20)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Butter.cream)
+        .onDisappear { store.showHidden = false }
         .alert("Clear the clipboard history?", isPresented: $confirmClear) {
             Button("Clear", role: .destructive) { store.clearUnpinned() }
             Button("Cancel", role: .cancel) {}
-        } message: { Text("Pinned items are kept. This cannot be undone.") }
+        } message: { Text("Pinned items are kept, and so are hidden items that are not shown. This cannot be undone.") }
     }
 
     private func row(_ entry: ClipboardEntry, number: Int?) -> some View {
@@ -342,6 +378,7 @@ struct ClipboardHistoryView: View {
             ClipboardRowTools(entry: entry)
             ClipboardNextButton(entry: entry)
             Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : Butter.inkMuted).help(entry.pinned ? "Unpin" : "Pin so it is kept")
+            Button { store.toggleHidden(entry) } label: { Image(systemName: entry.hidden ? "eye" : "eye.slash") }.buttonStyle(.plain).foregroundStyle(entry.hidden ? Butter.coral : Butter.inkMuted).help(entry.hidden ? "Unhide" : "Hide. It disappears from the list until you turn on Show hidden and enter your passcode")
             Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove").padding(.trailing, 8)
         }
         .background(Butter.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
