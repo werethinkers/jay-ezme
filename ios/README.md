@@ -46,6 +46,20 @@ To add a feature: write the struct, then add it to `FeatureRegistry.all` in `Sha
 | Send selected or typed text to WhatsApp, Telegram, Messages, Mail | Full Access, text, the app installed |
 | Open the KeyDo app | nothing |
 
+## Releasing to TestFlight (separate from the Mac release)
+
+The iPhone build has its own workflow, **Release KeyDo for iPhone (TestFlight)** (`.github/workflows/release-ios.yml`). It never waits for, or blocks, the Mac release: different workflow, different queue, different feed file (`update/ios-latest.json`). So there are always two builds: the Mac zip (`update/latest.json`) and the iPhone build in TestFlight. Like the Mac release it only runs when started by hand (Actions, Run workflow).
+
+One-time setup (needs the paid Apple Developer account):
+
+1. **App Store Connect > Apps > New App**: bundle ID `com.ezme.keydo.ios`, name KeyDo. (The keyboard, `com.ezme.keydo.ios.KeyDoKeyboard`, is part of the same app.) Create the App Group `group.com.ezme.keydo` under Certificates, Identifiers & Profiles if it does not exist.
+2. **App Store Connect > Users and Access > Integrations > App Store Connect API**: create a key with the **App Manager** (or Admin) role. Download the `.p8` once. Note the **Key ID** and the **Issuer ID**.
+3. In the GitHub repo, **Settings > Secrets and variables > Actions**, add secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the text of the .p8 file, or its base64), `APPLE_TEAM_ID` (your 10-character team ID, in the Apple Developer account under Membership).
+4. Optional: a repository **variable** `TESTFLIGHT_URL` with the public TestFlight link, so it is recorded in `update/ios-latest.json` for the website.
+5. Add yourself under App Store Connect > TestFlight > Internal Testing, install the TestFlight app on the phone, and run the workflow.
+
+Signing is Apple's cloud signing through the API key, so no certificate or profile files are stored in GitHub. Build numbers count up by themselves (the workflow run number plus 100); change `MARKETING_VERSION` in `project.yml` for a new version. Apple needs a few minutes to process an upload before it shows in TestFlight. The first upload can be refused if the app has no 1024 pixel icon or a required privacy answer is missing: the workflow prints Apple's message.
+
 ## Things to know
 
 - **Not compiled by hand.** The workflow `Build KeyDo for iPhone (compile check)` builds for the simulator on every push that touches `ios/`. Nothing here has been run on a phone yet.

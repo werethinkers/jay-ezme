@@ -7,7 +7,7 @@ Repo `werethinkers/jay-ezme` is the single source of truth. Work on `main` only.
 | Thing | Where | How it goes live |
 |---|---|---|
 | Mac app | `app/Sources/EzMe/` (SwiftUI) | Push to `main` touching `app/**`: GitHub Actions builds, publishes a Release, rewrites `update/latest.json`, records the build in the database. Installed copies update through "Check for updates". |
-| iPhone app and keyboard | `ios/` (SwiftUI, XcodeGen `project.yml`, see `ios/README.md`) | Push to `main` touching `ios/**` runs "Build KeyDo for iPhone (compile check)" only. No release or TestFlight yet; does not touch the Mac release. |
+| iPhone app and keyboard | `ios/` (SwiftUI, XcodeGen `project.yml`, see `ios/README.md`) | Push to `main` touching `ios/**` runs "Build KeyDo for iPhone (compile check)" only. "Release KeyDo for iPhone (TestFlight)" (`release-ios.yml`, started by hand, ask first like the Mac release) signs with the App Store Connect API key, uploads to TestFlight and writes `update/ios-latest.json`. It has its own queue and feed and never blocks or waits for the Mac release. Setup and secrets: `ios/README.md`. |
 | Website | `index.html`, `assets/` | Push to `main`: GitHub Pages serves it at ezme.ezyourlife.com. Version and build on the page are filled from `update/latest.json`. |
 | Database | Lovable Cloud project "EzMe Marketing Backend", id `5f041390-5f8c-439b-9bad-1b179e055700` | Run SQL with the Lovable `query_database` tool, then save the same SQL as the next file in `backend/`. |
 

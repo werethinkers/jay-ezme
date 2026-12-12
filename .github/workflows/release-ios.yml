@@ -1,0 +1,152 @@
+name: Release KeyDo for iPhone (TestFlight)
+
+# The iPhone build is its own pipeline. It never touches the Mac release (release-app.yml): different
+# workflow, different concurrency group, different feed file (update/ios-latest.json), so a Mac release
+# and an iPhone release can run at the same time and neither waits for the other.
+#
+# It is started by hand (Actions > Release KeyDo for iPhone > Run workflow), like the Mac release.
+# It signs with Apple's cloud signing through an App Store Connect API key, uploads the build to
+# TestFlight, and records it in update/ios-latest.json. Without the secrets below it only prints what
+# is missing and does not fail, so nothing else is blocked.
+#
+# One-time setup is in ios/README.md ("Releasing to TestFlight").
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-ios
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      HAS_IOS_SIGNING: ${{ secrets.ASC_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' && secrets.APPLE_TEAM_ID != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the signing secrets
+        run: |
+          if [ "$HAS_IOS_SIGNING" != "true" ]; then
+            echo "::warning::iPhone signing secrets are missing (ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8, APPLE_TEAM_ID). Nothing was uploaded. See ios/README.md, Releasing to TestFlight."
+          fi
+
+      - name: Work out version and build number
+        if: env.HAS_IOS_SIGNING == 'true'
+        id: v
+        run: |
+          VERSION="$(python3 - <<'PY'
+          import re
+          text = open("ios/project.yml", encoding="utf-8").read()
+          print(re.search(r'MARKETING_VERSION:\s*"?([0-9.]+)', text).group(1))
+          PY
+          )"
+          BUILD=$((100 + GITHUB_RUN_NUMBER))
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build=$BUILD" >> "$GITHUB_OUTPUT"
+
+      - name: Install XcodeGen
+        if: env.HAS_IOS_SIGNING == 'true'
+        run: brew install xcodegen
+
+      - name: Generate the Xcode project
+        if: env.HAS_IOS_SIGNING == 'true'
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Save the App Store Connect key
+        if: env.HAS_IOS_SIGNING == 'true'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          # The secret can hold the .p8 text as it is, or base64 of it.
+          if echo "$ASC_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          else
+            echo "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/asc/AuthKey.p8"
+          fi
+
+      - name: Archive
+        if: env.HAS_IOS_SIGNING == 'true'
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -o pipefail
+          xcodebuild -project KeyDo.xcodeproj -scheme KeyDo -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/KeyDo.xcarchive" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CODE_SIGN_STYLE=Automatic \
+            MARKETING_VERSION="${{ steps.v.outputs.version }}" CURRENT_PROJECT_VERSION="${{ steps.v.outputs.build }}" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            archive 2>&1 | tee "$RUNNER_TEMP/archive.log" | tail -40
+
+      - name: Export and upload to TestFlight
+        if: env.HAS_IOS_SIGNING == 'true'
+        working-directory: ios
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+          </dict></plist>
+          PLIST
+          set -o pipefail
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/KeyDo.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/asc/AuthKey.p8" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            2>&1 | tee "$RUNNER_TEMP/export.log" | tail -40
+
+      - name: Show errors
+        if: failure()
+        run: |
+          grep -hE "error:|Error Domain|ERROR" "$RUNNER_TEMP/archive.log" "$RUNNER_TEMP/export.log" 2>/dev/null | sort -u | head -40 || true
+
+      - name: Keep the signed archive log
+        if: always() && env.HAS_IOS_SIGNING == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: KeyDo-iPhone-logs
+          path: |
+            ${{ runner.temp }}/archive.log
+            ${{ runner.temp }}/export.log
+          retention-days: 30
+
+      - name: Update the iPhone feed
+        if: env.HAS_IOS_SIGNING == 'true'
+        env:
+          TESTFLIGHT_URL: ${{ vars.TESTFLIGHT_URL }}
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+          feed = {
+              "version": "${{ steps.v.outputs.version }}",
+              "build": int("${{ steps.v.outputs.build }}"),
+              "published": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+              "testflight": os.environ.get("TESTFLIGHT_URL", ""),
+              "note": "Uploaded to TestFlight. It shows there after Apple finishes processing, usually within 30 minutes.",
+          }
+          open("update/ios-latest.json", "w", encoding="utf-8").write(json.dumps(feed, indent=2) + "\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add update/ios-latest.json
+          git commit -m "Publish KeyDo for iPhone ${{ steps.v.outputs.version }} build ${{ steps.v.outputs.build }}"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && break; sleep 5; done
