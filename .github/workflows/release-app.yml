@@ -140,13 +140,18 @@ jobs:
         run: |
           python3 - > "$RUNNER_TEMP/release.json" <<'PY'
           import json, os
+          # The database keeps at most 5000 characters of notes: send the newest version's notes only.
+          notes = open("app/RELEASE_NOTES.md", encoding="utf-8").read().strip()
+          notes = notes.split("\n# KeyDo ")[0].strip()
+          if len(notes) > 4900:
+              notes = notes[:4900].rsplit("\n", 1)[0].rstrip() + "\n\n(The full notes are in What's new in the app.)"
           print(json.dumps({
               "p_token": os.environ["EZME_RELEASE_TOKEN"],
               "p_version": "${{ steps.v.outputs.version }}",
               "p_build": int("${{ steps.v.outputs.build }}"),
               "p_url": os.environ["ZIP_URL"],
               "p_sha256": os.environ["ZIP_SHA"],
-              "p_notes": open("app/RELEASE_NOTES.md", encoding="utf-8").read().strip(),
+              "p_notes": notes,
               "p_minimum_system_version": "14.0",
           }))
           PY
