@@ -80,11 +80,11 @@ struct PopupImageField: View {
             }
             if typed.isEmpty {
                 Text("Optional. Type or say a media shortcut, or add an image. Left empty, the app uses the last picture or the template's own.")
-                    .font(.system(size: 10)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(10)).foregroundStyle(.secondary)
             } else if found {
-                Text("Using this picture.").font(.system(size: 10)).foregroundStyle(.green)
+                Text("Using this picture.").font(ZervaFonts.text(10)).foregroundStyle(.green)
             } else {
-                Text("No media called \u{201C}\(typed)\u{201D} yet. Pick a match below or tap Add image.").font(.system(size: 10)).foregroundStyle(.orange)
+                Text("No media called \u{201C}\(typed)\u{201D} yet. Pick a match below or tap Add image.").font(ZervaFonts.text(10)).foregroundStyle(.orange)
             }
             MediaSuggestions(query: text, collection: collection) { clip in text = clip.key }
         }

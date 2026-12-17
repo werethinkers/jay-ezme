@@ -606,7 +606,7 @@ struct EzMeUpdateSidebarButton: View {
                     Spacer(minLength: 0)
                 }
             }
-            .font(.subheadline.bold())
+            .font(ZervaFonts.text(13, .bold))
             .padding(10)
             .frame(maxWidth: .infinity, alignment: collapsed ? .center : .leading)
             .background(updater.updateAvailable ? Color(red: 1, green: 0.80, blue: 0.38).opacity(0.28) : Color.white.opacity(0.08),
@@ -626,9 +626,9 @@ struct EzMeUpdateSheet: View {
             HStack(spacing: 12) {
                 Image(systemName: "arrow.down.app.fill").font(.system(size: 34)).foregroundStyle(.purple)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("KeyDo updates").font(.title2.bold())
+                    Text("KeyDo updates").font(ZervaFonts.text(20, .bold))
                     Text("This Mac has version \(updater.currentVersion) (build \(String(updater.currentBuild))).")
-                        .font(.subheadline).foregroundStyle(.secondary)
+                        .font(ZervaFonts.text(13)).foregroundStyle(.secondary)
                 }
             }
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -671,25 +671,25 @@ struct EzMeUpdateSheet: View {
             Label("You have the latest version.", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
         case .available(let manifest):
             VStack(alignment: .leading, spacing: 8) {
-                Text("Version \(manifest.version) (build \(String(manifest.build))) is ready.").font(.headline)
+                Text("Version \(manifest.version) (build \(String(manifest.build))) is ready.").font(ZervaFonts.text(14, .semibold))
                 if let notes = manifest.notes, !notes.isEmpty {
-                    ScrollView { Text(notes).font(.callout).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled) }
+                    ScrollView { Text(notes).font(ZervaFonts.text(13.5)).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled) }
                         .frame(maxHeight: .infinity)
                         .padding(10)
                         .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
                 }
                 Text("KeyDo will download the update, replace itself and reopen. Your shortcuts, media and settings stay as they are.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             }
         case .downloading(let value):
             VStack(alignment: .leading, spacing: 8) {
-                Text("Downloading update...").font(.headline)
+                Text("Downloading update...").font(ZervaFonts.text(14, .semibold))
                 ProgressView(value: value)
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     Text(updater.downloadSummary(now: context.date)).font(.callout.monospacedDigit())
                 }
                 Text("The download keeps going even if you close this window or leave the Mac idle. It stops only when you press Cancel download.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             }
         case .installing:
             HStack(spacing: 10) { ProgressView().controlSize(.small); Text("Installing. KeyDo will reopen in a moment.") }

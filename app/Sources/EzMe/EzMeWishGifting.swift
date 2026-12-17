@@ -815,7 +815,7 @@ struct GiftingView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("VYBES gift box").font(.system(size: 20, weight: .bold, design: .serif))
                         Text("One box size, 34 \u{00D7} 24 \u{00D7} 9 cm. You change the finish, the jars, what is inside and the filling.")
-                            .font(.caption).foregroundStyle(WishLightTheme.muted)
+                            .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
                     }
                     Spacer()
                     VybesLogoView().frame(width: 92, height: 58)
@@ -843,7 +843,7 @@ struct GiftingView: View {
     private var stageCaption: some View {
         if state.view == .unbox {
             HStack {
-                Text(state.caption(state.unboxStep)).font(.system(size: 12)).foregroundStyle(WishLightTheme.muted)
+                Text(state.caption(state.unboxStep)).font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.muted)
                 Spacer()
                 Button(state.isPlaying ? "Stop" : "Replay") {
                     if state.isPlaying { state.stopUnbox() } else { state.startUnbox() }
@@ -855,7 +855,7 @@ struct GiftingView: View {
 
     private var banner: some View {
         Text(state.message)
-            .font(.system(size: 12, weight: .medium))
+            .font(ZervaFonts.text(12, .medium))
             .padding(10)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 10).fill(WishLightTheme.accentSoft))
@@ -863,8 +863,8 @@ struct GiftingView: View {
 
     private func specRow(_ k: String, _ v: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(k).font(.system(size: 12, weight: .semibold)).frame(width: 110, alignment: .leading)
-            Text(v).font(.system(size: 12)).foregroundStyle(WishLightTheme.ink)
+            Text(k).font(ZervaFonts.text(12, .semibold)).frame(width: 110, alignment: .leading)
+            Text(v).font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.ink)
             Spacer()
         }
     }
@@ -872,7 +872,7 @@ struct GiftingView: View {
     private var specCard: some View {
         let f = state.config.finish
         return VStack(alignment: .leading, spacing: 5) {
-            Text("The box").font(.system(size: 14, weight: .bold))
+            Text("The box").font(ZervaFonts.text(14, .bold))
             specRow("Material", "\(f.material.title) \u{00B7} \(f.name)")
             specRow("Outer size", "\(GiftBoxSpec.cm(GiftBoxSpec.outerW)) \u{00D7} \(GiftBoxSpec.cm(GiftBoxSpec.outerD)) \u{00D7} \(GiftBoxSpec.cm(GiftBoxSpec.height)) cm (same for every finish)")
             specRow("Wall", "\(GiftBoxSpec.cm(GiftBoxSpec.wall)) cm")
@@ -881,7 +881,7 @@ struct GiftingView: View {
             specRow("Lid", "\(GiftBoxSpec.cm(GiftBoxSpec.lidH)) cm slab on a hinge, with a clasp. The sender's card is fixed under it.")
             specRow("Finish", f.material.detail)
             Text("Size is a proposed design size. Prices are placeholders until real ones are set.")
-                .font(.caption2).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -891,19 +891,19 @@ struct GiftingView: View {
 
     private var cameraRow: some View {
         HStack(spacing: 6) {
-            Text("Look from").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
+            Text("Look from").font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
             ForEach(GiftCameraPreset.allCases, id: \.self) { p in
                 chip(p.rawValue, on: state.cameraPreset == p && state.view != .card && state.view != .plan) { state.look(p) }
             }
             Spacer()
-            Text("or drag the box to turn it").font(.caption2).foregroundStyle(WishLightTheme.muted)
+            Text("or drag the box to turn it").font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
         }
     }
 
     private var jarStudio: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Your jars, from every side").font(.system(size: 14, weight: .bold))
-            Text("Each jar turns slowly. Drag to look from above or below.").font(.caption).foregroundStyle(WishLightTheme.muted)
+            Text("Your jars, from every side").font(ZervaFonts.text(14, .bold))
+            Text("Each jar turns slowly. Drag to look from above or below.").font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
             GiftJarStudio(config: state.config)
                 .frame(height: 230)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -914,7 +914,7 @@ struct GiftingView: View {
                 let dia = i < slots.count ? GiftCatalogue.jarDiameter(slot: slots[i], size: j.sizeID) : 0
                 let hgt = GiftCatalogue.jarHeight(j.styleID, j.sizeID)
                 Text("Jar \(i + 1): \(style.name), \(GiftCatalogue.jarMaterial(j.materialID).name), \u{00D8} \(GiftBoxSpec.cm(dia)) \u{00D7} \(GiftBoxSpec.cm(hgt)) cm, \(GiftCatalogue.content(j.contentID).name.lowercased())")
-                    .font(.system(size: 11)).foregroundStyle(WishLightTheme.ink)
+                    .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.ink)
             }
         }
     }
@@ -940,14 +940,14 @@ struct GiftingView: View {
 
     private func sectionTitle(_ t: String, _ sub: String) -> some View {
         VStack(alignment: .leading, spacing: 1) {
-            Text(t).font(.system(size: 14, weight: .bold))
-            Text(sub).font(.caption).foregroundStyle(WishLightTheme.muted)
+            Text(t).font(ZervaFonts.text(14, .bold))
+            Text(sub).font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
         }
     }
 
     private func chip(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.system(size: 12)).lineLimit(1)
+            Text(title).font(ZervaFonts.text(12)).lineLimit(1)
                 .padding(.horizontal, 10).padding(.vertical, 6)
                 .background(RoundedRectangle(cornerRadius: 8).fill(on ? WishLightTheme.accentSoft : Color.white))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(on ? WishLightTheme.accent : WishLightTheme.line, lineWidth: on ? 2 : 1))
@@ -970,7 +970,7 @@ struct GiftingView: View {
                     Button { state.setFinish(f.id) } label: {
                         VStack(spacing: 4) {
                             GiftMaterialChip(finish: f).frame(width: 92, height: 62)
-                            Text(f.name).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                            Text(f.name).font(ZervaFonts.text(11, .semibold)).lineLimit(1)
                         }
                         .padding(5)
                         .background(RoundedRectangle(cornerRadius: 10).fill(state.config.finishID == f.id ? WishLightTheme.accentSoft : Color.white))
@@ -992,7 +992,7 @@ struct GiftingView: View {
                     Button { state.setLayout(l.id) } label: {
                         VStack(spacing: 4) {
                             GiftLayoutChip(layout: l).frame(height: 54)
-                            Text(l.name).font(.system(size: 11, weight: .semibold)).lineLimit(1)
+                            Text(l.name).font(ZervaFonts.text(11, .semibold)).lineLimit(1)
                         }
                         .padding(6)
                         .background(RoundedRectangle(cornerRadius: 10).fill(state.config.layoutID == l.id ? WishLightTheme.accentSoft : Color.white))
@@ -1024,10 +1024,10 @@ struct GiftingView: View {
         let slotName = i < layout.slotNames.count ? layout.slotNames[i] : ""
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Jar \(i + 1) \u{00B7} \(slotName)").font(.system(size: 13, weight: .bold))
+                Text("Jar \(i + 1) \u{00B7} \(slotName)").font(ZervaFonts.text(13, .bold))
                 Spacer()
                 Text("\u{00D8} \(GiftBoxSpec.cm(dia)) \u{00D7} \(GiftBoxSpec.cm(GiftCatalogue.jarHeight(jar.styleID, jar.sizeID))) cm in a \(GiftBoxSpec.cm(slot.maxD)) cm cut-out \u{00B7} fits, \(GiftBoxSpec.cm(clear)) cm to spare")
-                    .font(.caption2).foregroundStyle(Color(wishHex: "#2E7D4F"))
+                    .font(ZervaFonts.text(11)).foregroundStyle(Color(wishHex: "#2E7D4F"))
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
@@ -1036,7 +1036,7 @@ struct GiftingView: View {
                         Button { state.setJar(i) { $0.styleID = style.id } } label: {
                             VStack(spacing: 3) {
                                 GiftPhotoView(id: style.photo).frame(width: 84, height: 62).clipShape(RoundedRectangle(cornerRadius: 8))
-                                Text(style.name).font(.system(size: 10, weight: .semibold)).lineLimit(2).multilineTextAlignment(.center).frame(width: 84)
+                                Text(style.name).font(ZervaFonts.text(10, .semibold)).lineLimit(2).multilineTextAlignment(.center).frame(width: 84)
                             }
                             .padding(4)
                             .background(RoundedRectangle(cornerRadius: 10).fill(on ? WishLightTheme.accentSoft : Color.white))
@@ -1046,26 +1046,26 @@ struct GiftingView: View {
                     }
                 }
             }
-            Text("Material").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
+            Text("Material").font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
             HStack(spacing: 6) {
                 ForEach(GiftCatalogue.jarMaterials) { m in
                     chip(m.name, on: jar.materialID == m.id) { state.setJar(i) { $0.materialID = m.id } }
                 }
             }
-            Text("Size").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
+            Text("Size").font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
             HStack(spacing: 6) {
                 chip("Small", on: jar.sizeID == "S") { state.setJar(i) { $0.sizeID = "S" } }
                 chip("Medium", on: jar.sizeID == "M") { state.setJar(i) { $0.sizeID = "M" } }
                 chip("Large", on: jar.sizeID == "L") { state.setJar(i) { $0.sizeID = "L" } }
             }
-            Text("Inside the jar").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
+            Text("Inside the jar").font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(GiftCatalogue.contents) { ct in
                     chip(ct.price > 0 ? "\(ct.name) +\(giftRupees(ct.price))" : ct.name, on: jar.contentID == ct.id) { state.setJar(i) { $0.contentID = ct.id } }
                 }
             }
             Toggle("Lid on (turn off to see the contents from above)", isOn: Binding(get: { jar.lid }, set: { v in state.setJar(i) { $0.lid = v } }))
-                .font(.system(size: 11)).toggleStyle(.switch).controlSize(.small)
+                .font(ZervaFonts.text(11)).toggleStyle(.switch).controlSize(.small)
             if state.config.jars.count > 1 {
                 Button("Copy jar \(i + 1) to all jars") { state.applyToAllJars(from: i) }.buttonStyle(.bordered).controlSize(.small)
             }
@@ -1117,7 +1117,7 @@ struct GiftingView: View {
     // Price
 
     private func priceRow(_ k: String, _ v: Int) -> some View {
-        HStack { Text(k); Spacer(); Text(giftRupees(v)) }.font(.system(size: 12))
+        HStack { Text(k); Spacer(); Text(giftRupees(v)) }.font(ZervaFonts.text(12))
     }
 
     private var priceSection: some View {
@@ -1134,14 +1134,14 @@ struct GiftingView: View {
             priceRow("Lid: \(GiftCatalogue.flower(c.flowerID).name)", c.flowerPrice)
             Divider()
             HStack {
-                Text("One gift").font(.system(size: 14, weight: .bold))
+                Text("One gift").font(ZervaFonts.text(14, .bold))
                 Spacer()
-                Text(giftRupees(c.unitPrice)).font(.system(size: 16, weight: .bold)).foregroundStyle(WishLightTheme.accent)
+                Text(giftRupees(c.unitPrice)).font(ZervaFonts.text(16, .bold)).foregroundStyle(WishLightTheme.accent)
             }
             if c.unitPrice < GiftRange.min {
-                Text("Add contents or a lid decoration: a gift starts at \(giftRupees(GiftRange.min)).").font(.caption).foregroundStyle(Color(wishHex: "#B45309"))
+                Text("Add contents or a lid decoration: a gift starts at \(giftRupees(GiftRange.min)).").font(ZervaFonts.text(11.5)).foregroundStyle(Color(wishHex: "#B45309"))
             } else if c.unitPrice > GiftRange.max {
-                Text("Over \(giftRupees(GiftRange.max)): choose a smaller jar or fewer contents.").font(.caption).foregroundStyle(Color(wishHex: "#B45309"))
+                Text("Over \(giftRupees(GiftRange.max)): choose a smaller jar or fewer contents.").font(ZervaFonts.text(11.5)).foregroundStyle(Color(wishHex: "#B45309"))
             }
         }
         .padding(12)
@@ -1153,7 +1153,7 @@ struct GiftingView: View {
 
     private func field(_ label: String, _ placeholder: String, _ binding: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 3) {
-            Text(label).font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
+            Text(label).font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
             TextField(placeholder, text: binding).textFieldStyle(.roundedBorder)
         }
     }
@@ -1165,22 +1165,22 @@ struct GiftingView: View {
                 field("To", "Priya", Binding(get: { state.config.cardTo }, set: { state.config.cardTo = $0 }))
                 field("From", "Rahul", Binding(get: { state.config.cardFrom }, set: { state.config.cardFrom = $0 }))
             }
-            Text("Occasion").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
+            Text("Occasion").font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(GiftMessages.occasions, id: \.id) { o in
                     chip(o.name, on: state.config.occasion == o.id) { state.writeMessage(occasion: o.id, tone: nil) }
                 }
             }
-            Text("Tone").font(.system(size: 11, weight: .semibold)).foregroundStyle(WishLightTheme.muted)
+            Text("Tone").font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
             HStack(spacing: 6) {
                 ForEach(GiftMessages.tones, id: \.id) { t in
                     chip(t.name, on: state.config.tone == t.id) { state.writeMessage(occasion: nil, tone: t.id) }
                 }
             }
             Text("Message from the sender (written from the occasion, the names and what is in the box; edit freely)")
-                .font(.caption).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
             TextEditor(text: Binding(get: { state.config.cardMessage }, set: { state.config.cardMessage = $0 }))
-                .font(.system(size: 12))
+                .font(ZervaFonts.text(12))
                 .frame(height: 110)
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishLightTheme.line, lineWidth: 1))
             Picker("", selection: Binding(get: { state.config.cardStyle }, set: { state.config.cardStyle = $0 })) {
@@ -1198,7 +1198,7 @@ struct GiftingView: View {
         VStack(alignment: .leading, spacing: 8) {
             sectionTitle("Gift experience note", "How the gift should feel to open. Say \u{201C}note\u{201D} and then your words.")
             TextEditor(text: Binding(get: { state.config.note.isEmpty ? state.suggestedNote : state.config.note }, set: { state.config.note = $0 }))
-                .font(.system(size: 12))
+                .font(ZervaFonts.text(12))
                 .frame(height: 84)
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishLightTheme.line, lineWidth: 1))
             HStack {
@@ -1219,9 +1219,9 @@ struct GiftingView: View {
             field("Delivery address", "12 MG Road, Pune", Binding(get: { state.config.address }, set: { state.config.address = $0 }))
             Stepper("Quantity: \(state.config.quantity)", value: Binding(get: { state.config.quantity }, set: { state.config.quantity = max(1, min(500, $0)) }), in: 1...500)
             HStack {
-                Text("Total for \(state.config.quantity)").font(.system(size: 14, weight: .bold))
+                Text("Total for \(state.config.quantity)").font(ZervaFonts.text(14, .bold))
                 Spacer()
-                Text(giftRupees(state.config.total)).font(.system(size: 16, weight: .bold)).foregroundStyle(WishLightTheme.accent)
+                Text(giftRupees(state.config.total)).font(ZervaFonts.text(16, .bold)).foregroundStyle(WishLightTheme.accent)
             }
             Button { state.placeOrder() } label: {
                 Label("Place order", systemImage: "bag.fill").frame(maxWidth: .infinity)
@@ -1229,8 +1229,8 @@ struct GiftingView: View {
             .buttonStyle(.borderedProminent).controlSize(.large)
             if let order = state.placed {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Order \(order.id) placed").font(.system(size: 13, weight: .bold))
-                    Text("Saved on this Mac. The summary is copied, so you can paste it anywhere.").font(.caption).foregroundStyle(WishLightTheme.muted)
+                    Text("Order \(order.id) placed").font(ZervaFonts.text(13, .bold))
+                    Text("Saved on this Mac. The summary is copied, so you can paste it anywhere.").font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
                     HStack {
                         Button("Send on WhatsApp") { state.shareWhatsApp() }.buttonStyle(.bordered).controlSize(.small)
                         Button("Send by email") { state.shareEmail() }.buttonStyle(.bordered).controlSize(.small)
@@ -1241,7 +1241,7 @@ struct GiftingView: View {
                 .background(RoundedRectangle(cornerRadius: 10).fill(Color(wishHex: "#E8F3EC")))
             }
             Text("Online payment and delivery are not connected yet: an order is saved here and sent as a message.")
-                .font(.caption2).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
         }
     }
 }

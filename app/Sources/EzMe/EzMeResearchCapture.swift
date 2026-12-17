@@ -197,14 +197,14 @@ struct ResearchCaptureButton: View {
                 HStack(spacing: 5) {
                     Image(systemName: capture.active ? "record.circle.fill" : "photo.badge.arrow.down")
                         .foregroundStyle(capture.active ? Color.red : Color.secondary)
-                    Text(capture.active ? "Research \(clock)" : "Research capture").font(.system(size: 11, weight: .semibold))
-                    if capture.active { Text("\(capture.saved) saved").font(.system(size: 10)).foregroundStyle(.secondary) }
+                    Text(capture.active ? "Research \(clock)" : "Research capture").font(ZervaFonts.text(11, .semibold))
+                    if capture.active { Text("\(capture.saved) saved").font(ZervaFonts.text(10)).foregroundStyle(.secondary) }
                 }
             }
             .buttonStyle(.borderless)
             .help(capture.active ? "Saving pictures you copy in the browser to the Research collection. Click to stop." : "Turn on for 10 minutes: pictures you copy in the browser are saved to the Research collection in Database Organizer. Videos are never saved.")
             if !capture.message.isEmpty {
-                Text(capture.message).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                Text(capture.message).font(ZervaFonts.text(10)).foregroundStyle(.secondary).lineLimit(1)
             }
         }
         .fixedSize()

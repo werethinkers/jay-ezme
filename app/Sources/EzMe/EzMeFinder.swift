@@ -661,7 +661,7 @@ struct FinderInfoSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 48, height: 48)
-                Text(url.lastPathComponent).font(.title3.bold()).lineLimit(2)
+                Text(url.lastPathComponent).font(ZervaFonts.text(17, .bold)).lineLimit(2)
             }
             infoRow("Kind", (try? url.resourceValues(forKeys: [.localizedTypeDescriptionKey]))?.localizedTypeDescription ?? "Item")
             infoRow("Size", FinderFormat.size((attrs[.size] as? NSNumber)?.int64Value ?? 0))
@@ -681,8 +681,8 @@ struct FinderInfoSheet: View {
 
     private func infoRow(_ label: String, _ value: String) -> some View {
         HStack(alignment: .top) {
-            Text(label).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 70, alignment: .leading)
-            Text(value).font(.system(size: 13)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
+            Text(label).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted).frame(width: 70, alignment: .leading)
+            Text(value).font(ZervaFonts.text(13)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }

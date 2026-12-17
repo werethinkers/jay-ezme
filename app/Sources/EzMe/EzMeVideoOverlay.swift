@@ -98,7 +98,7 @@ private enum OverlayLoader {
                 VStack(alignment: .leading, spacing: 12) {
                     step("1. Your video") {
                         Button { openVideo() } label: { Label(sourceURL == nil ? "Choose video" : "Change video", systemImage: "film") }.buttonStyle(.bordered)
-                        Text(sourceURL.map { $0.lastPathComponent + " \u{00B7} " + clock(duration) } ?? "No video yet").font(.caption).foregroundStyle(.secondary)
+                        Text(sourceURL.map { $0.lastPathComponent + " \u{00B7} " + clock(duration) } ?? "No video yet").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                     }
                     step("2. Watermark on the whole video") {
                         Toggle("Show a logo all through the video", isOn: $logoOn)
@@ -117,7 +117,7 @@ private enum OverlayLoader {
                             Button { addOverlay() } label: { Label("Add picture or GIF", systemImage: "plus") }.buttonStyle(.bordered)
                             Button { pasteOverlay() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered)
                         }
-                        Text("Each one fades in and out so it blends into the film. A GIF keeps playing for its seconds.").font(.caption).foregroundStyle(.secondary)
+                        Text("Each one fades in and out so it blends into the film. A GIF keeps playing for its seconds.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                     }
                 }
                 .padding(.trailing, 6)
@@ -140,7 +140,7 @@ private enum OverlayLoader {
                     Button { Task { await export(toDesktop: true) } } label: { Label("Save to Desktop", systemImage: "desktopcomputer") }
                         .buttonStyle(.bordered).disabled(busy || sourceURL == nil)
                 }
-                if !message.isEmpty { Text(message).font(.callout).foregroundStyle(Butter.cocoa) }
+                if !message.isEmpty { Text(message).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.cocoa) }
             }
         }
     }
@@ -149,7 +149,7 @@ private enum OverlayLoader {
 
     private func step<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(title).font(.system(size: 13, weight: .bold)).foregroundStyle(Butter.cocoa)
+            Text(title).font(ZervaFonts.text(13, .bold)).foregroundStyle(Butter.cocoa)
             content()
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
@@ -157,7 +157,7 @@ private enum OverlayLoader {
     }
 
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
-        HStack { Text(title).font(.caption).frame(width: 70, alignment: .leading); Slider(value: value, in: range) }
+        HStack { Text(title).font(ZervaFonts.text(11.5)).frame(width: 70, alignment: .leading); Slider(value: value, in: range) }
     }
 
     private func anchorGrid(_ anchor: Binding<Int>) -> some View {
@@ -178,7 +178,7 @@ private enum OverlayLoader {
     private func overlayRow(_ item: Binding<OverlayItem>) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text(item.wrappedValue.name + (item.wrappedValue.animated ? " \u{00B7} animated" : "")).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                Text(item.wrappedValue.name + (item.wrappedValue.animated ? " \u{00B7} animated" : "")).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
                 Spacer()
                 Button { overlays.removeAll { $0.id == item.wrappedValue.id } } label: { Image(systemName: "xmark") }.buttonStyle(.borderless)
             }

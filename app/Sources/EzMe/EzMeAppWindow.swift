@@ -18,8 +18,8 @@ struct AppWindowView: View {
                 AppWindowBody(db: db, section: section)
             } else {
                 VStack(spacing: 10) {
-                    Text("Open the main KeyDo window first").font(.system(size: 15, weight: .semibold))
-                    Text("This window uses your library, which is open in the main KeyDo window.").font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text("Open the main KeyDo window first").font(ZervaFonts.text(15, .semibold))
+                    Text("This window uses your library, which is open in the main KeyDo window.").font(ZervaFonts.text(12)).foregroundStyle(.secondary)
                     Button("Try again") { db = AppDesignContext.shared.db }
                 }.padding(40)
             }

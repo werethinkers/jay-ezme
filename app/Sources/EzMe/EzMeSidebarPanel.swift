@@ -50,7 +50,7 @@ struct KeyDoSidebarPanel: View {
                 Image(nsImage: logo).resizable().scaledToFit()
                     .frame(width: 148, height: 42)
             } else {
-                Text("KeyDo").font(.headline).foregroundStyle(.white)
+                Text("KeyDo").font(ZervaFonts.text(14, .semibold)).foregroundStyle(.white)
             }
             Spacer()
             Button {
@@ -74,7 +74,7 @@ struct KeyDoSidebarPanel: View {
                 ForEach(EzMeNavigation.areas) { area in
                     if !area.title.isEmpty {
                         Text(area.title.uppercased())
-                            .font(.system(size: 9, weight: .bold))
+                            .font(ZervaFonts.text(9, .bold))
                             .foregroundStyle(.white.opacity(0.38))
                             .tracking(0.7)
                             .padding(.leading, 16).padding(.top, 12).padding(.bottom, 2)
@@ -117,7 +117,7 @@ struct KeyDoSidebarPanel: View {
                 avatarCircle(username, size: 28, font: 12)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(username)
-                        .font(.system(size: 12, weight: .semibold))
+                        .font(ZervaFonts.text(12, .semibold))
                         .foregroundStyle(.white)
                         .lineLimit(1).truncationMode(.middle)
                     HStack(spacing: 8) {
@@ -142,7 +142,7 @@ struct KeyDoSidebarPanel: View {
         HStack(spacing: 4) {
             Circle().fill(tierAccent).frame(width: 5, height: 5)
             Text(tierLabel)
-                .font(.system(size: 10, weight: .bold))
+                .font(ZervaFonts.text(10, .bold))
                 .foregroundStyle(.white.opacity(0.72))
         }
     }
@@ -153,11 +153,11 @@ struct KeyDoSidebarPanel: View {
                 avatarCircle(username, size: 42, font: 17)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(username)
-                        .font(.system(size: 13, weight: .semibold)).lineLimit(1)
+                        .font(ZervaFonts.text(13, .semibold)).lineLimit(1)
                     HStack(spacing: 5) {
                         Circle().fill(tierAccent).frame(width: 6, height: 6)
                         Text(tierLabel + " plan")
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(ZervaFonts.text(11, .semibold))
                             .foregroundStyle(tierAccent)
                     }
                 }
@@ -170,9 +170,9 @@ struct KeyDoSidebarPanel: View {
                     .foregroundStyle(Butter.honey)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("\(credits.balance.formatted()) credits")
-                        .font(.system(size: 13, weight: .semibold))
+                        .font(ZervaFonts.text(13, .semibold))
                     Text("available this month")
-                        .font(.system(size: 10))
+                        .font(ZervaFonts.text(10))
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -183,7 +183,7 @@ struct KeyDoSidebarPanel: View {
                 onSignOut()
             } label: {
                 Label("Sign out", systemImage: "rectangle.portrait.and.arrow.right")
-                    .font(.system(size: 13, weight: .medium))
+                    .font(ZervaFonts.text(13, .medium))
                     .foregroundStyle(Color.red)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -201,14 +201,14 @@ struct KeyDoSidebarPanel: View {
                 .font(.system(size: compact ? 8 : 10))
                 .foregroundStyle(Butter.honey)
             Text(compact ? "\(credits.balance.formatted())" : "\(credits.balance.formatted()) credits")
-                .font(.system(size: 10, weight: .bold))
+                .font(ZervaFonts.text(10, .bold))
                 .foregroundStyle(.white.opacity(0.65))
         }
     }
 
     private func avatarCircle(_ name: String, size: CGFloat, font: CGFloat) -> some View {
         Text(String((name.first ?? "?").uppercased()))
-            .font(.system(size: font, weight: .bold))
+            .font(ZervaFonts.text(font, .bold))
             .foregroundStyle(Butter.cocoa)
             .frame(width: size, height: size)
             .background(Butter.cream, in: Circle())

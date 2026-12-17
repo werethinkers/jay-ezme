@@ -22,8 +22,12 @@ echo "Testing EzMe build $BUILD_A"
 # 1. Signature and bundle
 codesign --verify --strict --verbose=2 "$A" && pass "code signature is valid" || fail "code signature"
 [ "$(lipo -archs "$A/Contents/MacOS/EzMe")" = "arm64" ] && pass "binary is Apple silicon (arm64)" || fail "architecture"
-for f in KeyDoLogo VybesLogo KeyDoVoiceCommand KeyDoFillByVoice KeyDoVoiceOne EzMeInvoiceReference EzMeQuoteReference EzMePurchaseOrderReference; do
+for f in KeyDoArt-home KeyDoArt-create KeyDoArt-manage KeyDoArt-browse KeyDoArt-setup KeyDoArt-empty KeyDoLogo VybesLogo KeyDoVoiceCommand KeyDoFillByVoice KeyDoVoiceOne EzMeInvoiceReference EzMeQuoteReference EzMePurchaseOrderReference; do
   [ -f "$A/Contents/Resources/$f.png" ] || fail "missing resource $f.png"
+done
+
+for f in Inter-Regular Inter-SemiBold Inter-Bold InterTight-Bold InterTight-ExtraBold; do
+  [ -f "$A/Contents/Resources/Fonts/$f.ttf" ] || fail "missing font $f.ttf"
 done
 
 [ "$(ls "$A/Contents/Resources/Gifting"/*.jpg 2>/dev/null | wc -l | tr -d " ")" -ge 60 ] || fail "Gifting product photos are missing"

@@ -81,7 +81,7 @@ struct WishBuilderView: View {
             .labelsHidden()
             .frame(width: 360)
             Text(builder.mode == .create ? "Describe an app in your own words. WishBuilder asks for what is missing." : "Change what an app asks for, which collections it uses, its functions and its voice commands.")
-                .font(.system(size: 12))
+                .font(ZervaFonts.text(12))
                 .foregroundStyle(WishLightTheme.muted)
                 .lineLimit(1)
             Spacer()
@@ -124,7 +124,7 @@ struct WishBuilderView: View {
 
     private var appList: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your wish apps").font(.system(size: 15, weight: .semibold))
+            Text("Your wish apps").font(ZervaFonts.text(15, .semibold))
             ScrollView {
                 VStack(spacing: 6) {
                     ForEach(store.apps) { item in
@@ -137,8 +137,8 @@ struct WishBuilderView: View {
                                     .frame(width: 34, height: 34)
                                     .clipShape(RoundedRectangle(cornerRadius: 8))
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(item.name).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                                    Text("\(item.kind.title) \u{00B7} \(item.fields.count) fields").font(.system(size: 10)).foregroundStyle(WishLightTheme.muted)
+                                    Text(item.name).font(ZervaFonts.text(13, .semibold)).lineLimit(1)
+                                    Text("\(item.kind.title) \u{00B7} \(item.fields.count) fields").font(ZervaFonts.text(10)).foregroundStyle(WishLightTheme.muted)
                                 }
                                 Spacer()
                             }
@@ -207,13 +207,13 @@ struct WishBuilderView: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text("\(item.rawValue + 1)")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(ZervaFonts.text(12, .bold))
                             .frame(width: 22, height: 22)
                             .background(Circle().fill(active ? WishLightTheme.accent : WishLightTheme.accentSoft))
                             .foregroundStyle(active ? Color.white : WishLightTheme.accent)
                         VStack(alignment: .leading, spacing: 0) {
-                            Text(item.title).font(.system(size: 13, weight: .semibold))
-                            Text(item.hint).font(.system(size: 9)).foregroundStyle(WishLightTheme.muted).lineLimit(1)
+                            Text(item.title).font(ZervaFonts.text(13, .semibold))
+                            Text(item.hint).font(ZervaFonts.text(9)).foregroundStyle(WishLightTheme.muted).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                     }
@@ -301,7 +301,7 @@ enum WishBuilderTools {
         VStack(alignment: .leading, spacing: 3) {
             Text(title).font(KeyDoType.section)
             if !detail.isEmpty {
-                Text(detail).font(.system(size: 12)).foregroundStyle(WishLightTheme.muted)
+                Text(detail).font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.muted)
             }
         }
     }
@@ -339,7 +339,7 @@ struct WishApplicationStep: View {
             }
             labelled("Prompt: describe the app in your own words") {
                 TextEditor(text: $app.prompt)
-                    .font(.system(size: 13))
+                    .font(ZervaFonts.text(13))
                     .scrollContentBackground(.hidden)
                     .frame(minHeight: 110)
                     .padding(6)
@@ -347,7 +347,7 @@ struct WishApplicationStep: View {
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line, lineWidth: 1))
             }
             Text("The prompt is kept with the app. Step 2 can suggest fields from the words in it.")
-                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
             WishTemplatePicker(appID: app.id, existingFieldKeys: app.fields.map { $0.key }) { keys in
                 for key in keys { app.fields.append(WishField(key: key, label: key.prefix(1).uppercased() + key.dropFirst())) }
             }
@@ -374,7 +374,7 @@ struct WishApplicationStep: View {
 
     private func labelled<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(title).font(.system(size: 12, weight: .semibold))
+            Text(title).font(ZervaFonts.text(12, .semibold))
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -417,9 +417,9 @@ struct WishInformationStep: View {
                 Spacer()
             }
             Text("Tip: drag a function chip from the Function step onto a starting text box to make it a formula like =Date+1.")
-                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
             Text("Suggestions come from keywords in your prompt (name, date, venue, chart...). There is no AI behind them, so check the list.")
-                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
             if app.fields.isEmpty {
                 Text("No fields yet.").foregroundStyle(WishLightTheme.muted)
             }
@@ -447,7 +447,7 @@ struct WishInformationStep: View {
                 .buttonStyle(.plain)
             }
             HStack(spacing: 10) {
-                Text("Key").font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                Text("Key").font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
                 TextField("key", text: field.key)
                     .textFieldStyle(.roundedBorder)
                     .frame(width: 140)
@@ -464,7 +464,7 @@ struct WishInformationStep: View {
                         return true
                     }
                 TextField("\u{0936}\u{0941}\u{0930}\u{0942}\u{0906}\u{0924}\u{0940} \u{092A}\u{093E}\u{0920}", text: field.valueHi).textFieldStyle(.roundedBorder)
-                Toggle("Same in both", isOn: field.universal).toggleStyle(.checkbox).font(.system(size: 11))
+                Toggle("Same in both", isOn: field.universal).toggleStyle(.checkbox).font(ZervaFonts.text(11))
             }
         }
         .padding(10)
@@ -524,8 +524,8 @@ struct WishCollectionStep: View {
                     }
                 )) {
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(name).font(.system(size: 13, weight: .semibold))
-                        Text("\(counts.records) records \u{00B7} \(counts.shortcuts) shortcuts").font(.system(size: 10)).foregroundStyle(WishLightTheme.muted)
+                        Text(name).font(ZervaFonts.text(13, .semibold))
+                        Text("\(counts.records) records \u{00B7} \(counts.shortcuts) shortcuts").font(ZervaFonts.text(10)).foregroundStyle(WishLightTheme.muted)
                     }
                 }
                 Spacer()
@@ -607,9 +607,9 @@ struct WishFunctionStep: View {
             WishBuilderTools.section("4 \u{00B7} Function", "Type = in any box on a card. =Date is today, =Date+1 is tomorrow. Time, Month, Year and Weekday work the same way.")
             tryIt
             VStack(alignment: .leading, spacing: 6) {
-                Text("Drag a function").font(.system(size: 12, weight: .semibold))
+                Text("Drag a function").font(ZervaFonts.text(12, .semibold))
                 Text("Drag a chip onto a box in the Information step, or into any box in the Studio. Click one to try it above.")
-                    .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                    .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
                 WishFunctionShelf(store: store, tap: { tester = $0 }, expanded: true)
             }
             examplesView
@@ -620,12 +620,12 @@ struct WishFunctionStep: View {
 
     private var tryIt: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Try a function").font(.system(size: 12, weight: .semibold))
+            Text("Try a function").font(ZervaFonts.text(12, .semibold))
             HStack {
                 TextField("=Date+1", text: $tester).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
                 Image(systemName: "arrow.right").foregroundStyle(WishLightTheme.muted)
                 Text(result(tester).isEmpty ? "\u{2014}" : result(tester))
-                    .font(.system(size: 14, weight: .semibold))
+                    .font(ZervaFonts.text(14, .semibold))
                     .frame(minWidth: 200, alignment: .leading)
                     .textSelection(.enabled)
             }
@@ -636,7 +636,7 @@ struct WishFunctionStep: View {
 
     private var examplesView: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Examples (click to try)").font(.system(size: 12, weight: .semibold))
+            Text("Examples (click to try)").font(ZervaFonts.text(12, .semibold))
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(examples, id: \.0) { example in
                     Button {
@@ -644,7 +644,7 @@ struct WishFunctionStep: View {
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(example.0).font(.system(size: 11, design: .monospaced)).lineLimit(1)
-                            Text("\(example.1) \u{2192} \(result(example.0))").font(.system(size: 10)).foregroundStyle(WishLightTheme.muted).lineLimit(1)
+                            Text("\(example.1) \u{2192} \(result(example.0))").font(ZervaFonts.text(10)).foregroundStyle(WishLightTheme.muted).lineLimit(1)
                         }
                         .padding(8)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -659,14 +659,14 @@ struct WishFunctionStep: View {
 
     private var myFunctions: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("My global functions").font(.system(size: 12, weight: .semibold))
+            Text("My global functions").font(ZervaFonts.text(12, .semibold))
             Text("Make your own, then use it anywhere with =Name. For example Tomorrow = Date+1 lets you type =Tomorrow.")
-                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
             ForEach($store.functions) { $function in
                 HStack(spacing: 10) {
                     Text("=" + function.name).font(.system(size: 12, weight: .semibold, design: .monospaced)).frame(width: 130, alignment: .leading)
                     TextField("expression", text: $function.expression).textFieldStyle(.roundedBorder).font(.system(size: 12, design: .monospaced))
-                    Text(result("=" + function.name)).font(.system(size: 12)).foregroundStyle(WishLightTheme.accent).frame(width: 190, alignment: .leading).lineLimit(1)
+                    Text(result("=" + function.name)).font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.accent).frame(width: 190, alignment: .leading).lineLimit(1)
                     Button(role: .destructive) {
                         store.functions.removeAll { $0.id == function.id }
                     } label: {
@@ -688,7 +688,7 @@ struct WishFunctionStep: View {
                 .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty || newExpression.trimmingCharacters(in: .whitespaces).isEmpty || nameProblem != nil)
             }
             if let problem = nameProblem {
-                Text(problem).font(.system(size: 11)).foregroundStyle(Color.red)
+                Text(problem).font(ZervaFonts.text(11)).foregroundStyle(Color.red)
             }
         }
     }
@@ -696,12 +696,12 @@ struct WishFunctionStep: View {
     private var catalogue: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text("Google Sheets functions (\(WishFunctionCatalog.all.count))").font(.system(size: 12, weight: .semibold))
+                Text("Google Sheets functions (\(WishFunctionCatalog.all.count))").font(ZervaFonts.text(12, .semibold))
                 Spacer()
                 TextField("Search", text: $query).textFieldStyle(.roundedBorder).frame(width: 200)
             }
             Text("These work in any box, with brackets, like =TEXT(Date,\"dddd\"). This is a popular subset, not every Sheets function.")
-                .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
             let needle = query.trimmingCharacters(in: .whitespaces).lowercased()
             let list = WishFunctionCatalog.words + WishFunctionCatalog.all
             ForEach(WishFunctionCatalog.categories, id: \.self) { category in
@@ -715,7 +715,7 @@ struct WishFunctionStep: View {
                                 } label: {
                                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                                         Text(item.syntax).font(.system(size: 11, weight: .semibold, design: .monospaced)).frame(width: 250, alignment: .leading)
-                                        Text(item.summary).font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                                        Text(item.summary).font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
                                         Spacer()
                                     }
                                 }
@@ -724,7 +724,7 @@ struct WishFunctionStep: View {
                         }
                         .padding(.vertical, 6)
                     }
-                    .font(.system(size: 12, weight: .medium))
+                    .font(ZervaFonts.text(12, .medium))
                 }
             }
         }
@@ -758,7 +758,7 @@ struct WishLiveStep: View {
             WishBuilderTools.section("5 \u{00B7} Live Changes", "How the card changes while you talk. There is one microphone, in the bar at the bottom of the Studio.")
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Language the mic understands").font(.system(size: 12, weight: .semibold))
+                Text("Language the mic understands").font(ZervaFonts.text(12, .semibold))
                 Picker("", selection: $app.live.recognition) {
                     Text("Follow the card").tag("card")
                     Text("English").tag("english")
@@ -775,7 +775,7 @@ struct WishLiveStep: View {
                    note: "It stays selected while your pointer is over the card.")
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("What voice may change").font(.system(size: 12, weight: .semibold))
+                Text("What voice may change").font(ZervaFonts.text(12, .semibold))
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], alignment: .leading, spacing: 6) {
                     ForEach(WishCommandGroup.allNames, id: \.self) { name in
                         Toggle(name, isOn: Binding(
@@ -794,7 +794,7 @@ struct WishLiveStep: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Test a sentence (nothing is changed)").font(.system(size: 12, weight: .semibold))
+                Text("Test a sentence (nothing is changed)").font(ZervaFonts.text(12, .semibold))
                 HStack {
                     TextField("make it pink and bigger", text: $sentence)
                         .textFieldStyle(.roundedBorder)
@@ -802,10 +802,10 @@ struct WishLiveStep: View {
                     Button("Test") { test() }.buttonStyle(.borderedProminent)
                 }
                 if dryRun.isEmpty {
-                    Text("Press Test to see what the mic would do with that sentence.").font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                    Text("Press Test to see what the mic would do with that sentence.").font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
                 } else {
                     ForEach(dryRun, id: \.self) { line in
-                        Text(line).font(.system(size: 12))
+                        Text(line).font(ZervaFonts.text(12))
                     }
                 }
             }
@@ -813,15 +813,15 @@ struct WishLiveStep: View {
             .background(RoundedRectangle(cornerRadius: 10).fill(WishLightTheme.accentSoft))
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Things you can say").font(.system(size: 12, weight: .semibold))
+                Text("Things you can say").font(ZervaFonts.text(12, .semibold))
                 ForEach(cheatSheet, id: \.0) { row in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
-                        Text(row.0).font(.system(size: 11, weight: .semibold)).frame(width: 90, alignment: .leading)
-                        Text(row.1).font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                        Text(row.0).font(ZervaFonts.text(11, .semibold)).frame(width: 90, alignment: .leading)
+                        Text(row.1).font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
                     }
                 }
                 Text("Hindi works too, like \u{201C}\u{0907}\u{0938}\u{0947} \u{0917}\u{0941}\u{0932}\u{093E}\u{092C}\u{0940} \u{0915}\u{0930}\u{094B}\u{201D}. One sentence can hold several changes, joined with \u{201C}and\u{201D} or \u{201C}\u{0914}\u{0930}\u{201D}.")
-                    .font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+                    .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
             }
         }
     }
@@ -829,12 +829,12 @@ struct WishLiveStep: View {
     private func slider(_ title: String, value: Binding<Double>, range: ClosedRange<Double>, format: String, note: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack {
-                Text(title).font(.system(size: 12, weight: .semibold))
+                Text(title).font(ZervaFonts.text(12, .semibold))
                 Spacer()
-                Text(String(format: format, value.wrappedValue)).font(.system(size: 12)).foregroundStyle(WishLightTheme.accent)
+                Text(String(format: format, value.wrappedValue)).font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.accent)
             }
             Slider(value: value, in: range)
-            Text(note).font(.system(size: 11)).foregroundStyle(WishLightTheme.muted)
+            Text(note).font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
         }
         .frame(maxWidth: 520)
     }

@@ -69,7 +69,7 @@ struct EzyButtonStyle: ButtonStyle {
     var fill: Color = EzyColor.pink
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 13, weight: .bold))
+            .font(ZervaFonts.text(13, .bold))
             .foregroundStyle(EzyColor.ink)
             .padding(.horizontal, 14).padding(.vertical, 8)
             .ezyBlock(fill, radius: 12, shadow: configuration.isPressed ? 0 : 3)
@@ -81,7 +81,7 @@ struct EzyBadge: View {
     var text: String
     var fill: Color = .white
     var body: some View {
-        Text(text).font(.system(size: 11, weight: .bold)).foregroundStyle(EzyColor.ink)
+        Text(text).font(ZervaFonts.text(11, .bold)).foregroundStyle(EzyColor.ink)
             .padding(.horizontal, 8).padding(.vertical, 2)
             .background(Capsule().fill(fill)).overlay(Capsule().stroke(EzyColor.ink, lineWidth: 2))
     }
@@ -667,8 +667,8 @@ struct EzyFieldsForm: View {
             if let d = model.detail {
                 switch d.mode {
                 case "chat", "image":
-                    Text(d.mode == "image" ? (d.prompt_label ?? "Describe the picture") : "Your question").font(.system(size: 12, weight: .bold)).foregroundStyle(EzyColor.muted)
-                    TextEditor(text: $model.chatText).font(.system(size: 14)).frame(minHeight: 70).padding(6).ezyBlock(.white, radius: 10, shadow: 0)
+                    Text(d.mode == "image" ? (d.prompt_label ?? "Describe the picture") : "Your question").font(ZervaFonts.text(12, .bold)).foregroundStyle(EzyColor.muted)
+                    TextEditor(text: $model.chatText).font(ZervaFonts.text(14)).frame(minHeight: 70).padding(6).ezyBlock(.white, radius: 10, shadow: 0)
                     if d.mode == "image" {
                         HStack {
                             if let styles = d.styles, !styles.isEmpty { Picker("Style", selection: $model.style) { ForEach(styles, id: \.self) { Text($0).tag($0) } } }
@@ -680,13 +680,13 @@ struct EzyFieldsForm: View {
                         Picker("Picture", selection: $model.variant) { ForEach(variants, id: \.self) { Text($0).tag($0) } }
                     }
                     if d.mode == "document" {
-                        Text("Paste the text of your document in the first box, or describe it.").font(.caption).foregroundStyle(EzyColor.muted)
+                        Text("Paste the text of your document in the first box, or describe it.").font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted)
                     }
                     ForEach(d.fields ?? []) { f in fieldRow(f) }
                     if (d.fields ?? []).isEmpty {
-                        Text("Tell the app what you need").font(.system(size: 12, weight: .bold)).foregroundStyle(EzyColor.muted)
+                        Text("Tell the app what you need").font(ZervaFonts.text(12, .bold)).foregroundStyle(EzyColor.muted)
                         TextEditor(text: Binding(get: { model.values["What I need"] ?? model.request }, set: { model.values["What I need"] = $0 }))
-                            .font(.system(size: 14)).frame(minHeight: 70).padding(6).ezyBlock(.white, radius: 10, shadow: 0)
+                            .font(ZervaFonts.text(14)).frame(minHeight: 70).padding(6).ezyBlock(.white, radius: 10, shadow: 0)
                     }
                 }
             }
@@ -705,7 +705,7 @@ struct EzyFieldsForm: View {
         let binding = Binding(get: { model.values[f.key] ?? "" }, set: { model.values[f.key] = $0 })
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text(f.label + ((f.required ?? false) ? " *" : "")).font(.system(size: 12, weight: .bold)).foregroundStyle(EzyColor.muted)
+                Text(f.label + ((f.required ?? false) ? " *" : "")).font(ZervaFonts.text(12, .bold)).foregroundStyle(EzyColor.muted)
                 Spacer()
                 if allowFixing {
                     HStack(spacing: 4) {
@@ -719,13 +719,13 @@ struct EzyFieldsForm: View {
             if let options = f.options, !options.isEmpty, f.type == "select" {
                 Picker("", selection: binding) { Text("Choose…").tag(""); ForEach(options, id: \.self) { Text($0).tag($0) } }.labelsHidden()
             } else if f.type == "textarea" || f.type == "rows" {
-                TextEditor(text: binding).font(.system(size: 13)).frame(minHeight: 54).padding(4).ezyBlock(.white, radius: 10, shadow: 0)
+                TextEditor(text: binding).font(ZervaFonts.text(13)).frame(minHeight: 54).padding(4).ezyBlock(.white, radius: 10, shadow: 0)
                     .focused($focusedKey, equals: f.key)
             } else {
                 TextField(f.placeholder ?? "", text: binding).textFieldStyle(.roundedBorder)
                     .focused($focusedKey, equals: f.key)
             }
-            if let help = f.help { Text(help).font(.system(size: 11)).foregroundStyle(EzyColor.muted) }
+            if let help = f.help { Text(help).font(ZervaFonts.text(11)).foregroundStyle(EzyColor.muted) }
         }
         .contentShape(Rectangle())
         .simultaneousGesture(TapGesture().onEnded { guide.select(f.key) })
@@ -740,16 +740,16 @@ struct EzyConnectCard: View {
     @State private var manualKey = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Connect your Ezyourlife account").font(.system(size: 16, weight: .bold))
+            Text("Connect your Ezyourlife account").font(ZervaFonts.text(16, .bold))
             Text("Use Ezyourlife apps, PromptMaster and your shortcuts in KeyDo. Runs use the same credits as ezyourlife.com, only when an app gives a result.")
-                .font(.system(size: 13)).foregroundStyle(EzyColor.muted).fixedSize(horizontal: false, vertical: true)
+                .font(ZervaFonts.text(13)).foregroundStyle(EzyColor.muted).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Button(api.isConnecting ? "Opening…" : "Connect Ezyourlife") { api.connect() }.buttonStyle(EzyButtonStyle()).disabled(api.isConnecting)
-                Text("or paste a key:").font(.caption).foregroundStyle(EzyColor.muted)
+                Text("or paste a key:").font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted)
                 SecureField("ezy_live_…", text: $manualKey).textFieldStyle(.roundedBorder).frame(maxWidth: 220)
                 Button("Use key") { api.useKey(manualKey); manualKey = "" }.disabled(manualKey.isEmpty)
             }
-            if !api.status.isEmpty { Text(api.status).font(.caption).foregroundStyle(EzyColor.muted) }
+            if !api.status.isEmpty { Text(api.status).font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted) }
         }
         .padding(16).ezyBlock(EzyColor.sun, radius: 16, shadow: 4)
     }
@@ -765,8 +765,8 @@ struct EzyResultView: View {
                 Image(nsImage: ns).resizable().scaledToFit().frame(maxHeight: 260).ezyBlock(.white, radius: 10, shadow: 0)
             }
             if !model.output.isEmpty {
-                Text("Result").font(.system(size: 11, weight: .bold)).foregroundStyle(EzyColor.muted)
-                ScrollView { Text(model.output).font(.system(size: 13)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10) }
+                Text("Result").font(ZervaFonts.text(11, .bold)).foregroundStyle(EzyColor.muted)
+                ScrollView { Text(model.output).font(ZervaFonts.text(13)).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading).padding(10) }
                     .frame(minHeight: 120, maxHeight: 320).ezyBlock(.white, radius: 10, shadow: 0)
                 HStack(spacing: 8) {
                     if let onPaste { Button("Paste") { onPaste() }.buttonStyle(EzyButtonStyle()) }
@@ -785,7 +785,7 @@ struct EzyResultView: View {
             if !model.message.isEmpty || model.busy {
                 HStack {
                     if model.busy { ProgressView().controlSize(.small) }
-                    Text(model.message).font(.system(size: 12)).foregroundStyle(EzyColor.muted)
+                    Text(model.message).font(ZervaFonts.text(12)).foregroundStyle(EzyColor.muted)
                     if let t = model.topupURL, let url = URL(string: t) { Button("Top up") { NSWorkspace.shared.open(url) } }
                 }
             }
@@ -822,14 +822,14 @@ struct EzyRunPanelView: View {
                         .onSubmit { Task { await model.findApps() } }
                 } else if let d = model.detail {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(d.name).font(.system(size: 16, weight: .bold))
-                        Text(d.intro ?? d.description).font(.system(size: 12)).foregroundStyle(EzyColor.muted).lineLimit(2)
+                        Text(d.name).font(ZervaFonts.text(16, .bold))
+                        Text(d.intro ?? d.description).font(ZervaFonts.text(12)).foregroundStyle(EzyColor.muted).lineLimit(2)
                     }
                     Spacer()
                     EzyBadge(text: ezyCredits(d.credits))
                 }
                 Spacer(minLength: 0)
-                if model.phase == .app { Button("Back") { model.phase = .ask; model.output = "" }.buttonStyle(.plain).font(.system(size: 12, weight: .semibold)) }
+                if model.phase == .app { Button("Back") { model.phase = .ask; model.output = "" }.buttonStyle(.plain).font(ZervaFonts.text(12, .semibold)) }
                 Button { close() } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)) }.buttonStyle(.plain).keyboardShortcut(.cancelAction)
             }
             if !api.isConnected { EzyConnectCard() }
@@ -837,15 +837,15 @@ struct EzyRunPanelView: View {
                 askBody
             } else {
                 ScrollView { EzyFieldsForm(model: model).padding(2) }.frame(maxHeight: Self.formMaxHeight)
-                if !model.filledNote.isEmpty { Text(model.filledNote).font(.system(size: 11, weight: .semibold)).foregroundStyle(EzyColor.muted) }
+                if !model.filledNote.isEmpty { Text(model.filledNote).font(ZervaFonts.text(11, .semibold)).foregroundStyle(EzyColor.muted) }
                 HStack {
                     Button(model.busy ? "Working…" : "Run and paste · \(ezyCredits(model.detail?.credits))") { runAndPaste() }
                         .buttonStyle(EzyButtonStyle()).disabled(model.busy || !api.isConnected || !model.missingRequired.isEmpty).keyboardShortcut(.defaultAction)
                     Button("Preview first") { Task { await model.runApp() } }
                         .buttonStyle(EzyButtonStyle(fill: .white)).disabled(model.busy || !api.isConnected)
-                    if !model.missingRequired.isEmpty { Text("Not filled: \(model.missingRequired.joined(separator: ", "))").font(.caption).foregroundStyle(EzyColor.muted).lineLimit(1) }
+                    if !model.missingRequired.isEmpty { Text("Not filled: \(model.missingRequired.joined(separator: ", "))").font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted).lineLimit(1) }
                     Spacer()
-                    if let w = api.wallet { Text("\(w.balance) credits").font(.system(size: 12, weight: .semibold)) }
+                    if let w = api.wallet { Text("\(w.balance) credits").font(ZervaFonts.text(12, .semibold)) }
                 }
             }
             EzyResultView(model: model, onPaste: paste, onSave: model.detail == nil ? nil : save)
@@ -861,7 +861,7 @@ struct EzyRunPanelView: View {
     var askBody: some View {
         VStack(alignment: .leading, spacing: 8) {
             if !model.matches.isEmpty {
-                Text(model.matches.count == 1 ? "Best match" : "Matching apps").font(.system(size: 11, weight: .bold)).foregroundStyle(EzyColor.muted)
+                Text(model.matches.count == 1 ? "Best match" : "Matching apps").font(ZervaFonts.text(11, .bold)).foregroundStyle(EzyColor.muted)
                 ForEach(Array(model.matches.enumerated()), id: \.element.id) { index, app in
                     Button {
                         Task { await model.open(app.id, request: model.question) }
@@ -869,8 +869,8 @@ struct EzyRunPanelView: View {
                         HStack(spacing: 10) {
                             RoundedRectangle(cornerRadius: 8).fill(EzyColor.goal(app.goal_color)).frame(width: 24, height: 24).overlay(RoundedRectangle(cornerRadius: 8).stroke(EzyColor.ink, lineWidth: 2))
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(app.name).font(.system(size: 14, weight: .semibold))
-                                Text(app.description).font(.system(size: 12)).foregroundStyle(EzyColor.muted).lineLimit(1)
+                                Text(app.name).font(ZervaFonts.text(14, .semibold))
+                                Text(app.description).font(ZervaFonts.text(12)).foregroundStyle(EzyColor.muted).lineLimit(1)
                             }
                             Spacer()
                             EzyBadge(text: ezyCredits(app.credits))
@@ -887,7 +887,7 @@ struct EzyRunPanelView: View {
                 Button("Brainstorm ideas") { Task { await model.prompt(brainstorm: true) } }.buttonStyle(EzyButtonStyle(fill: EzyColor.lime))
                 Button("Improve my words") { Task { await model.prompt(brainstorm: false) } }.buttonStyle(EzyButtonStyle(fill: EzyColor.lime))
                 Spacer()
-                Text("PromptMaster · 2 credits").font(.caption).foregroundStyle(EzyColor.muted)
+                Text("PromptMaster · 2 credits").font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted)
             }
         }
     }
@@ -1048,20 +1048,20 @@ struct EzyAppsView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Ezyourlife apps").font(.system(size: 26, weight: .semibold))
+                    Text("Ezyourlife apps").font(ZervaFonts.text(26, .semibold))
                     Text("\(api.catalogue.filter { $0.runnable }.count) apps you can run from KeyDo. Pick one, fill the boxes, and paste or save the result.")
-                        .font(.system(size: 13)).foregroundStyle(EzyColor.muted)
+                        .font(ZervaFonts.text(13)).foregroundStyle(EzyColor.muted)
                 }
                 Spacer()
                 if let w = api.wallet { EzyBadge(text: "\(w.balance) credits", fill: EzyColor.lime) }
                 Button("Refresh") { Task { await api.refreshCatalogue(force: true); await api.refreshWallet() } }
             }
             if !api.isConnected { EzyConnectCard() }
-            TextField("Search apps: letter, invoice, photo, post, rent…", text: $query).textFieldStyle(.roundedBorder).font(.system(size: 14))
+            TextField("Search apps: letter, invoice, photo, post, rent…", text: $query).textFieldStyle(.roundedBorder).font(ZervaFonts.text(14))
             HStack(spacing: 6) {
                 Image(systemName: "ellipsis.circle").foregroundStyle(EzyColor.muted)
                 Text(lookNote.isEmpty ? "Click an app to open it. Use the ··· on a card to add a cover picture, GIF or video, or change its icon." : lookNote)
-                    .font(.system(size: 11)).foregroundStyle(EzyColor.muted)
+                    .font(ZervaFonts.text(11)).foregroundStyle(EzyColor.muted)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -1080,7 +1080,7 @@ struct EzyAppsView: View {
                         VStack(alignment: .leading, spacing: 12) {
                             if let d = model.detail {
                                 Text(d.name).font(KeyDoType.section)
-                                Text(d.intro ?? d.description).font(.system(size: 13)).foregroundStyle(EzyColor.muted)
+                                Text(d.intro ?? d.description).font(ZervaFonts.text(13)).foregroundStyle(EzyColor.muted)
                             }
                             EzyFieldsForm(model: model)
                             Button(model.busy ? "Working…" : "\(model.detail?.cta ?? "Make it") · \(ezyCredits(model.detail?.credits))") { Task { await model.runApp() } }
@@ -1110,7 +1110,7 @@ struct EzyAppsView: View {
 
     func chip(_ title: String, color: Color, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(on && color == EzyColor.ink ? EzyColor.cream : EzyColor.ink)
+            Text(title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(on && color == EzyColor.ink ? EzyColor.cream : EzyColor.ink)
                 .padding(.horizontal, 10).padding(.vertical, 4)
                 .background(Capsule().fill(on ? color : color.opacity(color == EzyColor.ink ? 0.0 : 0.35)))
                 .overlay(Capsule().stroke(EzyColor.ink, lineWidth: on ? 2 : 1))
@@ -1157,7 +1157,7 @@ struct EzyCreditsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            Text("Ezyourlife credits").font(.system(size: 26, weight: .semibold))
+            Text("Ezyourlife credits").font(ZervaFonts.text(26, .semibold))
             if !api.isConnected {
                 EzyConnectCard()
             } else {
@@ -1165,24 +1165,24 @@ struct EzyCreditsView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         if let w = api.wallet {
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                                Text("\(w.balance)").font(.system(size: 40, weight: .semibold))
+                                Text("\(w.balance)").font(ZervaFonts.text(40, .semibold))
                                 Text("credits, the same as on ezyourlife.com").foregroundStyle(EzyColor.muted)
                             }
                             HStack { EzyBadge(text: "Free \(w.free)", fill: EzyColor.lime); EzyBadge(text: "Bought \(w.paid)", fill: EzyColor.sand) }
-                            Text("Used only when an app gives a result. Failed runs are never charged.").font(.system(size: 12)).foregroundStyle(EzyColor.muted)
-                            Text("Top up").font(.system(size: 11, weight: .bold)).foregroundStyle(EzyColor.muted).padding(.top, 6)
+                            Text("Used only when an app gives a result. Failed runs are never charged.").font(ZervaFonts.text(12)).foregroundStyle(EzyColor.muted)
+                            Text("Top up").font(ZervaFonts.text(11, .bold)).foregroundStyle(EzyColor.muted).padding(.top, 6)
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 10) {
                                 ForEach(w.packs) { p in
                                     Button { Task { await api.topUp(p.id) } } label: {
                                         VStack(alignment: .leading, spacing: 2) {
-                                            Text("₹\(p.inr)").font(.system(size: 16, weight: .bold))
-                                            Text("\(p.credits) credits").font(.system(size: 12))
+                                            Text("₹\(p.inr)").font(ZervaFonts.text(16, .bold))
+                                            Text("\(p.credits) credits").font(ZervaFonts.text(12))
                                         }.foregroundStyle(EzyColor.ink).frame(maxWidth: .infinity, alignment: .leading).padding(10)
                                         .ezyBlock(p.id == "p250" ? EzyColor.sun : .white, radius: 12, shadow: 3)
                                     }.buttonStyle(.plain)
                                 }
                             }
-                            Text("Pays with Razorpay on ezyourlife.com in your browser. Credits show here when you come back.").font(.caption).foregroundStyle(EzyColor.muted)
+                            Text("Pays with Razorpay on ezyourlife.com in your browser. Credits show here when you come back.").font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted)
                         } else {
                             HStack { ProgressView().controlSize(.small); Text("Loading your credits…") }
                         }
@@ -1190,25 +1190,25 @@ struct EzyCreditsView: View {
                     .padding(16).frame(maxWidth: 420, alignment: .leading).ezyBlock(.white, radius: 16, shadow: 4)
 
                     VStack(alignment: .leading, spacing: 8) {
-                        Text("Recent charges").font(.system(size: 14, weight: .bold))
+                        Text("Recent charges").font(ZervaFonts.text(14, .bold))
                         if let rows = api.wallet?.recent, !rows.isEmpty {
                             ForEach(Array(rows.prefix(12).enumerated()), id: \.offset) { _, r in
                                 HStack {
-                                    Text(r.tool_id ?? r.reason ?? "Credits").font(.system(size: 12)).lineLimit(1)
+                                    Text(r.tool_id ?? r.reason ?? "Credits").font(ZervaFonts.text(12)).lineLimit(1)
                                     Spacer()
-                                    Text(r.delta > 0 ? "+\(r.delta)" : "\(r.delta)").font(.system(size: 12, weight: .semibold)).foregroundStyle(r.delta > 0 ? .green : EzyColor.ink)
+                                    Text(r.delta > 0 ? "+\(r.delta)" : "\(r.delta)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(r.delta > 0 ? .green : EzyColor.ink)
                                 }
                             }
-                        } else { Text("Nothing yet.").font(.caption).foregroundStyle(EzyColor.muted) }
+                        } else { Text("Nothing yet.").font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted) }
                     }
                     .padding(16).frame(maxWidth: 320, alignment: .leading).ezyBlock(EzyColor.cream, radius: 16, shadow: 4)
                 }
             }
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("Shortcuts on ezyourlife.com").font(.system(size: 16, weight: .bold))
+                Text("Shortcuts on ezyourlife.com").font(ZervaFonts.text(16, .bold))
                 Text("Your ezyourlife.com shortcuts (browser extension and Speedy Notebook) and your KeyDo text shortcuts can be one list.")
-                    .font(.system(size: 13)).foregroundStyle(EzyColor.muted)
+                    .font(ZervaFonts.text(13)).foregroundStyle(EzyColor.muted)
                 HStack {
                     Button("Bring them into KeyDo") {
                         Task {
@@ -1223,22 +1223,22 @@ struct EzyCreditsView: View {
                         }
                     }.buttonStyle(EzyButtonStyle(fill: .white))
                 }.disabled(!api.isConnected)
-                if !syncStatus.isEmpty { Text(syncStatus).font(.caption).foregroundStyle(EzyColor.muted) }
+                if !syncStatus.isEmpty { Text(syncStatus).font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted) }
             }
             .padding(16).ezyBlock(.white, radius: 16, shadow: 3)
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("How KeyDo uses Ezyourlife").font(.system(size: 16, weight: .bold))
+                Text("How KeyDo uses Ezyourlife").font(ZervaFonts.text(16, .bold))
                 Toggle("Show matching Ezyourlife apps in the \\ picker", isOn: $showInPicker)
                 Toggle("Option-Space opens the Ask bar", isOn: $hotKey)
                     .onChange(of: hotKey) { on in if on { EzyHotKey.install() } else { EzyHotKey.uninstall() } }
                 Text("Smart shortcuts: save any app as a shortcut. Boxes you tick \"Keep in shortcut\" stay filled; the rest are asked each time. Put [[result]] in the shortcut's text to add your own words before or after the result.")
-                    .font(.system(size: 12)).foregroundStyle(EzyColor.muted).fixedSize(horizontal: false, vertical: true)
+                    .font(ZervaFonts.text(12)).foregroundStyle(EzyColor.muted).fixedSize(horizontal: false, vertical: true)
                 HStack {
                     if api.isConnected { Button("Disconnect") { api.disconnect() } }
                     Button("Manage keys on ezyourlife.com") { if let u = URL(string: "\(EzyConfig.site)/developers/keys") { NSWorkspace.shared.open(u) } }
                 }
-                if !api.status.isEmpty { Text(api.status).font(.caption).foregroundStyle(EzyColor.muted) }
+                if !api.status.isEmpty { Text(api.status).font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted) }
             }
             .padding(16).ezyBlock(EzyColor.cream, radius: 16, shadow: 3)
         }

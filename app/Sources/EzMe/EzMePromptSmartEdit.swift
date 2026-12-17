@@ -111,7 +111,7 @@ struct PromptSmartToggle: View {
     @AppStorage("keydoPromptSmartEdit") private var on = false
     var body: some View {
         Button { withAnimation(.easeInOut(duration: 0.15)) { on.toggle() } } label: {
-            Label("Smart edit", systemImage: "wand.and.stars").font(.system(size: 12, weight: .semibold))
+            Label("Smart edit", systemImage: "wand.and.stars").font(ZervaFonts.text(12, .semibold))
                 .foregroundStyle(on ? Color(red: 0.1, green: 0.08, blue: 0.07) : Butter.coral)
                 .padding(.horizontal, 10).padding(.vertical, 5)
                 .background(on ? Butter.coral : Butter.honey.opacity(0.55), in: Capsule())
@@ -169,8 +169,8 @@ struct PromptSmartEditPanel: View {
                     Button { picked = true; selKind = kind.id; selOccurrence = 0; custom = "" } label: {
                         HStack(spacing: 5) {
                             Image(systemName: kind.icon).font(.system(size: 13, weight: .semibold))
-                            if active { Text(kind.name).font(.system(size: 12, weight: .semibold)) }
-                            if count > 0 { Text("\(count)").font(.system(size: 10, weight: .bold)).padding(.horizontal, 5).padding(.vertical, 1).background(Capsule().fill(kind.color.opacity(0.35))) }
+                            if active { Text(kind.name).font(ZervaFonts.text(12, .semibold)) }
+                            if count > 0 { Text("\(count)").font(ZervaFonts.text(10, .bold)).padding(.horizontal, 5).padding(.vertical, 1).background(Capsule().fill(kind.color.opacity(0.35))) }
                         }
                         .foregroundStyle(Butter.cocoa).opacity(count > 0 || active ? 1 : 0.55)
                         .padding(.horizontal, 10).padding(.vertical, 6)
@@ -201,18 +201,18 @@ struct PromptSmartEditPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: current.icon).foregroundStyle(current.color)
-                Text(current.name).font(.system(size: 13, weight: .bold)).foregroundStyle(Butter.cocoa)
-                Text(current.hint).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                Text(current.name).font(ZervaFonts.text(13, .bold)).foregroundStyle(Butter.cocoa)
+                Text(current.hint).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                 Spacer(minLength: 0)
             }
             let list = found(of: selKind)
             if list.isEmpty {
-                Label("Not in your prompt yet. Pick one to add it.", systemImage: "plus.circle").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                Label("Not in your prompt yet. Pick one to add it.", systemImage: "plus.circle").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             } else {
                 SmartFlow(spacing: 6) {
                     ForEach(Array(list.enumerated()), id: \.offset) { index, hit in
                         Button { picked = true; selOccurrence = index } label: {
-                            Text(hit.text).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                            Text(hit.text).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                                 .padding(.horizontal, 9).padding(.vertical, 4)
                                 .background(Capsule().fill(current.color.opacity(index == selOccurrence ? 0.4 : 0.14)))
                                 .overlay(Capsule().strokeBorder(current.color.opacity(index == selOccurrence ? 1 : 0.4), lineWidth: index == selOccurrence ? 1.5 : 1))
@@ -224,7 +224,7 @@ struct PromptSmartEditPanel: View {
             SmartFlow(spacing: 6) {
                 ForEach(current.options, id: \.self) { option in
                     Button { apply(option) } label: {
-                        Text(option).font(.system(size: 12)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                        Text(option).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).lineLimit(1)
                             .padding(.horizontal, 9).padding(.vertical, 4)
                             .background(Capsule().fill(Butter.surface))
                             .overlay(Capsule().strokeBorder(current.color.opacity(0.55), lineWidth: 1))
@@ -233,7 +233,7 @@ struct PromptSmartEditPanel: View {
                 }
                 if current.id == "subject" {
                     Button { attachPicture() } label: {
-                        Label("My picture", systemImage: "photo.badge.plus").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                        Label("My picture", systemImage: "photo.badge.plus").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
                             .padding(.horizontal, 9).padding(.vertical, 4)
                             .background(Capsule().fill(current.color.opacity(0.2)))
                             .overlay(Capsule().strokeBorder(current.color.opacity(0.8), lineWidth: 1))
@@ -242,7 +242,7 @@ struct PromptSmartEditPanel: View {
                 }
             }
             HStack(spacing: 6) {
-                TextField("Or type your own", text: $custom).textFieldStyle(.plain).font(.system(size: 13)).foregroundStyle(Butter.cocoa)
+                TextField("Or type your own", text: $custom).textFieldStyle(.plain).font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa)
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(current.color.opacity(0.5), lineWidth: 1))

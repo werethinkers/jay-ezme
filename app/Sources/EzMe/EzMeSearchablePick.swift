@@ -23,9 +23,9 @@ struct SearchablePick: View {
         Button { query = ""; open = true } label: {
             HStack(spacing: 6) {
                 if let symbol, !selection.isEmpty { Image(systemName: symbol(selection)).font(.system(size: 11)).foregroundStyle(Butter.coral) }
-                Text(selection.isEmpty ? title : selection).font(.system(size: 12)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                Text(selection.isEmpty ? title : selection).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer(minLength: 4)
-                if let detail, !selection.isEmpty, let note = detail(selection) { Text(note).font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.coralInk) }
+                if let detail, !selection.isEmpty, let note = detail(selection) { Text(note).font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.coralInk) }
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9)).foregroundStyle(Butter.cocoa.opacity(0.6))
             }
             .padding(.vertical, 6).padding(.horizontal, 9)
@@ -48,10 +48,10 @@ struct SearchablePick: View {
                             Button { pick(option) } label: {
                                 HStack(spacing: 6) {
                                     if let symbol { Image(systemName: symbol(option)).font(.system(size: 11)).frame(width: 16).foregroundStyle(Butter.coral) }
-                                    Text(option).font(.system(size: 12)).lineLimit(1)
+                                    Text(option).font(ZervaFonts.text(12)).lineLimit(1)
                                     Spacer()
                                     if let detail, let note = detail(option) {
-                                        Text(note).font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.coralInk)
+                                        Text(note).font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.coralInk)
                                             .padding(.horizontal, 6).padding(.vertical, 1).background(Capsule().fill(Butter.honey.opacity(0.35)))
                                     }
                                     if option == selection { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.coral) }
@@ -60,7 +60,7 @@ struct SearchablePick: View {
                             }
                             .buttonStyle(.plain)
                         }
-                        if shown.isEmpty { Text("Nothing matches.").font(.system(size: 11)).foregroundStyle(.secondary).padding(10) }
+                        if shown.isEmpty { Text("Nothing matches.").font(ZervaFonts.text(11)).foregroundStyle(.secondary).padding(10) }
                     }
                 }
             }
@@ -94,7 +94,7 @@ struct FunctionPickerList: View {
                 HStack(spacing: 5) {
                     ForEach([""] + WishFunctionCatalog.categories, id: \.self) { name in
                         Button { category = name } label: {
-                            Text(name.isEmpty ? "All" : name).font(.system(size: 10, weight: .semibold))
+                            Text(name.isEmpty ? "All" : name).font(ZervaFonts.text(10, .semibold))
                                 .padding(.horizontal, 8).padding(.vertical, 3)
                                 .background(Capsule().fill(category == name ? Butter.coral : Butter.honey.opacity(0.35)))
                                 .foregroundStyle(category == name ? Color.white : Butter.cocoa)
@@ -106,7 +106,7 @@ struct FunctionPickerList: View {
                 Button { onPick("{=\(info.syntax)}") } label: {
                     VStack(alignment: .leading, spacing: 1) {
                         Text(info.syntax).font(.system(size: 11, weight: .semibold, design: .monospaced)).foregroundStyle(Butter.cocoa)
-                        Text(info.summary).font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(2)
+                        Text(info.summary).font(ZervaFonts.text(10)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(2)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading).padding(6)
                     .background(RoundedRectangle(cornerRadius: 7).fill(Butter.surface))
@@ -116,7 +116,7 @@ struct FunctionPickerList: View {
                 .onDrag { NSItemProvider(object: "{=\(info.syntax)}" as NSString) }
             }
             Text("You can also just say it, like \u{201C}days to event date\u{201D} or \u{201C}today plus 7\u{201D}. No brackets needed.")
-                .font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.7))
+                .font(ZervaFonts.text(10)).foregroundStyle(Butter.cocoa.opacity(0.7))
         }
     }
 }

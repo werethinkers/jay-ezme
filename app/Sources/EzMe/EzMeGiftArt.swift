@@ -218,7 +218,7 @@ enum GiftArt {
         h.move(to: CGPoint(x: o.maxX, y: y - 4)); h.addLine(to: CGPoint(x: o.maxX, y: y + 4))
         ctx.stroke(h, with: .color(ink), lineWidth: 1)
         let label = "\(GiftBoxSpec.cm(GiftBoxSpec.outerW)) cm outer \u{00B7} inner \(GiftBoxSpec.cm(GiftBoxSpec.innerW)) cm"
-        let hl = ctx.resolve(Text(label).font(.system(size: 10, weight: .semibold)).foregroundColor(ink))
+        let hl = ctx.resolve(Text(label).font(ZervaFonts.text(10, .semibold)).foregroundColor(ink))
         ctx.draw(hl, at: CGPoint(x: o.midX, y: y + 9), anchor: .center)
 
         let x = o.minX - 14
@@ -230,7 +230,7 @@ enum GiftArt {
         var r = ctx
         r.translateBy(x: x - 9, y: o.midY)
         r.rotate(by: .degrees(-90))
-        let vl = r.resolve(Text("\(GiftBoxSpec.cm(GiftBoxSpec.outerD)) cm").font(.system(size: 10, weight: .semibold)).foregroundColor(ink))
+        let vl = r.resolve(Text("\(GiftBoxSpec.cm(GiftBoxSpec.outerD)) cm").font(ZervaFonts.text(10, .semibold)).foregroundColor(ink))
         r.draw(vl, at: .zero, anchor: .center)
     }
 
@@ -242,7 +242,7 @@ enum GiftArt {
             let guide = Path(ellipseIn: CGRect(x: c.x - CGFloat(slot.maxD) * fr.scale / 2, y: c.y - CGFloat(slot.maxD) * fr.scale / 2,
                                                width: CGFloat(slot.maxD) * fr.scale, height: CGFloat(slot.maxD) * fr.scale))
             ctx.stroke(guide, with: .color(Color.white.opacity(0.7)), style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
-            let text = ctx.resolve(Text("\u{00D8} \(GiftBoxSpec.cm(d)) cm").font(.system(size: 9, weight: .bold)).foregroundColor(Color.white))
+            let text = ctx.resolve(Text("\u{00D8} \(GiftBoxSpec.cm(d)) cm").font(ZervaFonts.text(9, .bold)).foregroundColor(Color.white))
             let y = c.y + CGFloat(slot.maxD) * fr.scale / 2 + 8
             let bg = Path(roundedRect: CGRect(x: c.x - 25, y: y - 7, width: 50, height: 14), cornerRadius: 7)
             ctx.fill(bg, with: .color(Color.black.opacity(0.55)))

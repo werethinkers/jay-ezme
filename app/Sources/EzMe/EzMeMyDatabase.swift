@@ -268,7 +268,7 @@ struct MyDatabaseView: View {
         HStack(spacing: 10) {
             Spacer()
             Button { recordPage = max(0, recordPage - 1) } label: { Label("Previous", systemImage: "chevron.left") }.disabled(recordPage == 0)
-            Text("Page \(min(recordPage, recordPageCount - 1) + 1) of \(recordPageCount) \u{00B7} \(visible.count) items").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+            Text("Page \(min(recordPage, recordPageCount - 1) + 1) of \(recordPageCount) \u{00B7} \(visible.count) items").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             Button { recordPage = min(recordPageCount - 1, recordPage + 1) } label: { Label("Next", systemImage: "chevron.right") }.disabled(recordPage >= recordPageCount - 1)
             Spacer()
         }.controlSize(.small).padding(8)
@@ -325,7 +325,7 @@ struct MyDatabaseView: View {
                     else if tab == "Shortcuts" { shortcutsView }
                     else { fileRenamerView }
                     if !store.message.isEmpty {
-                        Text(store.message).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                        Text(store.message).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                     }
                 }
                 .padding(18)
@@ -420,8 +420,8 @@ struct MyDatabaseView: View {
         HStack(spacing: 12) {
             Image(systemName: "clock.arrow.circlepath").font(.title2).foregroundStyle(Butter.coralInk)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Files you opened or downloaded lately").font(.system(size: 14, weight: .semibold))
-                Text("See them in one list, add tags and tick them off as a daily task.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                Text("Files you opened or downloaded lately").font(ZervaFonts.text(14, .semibold))
+                Text("See them in one list, add tags and tick them off as a daily task.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             }
             Spacer()
             Button("Open Recent Files") { tab = "Recent Files"; selection = []; search = ""; openTableID = nil; page = 0 }
@@ -508,7 +508,7 @@ struct MyDatabaseView: View {
                 Button { exportCSV() } label: { Label("Export CSV", systemImage: "square.and.arrow.up") }.buttonStyle(.bordered).disabled(visible.isEmpty)
                 Spacer()
                 if !selection.isEmpty {
-                    Text("\(selection.count) selected").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                    Text("\(selection.count) selected").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                     Menu {
                         ForEach(store.collections, id: \.self) { name in Button(name) { store.move(ids: selection, to: name); selection = [] } }
                         Divider()
@@ -517,7 +517,7 @@ struct MyDatabaseView: View {
                     Button(role: .destructive) { store.remove(ids: selection); selection = [] } label: { Label("Delete", systemImage: "trash") }
                 }
             }
-            if tab == "Files" || tab == "Media" { Text("Drop \(tab == "Media" ? "photos, videos or audio" : "files") here to save a direct link to them. The file stays where it is.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+            if tab == "Files" || tab == "Media" { Text("Drop \(tab == "Media" ? "photos, videos or audio" : "files") here to save a direct link to them. The file stays where it is.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
         }
     }
 
@@ -531,7 +531,7 @@ struct MyDatabaseView: View {
                     Toggle("", isOn: Binding(get: { !visible.isEmpty && visible.allSatisfy { selection.contains($0.id) } },
                                              set: { on in if on { selection.formUnion(visible.map { $0.id }) } else { selection.subtract(visible.map { $0.id }) } }))
                         .toggleStyle(.checkbox).labelsHidden()
-                    Text("\(visible.count) \(tab.lowercased())").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.inkMuted)
+                    Text("\(visible.count) \(tab.lowercased())").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
                     Spacer()
                 }
                 .padding(.horizontal, 12).padding(.vertical, 6)
@@ -551,7 +551,7 @@ struct MyDatabaseView: View {
                     Toggle("", isOn: Binding(get: { !visible.isEmpty && visible.allSatisfy { selection.contains($0.id) } },
                                              set: { on in if on { selection.formUnion(visible.map { $0.id }) } else { selection.subtract(visible.map { $0.id }) } }))
                         .toggleStyle(.checkbox).labelsHidden()
-                    Text("\(visible.count) \(tab.lowercased())").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.inkMuted)
+                    Text("\(visible.count) \(tab.lowercased())").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
                     Spacer()
                 }
                 .padding(.horizontal, 12).padding(.vertical, 6)
@@ -602,17 +602,17 @@ struct MyDatabaseView: View {
                 }
             }
             VStack(alignment: .leading, spacing: 3) {
-                Text(record.title.isEmpty ? "Untitled" : record.title).font(.system(size: 14, weight: .semibold)).lineLimit(1)
-                Text(record.value).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
+                Text(record.title.isEmpty ? "Untitled" : record.title).font(ZervaFonts.text(14, .semibold)).lineLimit(1)
+                Text(record.value).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
                 if record.kind == "contact" {
                     let extra = [record.email, record.company, record.address, record.notes].filter { !$0.isEmpty }.joined(separator: "  ·  ")
-                    if !extra.isEmpty { Text(extra).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1) }
+                    if !extra.isEmpty { Text(extra).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1) }
                 }
-                if missing { Text("File not found at this path. It may have been moved or renamed.").font(.system(size: 12)).foregroundStyle(.orange) }
+                if missing { Text("File not found at this path. It may have been moved or renamed.").font(ZervaFonts.text(12)).foregroundStyle(.orange) }
                 HStack(spacing: 6) {
-                    Text(record.collection).font(.system(size: 12, weight: .bold)).padding(.horizontal, 7).padding(.vertical, 2)
+                    Text(record.collection).font(ZervaFonts.text(12, .bold)).padding(.horizontal, 7).padding(.vertical, 2)
                         .background(Butter.butter, in: Capsule())
-                    if !record.tags.isEmpty { Text(record.tags).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1) }
+                    if !record.tags.isEmpty { Text(record.tags).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1) }
                 }
             }
             Spacer(minLength: 8)
@@ -771,10 +771,10 @@ struct MyDatabaseView: View {
 
     private var pasteLinksSheet: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Paste links").font(.title3.bold())
+            Text("Paste links").font(ZervaFonts.text(17, .bold))
             Text("One link per line. To name a link, write the name, then a | sign, then the link. Example: Our site | ezyourlife.com")
-                .font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
-            TextEditor(text: $pasteText).font(.system(size: 13)).frame(minWidth: 460, minHeight: 220)
+                .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
+            TextEditor(text: $pasteText).font(ZervaFonts.text(13)).frame(minWidth: 460, minHeight: 220)
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
             HStack {
                 Spacer()
@@ -819,9 +819,9 @@ struct MyDatabaseView: View {
                         HStack(spacing: 12) {
                             Image(systemName: "tablecells").foregroundStyle(Butter.coralInk)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(table.name).font(.system(size: 14, weight: .semibold))
+                                Text(table.name).font(ZervaFonts.text(14, .semibold))
                                 Text("\(table.rows.count) rows · \(table.headers.count) columns · \(table.headers.prefix(4).joined(separator: ", "))")
-                                    .font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                                    .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                             }
                             Spacer()
                             Button { makeSource = DBMakeSource(kind: "table", table: table) } label: { Label("Make shortcuts", systemImage: "bolt.fill") }.buttonStyle(.bordered)
@@ -860,7 +860,7 @@ struct MyDatabaseView: View {
                     HStack(spacing: 4) {
                         Text("").frame(width: 30)
                         ForEach(Array(table.headers.enumerated()), id: \.offset) { _, header in
-                            Text(header).font(.system(size: 12, weight: .bold)).lineLimit(1).frame(width: 170, alignment: .leading).padding(.horizontal, 6)
+                            Text(header).font(ZervaFonts.text(12, .bold)).lineLimit(1).frame(width: 170, alignment: .leading).padding(.horizontal, 6)
                         }
                     }
                     ForEach(start..<end, id: \.self) { row in
@@ -880,7 +880,7 @@ struct MyDatabaseView: View {
             }
             .frame(minHeight: 260, maxHeight: 520)
             HStack {
-                Text(table.rows.isEmpty ? "No rows" : "Rows \(start + 1)–\(end) of \(table.rows.count)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                Text(table.rows.isEmpty ? "No rows" : "Rows \(start + 1)–\(end) of \(table.rows.count)").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Button { page = max(0, page - 1) } label: { Image(systemName: "chevron.left") }.disabled(page == 0)
                 Button { page += 1 } label: { Image(systemName: "chevron.right") }.disabled(end >= table.rows.count)
@@ -930,14 +930,14 @@ struct MyDatabaseView: View {
                 Button { onOpenShortcuts("") } label: { Label("Open My shortcuts", systemImage: "arrow.up.forward.app") }.buttonStyle(.bordered)
             }
             Text("\(matches.count) of \(clips.count) shortcuts. Edit opens the shortcut where you rename, change text or move it. Nothing is changed from this list.")
-                .font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             LazyVStack(spacing: 0) {
                 ForEach(matches.prefix(300)) { clip in
                     HStack(alignment: .top, spacing: 10) {
                         VStack(alignment: .leading, spacing: 3) {
                             Text(displayTrigger(clip.key)).font(.system(size: 13, weight: .semibold, design: .monospaced))
-                            Text(clip.text.replacingOccurrences(of: "\n", with: " ")).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(2)
-                            Text(clip.allGroups.joined(separator: ", ")).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.coralInk)
+                            Text(clip.text.replacingOccurrences(of: "\n", with: " ")).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(2)
+                            Text(clip.allGroups.joined(separator: ", ")).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.coralInk)
                         }
                         Spacer()
                         Button { onOpenShortcuts(clip.key) } label: { Image(systemName: "pencil").frame(width: 24, height: 24) }
@@ -949,7 +949,7 @@ struct MyDatabaseView: View {
             }
             .background(Butter.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey, lineWidth: 1))
-            if matches.count > 300 { Text("Showing the first 300. Use search to narrow the list.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+            if matches.count > 300 { Text("Showing the first 300. Use search to narrow the list.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
         }
     }
 
@@ -965,7 +965,7 @@ struct MyDatabaseView: View {
 
     private var fileRenamerView: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Files you rename here keep their saved links in the Files tab.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+            Text("Files you rename here keep their saved links in the Files tab.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             FileRenamerView(onRenamed: { pairs in store.filesRenamed(pairs) })
         }
     }
@@ -983,7 +983,7 @@ struct DBRecordEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(record.title.isEmpty ? "New \(record.kind)" : "Edit \(record.kind)").font(.title3.bold())
+            Text(record.title.isEmpty ? "New \(record.kind)" : "Edit \(record.kind)").font(ZervaFonts.text(17, .bold))
             field(record.kind == "contact" ? "Name" : "Title", $record.title)
             field(valueLabel, $record.value)
             if record.kind == "contact" {
@@ -992,7 +992,7 @@ struct DBRecordEditor: View {
                 field("Address", $record.address)
             }
             HStack {
-                Text("Collection").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 90, alignment: .leading)
+                Text("Collection").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted).frame(width: 90, alignment: .leading)
                 TextField("General", text: $record.collection).textFieldStyle(.roundedBorder)
                 Menu {
                     ForEach(collections, id: \.self) { name in Button(name) { record.collection = name } }
@@ -1000,8 +1000,8 @@ struct DBRecordEditor: View {
             }
             field("Tags", $record.tags)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Notes").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
-                TextEditor(text: $record.notes).font(.system(size: 13)).frame(height: 70).overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
+                Text("Notes").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
+                TextEditor(text: $record.notes).font(ZervaFonts.text(13)).frame(height: 70).overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
             }
             HStack {
                 Spacer()
@@ -1020,7 +1020,7 @@ struct DBRecordEditor: View {
 
     private func field(_ label: String, _ text: Binding<String>) -> some View {
         HStack {
-            Text(label).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 90, alignment: .leading)
+            Text(label).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted).frame(width: 90, alignment: .leading)
             TextField(label, text: text).textFieldStyle(.roundedBorder)
         }
     }
@@ -1142,37 +1142,37 @@ struct DBMakeShortcutsSheet: View {
         return VStack(alignment: .leading, spacing: 12) {
             Text("Make shortcuts").font(KeyDoType.title)
             Text("\(count) row(s) become shortcuts. The collection name below is used for all of them. You can change it.")
-                .font(.subheadline).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
+                .font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             HStack {
-                Text("Collection").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 80, alignment: .leading)
+                Text("Collection").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted).frame(width: 80, alignment: .leading)
                 TextField("Collection name", text: $collection).textFieldStyle(.roundedBorder)
             }
             HStack {
-                Text("Prefix").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 80, alignment: .leading)
+                Text("Prefix").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted).frame(width: 80, alignment: .leading)
                 TextField("Before every code, example: acc", text: $prefix).textFieldStyle(.roundedBorder)
-                Text("Suffix").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
+                Text("Suffix").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
                 TextField("After every code, example: pmt", text: $suffix).textFieldStyle(.roundedBorder)
             }
             if source.kind == "contact" {
                 Picker("Code from name", selection: $style) { ForEach(EzContactCodeStyle.allCases) { Text($0.title).tag($0) } }
-                Text("Shortcuts to make for each person").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
+                Text("Shortcuts to make for each person").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 6)], alignment: .leading, spacing: 4) {
                     ForEach(EzContactField.allCases) { field in
                         Toggle(field.label, isOn: Binding(get: { fields.contains(field) }, set: { on in if on { fields.insert(field) } else { fields.remove(field) } }))
-                            .toggleStyle(.checkbox).font(.system(size: 12))
+                            .toggleStyle(.checkbox).font(ZervaFonts.text(12))
                     }
                 }
             }
             if let table = source.table {
                 Picker("Name column", selection: $nameColumn) { ForEach(Array(table.headers.enumerated()), id: \.offset) { index, header in Text(header).tag(index) } }
-                Text("Columns to turn into shortcuts").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
+                Text("Columns to turn into shortcuts").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 6)], alignment: .leading, spacing: 4) {
                     ForEach(Array(table.headers.enumerated()), id: \.offset) { index, header in
                         Toggle(header, isOn: Binding(get: { columns.contains(index) }, set: { on in if on { columns.insert(index) } else { columns.remove(index) } }))
-                            .toggleStyle(.checkbox).font(.system(size: 12))
+                            .toggleStyle(.checkbox).font(ZervaFonts.text(12))
                     }
                 }
-                Toggle("Short codes (first 3 letters of each word)", isOn: $shortWords).toggleStyle(.checkbox).font(.system(size: 12))
+                Toggle("Short codes (first 3 letters of each word)", isOn: $shortWords).toggleStyle(.checkbox).font(ZervaFonts.text(12))
             }
             if source.kind == "link" || source.kind == "file" || source.kind == "media" {
                 Picker("Code from", selection: $wordStyle) {
@@ -1185,11 +1185,11 @@ struct DBMakeShortcutsSheet: View {
             }
             Divider()
             Text(preview.isEmpty ? "Nothing to create yet. Choose at least one field or column." : "\(preview.count) shortcuts · for example:")
-                .font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
+                .font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
             ForEach(preview.prefix(4)) { clip in
                 HStack(spacing: 8) {
                     Text(displayTrigger(clip.key)).font(.system(size: 12, weight: .semibold, design: .monospaced))
-                    Text(clip.text.replacingOccurrences(of: "\n", with: " ")).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                    Text(clip.text.replacingOccurrences(of: "\n", with: " ")).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                 }
             }
             HStack {
@@ -1247,24 +1247,24 @@ struct DBBulkRenameSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Bulk rename").font(KeyDoType.title)
-            Text("One rule is applied to the names of all \(records.count) chosen rows.").font(.subheadline).foregroundStyle(Butter.inkMuted)
+            Text("One rule is applied to the names of all \(records.count) chosen rows.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             Picker("Rule", selection: $mode) { ForEach(modes, id: \.self) { Text($0).tag($0) } }
             if needsFind { TextField(mode.hasPrefix("Add") ? "Text to add" : "Find", text: $find).textFieldStyle(.roundedBorder) }
             if needsReplacement { TextField("Replace with", text: $replacement).textFieldStyle(.roundedBorder) }
             if hasFiles {
                 Toggle("Also rename the real files on this Mac", isOn: $renameOnDisk).toggleStyle(.checkbox)
                 Text(renameOnDisk ? "The files themselves are renamed in their folders. Their extensions stay the same." : "Only the names shown in MyDatabase change. The files on your Mac are not touched.")
-                    .font(.system(size: 12)).foregroundStyle(renameOnDisk ? .orange : .secondary)
+                    .font(ZervaFonts.text(12)).foregroundStyle(renameOnDisk ? .orange : .secondary)
             }
             Divider()
             ForEach(records.prefix(5)) { record in
                 HStack(spacing: 8) {
-                    Text(record.title).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                    Text(record.title).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                     Image(systemName: "arrow.right").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
-                    Text(newTitle(record)).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                    Text(newTitle(record)).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
                 }
             }
-            if records.count > 5 { Text("and \(records.count - 5) more").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+            if records.count > 5 { Text("and \(records.count - 5) more").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }

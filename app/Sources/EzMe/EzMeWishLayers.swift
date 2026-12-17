@@ -190,7 +190,7 @@ struct WishCanvas: View {
                     .overlay(alignment: .topTrailing) { zoomBar(fitScale: fitBoth / base) }
                 }
             } else {
-                Text("Choose a background in step 1.").font(.system(size: 13)).foregroundStyle(WishSimpleTheme.muted)
+                Text("Choose a background in step 1.").font(ZervaFonts.text(13)).foregroundStyle(WishSimpleTheme.muted)
             }
         }
         .frame(minHeight: 420, maxHeight: .infinity)
@@ -242,12 +242,12 @@ struct WishLayerProperties: View {
         if let slot {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
-                    Text("Layer").font(.system(size: 13, weight: .semibold))
+                    Text("Layer").font(ZervaFonts.text(13, .semibold))
                     Spacer()
-                    Button("Remove") { remove() }.buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).font(.system(size: 12))
+                    Button("Remove") { remove() }.buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).font(ZervaFonts.text(12))
                 }
                 if kind != .function && kind != .logo && kind != .shortcuts { modeSwitch(slot) }
-                Text(explanation(slot)).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                Text(explanation(slot)).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
                 labelled("Name") {
                     TextField("name", text: $nameDraft).textFieldStyle(.roundedBorder).onSubmit { rename() }
                 }
@@ -256,7 +256,7 @@ struct WishLayerProperties: View {
                     Toggle("Required: a card cannot be made without it", isOn: Binding(get: { mustFill }, set: { value in
                         mustFill = value
                         WishLayerOps.setRequired(value, key: slot.key, model: model)
-                    })).toggleStyle(.checkbox).font(.system(size: 12))
+                    })).toggleStyle(.checkbox).font(ZervaFonts.text(12))
                 }
                 if slot.kind == .text {
                     labelled("Text size") {
@@ -296,9 +296,9 @@ struct WishLayerProperties: View {
                             }
                         }
                     }
-                    Toggle("Bold", isOn: Binding(get: { slot.bold }, set: { if let i = index { template.slots[i].bold = $0 } })).toggleStyle(.checkbox).font(.system(size: 12))
+                    Toggle("Bold", isOn: Binding(get: { slot.bold }, set: { if let i = index { template.slots[i].bold = $0 } })).toggleStyle(.checkbox).font(ZervaFonts.text(12))
                 }
-                if !message.isEmpty { Text(message).font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted) }
+                if !message.isEmpty { Text(message).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted) }
             }
             .onAppear { load() }
             .onChange(of: slotID) { _, _ in load() }
@@ -328,7 +328,7 @@ struct WishLayerProperties: View {
 
     private func labelled<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.system(size: 11, weight: .semibold)).foregroundStyle(WishSimpleTheme.muted)
+            Text(title).font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishSimpleTheme.muted)
             content()
         }
     }
@@ -339,7 +339,7 @@ struct WishLayerProperties: View {
             ForEach(["Fixed", "Dynamic"], id: \.self) { title in
                 let on = (title == "Dynamic") == isDyn
                 Button { if !on { title == "Dynamic" ? makeDynamic() : makeFixed() } } label: {
-                    Text(title).font(.system(size: 12, weight: .semibold)).frame(maxWidth: .infinity).padding(.vertical, 6)
+                    Text(title).font(ZervaFonts.text(12, .semibold)).frame(maxWidth: .infinity).padding(.vertical, 6)
                         .background(RoundedRectangle(cornerRadius: 6).fill(on ? WishSimpleTheme.accent : Color.clear))
                         .foregroundStyle(on ? WZ.ink : WishSimpleTheme.ink)
                 }.buttonStyle(.plain)
@@ -374,7 +374,7 @@ struct WishLayerProperties: View {
             labelled("Shortcuts SubCategory") {
                 WishShortcutsMenu(onPick: { changeSubcategory($0) }) {
                     Label(WishShortcutLayer.subcategory(of: slot) ?? "Choose", systemImage: "text.quote")
-                        .font(.system(size: 12, weight: .semibold)).padding(.horizontal, 10).padding(.vertical, 6)
+                        .font(ZervaFonts.text(12, .semibold)).padding(.horizontal, 10).padding(.vertical, 6)
                         .background(RoundedRectangle(cornerRadius: 7).fill(WishSimpleTheme.white))
                         .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
                 }
@@ -382,7 +382,7 @@ struct WishLayerProperties: View {
                 if let sub = WishShortcutLayer.subcategory(of: slot) {
                     let keys = WishPick.clips(in: sub).prefix(4).map { WishShortcutLayer.typedKey($0) }.joined(separator: ", ")
                     Text("\(WishPick.clips(in: sub).count) shortcuts here\(keys.isEmpty ? "" : ", like " + keys). Any of them works in this box.")
-                        .font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted)
+                        .font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
                 }
             }
         case .function:
@@ -519,7 +519,7 @@ struct WishLayerProperties: View {
 
 private struct SimpleQuietMini: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.system(size: 12, weight: .semibold)).foregroundStyle(WishSimpleTheme.ink)
+        configuration.label.font(ZervaFonts.text(12, .semibold)).foregroundStyle(WishSimpleTheme.ink)
             .padding(.horizontal, 10).padding(.vertical, 6)
             .background(RoundedRectangle(cornerRadius: 7).fill(WishSimpleTheme.white.opacity(configuration.isPressed ? 0.7 : 1)))
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(WishSimpleTheme.line, lineWidth: 1))

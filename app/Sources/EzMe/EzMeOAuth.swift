@@ -300,7 +300,7 @@ struct ConnectorAPISetup: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(steps).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+            Text(steps).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
                 TextField("\(api.title) Client ID", text: $clientID).textFieldStyle(.roundedBorder)
                     .onSubmit { auth.setClientID(clientID, for: api) }
@@ -312,14 +312,14 @@ struct ConnectorAPISetup: View {
             }
             HStack(spacing: 8) {
                 if auth.isConnected(api) {
-                    Label("Connected", systemImage: "checkmark.circle.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color(red: 0.25, green: 0.55, blue: 0.3))
+                    Label("Connected", systemImage: "checkmark.circle.fill").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Color(red: 0.25, green: 0.55, blue: 0.3))
                     Button("Read contacts") { onReady() }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
                     Button("Disconnect") { auth.disconnect(api); status = "" }.controlSize(.small)
                 } else {
                     Button(working ? "Waiting for sign-in…" : "Connect \(api.title)") { connect() }
                         .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(working || clientID.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
-                if !status.isEmpty { Text(status).font(.system(size: 11)).foregroundStyle(Color.orange).lineLimit(3) }
+                if !status.isEmpty { Text(status).font(ZervaFonts.text(11)).foregroundStyle(Color.orange).lineLimit(3) }
             }
         }
         .onAppear { clientID = auth.clientID(api) }

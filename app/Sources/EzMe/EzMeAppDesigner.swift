@@ -831,12 +831,12 @@ struct AppDesignerView: View {
                         .buttonStyle(.borderedProminent).tint(Butter.coral)
                         .help("Make an app in Wish Studio: four simple steps.")
                 }
-                if !message.isEmpty { Text(message).font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
+                if !message.isEmpty { Text(message).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
                 if designs.designs.isEmpty {
                     VStack(spacing: 10) {
                         Image(systemName: "paintpalette").font(.system(size: 40)).foregroundStyle(Butter.coral)
                         Text("No designs yet").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-                        Text("Upload an NDA, agreement, bill or frame, or start blank. Then say what to change.").font(.system(size: 13)).foregroundStyle(.secondary)
+                        Text("Upload an NDA, agreement, bill or frame, or start blank. Then say what to change.").font(ZervaFonts.text(13)).foregroundStyle(.secondary)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 50)
                     .background(RoundedRectangle(cornerRadius: 16).fill(Butter.cream))
@@ -846,7 +846,7 @@ struct AppDesignerView: View {
                     }
                 }
                 Text("Press the mic inside a design and say things like \u{201C}go to page 2\u{201D}, \u{201C}make it pink\u{201D} or \u{201C}replace Acme Ltd with variable company\u{201D}. When you are happy, say \u{201C}release\u{201D}.")
-                    .font(.system(size: 11)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
             }
             .padding(22)
         }
@@ -897,13 +897,13 @@ struct AppDesignerView: View {
                 }
             } else {
                 HStack(spacing: 6) {
-                    Text(design.appTitle ?? design.name).font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                    Text(design.appTitle ?? design.name).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                     Button { renameText = design.appTitle ?? design.name; renamingID = design.id } label: { Image(systemName: "pencil") }
                         .buttonStyle(.plain).foregroundStyle(Butter.coral).help("Rename this app")
                 }
             }
             Text("\(design.pages.count) page\(design.pages.count == 1 ? "" : "s") \u{00B7} " + (design.version > 0 ? "released v\(design.version)" : "not released"))
-                .font(.system(size: 11)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
             HStack(spacing: 6) {
                 Button("Design") { open(design) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
                 if design.version > 0 { Button("Run") { runningID = design.id }.buttonStyle(.bordered).controlSize(.small) }

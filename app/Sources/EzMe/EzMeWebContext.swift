@@ -241,7 +241,7 @@ struct WebDetailsChip: View {
             Button { Task { await add(link) } } label: {
                 HStack(spacing: 6) {
                     if busy { ProgressView().controlSize(.small) } else { Image(systemName: WebContext.isLinkedIn(link) ? "person.crop.rectangle" : "globe").font(.system(size: 13, weight: .semibold)) }
-                    Text("Read website").font(.system(size: 12, weight: .semibold))
+                    Text("Read website").font(ZervaFonts.text(12, .semibold))
                 }
                 .foregroundStyle(Butter.cocoa).padding(.horizontal, 10).padding(.vertical, 5)
                 .background(Capsule().fill(Color(wishHex: "#3B9BFF").opacity(0.28)))

@@ -46,7 +46,7 @@ struct FillByVoiceButton: View {
                 KeyDoVoiceIcon(kind: .fill, size: compact ? 28 : 26, active: form.active)
                 if !compact {
                     Text(form.active ? "Stop voice" : "Fill by voice")
-                        .font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.cocoa)
+                        .font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.cocoa)
                 }
             }
             .padding(.horizontal, compact ? 0 : 10).padding(.vertical, compact ? 0 : 4)
@@ -848,10 +848,10 @@ struct FormVoicePanelView: View {
                 currentBox
             }
             if !voice.heard.isEmpty {
-                Text("Hearing: \(voice.heard)").font(.system(size: 13, weight: .medium)).foregroundStyle(FormVoiceInk.accent).lineLimit(2)
+                Text("Hearing: \(voice.heard)").font(ZervaFonts.text(13, .medium)).foregroundStyle(FormVoiceInk.accent).lineLimit(2)
             }
-            if !form.note.isEmpty { Text(form.note).font(.system(size: 12)).foregroundStyle(FormVoiceInk.main).lineLimit(3) }
-            if !voice.errorMessage.isEmpty { Text(voice.errorMessage).font(.system(size: 12)).foregroundStyle(.red) }
+            if !form.note.isEmpty { Text(form.note).font(ZervaFonts.text(12)).foregroundStyle(FormVoiceInk.main).lineLimit(3) }
+            if !voice.errorMessage.isEmpty { Text(voice.errorMessage).font(ZervaFonts.text(12)).foregroundStyle(.red) }
             footer
         }
         .padding(14)
@@ -866,11 +866,11 @@ struct FormVoicePanelView: View {
         HStack(spacing: 10) {
             KeyDoVoiceIcon(kind: .fill, size: 34, active: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Fill by voice").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                Text("Fill by voice").font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
                 if form.items.isEmpty {
-                    Text("No boxes found").font(.system(size: 12)).foregroundStyle(FormVoiceInk.soft)
+                    Text("No boxes found").font(ZervaFonts.text(12)).foregroundStyle(FormVoiceInk.soft)
                 } else {
-                    Text("\(form.index + 1) of \(form.items.count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(FormVoiceInk.soft)
+                    Text("\(form.index + 1) of \(form.items.count)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(FormVoiceInk.soft)
                 }
             }
             Spacer(minLength: 6)
@@ -892,7 +892,7 @@ struct FormVoicePanelView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(item.label).font(KeyDoType.section).foregroundStyle(Butter.cocoa).lineLimit(2)
                 Text(item.isChoice ? "Say an option, or say \u{201C}options\u{201D} to see the list." : "Say the answer. It goes straight into the box.")
-                    .font(.system(size: 12)).foregroundStyle(FormVoiceInk.soft)
+                    .font(ZervaFonts.text(12)).foregroundStyle(FormVoiceInk.soft)
             }
         }
     }
@@ -902,9 +902,9 @@ struct FormVoicePanelView: View {
         let end = min(top + FormVoice.pageSize, item.options.count)
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Choose: \(item.label)").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                Text("Choose: \(item.label)").font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer()
-                Text("\(top + 1)\u{2013}\(end) of \(item.options.count)").font(.system(size: 12, weight: .semibold)).foregroundStyle(FormVoiceInk.soft)
+                Text("\(top + 1)\u{2013}\(end) of \(item.options.count)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(FormVoiceInk.soft)
             }
             HStack(spacing: 6) {
                 Button { form.scrollOptions(-1) } label: { Label("Scroll up", systemImage: "chevron.up") }
@@ -918,9 +918,9 @@ struct FormVoicePanelView: View {
             ForEach(top..<end, id: \.self) { position in
                 Button { form.pick(position) } label: {
                     HStack(spacing: 10) {
-                        Text("\(position + 1)").font(.system(size: 11, weight: .bold)).foregroundStyle(.white)
+                        Text("\(position + 1)").font(ZervaFonts.text(11, .bold)).foregroundStyle(.white)
                             .frame(width: 22, height: 22).background(Circle().fill(Butter.coral))
-                        Text(item.options[position]).font(.system(size: 14, weight: .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                        Text(item.options[position]).font(ZervaFonts.text(14, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
                         Spacer()
                         if item.selected == position { Image(systemName: "checkmark.circle.fill").foregroundStyle(Butter.coral) }
                     }
@@ -931,7 +931,7 @@ struct FormVoicePanelView: View {
                 .buttonStyle(.plain)
             }
             Text("Say a name or number to choose \u{00B7} \u{201C}scroll down\u{201D} \u{00B7} \u{201C}scroll up\u{201D} \u{00B7} \u{201C}close\u{201D}")
-                .font(.system(size: 12)).foregroundStyle(FormVoiceInk.soft)
+                .font(ZervaFonts.text(12)).foregroundStyle(FormVoiceInk.soft)
         }
     }
 
@@ -945,9 +945,9 @@ struct FormVoicePanelView: View {
             Button("Done") { form.stop(message: "Voice fill finished.") }
             Spacer(minLength: 4)
             if let left = form.idleLeft {
-                Text("Turning off in \(left)\u{2026}").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.coral)
+                Text("Turning off in \(left)\u{2026}").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coral)
             } else {
-                Text("Say next, back, clear, options or done").font(.system(size: 12)).foregroundStyle(FormVoiceInk.soft)
+                Text("Say next, back, clear, options or done").font(ZervaFonts.text(12)).foregroundStyle(FormVoiceInk.soft)
             }
         }
         .buttonStyle(VoicePillStyle())
@@ -967,7 +967,7 @@ struct VoicePillStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12, weight: .semibold))
+            .font(ZervaFonts.text(12, .semibold))
             .foregroundStyle(enabled ? FormVoiceInk.main : FormVoiceInk.soft.opacity(0.5))
             .padding(.horizontal, 11).padding(.vertical, 5)
             .background(Capsule().fill(Butter.surface.opacity(configuration.isPressed ? 0.7 : 1)))

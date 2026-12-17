@@ -31,7 +31,7 @@ struct TagManagerSheet: View {
                 Button("Done") { dismiss() }.buttonStyle(.borderedProminent).tint(Butter.coral)
             }
             Text("Tags are shared by Recent Files and Database Organizer records. Renaming or deleting a tag here changes it everywhere those are kept. Shortcut tags are not included yet.")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
             HStack {
                 TextField("Search tags", text: $search).textFieldStyle(.roundedBorder)
                 TextField("New tag", text: $newTag).textFieldStyle(.roundedBorder).frame(width: 140).onSubmit { addTag() }
@@ -56,7 +56,7 @@ struct TagManagerSheet: View {
                 Button("Cancel") { renaming = nil }.buttonStyle(.bordered).controlSize(.small)
             } else {
                 TagChip(tag: tag)
-                Text("\(count) item\(count == 1 ? "" : "s")").font(.caption).foregroundStyle(.secondary)
+                Text("\(count) item\(count == 1 ? "" : "s")").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 Spacer()
                 if !isDefault {
                     Button("Rename") { renaming = tag; draft = tag }.buttonStyle(.bordered).controlSize(.small)

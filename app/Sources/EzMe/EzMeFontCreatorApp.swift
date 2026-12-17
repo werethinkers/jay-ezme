@@ -36,7 +36,7 @@ struct FontCreatorApp: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Font Creator").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                         Text("Upload a picture of a letter, a word or a whole alphabet. Your letters are copied exactly, and the rest of A to Z, a to z and 0 to 9 is drawn in the same look.")
-                            .font(.callout).foregroundStyle(.secondary)
+                            .font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
                     }
                 }
                 Picker("", selection: $tab) {
@@ -54,7 +54,7 @@ struct FontCreatorApp: View {
                     else { gallery(saved) }
                 }
                 if tab != 0 || draft != nil { previewSection }
-                if !notice.isEmpty { Text(notice).font(.caption).foregroundStyle(Butter.cocoa) }
+                if !notice.isEmpty { Text(notice).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa) }
             }
             .padding(18)
         }
@@ -62,7 +62,7 @@ struct FontCreatorApp: View {
 
     private var makeSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("1. Your letter").font(.system(size: 13, weight: .bold))
+            Text("1. Your letter").font(ZervaFonts.text(13, .bold))
             PhotoChooser(app: "Font Creator", title: "Choose a picture of a letter or a logo letter", name: letterName) { image, label in
                 letter = image; letterName = label
                 draft = KeyDoFontAnalyzer.analyze(image)
@@ -81,41 +81,41 @@ struct FontCreatorApp: View {
                         Button { showCrop = true } label: { Label("Crop", systemImage: "crop") }.buttonStyle(.bordered).controlSize(.small)
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("Which letters are in the picture, left to right? For example HES").font(.caption).foregroundStyle(.secondary)
+                        Text("Which letters are in the picture, left to right? For example HES").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                         TextField("Letters in the picture", text: $lettersText).textFieldStyle(.roundedBorder).onChange(of: lettersText) { _ in recapture() }
                     }
                 }
             }
             if let draft {
-                Text("2. Fine tune").font(.system(size: 13, weight: .bold))
+                Text("2. Fine tune").font(ZervaFonts.text(13, .bold))
                 TextField("Font name", text: $fontName).textFieldStyle(.roundedBorder)
                 let binding = Binding<KeyDoFontStyle>(get: { self.draft ?? draft }, set: { self.draft = $0 })
-                HStack { Text("Thickness").font(.caption).frame(width: 80, alignment: .leading); Slider(value: binding.weight, in: 0.04...0.3) }
-                HStack { Text("Width").font(.caption).frame(width: 80, alignment: .leading); Slider(value: binding.width, in: 0.6...1.5) }
-                HStack { Text("Lean").font(.caption).frame(width: 80, alignment: .leading); Slider(value: binding.slant, in: -20...20) }
-                HStack { Text("Spacing").font(.caption).frame(width: 80, alignment: .leading); Slider(value: binding.spacing, in: 0...0.2) }
-                HStack { Text("Serifs").font(.caption).frame(width: 80, alignment: .leading); Slider(value: Binding(get: { self.draft?.serif ?? 0 }, set: { self.draft?.serif = $0 }), in: 0...0.22) }
-                HStack { Text("Thick & thin").font(.caption).frame(width: 80, alignment: .leading); Slider(value: Binding(get: { self.draft?.contrast ?? 0 }, set: { self.draft?.contrast = $0 }), in: 0...0.75) }
+                HStack { Text("Thickness").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: binding.weight, in: 0.04...0.3) }
+                HStack { Text("Width").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: binding.width, in: 0.6...1.5) }
+                HStack { Text("Lean").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: binding.slant, in: -20...20) }
+                HStack { Text("Spacing").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: binding.spacing, in: 0...0.2) }
+                HStack { Text("Serifs").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: Binding(get: { self.draft?.serif ?? 0 }, set: { self.draft?.serif = $0 }), in: 0...0.22) }
+                HStack { Text("Thick & thin").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: Binding(get: { self.draft?.contrast ?? 0 }, set: { self.draft?.contrast = $0 }), in: 0...0.75) }
                 Text("KeyDo reads the stroke thickness, corners, lean, serifs and thick-and-thin from your letter, then draws every other letter the same way. Thick & thin shows in the Solid style.")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
                 Picker("Corners", selection: binding.cap) { Text("Flat").tag(0); Text("Round").tag(1); Text("Square").tag(2) }.pickerStyle(.segmented)
                 Picker("Style", selection: binding.mode) { ForEach(0..<KeyDoFontStyle.modes.count, id: \.self) { Text(KeyDoFontStyle.modes[$0]).tag($0) } }
                 if !draft.palette.isEmpty {
                     HStack(spacing: 6) {
-                        Text("Colours found").font(.caption)
+                        Text("Colours found").font(ZervaFonts.text(11.5))
                         ForEach(draft.palette, id: \.self) { hex in Circle().fill(Color(nsColor: NSColor(templateHex: hex))).frame(width: 18, height: 18) }
                     }
                 }
                 if !ownGlyphs.isEmpty { compareStrip }
-                Text("3. Make the rest with AI").font(.system(size: 13, weight: .bold))
+                Text("3. Make the rest with AI").font(ZervaFonts.text(13, .bold))
                 Text("AI draws the other letters in the same style from your picture. Your own letters are never replaced. Each sheet uses one AI picture of your credits.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 HStack(spacing: 14) {
                     Toggle("Capitals and numbers", isOn: $aiCaps)
                     Toggle("Small letters", isOn: $aiSmall)
                     Button { Task { await generateRest() } } label: { Label(aiBusy ? "Drawing\u{2026}" : "Create with AI", systemImage: "wand.and.stars") }
                         .buttonStyle(.bordered).disabled(aiBusy || letter == nil || (!aiCaps && !aiSmall))
-                    if !aiGlyphs.isEmpty { Text("\(aiGlyphs.count) letters drawn by AI").font(.caption).foregroundStyle(.secondary) }
+                    if !aiGlyphs.isEmpty { Text("\(aiGlyphs.count) letters drawn by AI").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
                 }
                 Button { saveDraft() } label: { Label("Save font", systemImage: "square.and.arrow.down") }.buttonStyle(.borderedProminent).tint(Butter.coral)
             }
@@ -142,7 +142,7 @@ struct FontCreatorApp: View {
         if let style = draft {
             let keys = Array(ownGlyphs.keys.sorted().prefix(10))
             VStack(alignment: .leading, spacing: 4) {
-                Text("Check: your letter on top, KeyDo\u{2019}s drawing of the same letter below. Adjust the sliders until they match.").font(.caption).foregroundStyle(.secondary)
+                Text("Check: your letter on top, KeyDo\u{2019}s drawing of the same letter below. Adjust the sliders until they match.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) { ForEach(keys, id: \.self) { key in compareCell(key, style) } }
                 }
@@ -156,7 +156,7 @@ struct FontCreatorApp: View {
         return VStack(spacing: 2) {
             if let glyph = ownGlyphs[key], let picture = NSImage(data: glyph.png) { Image(nsImage: picture).resizable().scaledToFit().frame(width: 64, height: 64) }
             if let drawn = KeyDoFonts.image(key, style: plain, width: 200, height: 200, color: NSColor(Butter.cocoa), background: nil) { Image(nsImage: drawn).resizable().scaledToFit().frame(width: 64, height: 64) }
-            Text(key).font(.caption2).foregroundStyle(.secondary)
+            Text(key).font(ZervaFonts.text(11)).foregroundStyle(.secondary)
         }
         .padding(6).background(Butter.surface, in: RoundedRectangle(cornerRadius: 8))
     }
@@ -169,7 +169,7 @@ struct FontCreatorApp: View {
                         if let image = KeyDoFonts.image("Aa Kd 7", style: style, width: 400, height: 130, color: NSColor(Butter.cocoa), background: nil) {
                             Image(nsImage: image).resizable().scaledToFit().frame(height: 60)
                         }
-                        Text(style.name).font(.caption.bold()).foregroundStyle(Butter.cocoa)
+                        Text(style.name).font(ZervaFonts.text(11.5, .bold)).foregroundStyle(Butter.cocoa)
                     }
                     .padding(8).frame(maxWidth: .infinity)
                     .background(chosenID == style.id ? Butter.honey.opacity(0.6) : Butter.cream.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
@@ -192,7 +192,7 @@ struct FontCreatorApp: View {
                         if !style.builtIn, tab == 2 { Button("Delete this font", role: .destructive) { KeyDoFonts.deleteUser(style.id); saved = KeyDoFonts.user; chosenID = "summit-block" }.buttonStyle(.bordered) }
                     }
                 }
-                Text("In Wish Studio, Template Designer and AppDesigner, pick \u{201C}\(style.fontName)\u{201D} in the Font list.").font(.caption).foregroundStyle(.secondary)
+                Text("In Wish Studio, Template Designer and AppDesigner, pick \u{201C}\(style.fontName)\u{201D} in the Font list.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             }
         }
     }
@@ -282,9 +282,9 @@ struct FontCreatorApp: View {
         return HStack(spacing: 10) {
             Image(systemName: "party.popper.fill").foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 1) {
-                Text(name.isEmpty ? "Pick or make a font to use it in WishStudio" : "Use \u{201C}\(name)\u{201D} in WishStudio").font(.system(size: 13, weight: .bold))
+                Text(name.isEmpty ? "Pick or make a font to use it in WishStudio" : "Use \u{201C}\(name)\u{201D} in WishStudio").font(ZervaFonts.text(13, .bold))
                 Text("Saved fonts appear in every WishStudio font list. In WishStudio, choose a text, open Font and pick it (the name starts with KeyDo \u{00B7}).")
-                    .font(.system(size: 11)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
             }
             Spacer()
             Button { sendToWishStudio() } label: { Label("Send to WishStudio", systemImage: "paperplane.fill") }
@@ -354,7 +354,7 @@ struct FontCropSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Crop the picture").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-            Text("Drag over the letter or letters you want. Crop close around them, then use the buttons below.").font(.callout).foregroundStyle(.secondary)
+            Text("Drag over the letter or letters you want. Crop close around them, then use the buttons below.").font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
             Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: 640, maxHeight: 360)
                 .background(Butter.surface)
                 .overlay(

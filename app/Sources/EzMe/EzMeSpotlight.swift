@@ -82,7 +82,7 @@ struct SpotlightResults: View {
                     ForEach(visibleGroups, id: \.title) { g in group(g) }
                     if visibleGroups.isEmpty {
                         Text("Nothing found yet. Try other words, or describe what you want.")
-                            .font(.system(size: 13, weight: .medium)).foregroundStyle(Butter.cocoa.opacity(0.7))
+                            .font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa.opacity(0.7))
                             .frame(maxWidth: .infinity).padding(.vertical, 28)
                     }
                 }
@@ -121,9 +121,9 @@ struct SpotlightResults: View {
                         .font(.system(size: 9, weight: .bold))
                         .rotationEffect(.degrees(isClosed ? 0 : 90))
                     Image(systemName: g.icon).font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.coral)
-                    Text(g.title.uppercased()).font(.system(size: 10.5, weight: .bold)).tracking(0.8)
+                    Text(g.title.uppercased()).font(ZervaFonts.text(10.5, .bold)).tracking(0.8)
                     Spacer()
-                    Text("\(rows.count)").font(.system(size: 10.5, weight: .semibold))
+                    Text("\(rows.count)").font(ZervaFonts.text(10.5, .semibold))
                         .padding(.horizontal, 7).padding(.vertical, 1).background(Butter.honey.opacity(0.7), in: Capsule())
                 }
                 .foregroundStyle(Butter.cocoa.opacity(0.8))
@@ -164,11 +164,11 @@ struct SpotlightResults: View {
                     tile(entry, size: 30)
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 5) {
-                            Text(entry.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Self.isApp(entry) ? Self.appColor : Butter.cocoa).lineLimit(1)
-                            if Self.isApp(entry) { Text("APP").font(.system(size: 8.5, weight: .semibold)).foregroundStyle(.white).padding(.horizontal, 5).padding(.vertical, 1).background(Self.appColor, in: Capsule()) }
+                            Text(entry.title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Self.isApp(entry) ? Self.appColor : Butter.cocoa).lineLimit(1)
+                            if Self.isApp(entry) { Text("APP").font(ZervaFonts.text(8.5, .semibold)).foregroundStyle(.white).padding(.horizontal, 5).padding(.vertical, 1).background(Self.appColor, in: Capsule()) }
                         }
                         if !entry.hint.isEmpty {
-                            Text(entry.hint).font(.system(size: 11.5)).foregroundStyle(Butter.cocoa.opacity(0.6)).lineLimit(1)
+                            Text(entry.hint).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa.opacity(0.6)).lineLimit(1)
                         }
                     }
                     Spacer(minLength: 6)
@@ -200,11 +200,11 @@ struct SpotlightResults: View {
     private func preview(_ entry: SpotlightEntry) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             tile(entry, size: 46)
-            Text(entry.title).font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(2).padding(.top, 12)
-            Text(entry.detail).font(.system(size: 12.5)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(9).padding(.top, 4)
+            Text(entry.title).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(2).padding(.top, 12)
+            Text(entry.detail).font(ZervaFonts.text(12.5)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(9).padding(.top, 4)
             Spacer(minLength: 8)
             HStack {
-                Text(entry.badge).font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(1)
+                Text(entry.badge).font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(1)
                 Spacer(minLength: 8)
                 if let key = entry.keyLabel {
                     Text(key).font(.system(size: 10.5, design: .monospaced)).lineLimit(1).truncationMode(.middle).padding(.horizontal, 6).padding(.vertical, 2)
@@ -240,7 +240,7 @@ struct SpotlightResults: View {
             footerRow(keys: ["\u{2191}\u{2193} move", "\u{21B5} run", "esc close"], tip: nil, showManage: true)
             footerRow(keys: [], tip: nil, showManage: true)
         }
-        .font(.system(size: 11.5))
+        .font(ZervaFonts.text(11.5))
         .foregroundStyle(Butter.cocoa.opacity(0.65))
         .padding(.horizontal, 14).padding(.vertical, 8)
         .frame(maxWidth: .infinity)

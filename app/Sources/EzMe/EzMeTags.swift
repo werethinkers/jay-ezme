@@ -77,7 +77,7 @@ struct TagChip: View {
     var body: some View {
         let colour = KeyDoTags.colour(tag)
         HStack(spacing: 3) {
-            Text(tag).font(.system(size: small ? 9.5 : 11, weight: .semibold)).lineLimit(1)
+            Text(tag).font(ZervaFonts.text(small ? 9.5 : 11, .semibold)).lineLimit(1)
             if let onRemove {
                 Button(action: onRemove) { Image(systemName: "xmark").font(.system(size: 8, weight: .bold)) }.buttonStyle(.plain).help("Remove \(tag)")
             }
@@ -97,7 +97,7 @@ struct TagStrip: View {
         if !tags.isEmpty {
             HStack(spacing: 4) {
                 ForEach(tags.prefix(3), id: \.self) { TagChip(tag: $0, small: true) }
-                if tags.count > 3 { Text("+\(tags.count - 3)").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(.secondary) }
+                if tags.count > 3 { Text("+\(tags.count - 3)").font(ZervaFonts.text(9.5, .semibold)).foregroundStyle(.secondary) }
             }
         }
     }
@@ -156,14 +156,14 @@ struct TagFilterBar: View {
                 HStack(spacing: 5) {
                     Image(systemName: "tag").font(.caption).foregroundStyle(.secondary)
                     Button { selection = "" } label: {
-                        Text("All tags").font(.system(size: 11, weight: .semibold)).padding(.horizontal, 8).padding(.vertical, 3)
+                        Text("All tags").font(ZervaFonts.text(11, .semibold)).padding(.horizontal, 8).padding(.vertical, 3)
                             .background(selection.isEmpty ? Color.gray.opacity(0.35) : Color.gray.opacity(0.12), in: Capsule())
                     }.buttonStyle(.plain)
                     ForEach(counts, id: \.tag) { row in
                         Button { selection = selection.caseInsensitiveCompare(row.tag) == .orderedSame ? "" : row.tag } label: {
                             HStack(spacing: 4) {
                                 TagChip(tag: row.tag, filled: selection.caseInsensitiveCompare(row.tag) == .orderedSame)
-                                Text("\(row.count)").font(.caption2).foregroundStyle(.secondary)
+                                Text("\(row.count)").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
                             }
                         }.buttonStyle(.plain)
                     }

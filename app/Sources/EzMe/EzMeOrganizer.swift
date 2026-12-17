@@ -237,7 +237,7 @@ struct DatabaseOrganizerView: View {
                 Image(systemName: symbol).font(.title3).foregroundStyle(color).frame(width: 28)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(value).font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-                    Text(title).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                    Text(title).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer(minLength: 0)
             }
@@ -250,7 +250,7 @@ struct DatabaseOrganizerView: View {
 
     private var suggestions: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("What you can do").font(.headline)
+            Text("What you can do").font(ZervaFonts.text(14, .semibold))
             if !missing.isEmpty {
                 suggestion("\(missing.count) saved file\(missing.count == 1 ? " is" : "s are") no longer where they were saved. They may have been moved or renamed.",
                            button: "Remove these links") {
@@ -274,7 +274,7 @@ struct DatabaseOrganizerView: View {
                 suggestion("\(stale.count) file\(stale.count == 1 ? " has" : "s have") not changed in over a year. Archive what you no longer need.", button: "Show them") { scope = "Not changed in a year" }
             }
             if missing.isEmpty && duplicateGroups.isEmpty && untagged.isEmpty && big.isEmpty && stale.isEmpty {
-                Text("Everything is in order: no missing, duplicate, untagged, very large or stale files.").font(.callout).foregroundStyle(Butter.inkMuted)
+                Text("Everything is in order: no missing, duplicate, untagged, very large or stale files.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
             }
         }
         .padding(14).frame(maxWidth: .infinity, alignment: .leading)
@@ -284,7 +284,7 @@ struct DatabaseOrganizerView: View {
     private func suggestion(_ text: String, button: String, action: @escaping () -> Void) -> some View {
         HStack {
             Image(systemName: "lightbulb.fill").foregroundStyle(Butter.coralInk)
-            Text(text).font(.callout)
+            Text(text).font(ZervaFonts.text(13.5))
             Spacer(minLength: 8)
             Button(button, action: action).buttonStyle(.bordered).controlSize(.small)
         }
@@ -292,15 +292,15 @@ struct DatabaseOrganizerView: View {
 
     private var typeBreakdown: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("By file type").font(.headline)
+            Text("By file type").font(ZervaFonts.text(14, .semibold))
             let top = Array(types.prefix(8))
             let biggest = Double(top.first?.count ?? 1)
             ForEach(top) { item in
                 Button { typeFilter = item.ext } label: {
                     HStack(spacing: 10) {
-                        Text(item.ext.uppercased()).font(.system(size: 12, weight: .bold)).frame(width: 90, alignment: .leading)
+                        Text(item.ext.uppercased()).font(ZervaFonts.text(12, .bold)).frame(width: 90, alignment: .leading)
                         ProgressView(value: Double(item.count), total: max(biggest, 1)).tint(Butter.coralInk)
-                        Text("\(item.count) · \(OrganizerScan.sizeText(item.size))").font(.system(size: 12)).foregroundStyle(Butter.inkMuted).frame(width: 130, alignment: .trailing)
+                        Text("\(item.count) · \(OrganizerScan.sizeText(item.size))").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).frame(width: 130, alignment: .trailing)
                     }
                 }
                 .buttonStyle(.plain)
@@ -313,7 +313,7 @@ struct DatabaseOrganizerView: View {
             MerlinBar(text: $query, placeholder: "Search files, tags, notes and the words inside PDF and Word documents…", showsBadge: false)
             HStack(spacing: 10) {
                 Toggle("Search inside documents", isOn: $searchInside).toggleStyle(.switch).controlSize(.small)
-                if searchingInside { ProgressView().controlSize(.small); Text("Reading documents…").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+                if searchingInside { ProgressView().controlSize(.small); Text("Reading documents…").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                 Spacer()
                 Picker("", selection: $scope) { ForEach(scopes, id: \.self) { Text($0).tag($0) } }.labelsHidden().frame(width: 190)
                 Picker("", selection: $kindFilter) {
@@ -335,9 +335,9 @@ struct DatabaseOrganizerView: View {
     private var resultList: some View {
         let list = results
         return VStack(alignment: .leading, spacing: 8) {
-            Text("\(list.count) file\(list.count == 1 ? "" : "s")").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+            Text("\(list.count) file\(list.count == 1 ? "" : "s")").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             if files.isEmpty && !scanning {
-                Text("No files saved yet. Press Add files or Add a folder to start organizing.").font(.callout).foregroundStyle(Butter.inkMuted).padding(.vertical, 20)
+                Text("No files saved yet. Press Add files or Add a folder to start organizing.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted).padding(.vertical, 20)
             }
             LazyVStack(spacing: 6) {
                 ForEach(list.prefix(shown)) { file in row(file) }
@@ -356,21 +356,21 @@ struct DatabaseOrganizerView: View {
             Image(systemName: icon(file.ext)).font(.title3).foregroundStyle(file.exists ? Butter.coralInk : .orange).frame(width: 28)
             VStack(alignment: .leading, spacing: 3) {
                 Text(file.record.title.isEmpty ? URL(fileURLWithPath: file.record.value).lastPathComponent : file.record.title)
-                    .font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                Text(file.record.value).font(.system(size: 12)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
+                    .font(ZervaFonts.text(13, .semibold)).lineLimit(1)
+                Text(file.record.value).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
                 HStack(spacing: 8) {
                     if file.exists {
-                        Text(OrganizerScan.sizeText(file.size)).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
-                        if let date = file.modified { Text(date.formatted(date: .abbreviated, time: .omitted)).font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+                        Text(OrganizerScan.sizeText(file.size)).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
+                        if let date = file.modified { Text(date.formatted(date: .abbreviated, time: .omitted)).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                     } else {
-                        Text("Not found").font(.system(size: 12, weight: .semibold)).foregroundStyle(.orange)
+                        Text("Not found").font(ZervaFonts.text(12, .semibold)).foregroundStyle(.orange)
                     }
-                    if duplicateIDs.contains(file.id) { Text("Duplicate").font(.system(size: 12, weight: .bold)).foregroundStyle(.purple) }
+                    if duplicateIDs.contains(file.id) { Text("Duplicate").font(ZervaFonts.text(12, .bold)).foregroundStyle(.purple) }
                     ForEach(tagList(file).prefix(5), id: \.self) { TagChip(tag: $0, small: true) }
-                    if let side, !side.marks.isEmpty { Label("\(side.marks.count)", systemImage: "highlighter").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+                    if let side, !side.marks.isEmpty { Label("\(side.marks.count)", systemImage: "highlighter").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                 }
                 if let snippet = insideHits[file.id] {
-                    Text("…" + snippet + "…").font(.system(size: 12)).foregroundStyle(Butter.cocoa).lineLimit(2)
+                    Text("…" + snippet + "…").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).lineLimit(2)
                         .padding(6).background(Butter.honey.opacity(0.35), in: RoundedRectangle(cornerRadius: 6))
                 }
             }

@@ -96,9 +96,9 @@ struct WishModeBar: View {
             Text(model.designAll ? "Every design and template. Open one to edit it here."
                  : model.designMode ? "Background, boxes, positions and the app name. Press Card to try your words."
                  : "Type in Details and the card changes as you type. Colours and sizes work by voice.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted).lineLimit(1)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted).lineLimit(1)
             Spacer()
-            if !message.isEmpty { Text(message).font(.system(size: 11)).foregroundStyle(WishTheme.muted).lineLimit(1) }
+            if !message.isEmpty { Text(message).font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted).lineLimit(1) }
             Button { model.simple = true } label: { Label("Simple view", systemImage: "sparkles") }
             if hasDesign {
                 Button { message = WishDesignSync.launch(model) } label: { Label("Launch", systemImage: "paperplane.fill") }

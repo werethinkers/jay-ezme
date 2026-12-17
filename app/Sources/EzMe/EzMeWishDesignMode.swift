@@ -143,7 +143,7 @@ struct WishDesignMode: View {
     private var allDesigns: some View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
-                Text("Use a design for \(model.app.name):").font(.system(size: 12, weight: .semibold))
+                Text("Use a design for \(model.app.name):").font(ZervaFonts.text(12, .semibold))
                 Menu {
                     ForEach(designs.designs) { item in
                         Button(item.appTitle ?? item.name) {
@@ -154,7 +154,7 @@ struct WishDesignMode: View {
                     }
                 } label: { Text(design.map { $0.appTitle ?? $0.name } ?? "Choose a design") }
                     .fixedSize()
-                Text("Open a design in the list to edit it here, or make a new one.").font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                Text("Open a design in the list to edit it here, or make a new one.").font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
                 Spacer()
             }
             .padding(.horizontal, 16).padding(.vertical, 6)
@@ -185,9 +185,9 @@ struct WishChooseBackground: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Choose a background for \(model.app.name)").font(KeyDoType.title)
                     Text("Tip: upload a PNG with a transparent background so you can change the background colour later. A flat photo keeps its own colours.")
-                        .font(.system(size: 12, weight: .semibold)).foregroundStyle(WishTheme.accent)
+                        .font(ZervaFonts.text(12, .semibold)).foregroundStyle(WishTheme.accent)
                     Text("Pick a picture or a template. Then add variables, collections and functions as boxes, drag them where you want them, name the app and launch. You can replace the background any time.")
-                        .font(.system(size: 12)).foregroundStyle(WishTheme.muted)
+                        .font(ZervaFonts.text(12)).foregroundStyle(WishTheme.muted)
                 }
                 HStack(spacing: 10) {
                     Button { pickPicture() } label: { Label("Pick a picture…", systemImage: "photo.on.rectangle") }
@@ -206,7 +206,7 @@ struct WishChooseBackground: View {
                                         Image(nsImage: image).resizable().scaledToFit().frame(height: 110).frame(maxWidth: .infinity)
                                             .background(Color(white: 0.95)).clipShape(RoundedRectangle(cornerRadius: 8))
                                     }
-                                    Text(template.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                                    Text(template.name).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
                                 }
                                 .padding(8)
                                 .background(RoundedRectangle(cornerRadius: 12).fill(WZ.panel2))

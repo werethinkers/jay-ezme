@@ -118,20 +118,20 @@ struct DBGridCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 if renaming {
                     TextField("Name", text: $draft)
-                        .textFieldStyle(.roundedBorder).font(.system(size: 13, weight: .semibold))
+                        .textFieldStyle(.roundedBorder).font(ZervaFonts.text(13, .semibold))
                         .focused($focused)
                         .onSubmit { finishRename(save: true) }
                         .onExitCommand { finishRename(save: false) }
                 } else {
                     Text(record.title.isEmpty ? "Untitled" : record.title)
-                        .font(.system(size: 14, weight: .semibold)).lineLimit(1)
+                        .font(ZervaFonts.text(14, .semibold)).lineLimit(1)
                         .help("Double-click to rename")
                         .onTapGesture(count: 2) { beginRename() }
                 }
-                Text(subtitle).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                if missing { Text("File not found").font(.system(size: 10)).foregroundStyle(.orange) }
+                Text(subtitle).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                if missing { Text("File not found").font(ZervaFonts.text(10)).foregroundStyle(.orange) }
                 HStack(spacing: 6) {
-                    Text(record.collection).font(.system(size: 10, weight: .bold)).padding(.horizontal, 7).padding(.vertical, 2)
+                    Text(record.collection).font(ZervaFonts.text(10, .bold)).padding(.horizontal, 7).padding(.vertical, 2)
                         .background(Butter.butter, in: Capsule())
                 }
                 TagStrip(tags: tags)
@@ -158,7 +158,7 @@ struct DBGridCard: View {
                     Image(nsImage: image).resizable().scaledToFill().frame(width: 96, height: 96).clipShape(Circle())
                 } else {
                     Circle().fill(Butter.butter).frame(width: 96, height: 96)
-                        .overlay(Text(initials).font(.system(size: 34, weight: .semibold)).foregroundStyle(Butter.coral))
+                        .overlay(Text(initials).font(ZervaFonts.text(34, .semibold)).foregroundStyle(Butter.coral))
                 }
             }
         } else if record.kind == "link" {
@@ -166,7 +166,7 @@ struct DBGridCard: View {
                 Color(nsColor: .textBackgroundColor)
                 VStack(spacing: 8) {
                     WebsiteIcon(url: record.value, title: record.title, size: 56)
-                    Text(URL(string: record.value)?.host ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(URL(string: record.value)?.host ?? "").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
         } else if missing {

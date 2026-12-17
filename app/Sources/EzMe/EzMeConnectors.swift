@@ -83,7 +83,7 @@ struct ConnectorsView: View {
                 ForEach(ConnectorCatalogue.providers) { provider in providerCard(provider) }
                 customCard
                 Text("A connector opens its tool in the KeyDo browser, where you are already signed in, and keeps it in your list. Press Connect on Google Contacts, Zoho Contacts or Zoho CRM to bring contacts in as shortcuts, through your Mac's Contacts or an export file. Signing in to the provider directly needs a developer key from it, which is not set up yet.")
-                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             }
             .padding(28).frame(maxWidth: 900, alignment: .leading).frame(maxWidth: .infinity)
         }
@@ -96,9 +96,9 @@ struct ConnectorsView: View {
             Image(systemName: "puzzlepiece.extension.fill").font(.system(size: 18, weight: .medium)).foregroundStyle(Butter.coral)
                 .frame(width: 44, height: 44).background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text("SETUP").font(.system(size: 10.5, weight: .semibold)).tracking(0.9).foregroundStyle(.secondary)
-                Text("Connectors").font(.system(size: 26, weight: .semibold)).tracking(-0.4)
-                Text("Bring your other tools into KeyDo.").font(.system(size: 13)).foregroundStyle(.secondary)
+                Text("SETUP").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(.secondary)
+                Text("Connectors").font(ZervaFonts.text(26, .semibold)).tracking(-0.4)
+                Text("Bring your other tools into KeyDo.").font(ZervaFonts.text(13)).foregroundStyle(.secondary)
             }
             Spacer()
             Button { showAdd = true } label: { Label("Add connector", systemImage: "plus") }.buttonStyle(.borderedProminent).tint(Butter.coral)
@@ -111,8 +111,8 @@ struct ConnectorsView: View {
             HStack(spacing: 10) {
                 Image(systemName: provider.symbol).font(.system(size: 20)).foregroundStyle(Butter.coral)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(provider.name).font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                    Text(provider.blurb).font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text(provider.name).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
+                    Text(provider.blurb).font(ZervaFonts.text(12)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button(allAdded(tools) ? "Remove all" : "Add all") { setAll(tools, on: !allAdded(tools)) }.controlSize(.small)
@@ -132,8 +132,8 @@ struct ConnectorsView: View {
             Image(systemName: tool.symbol).font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
                 .frame(width: 30, height: 30).background(Butter.coral.opacity(on ? 1 : 0.55), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
-                Text(tool.name).font(.system(size: 13, weight: .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                Text(tool.detail).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                Text(tool.name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                Text(tool.detail).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 4)
             if Self.contactTools.contains(tool.id) { Button("Connect") { connecting = tool } .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small) }
@@ -147,17 +147,17 @@ struct ConnectorsView: View {
 
     private var customCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your own connectors").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa)
+            Text("Your own connectors").font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
             if custom.isEmpty {
-                Text("Add any web tool, such as a CRM, a help desk or a spreadsheet, and it appears here.").font(.system(size: 12)).foregroundStyle(.secondary)
+                Text("Add any web tool, such as a CRM, a help desk or a spreadsheet, and it appears here.").font(ZervaFonts.text(12)).foregroundStyle(.secondary)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 10)], spacing: 10) {
                     ForEach(custom) { item in
                         HStack(spacing: 10) {
                             Image(systemName: "link").foregroundStyle(.white).frame(width: 30, height: 30).background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(item.name).font(.system(size: 13, weight: .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                                Text(item.url).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                                Text(item.name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                                Text(item.url).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
                             }
                             Spacer(minLength: 4)
                             Button("Open") { open(item.url) }.controlSize(.small)
@@ -178,7 +178,7 @@ struct ConnectorsView: View {
     private var addSheet: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Add connector").font(KeyDoType.section)
-            Text("Name it and paste the web address of the tool.").font(.system(size: 12)).foregroundStyle(.secondary)
+            Text("Name it and paste the web address of the tool.").font(ZervaFonts.text(12)).foregroundStyle(.secondary)
             TextField("Name, for example HubSpot", text: $newName).textFieldStyle(.roundedBorder)
             TextField("Web address, for example https://app.hubspot.com", text: $newURL).textFieldStyle(.roundedBorder)
             HStack {
@@ -249,7 +249,7 @@ struct ConnectorConnectSheet: View {
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             Text("KeyDo turns what is in \(tool.name) into shortcuts you can review before anything is saved. Pick a route:")
-                .font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.65))
+                .font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.65))
             HStack(spacing: 10) {
                 routeCard("mac", "person.crop.circle.badge.checkmark", isGoogle ? "Through your Mac" : "Mac Contacts",
                           isGoogle ? "Add your Google account in System Settings, Internet Accounts, switch Contacts on, then read it here." : "Reads every account in the Mac Contacts app.")
@@ -265,7 +265,7 @@ struct ConnectorConnectSheet: View {
                 ScrollView { EzAttachmentImportCard(onCreate: { clips, name in onImport(clips, name); dismiss() }, autoStart: route, loader: { try await ConnectorAuth.shared.fetchContacts(ConnectorAPI.forProvider(tool.provider)) }).id(route + (apiReady ? "1" : "0")) }
             }
             Text("Signing in uses a Client ID from your own \(tool.provider) developer project. Until you add one, the Mac and export-file routes work with no setup.")
-                .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
+                .font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
         }
         .padding(18).frame(width: 640, height: route == nil ? 400 : 640)
     }
@@ -275,8 +275,8 @@ struct ConnectorConnectSheet: View {
             HStack(alignment: .top, spacing: 10) {
                 Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(Butter.coral).frame(width: 30)
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                    Text(detail).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
+                    Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+                    Text(detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.6)).fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
             }

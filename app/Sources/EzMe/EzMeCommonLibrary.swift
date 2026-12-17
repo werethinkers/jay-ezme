@@ -142,8 +142,8 @@ struct CommonLibrarySheet: View {
                                         if let image = NSImage(contentsOf: url) { Image(nsImage: image).resizable().scaledToFit().padding(4) }
                                     }
                                     .frame(height: 100)
-                                    Text(url.deletingPathExtension().lastPathComponent).font(.caption).lineLimit(1)
-                                    Text(CommonLibrary.category(of: url, map: map)).font(.system(size: 9)).foregroundStyle(.secondary).lineLimit(1)
+                                    Text(url.deletingPathExtension().lastPathComponent).font(ZervaFonts.text(11.5)).lineLimit(1)
+                                    Text(CommonLibrary.category(of: url, map: map)).font(ZervaFonts.text(9)).foregroundStyle(.secondary).lineLimit(1)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -162,7 +162,7 @@ struct CommonLibrarySheet: View {
                 .frame(height: 300)
             }
             HStack {
-                Text(message).font(.caption).foregroundStyle(.secondary)
+                Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 Spacer()
                 Button { addPictures() } label: { Label("Add pictures", systemImage: "plus") }.buttonStyle(.bordered)
             }

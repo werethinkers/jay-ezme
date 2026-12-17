@@ -154,7 +154,7 @@ struct WallView: View {
             } else if let err = mgr.loadError {
                 VStack(spacing: 12) {
                     Image(systemName: "wifi.slash").font(.largeTitle).foregroundStyle(.secondary)
-                    Text(err).font(.callout).foregroundStyle(.secondary)
+                    Text(err).font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
                     Button("Retry") { Task { await mgr.load() } }.buttonStyle(.bordered)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -173,8 +173,8 @@ struct WallView: View {
         HStack(spacing: 12) {
             Image(systemName: "sparkles.rectangle.stack.fill").font(.title3).foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 1) {
-                Text("KeyDo Wall").font(.headline)
-                Text("Real experiences, tips and tricks from the KeyDo community.").font(.caption).foregroundStyle(.secondary)
+                Text("KeyDo Wall").font(ZervaFonts.text(14, .semibold))
+                Text("Real experiences, tips and tricks from the KeyDo community.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             }
             Spacer()
             Button { showCompose = true } label: { Label("Share your experience", systemImage: "plus") }
@@ -217,7 +217,7 @@ struct WallPostCard: View {
             HStack(spacing: 8) {
                 // Type badge
                 Label(post.typeLabel, systemImage: post.typeSymbol)
-                    .font(.system(size: 10, weight: .semibold))
+                    .font(ZervaFonts.text(10, .semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(post.typeColor.opacity(0.12), in: Capsule())
                     .foregroundStyle(post.typeColor)
@@ -228,10 +228,10 @@ struct WallPostCard: View {
                 Text(post.displayName).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 if let date = post.createdAt {
                     Text("·").foregroundStyle(.secondary)
-                    Text(date, style: .relative).font(.caption2).foregroundStyle(.secondary)
+                    Text(date, style: .relative).font(ZervaFonts.text(11)).foregroundStyle(.secondary)
                 }
             }
-            Text(post.content).font(.callout).fixedSize(horizontal: false, vertical: true)
+            Text(post.content).font(ZervaFonts.text(13.5)).fixedSize(horizontal: false, vertical: true)
             if let key = post.shortcutKey {
                 Text("\\\(key)").font(.system(size: 12, design: .monospaced).weight(.semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
@@ -271,7 +271,7 @@ struct ComposeWallPostView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Share with the KeyDo community").font(.headline)
+                Text("Share with the KeyDo community").font(ZervaFonts.text(14, .semibold))
                 Spacer()
                 Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.buttonStyle(.plain)
             }
@@ -282,7 +282,7 @@ struct ComposeWallPostView: View {
                     if submitted {
                         VStack(spacing: 12) {
                             Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(.green)
-                            Text("Thanks! Your post will appear on the Wall once approved.").font(.callout).multilineTextAlignment(.center)
+                            Text("Thanks! Your post will appear on the Wall once approved.").font(ZervaFonts.text(13.5)).multilineTextAlignment(.center)
                             Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
                         }
                         .frame(maxWidth: .infinity).padding(40)
@@ -294,14 +294,14 @@ struct ComposeWallPostView: View {
                             Text("Showcase").tag("showcase")
                         }.pickerStyle(.segmented)
                         TextEditor(text: $content)
-                            .font(.callout).frame(minHeight: 100)
+                            .font(ZervaFonts.text(13.5)).frame(minHeight: 100)
                             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary.opacity(0.3)))
-                        if content.isEmpty { Text("What do you want to share? A shortcut that saves you time, a workflow tip, how KeyDo helps your team…").font(.caption).foregroundStyle(.tertiary).allowsHitTesting(false) }
+                        if content.isEmpty { Text("What do you want to share? A shortcut that saves you time, a workflow tip, how KeyDo helps your team…").font(ZervaFonts.text(11.5)).foregroundStyle(.tertiary).allowsHitTesting(false) }
                         HStack {
-                            Text("Shortcut key (optional)").font(.caption).foregroundStyle(.secondary)
+                            Text("Shortcut key (optional)").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                             TextField("e.g. inv, sig, thanks", text: $shortcutKey).textFieldStyle(.roundedBorder).frame(width: 160)
                         }
-                        if let err = error { Text(err).font(.caption).foregroundStyle(.red) }
+                        if let err = error { Text(err).font(ZervaFonts.text(11.5)).foregroundStyle(.red) }
                     }
                 }
                 .padding(20)
@@ -309,7 +309,7 @@ struct ComposeWallPostView: View {
             if !submitted {
                 Divider()
                 HStack {
-                    Text("Posts are reviewed before appearing. No spam or advertising.").font(.caption2).foregroundStyle(.secondary)
+                    Text("Posts are reviewed before appearing. No spam or advertising.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
                     Spacer()
                     Button(submitting ? "Submitting…" : "Submit") {
                         Task { await submit() }

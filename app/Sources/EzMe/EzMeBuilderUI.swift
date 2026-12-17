@@ -18,7 +18,7 @@ struct BuilderHeader<Trailing: View>: View {
                 .background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-                Text(subtitle).font(.system(size: 12)).foregroundStyle(.secondary).lineLimit(1)
+                Text(subtitle).font(ZervaFonts.text(12)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer(minLength: 12)
             trailing()
@@ -47,8 +47,8 @@ struct BuilderCard<Content: View, Accessory: View>: View {
                     Image(systemName: symbol).font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.coral).frame(width: 20, height: 20)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                    if !hint.isEmpty { Text(hint).font(.system(size: 11.5)).foregroundStyle(.secondary) }
+                    Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+                    if !hint.isEmpty { Text(hint).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
                 }
                 Spacer(minLength: 8)
                 if open || !collapsible { accessory() }
@@ -86,7 +86,7 @@ struct BuilderStepPill: View {
                 .foregroundStyle(done ? .white : Butter.coral)
                 .frame(width: 18, height: 18)
                 .background(done ? Butter.coral : Color.clear, in: Circle())
-            Text(title).font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa)
+            Text(title).font(ZervaFonts.text(12, .medium)).foregroundStyle(Butter.cocoa)
         }
         .padding(.horizontal, 9).padding(.vertical, 5)
         .background(Butter.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
@@ -101,7 +101,7 @@ struct BuilderStatusPill: View {
 
     var body: some View {
         Label(text, systemImage: symbol)
-            .font(.system(size: 11.5, weight: .medium))
+            .font(ZervaFonts.text(11.5, .medium))
             .foregroundStyle(tint)
             .padding(.horizontal, 8).padding(.vertical, 4)
             .background(tint.opacity(0.1), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -116,7 +116,7 @@ struct BuilderChipLabel: View {
     var body: some View {
         HStack(spacing: 5) {
             if let symbol { Image(systemName: symbol).font(.system(size: 11, weight: .medium)) }
-            Text(text).font(.system(size: 12, weight: .medium))
+            Text(text).font(ZervaFonts.text(12, .medium))
         }
         .foregroundStyle(Butter.cocoa)
         .padding(.horizontal, 8).padding(.vertical, 4)
@@ -143,11 +143,11 @@ struct BuilderSiteTile: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Text(String(name.prefix(1)).uppercased())
-                    .font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+                    .font(ZervaFonts.text(13, .semibold)).foregroundStyle(.white)
                     .frame(width: 28, height: 28).background(sending ? Color.green : tint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(name).font(.system(size: 13, weight: .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                    Text(sending ? "Sending…" : "Send prompt").font(.system(size: 11)).foregroundStyle(sending ? .green : .secondary)
+                    Text(name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                    Text(sending ? "Sending…" : "Send prompt").font(ZervaFonts.text(11)).foregroundStyle(sending ? .green : .secondary)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: sending ? "checkmark.circle.fill" : "arrow.up.right").font(.system(size: 11, weight: .medium)).foregroundStyle(sending ? .green : tint)
@@ -181,9 +181,9 @@ struct BuilderSiteChip: View {
         Button(action: action) {
             HStack(spacing: 7) {
                 Text(String(name.prefix(1)).uppercased())
-                    .font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                    .font(ZervaFonts.text(11, .semibold)).foregroundStyle(.white)
                     .frame(width: 20, height: 20).background(sending ? Color.green : tint, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
-                Text(sending ? "Sending\u{2026}" : name).font(.system(size: 12.5, weight: .medium)).foregroundStyle(Butter.cocoa).lineLimit(1).fixedSize()
+                Text(sending ? "Sending\u{2026}" : name).font(ZervaFonts.text(12.5, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1).fixedSize()
                 Image(systemName: sending ? "checkmark.circle.fill" : "arrow.up.right").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(sending ? .green : tint)
             }
             .padding(.horizontal, 10).padding(.vertical, 6)
@@ -206,9 +206,9 @@ struct CollectionFileRenamerBox: View {
             FileRenamerView().padding(.top, 8)
         } label: {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Give a batch of files clear names first").font(.system(size: 13, weight: .semibold))
+                Text("Give a batch of files clear names first").font(ZervaFonts.text(13, .semibold))
                 Text("The same File Renamer as in the Files area and MyDatabase: pick files, choose a rule, preview, rename.")
-                    .font(.system(size: 11.5)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             }
         }
     }

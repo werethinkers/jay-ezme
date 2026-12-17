@@ -30,7 +30,7 @@ struct PreviewVoiceButton: View {
                         .foregroundStyle(on ? Color.red : Butter.cocoa.opacity(0.7))
                 }
                 .frame(width: 22, height: 20)
-                Text(!on ? "Voice" : (hearing ? "Hearing you…" : "Listening…")).font(.system(size: 12, weight: .semibold))
+                Text(!on ? "Voice" : (hearing ? "Hearing you…" : "Listening…")).font(ZervaFonts.text(12, .semibold))
                     .foregroundStyle(on ? Color.red : Butter.cocoa.opacity(0.8))
             }
             .padding(.horizontal, 10).padding(.vertical, 5)
@@ -78,7 +78,7 @@ struct PreviewVoiceStrip: View {
                 if !heard.isEmpty { Text(heard).fontWeight(.semibold).foregroundStyle(Butter.cocoa) }
                 Spacer()
             }
-            .font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+            .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             .padding(.horizontal, 14).padding(.vertical, 6)
             .background(Butter.cocoa.opacity(0.03))
         }
@@ -241,21 +241,21 @@ struct FinderPreviewSheet: View {
         HStack(spacing: 8) {
             PreviewBarButton(symbol: "chevron.left", help: "Previous", enabled: hasPrevious && !renaming) { go(-1) }
             PreviewBarButton(symbol: "chevron.right", help: "Next", enabled: hasNext && !renaming) { go(1) }
-            Text(urls.isEmpty ? "" : "\(index + 1) of \(urls.count)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted).frame(minWidth: 52, alignment: .leading)
+            Text(urls.isEmpty ? "" : "\(index + 1) of \(urls.count)").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).frame(minWidth: 52, alignment: .leading)
             if renaming, let url = current {
                 TextField("File name", text: $newName).textFieldStyle(.roundedBorder).frame(maxWidth: 300).focused($nameFocused).onSubmit { commit() }
-                if !url.pathExtension.isEmpty { Text("." + url.pathExtension).font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+                if !url.pathExtension.isEmpty { Text("." + url.pathExtension).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                 Button("Save") { commit() }.buttonStyle(.borderedProminent).controlSize(.small)
                 Button("Cancel") { renaming = false; error = "" }.controlSize(.small)
             } else {
-                Text(current?.lastPathComponent ?? "").font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
+                Text(current?.lastPathComponent ?? "").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
                 PreviewBarButton(symbol: "pencil", help: "Rename this file", enabled: current != nil) { startRename() }
             }
-            if !error.isEmpty { Text(error).font(.system(size: 12)).foregroundStyle(Color(red: 0.70, green: 0.12, blue: 0.10)).lineLimit(1) }
+            if !error.isEmpty { Text(error).font(ZervaFonts.text(12)).foregroundStyle(Color(red: 0.70, green: 0.12, blue: 0.10)).lineLimit(1) }
             Spacer(minLength: 8)
             PreviewBarButton(symbol: "minus.magnifyingglass", help: "Zoom out (\u{2318}\u{2212})", enabled: zoom > 0.26) { setZoom(zoom / 1.25) }
             Button("\(Int((zoom * 100).rounded()))%") { setZoom(1) }
-                .buttonStyle(.plain).font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa)
+                .buttonStyle(.plain).font(ZervaFonts.text(12, .medium)).foregroundStyle(Butter.cocoa)
                 .frame(minWidth: 44).help("Back to 100% (\u{2318}0)")
             PreviewBarButton(symbol: "plus.magnifyingglass", help: "Zoom in (\u{2318}+)", enabled: zoom < 4.99) { setZoom(zoom * 1.25) }
             PreviewVoiceButton { toggleVoice() }

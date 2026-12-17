@@ -16,8 +16,8 @@ struct IPPill: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 5) {
-                if let emoji { Text(emoji).font(.system(size: 13)) }
-                Text(title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                if let emoji { Text(emoji).font(ZervaFonts.text(13)) }
+                Text(title).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
             }
             .padding(.horizontal, 10)
             .padding(.vertical, 7)
@@ -41,7 +41,7 @@ struct IPCard<Content: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 9) {
-            Text(title).font(.system(size: 13, weight: .bold)).foregroundStyle(Butter.cocoa)
+            Text(title).font(ZervaFonts.text(13, .bold)).foregroundStyle(Butter.cocoa)
             content
         }
         .padding(12)
@@ -86,7 +86,7 @@ struct ImagePromptView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Image Prompt Writer").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                 Text("Play with the line art. Turn it, tilt the camera, zoom in. The prompt rewrites itself with every move.")
-                    .font(.callout).foregroundStyle(WishLightTheme.muted)
+                    .font(ZervaFonts.text(13.5)).foregroundStyle(WishLightTheme.muted)
             }
             Spacer()
             Picker("", selection: $state.mode) {
@@ -110,7 +110,7 @@ struct ImagePromptView: View {
                         }
                     }
                     Text("You can also touch the figure on the stage. Its options open here.")
-                        .font(.caption).foregroundStyle(WishLightTheme.muted)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
                     if let part = state.selectedPart {
                         Divider()
                         IPBodyPanel(state: state, part: part)
@@ -180,7 +180,7 @@ struct ImagePromptView: View {
                 }
                 if state.s.style == .lineArt {
                     Text("Line art is black on white. Pick another look to see the colours.")
-                        .font(.caption).foregroundStyle(WishLightTheme.muted)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
                 }
             }
             IPCard("Place and light") {
@@ -216,7 +216,7 @@ struct ImagePromptView: View {
 
     private func sliderRow(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
         HStack(spacing: 8) {
-            Text(title).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa).frame(width: 52, alignment: .leading)
+            Text(title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).frame(width: 52, alignment: .leading)
             Slider(value: value, in: range).tint(Butter.coral)
             Text("\(Int(value.wrappedValue))\u{00B0}").font(.system(size: 12).monospacedDigit()).foregroundStyle(Butter.cocoa)
                 .frame(width: 44, alignment: .trailing)
@@ -236,12 +236,12 @@ struct ImagePromptView: View {
             Text(state.productImage == nil
                  ? "A sample gift box is showing. Upload a picture, or drop one on the stage, and KeyDo draws its line art."
                  : "This is the line art of your picture. Turn it and tilt the camera.")
-                .font(.caption).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
             TextField("What is it? For example brass diya gift box", text: $state.productName).textFieldStyle(.roundedBorder)
             TextField("Material or finish, for example matte brass", text: $state.productMaterial).textFieldStyle(.roundedBorder)
             if state.productImage != nil {
                 HStack(spacing: 8) {
-                    Text("Line detail").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                    Text("Line detail").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
                     Slider(value: $state.lineDetail, in: 0...1).tint(Butter.coral)
                 }
             }
@@ -286,13 +286,13 @@ struct ImagePromptView: View {
                 IPPill(title: state.playing ? "Pause" : "Play", emoji: state.playing ? "\u{23F8}" : "\u{25B6}\u{FE0F}", on: false) { state.playing.toggle() }
                     .frame(width: 110)
                 if !state.playing {
-                    Text("Move").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                    Text("Move").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
                     Slider(value: $state.phase, in: 0...1).tint(Butter.coral)
                 } else {
                     Spacer()
                 }
             }
-            Text(state.message).font(.callout).foregroundStyle(Butter.cocoa)
+            Text(state.message).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.cocoa)
         }
     }
 
@@ -309,7 +309,7 @@ struct ImagePromptView: View {
                 .pickerStyle(.segmented).labelsHidden().frame(width: 240)
             }
             Text(state.promptAttributed)
-                .font(.system(size: 14))
+                .font(ZervaFonts.text(14))
                 .foregroundStyle(Butter.cocoa)
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -318,7 +318,7 @@ struct ImagePromptView: View {
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishLightTheme.line, lineWidth: 1))
             if state.enhanced != nil {
                 Text("Enhanced by AI. Move anything to go back to the live prompt.")
-                    .font(.caption).foregroundStyle(WishLightTheme.muted)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
             }
             TextField("Add your own words, for example holding a red umbrella", text: $state.s.extra)
                 .textFieldStyle(.roundedBorder)
@@ -346,7 +346,7 @@ struct ImagePromptView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("10 ready scenes").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             Text("Each scene is a looping GIF with its prompt. Play with one to change it, copy its prompt, or save the GIF.")
-                .font(.callout).foregroundStyle(WishLightTheme.muted)
+                .font(ZervaFonts.text(13.5)).foregroundStyle(WishLightTheme.muted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 240, maximum: 320), spacing: 14)], alignment: .leading, spacing: 14) {
                 ForEach(IPScene.all) { scene in sceneCard(scene) }
             }
@@ -359,9 +359,9 @@ struct ImagePromptView: View {
                 .frame(height: 190)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishLightTheme.line, lineWidth: 1))
-            Text(scene.title).font(.system(size: 14, weight: .bold)).foregroundStyle(Butter.cocoa)
-            Text(scene.blurb).font(.caption).foregroundStyle(WishLightTheme.muted)
-            Text(state.scenePrompt(scene)).font(.system(size: 11)).foregroundStyle(Butter.cocoa).lineLimit(4)
+            Text(scene.title).font(ZervaFonts.text(14, .bold)).foregroundStyle(Butter.cocoa)
+            Text(scene.blurb).font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
+            Text(state.scenePrompt(scene)).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa).lineLimit(4)
             HStack(spacing: 6) {
                 IPPill(title: "Play", emoji: "\u{1F3AE}", on: true) {
                     state.apply(scene)

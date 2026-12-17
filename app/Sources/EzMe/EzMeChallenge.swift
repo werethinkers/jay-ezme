@@ -131,9 +131,9 @@ struct ChallengeStreakPill: View {
         if mgr.hasStarted && !mgr.isComplete {
             HStack(spacing: 6) {
                 Image(systemName: "flame.fill").foregroundStyle(.orange)
-                Text("\(mgr.streak) / 7 days").font(.system(size: 12, weight: .semibold))
+                Text("\(mgr.streak) / 7 days").font(ZervaFonts.text(12, .semibold))
                 if let next = mgr.nextDay {
-                    Text("· Day \(next.id): \(next.title)").font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                    Text("· Day \(next.id): \(next.title)").font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -141,7 +141,7 @@ struct ChallengeStreakPill: View {
         } else if mgr.isComplete {
             HStack(spacing: 6) {
                 Image(systemName: "rosette").foregroundStyle(Butter.coral)
-                Text("7-Day Challenge Complete!").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.coral)
+                Text("7-Day Challenge Complete!").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coral)
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
             .background(Butter.coral.opacity(0.12), in: Capsule())
@@ -178,13 +178,13 @@ struct ChallengeView: View {
                     Image(systemName: "flame.fill").font(.title2).foregroundStyle(.orange)
                 }
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("7-Day KeyDo Challenge").font(.headline)
-                    Text("One task a day. Finish all 7 and earn your KeyDo Pro badge.").font(.caption).foregroundStyle(.secondary)
+                    Text("7-Day KeyDo Challenge").font(ZervaFonts.text(14, .semibold))
+                    Text("One task a day. Finish all 7 and earn your KeyDo Pro badge.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(mgr.streak)").font(.system(size: 32, weight: .semibold)).foregroundStyle(.orange)
-                    Text("/ 7 done").font(.caption2).foregroundStyle(.secondary)
+                    Text("\(mgr.streak)").font(ZervaFonts.text(32, .semibold)).foregroundStyle(.orange)
+                    Text("/ 7 done").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
                 }
             }
             ProgressView(value: Double(mgr.streak), total: 7)
@@ -218,10 +218,10 @@ struct DayCellView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text("Day \(day.id)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    if isNext { Text("NEXT").font(.system(size: 9, weight: .bold)).padding(.horizontal, 6).padding(.vertical, 2).background(.orange.opacity(0.15), in: Capsule()).foregroundStyle(.orange) }
+                    if isNext { Text("NEXT").font(ZervaFonts.text(9, .bold)).padding(.horizontal, 6).padding(.vertical, 2).background(.orange.opacity(0.15), in: Capsule()).foregroundStyle(.orange) }
                 }
                 Text(day.title).font(.callout.weight(.semibold)).foregroundStyle(isDone ? .secondary : .primary)
-                if isNext { Text(day.detail).font(.caption).foregroundStyle(.secondary).lineLimit(2) }
+                if isNext { Text(day.detail).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(2) }
             }
             Spacer()
             if !isDone {
@@ -248,7 +248,7 @@ struct BadgeView: View {
                     .frame(width: 120, height: 120)
                 VStack(spacing: 4) {
                     Image(systemName: "rosette").font(.system(size: 42)).foregroundStyle(.white)
-                    Text("PRO").font(.system(size: 11, weight: .semibold)).foregroundStyle(.white)
+                    Text("PRO").font(ZervaFonts.text(11, .semibold)).foregroundStyle(.white)
                 }
             }
             .shadow(color: Butter.coral.opacity(0.4), radius: 20, x: 0, y: 8)
@@ -256,7 +256,7 @@ struct BadgeView: View {
             VStack(spacing: 8) {
                 Text("Challenge Complete! 🎉").font(.title2.weight(.bold))
                 Text("You've completed the 7-Day KeyDo Challenge.\nYou are now a KeyDo power user.")
-                    .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .font(ZervaFonts.text(13.5)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
 
             VStack(spacing: 10) {

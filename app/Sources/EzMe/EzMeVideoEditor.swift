@@ -201,7 +201,7 @@ private enum JoinStills {
                         Button("Title card") { items.append(JoinItem(kind: .title, text: "Your title", seconds: 3)) }
                     } label: { Label("Add element", systemImage: "square.stack.3d.up.badge.a") }
                     Spacer()
-                    if !items.isEmpty { Text("\(items.count) items \u{00B7} \(editorClock(totalLength))").font(.caption).foregroundStyle(.secondary) }
+                    if !items.isEmpty { Text("\(items.count) items \u{00B7} \(editorClock(totalLength))").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
                 }
                 if items.isEmpty {
                     ContentUnavailableView("Add the clips to join", systemImage: "film.stack",
@@ -219,7 +219,7 @@ private enum JoinStills {
             .frame(maxWidth: .infinity, alignment: .topLeading)
 
             VStack(alignment: .leading, spacing: 10) {
-                Text("Name your joined video").font(.headline)
+                Text("Name your joined video").font(ZervaFonts.text(14, .semibold))
                 Text("Shortcut code").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                 TextField("joined", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 14, weight: .semibold, design: .monospaced))
                 Text("Displayed name").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
@@ -233,8 +233,8 @@ private enum JoinStills {
                 Button { Task { await join() } } label: { Label(busy ? "Joining\u{2026}" : "Join and save", systemImage: "link") }
                     .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.large).disabled(busy || items.count < 2)
                 if busy { ProgressView().controlSize(.small) }
-                if !message.isEmpty { Text(message).font(.caption).foregroundStyle(.secondary) }
-                Text("Clips of different sizes are fitted to the video size, with black bars where needed.").font(.caption2).foregroundStyle(.secondary)
+                if !message.isEmpty { Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
+                Text("Clips of different sizes are fitted to the video size, with black bars where needed.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
             }
             .padding(14).frame(width: 300, alignment: .topLeading)
             .background(Butter.cream.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
@@ -245,19 +245,19 @@ private enum JoinStills {
 
     private func row(_ index: Int, _ item: JoinItem) -> some View {
         HStack(spacing: 10) {
-            Text("\(index + 1)").font(.system(size: 12, weight: .bold)).frame(width: 24, height: 24)
+            Text("\(index + 1)").font(ZervaFonts.text(12, .bold)).frame(width: 24, height: 24)
                 .background(Butter.coral.opacity(0.18), in: Circle())
             Image(systemName: item.kind == .video ? "play.rectangle.fill" : (item.kind == .picture ? "photo" : "textformat")).foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 2) {
                 if item.kind == .title {
                     TextField("Title", text: binding(item.id, \.text)).textFieldStyle(.roundedBorder)
                 } else {
-                    Text(item.url?.lastPathComponent ?? "").font(.system(size: 13, weight: .semibold)).lineLimit(1).truncationMode(.middle)
+                    Text(item.url?.lastPathComponent ?? "").font(ZervaFonts.text(13, .semibold)).lineLimit(1).truncationMode(.middle)
                 }
                 if item.kind == .video {
-                    Text(editorClock(lengths[item.id] ?? 0)).font(.caption).foregroundStyle(.secondary)
+                    Text(editorClock(lengths[item.id] ?? 0)).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 } else {
-                    Stepper("Shown for \(Int(item.seconds)) s", value: binding(item.id, \.seconds), in: 1...30, step: 1).font(.caption)
+                    Stepper("Shown for \(Int(item.seconds)) s", value: binding(item.id, \.seconds), in: 1...30, step: 1).font(ZervaFonts.text(11.5))
                 }
             }
             Spacer()
@@ -679,7 +679,7 @@ private enum PrismSamples {
                 ForEach(PrismSamples.names.indices, id: \.self) { index in Button(PrismSamples.names[index]) { useSample(index) } }
             } label: { Label("Samples", systemImage: "photo.on.rectangle") }
             Spacer()
-            Text(sourceLabel).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(sourceLabel).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
         }
     }
 
@@ -693,7 +693,7 @@ private enum PrismSamples {
                     ProgressView()
                 }
                 if comparing {
-                    Text("ORIGINAL").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
+                    Text("ORIGINAL").font(ZervaFonts.text(11, .heavy)).foregroundStyle(.white)
                         .padding(.horizontal, 10).padding(.vertical, 4).background(Capsule().fill(Color.black.opacity(0.6)))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(12)
                 }
@@ -702,7 +702,7 @@ private enum PrismSamples {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             HStack(spacing: 10) {
                 Label("Hold to compare", systemImage: "square.split.2x1")
-                    .font(.system(size: 13, weight: .semibold)).padding(.horizontal, 14).padding(.vertical, 8)
+                    .font(ZervaFonts.text(13, .semibold)).padding(.horizontal, 14).padding(.vertical, 8)
                     .background(comparing ? Butter.coral.opacity(0.25) : Color(nsColor: .controlBackgroundColor), in: Capsule())
                     .overlay(Capsule().stroke(Butter.coral.opacity(0.5)))
                     .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, pressing: { comparing = $0 }, perform: {})
@@ -710,7 +710,7 @@ private enum PrismSamples {
                 Button { fullScreen = true } label: { Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") }.buttonStyle(.bordered)
                 Spacer()
                 if isVideoSource, duration > 0 {
-                    Text("Preview frame").font(.caption).foregroundStyle(.secondary)
+                    Text("Preview frame").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                     Slider(value: $frameTime, in: 0...max(0.1, duration), onEditingChanged: { editing in if !editing { reloadFrame() } }).frame(width: 160)
                     Text(editorClock(frameTime)).font(.system(.caption, design: .monospaced))
                 }
@@ -749,12 +749,12 @@ private enum PrismSamples {
 
     private var inspector: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(filter.category.uppercased()).font(.system(size: 10, weight: .heavy)).foregroundStyle(Butter.coral)
-            Text(filter.name).font(.system(size: 24, weight: .bold))
-            Text(filter.tagline).font(.callout).foregroundStyle(.secondary)
+            Text(filter.category.uppercased()).font(ZervaFonts.text(10, .heavy)).foregroundStyle(Butter.coral)
+            Text(filter.name).font(ZervaFonts.text(24, .bold))
+            Text(filter.tagline).font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
             Divider()
             HStack {
-                Text(filter.parameter).font(.system(size: 13, weight: .semibold))
+                Text(filter.parameter).font(ZervaFonts.text(13, .semibold))
                 Spacer()
                 Text(filter.readout(amount)).font(.system(size: 15, weight: .bold, design: .monospaced)).foregroundStyle(Butter.coral)
             }
@@ -767,14 +767,14 @@ private enum PrismSamples {
                     }.buttonStyle(.bordered).controlSize(.small)
                 }
                 Spacer()
-                Button("Reset") { amounts[selected] = filter.start }.buttonStyle(.plain).font(.caption).foregroundStyle(Butter.coral)
+                Button("Reset") { amounts[selected] = filter.start }.buttonStyle(.plain).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.coral)
             }
             Text("CSS filter").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             Text("filter: \(filter.css(amount));").font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
                 .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
             Divider()
-            Text("Save").font(.headline)
+            Text("Save").font(ZervaFonts.text(14, .semibold))
             TextField("Shortcut code", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
             TextField("Displayed name", text: $name).textFieldStyle(.roundedBorder)
             Picker("", selection: $saveTo) {
@@ -784,7 +784,7 @@ private enum PrismSamples {
             Button { Task { await save() } } label: { Label(busy ? "Saving\u{2026}" : (isVideoSource ? "Export filtered video" : "Export picture"), systemImage: "square.and.arrow.down") }
                 .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.large).disabled(busy || base == nil)
             if busy { ProgressView().controlSize(.small) }
-            if !message.isEmpty { Text(message).font(.caption).foregroundStyle(.secondary) }
+            if !message.isEmpty { Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
         }
         .padding(14)
         .background(Butter.cream.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))

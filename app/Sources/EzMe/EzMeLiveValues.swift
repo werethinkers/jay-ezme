@@ -230,13 +230,13 @@ struct LiveValuesList: View {
         VStack(alignment: .leading, spacing: 14) {
             ForEach(LiveValues.groups, id: \.self) { group in
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(group).font(.caption.bold()).foregroundStyle(.secondary)
+                    Text(group).font(ZervaFonts.text(11.5, .bold)).foregroundStyle(.secondary)
                     ForEach(LiveValues.catalog.filter { $0.group == group }) { item in
                         HStack(alignment: .firstTextBaseline, spacing: 10) {
                             Text(item.token)
                                 .font(.system(.callout, design: .monospaced))
                                 .textSelection(.enabled)
-                            Text(item.summary).font(.caption).foregroundStyle(.secondary)
+                            Text(item.summary).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                             Spacer(minLength: 0)
                             Button {
                                 if let onPick { onPick(item.token) } else {
@@ -253,7 +253,7 @@ struct LiveValuesList: View {
                 }
             }
             Text("These are the same live values WishStudio uses. In WishStudio write =Date+1; in a shortcut or AppBuilder template write {{date+1}}. Anything WishStudio can calculate also works after an equals sign, like {{=INR(5000)}}.")
-                .font(.caption2).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
         }
         .padding(6)
     }

@@ -216,7 +216,7 @@ struct ContactCardView: View {
                 Image(systemName: "person.crop.circle.fill").font(.system(size: 34)).foregroundStyle(Butter.coral)
                 VStack(alignment: .leading) {
                     Text(record.name).font(KeyDoType.title).foregroundStyle(Butter.cocoa)
-                    Text(record.collection).font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text(record.collection).font(ZervaFonts.text(12)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button("Close") { onClose() }.buttonStyle(.bordered)
@@ -226,15 +226,15 @@ struct ContactCardView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(record.values.keys.sorted(), id: \.self) { field in
                         HStack(alignment: .top) {
-                            Text(field).font(.system(size: 12, weight: .semibold)).frame(width: 110, alignment: .leading)
-                            Text(record.values[field] ?? "").font(.system(size: 13)).textSelection(.enabled)
+                            Text(field).font(ZervaFonts.text(12, .semibold)).frame(width: 110, alignment: .leading)
+                            Text(record.values[field] ?? "").font(ZervaFonts.text(13)).textSelection(.enabled)
                             Spacer()
                             Button { copy(record.values[field] ?? "", field) } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.plain)
                         }
                     }
                 }
             }
-            if !copied.isEmpty { Text("Copied \(copied).").font(.system(size: 11)).foregroundStyle(.secondary) }
+            if !copied.isEmpty { Text("Copied \(copied).").font(ZervaFonts.text(11)).foregroundStyle(.secondary) }
         }
         .padding(18).background(Butter.butter)
     }

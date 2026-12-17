@@ -79,8 +79,8 @@ struct EzToolTabs: View {
             HStack(spacing: 10) {
                 toolIcon(tool)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(tool.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                    Text(tool.hint).font(.system(size: 10, weight: .medium)).lineLimit(1).opacity(0.7)
+                    Text(tool.title).font(ZervaFonts.text(13, .semibold)).lineLimit(1)
+                    Text(tool.hint).font(ZervaFonts.text(10, .medium)).lineLimit(1).opacity(0.7)
                 }
             }
             .foregroundStyle(Butter.cocoa)
@@ -168,9 +168,9 @@ struct EzToolsBanner: View {
                     Image(systemName: tool?.symbol ?? "wrench.and.screwdriver.fill").font(KeyDoType.title).foregroundStyle(.white)
                         .frame(width: 46, height: 46).background(Butter.surface.opacity(0.22), in: RoundedRectangle(cornerRadius: 14))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(tool?.title ?? "Ez Tools").font(.system(size: 28, weight: .semibold)).foregroundStyle(.white)
+                        Text(tool?.title ?? "Ez Tools").font(ZervaFonts.text(28, .semibold)).foregroundStyle(.white)
                         Text(tool.map { EzTools.details[$0.id]?.text ?? $0.hint } ?? "Pick a tool below. Draw, fix, resize, edit video and make fonts.")
-                            .font(.system(size: 13, weight: .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
+                            .font(ZervaFonts.text(13, .medium)).foregroundStyle(.white.opacity(0.9)).lineLimit(1)
                     }
                 }
                 Spacer()
@@ -217,7 +217,7 @@ struct EzToolsHeader: View {
                 .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Color(red: 0.98, green: 0.50, blue: 0.35), Color(red: 0.92, green: 0.30, blue: 0.55), Color(red: 0.50, green: 0.36, blue: 0.92)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             VStack(alignment: .leading, spacing: 3) {
                 Text("Ez Tools").font(KeyDoType.title)
-                Text("Your creative toolbox: draw, fix, resize, edit video and make fonts. Pick a tool to begin.").font(.subheadline).foregroundStyle(.secondary)
+                Text("Your creative toolbox: draw, fix, resize, edit video and make fonts. Pick a tool to begin.").font(ZervaFonts.text(13)).foregroundStyle(.secondary)
             }
             Spacer()
         }
@@ -235,7 +235,7 @@ struct EzToolsHome: View {
             VStack(alignment: .leading, spacing: 22) {
                 EzToolsBanner(showsTitle: false).frame(height: 124).clipShape(RoundedRectangle(cornerRadius: 18))
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Choose a tool to get started").font(.system(size: 25, weight: .semibold))
+                    Text("Choose a tool to get started").font(ZervaFonts.text(25, .semibold))
                     Text("Each tool opens in its own tab. Use the picture button on a card to give it your own picture, GIF or video.")
                         .foregroundStyle(.secondary).frame(maxWidth: 780, alignment: .leading)
                 }

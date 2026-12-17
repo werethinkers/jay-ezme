@@ -6,17 +6,21 @@ enum Butter {
     /// The whole app follows one look switch: light (butter and cocoa, the default) or dark (Zerva). See brand/ZERVA-DESIGN.md.
     static let darkKey = "keydoDarkLook"
     static var isDark: Bool { UserDefaults.standard.bool(forKey: darkKey) }
-    static var butter: Color { isDark ? Zerva.panel2 : Color(red: 0.941, green: 0.894, blue: 0.776) }
-    static var cream: Color { isDark ? Zerva.bg : Color(red: 0.973, green: 0.941, blue: 0.855) }
-    static var cocoa: Color { isDark ? Zerva.text : Color(red: 0.227, green: 0.165, blue: 0.122) }
-    static var coral: Color { Color(red: 0.851, green: 0.412, blue: 0.310) }
-    static var honey: Color { isDark ? Color.white.opacity(0.16) : Color(red: 0.886, green: 0.812, blue: 0.624) }
-    static var dustyBlue: Color { isDark ? Color(red: 0.20, green: 0.29, blue: 0.36) : Color(red: 0.553, green: 0.702, blue: 0.769) }
-    static var sage: Color { isDark ? Color(red: 0.22, green: 0.30, blue: 0.22) : Color(red: 0.718, green: 0.804, blue: 0.671) }
-    static var blush: Color { isDark ? Color(red: 0.36, green: 0.23, blue: 0.20) : Color(red: 0.922, green: 0.714, blue: 0.639) }
+    static var butter: Color { isDark ? Zerva.panel2 : Color(red: 0.957, green: 0.925, blue: 0.859) }
+    static var cream: Color { isDark ? Zerva.bg : Color(red: 1.0, green: 0.980, blue: 0.945) }
+    static var cocoa: Color { isDark ? Zerva.text : Color(red: 0.106, green: 0.227, blue: 0.208) }
+    static var coral: Color { Color(red: 0.933, green: 0.541, blue: 0.294) }
+    static var honey: Color { isDark ? Color.white.opacity(0.16) : Color(red: 0.906, green: 0.867, blue: 0.788) }
+    static var dustyBlue: Color { isDark ? Color(red: 0.20, green: 0.29, blue: 0.36) : Color(red: 0.725, green: 0.851, blue: 0.827) }
+    static var sage: Color { isDark ? Color(red: 0.22, green: 0.30, blue: 0.22) : Color(red: 0.867, green: 0.933, blue: 0.890) }
+    static var blush: Color { isDark ? Color(red: 0.36, green: 0.23, blue: 0.20) : Color(red: 0.949, green: 0.808, blue: 0.647) }
     /// Cards, fields and sheets that used plain white.
     static var surface: Color { isDark ? Zerva.panel : Color.white }
     static var scheme: ColorScheme { isDark ? .dark : .light }
+    /// Deep green-black for window chrome and dark art (the "ink" of the illustrations).
+    static var deep: Color { isDark ? Zerva.panel : Color(red: 0.090, green: 0.188, blue: 0.180) }
+    /// Burnt orange for the second line of a headline and small accents on cream (4.8:1 on cream).
+    static var burnt: Color { isDark ? Zerva.accent : Color(red: 0.710, green: 0.325, blue: 0.165) }
 }
 
 /// Sun / moon icon in the top bar: switches the whole app between the light and the dark look.
@@ -181,7 +185,7 @@ struct ButterTopBar: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: area.icon).font(.system(size: 12, weight: .bold))
-                Text(browserPanelVisible ? "Browse \u{00B7} panel" : "Browse").font(.system(size: 13, weight: .semibold))
+                Text(browserPanelVisible ? "Browse \u{00B7} panel" : "Browse").font(ZervaFonts.text(13, .semibold))
                 Image(systemName: "chevron.down").font(.system(size: 8, weight: .semibold)).opacity(0.7)
             }
             .padding(.horizontal, 13).padding(.vertical, 8)
@@ -210,9 +214,9 @@ struct ButterTopBar: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: area.icon).font(.system(size: area.iconOnly ? 14 : 12, weight: .bold))
-                if !area.iconOnly { Text(area.title).font(.system(size: 13, weight: .semibold)) }
+                if !area.iconOnly { Text(area.title).font(ZervaFonts.text(13, .semibold)) }
                 if active, !area.iconOnly, area.items.count > 1, let here, here.title != area.title {
-                    Text(here.title).font(.system(size: 12, weight: .semibold))
+                    Text(here.title).font(ZervaFonts.text(12, .semibold))
                         .padding(.horizontal, 7).padding(.vertical, 2)
                         .background(Color.white.opacity(0.22), in: Capsule())
                 }
@@ -246,8 +250,8 @@ struct ButterTopBar: View {
                             .frame(width: 30, height: 30)
                             .background(section == item.id ? AnyShapeStyle(ButterTopBar.pillGradient) : AnyShapeStyle(Butter.coral.opacity(0.75)), in: RoundedRectangle(cornerRadius: 9))
                         VStack(alignment: .leading, spacing: 1) {
-                            Text(item.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                            Text(item.hint).font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.62)).lineLimit(1)
+                            Text(item.title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+                            Text(item.hint).font(ZervaFonts.text(10)).foregroundStyle(Butter.cocoa.opacity(0.62)).lineLimit(1)
                         }
                         Spacer(minLength: 0)
                         if section == item.id { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.coral) }
@@ -325,7 +329,7 @@ struct ButterTopBar: View {
             if !hideTipRow || liveGuidelines, let item = ButterNav.item(for: section) {
                 HStack(spacing: 8) {
                     Image(systemName: "lightbulb.fill").foregroundStyle(Butter.coral)
-                    Text(liveGuidelines ? item.hint + "  " + KeyDoTour.guideline(for: section) : item.hint).font(.system(size: 13, weight: .medium)).foregroundStyle(Butter.cocoa)
+                    Text(liveGuidelines ? item.hint + "  " + KeyDoTour.guideline(for: section) : item.hint).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa)
                     Spacer()
                     Button { hideTipRow = true } label: {
                         Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.cocoa.opacity(0.55)).padding(4)
@@ -375,7 +379,7 @@ struct MerlinBar: View {
             }
             if showsBadge {
                 Text("Merlin")
-                    .font(.system(size: 11, weight: .bold))
+                    .font(ZervaFonts.text(11, .bold))
                     .padding(.horizontal, 9).padding(.vertical, 3)
                     .foregroundStyle(Butter.cream)
                     .background(Butter.coral, in: Capsule())
@@ -416,9 +420,9 @@ struct ButterAccordion<Content: View>: View {
                             .background(Butter.butter, in: RoundedRectangle(cornerRadius: 9))
                     }
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(title).font(.system(size: 15, weight: .bold)).foregroundStyle(Butter.cocoa)
+                        Text(title).font(ZervaFonts.text(15, .bold)).foregroundStyle(Butter.cocoa)
                         if let subtitle = subtitle {
-                            Text(subtitle).font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.65))
+                            Text(subtitle).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.65))
                         }
                     }
                     Spacer()
@@ -466,7 +470,7 @@ struct ButterUpdateButton: View {
                 Image(systemName: updater.updateAvailable ? "arrow.down.circle.fill" : "arrow.triangle.2.circlepath")
                 Text(updater.updateAvailable ? "Update ready" : "Check for updates")
             }
-            .font(.system(size: 12, weight: .semibold))
+            .font(ZervaFonts.text(12, .semibold))
             .padding(.horizontal, 11).padding(.vertical, 6)
             .foregroundStyle(updater.updateAvailable ? Butter.cream : Butter.cocoa)
             .background(updater.updateAvailable ? Butter.coral : Color.clear, in: Capsule())
@@ -575,11 +579,11 @@ struct ButterHitRow: View {
                 .background(Butter.butter)
                 .clipShape(RoundedRectangle(cornerRadius: 11))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.system(size: 15, weight: .bold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                    Text(subtitle).font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.65)).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(title).font(ZervaFonts.text(15, .bold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                    Text(subtitle).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.65)).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 6)
-                Text(badge).font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                Text(badge).font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.cocoa)
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Butter.honey.opacity(0.7), in: Capsule())
             }

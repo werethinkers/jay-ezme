@@ -123,8 +123,8 @@ struct BackgroundIdeasSheet: View {
             HStack {
                 Image(systemName: "photo.badge.plus").foregroundStyle(Butter.coral).font(.title3)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Get background pictures with ChatGPT or Gemini").font(.system(size: 16, weight: .bold)).foregroundStyle(Butter.cocoa)
-                    Text("Download the one you like, then press Replace background and choose it.").font(.caption).foregroundStyle(.secondary)
+                    Text("Get background pictures with ChatGPT or Gemini").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
+                    Text("Download the one you like, then press Replace background and choose it.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button("Close") { dismiss() }
@@ -132,11 +132,11 @@ struct BackgroundIdeasSheet: View {
             TextField("What should it look like? Like: Diwali, pink and gold flowers", text: $theme).textFieldStyle(.roundedBorder).onChange(of: theme) { _, _ in build() }
             HStack(spacing: 12) {
                 Stepper("Pictures: \(count)", value: $count, in: 1...5).onChange(of: count) { _, _ in build() }.frame(width: 150)
-                Toggle("PNG with a transparent background (so the colour can change)", isOn: $transparent).toggleStyle(.checkbox).font(.caption)
+                Toggle("PNG with a transparent background (so the colour can change)", isOn: $transparent).toggleStyle(.checkbox).font(ZervaFonts.text(11.5))
                     .onChange(of: transparent) { _, _ in build() }
                 Spacer()
             }
-            TextEditor(text: $prompt).font(.system(size: 12)).frame(minHeight: 170).padding(6)
+            TextEditor(text: $prompt).font(ZervaFonts.text(12)).frame(minHeight: 170).padding(6)
                 .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10))
             HStack(spacing: 8) {
                 Button { send("ChatGPT") } label: { Label("Send to ChatGPT", systemImage: "paperplane.fill") }.buttonStyle(.borderedProminent).tint(Butter.coral)
@@ -144,8 +144,8 @@ struct BackgroundIdeasSheet: View {
                 Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(prompt, forType: .string); status = "Prompt copied." } label: { Label("Copy", systemImage: "doc.on.doc") }
                 Spacer()
             }
-            if !status.isEmpty { Text(status).font(.caption).foregroundStyle(Butter.cocoa) }
-            Text("Tip: ask for a PNG with a transparent background. A flat photo cannot change colour; a transparent PNG can.").font(.caption2).foregroundStyle(.secondary)
+            if !status.isEmpty { Text(status).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa) }
+            Text("Tip: ask for a PNG with a transparent background. A flat photo cannot change colour; a transparent PNG can.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
         }
         .padding(16).frame(width: 560, height: 470)
         .onAppear { build() }

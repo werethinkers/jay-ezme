@@ -96,8 +96,8 @@ struct AppVoiceCommandBox: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: "waveform.badge.mic").foregroundStyle(Butter.coral)
-                Text("Voice command").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.cocoa)
-                Text("Say it to open this app. Up to three words.").font(.caption).foregroundStyle(.secondary)
+                Text("Voice command").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.cocoa)
+                Text("Say it to open this app. Up to three words.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             }
             HStack(spacing: 6) {
                 TextField("For example: bill maker", text: $phrase).textFieldStyle(.roundedBorder).controlSize(.small).onSubmit { commit() }
@@ -109,8 +109,8 @@ struct AppVoiceCommandBox: View {
                     Button { remove() } label: { Image(systemName: "trash") }.buttonStyle(.bordered).controlSize(.small).help("Delete the recording")
                 }
             }
-            if !error.isEmpty { Text(error).font(.caption).foregroundStyle(.orange) }
-            Text("The recording is kept on this Mac as a reminder of how you say it. KeyDo listens for the written command.").font(.caption2).foregroundStyle(.secondary)
+            if !error.isEmpty { Text(error).font(ZervaFonts.text(11.5)).foregroundStyle(.orange) }
+            Text("The recording is kept on this Mac as a reminder of how you say it. KeyDo listens for the written command.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
         }
         .padding(10).background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
         .onAppear { load() }

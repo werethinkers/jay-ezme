@@ -938,7 +938,7 @@ struct PromptMicButton: View {
                     Button { voiceLocale = item.0 } label: { Text(item.0 == voiceLocale ? "\u{2713} \(item.1)" : item.1) }
                 }
             } label: {
-                HStack(spacing: 3) { Image(systemName: "globe"); Text(voiceLocale.isEmpty ? "Auto" : String(voiceLocale.prefix(2)).uppercased()).font(.system(size: 11, weight: .semibold)) }
+                HStack(spacing: 3) { Image(systemName: "globe"); Text(voiceLocale.isEmpty ? "Auto" : String(voiceLocale.prefix(2)).uppercased()).font(ZervaFonts.text(11, .semibold)) }
             }
             .menuStyle(.borderlessButton)
             .fixedSize()

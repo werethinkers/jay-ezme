@@ -48,11 +48,11 @@ struct WishBackgroundFitSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Crop and resize").font(KeyDoType.section)
             Text("Your picture keeps its own size. Pick a shape or drag on the picture to choose the part to keep.")
-                .font(.system(size: 12)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(12)).foregroundStyle(.secondary)
             HStack(spacing: 6) {
                 ForEach(Shape.allCases) { item in
                     Button { choose(item) } label: {
-                        Text(item.rawValue).font(.system(size: 12, weight: .medium))
+                        Text(item.rawValue).font(ZervaFonts.text(12, .medium))
                             .padding(.horizontal, 9).padding(.vertical, 5)
                             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(ratio == item ? Butter.coral.opacity(0.14) : Color.clear))
                             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(ratio == item ? Butter.coral : Color.primary.opacity(0.14), lineWidth: 0.5))
@@ -81,12 +81,12 @@ struct WishBackgroundFitSheet: View {
                 .onEnded { _ in dragStart = nil })
             .frame(maxWidth: .infinity)
             HStack(spacing: 12) {
-                Text("Keeps \(Int(cropPixels.width)) \u{00D7} \(Int(cropPixels.height)) px").font(.system(size: 12)).foregroundStyle(.secondary)
+                Text("Keeps \(Int(cropPixels.width)) \u{00D7} \(Int(cropPixels.height)) px").font(ZervaFonts.text(12)).foregroundStyle(.secondary)
                 Spacer()
-                Toggle("Keep original size", isOn: $keepSize).toggleStyle(.checkbox).font(.system(size: 12))
+                Toggle("Keep original size", isOn: $keepSize).toggleStyle(.checkbox).font(ZervaFonts.text(12))
                 if !keepSize {
                     TextField("Width", text: $widthText).textFieldStyle(.roundedBorder).frame(width: 74)
-                    Text("px wide \u{2192} \(Int(outputSize.width)) \u{00D7} \(Int(outputSize.height))").font(.system(size: 12)).foregroundStyle(.secondary)
+                    Text("px wide \u{2192} \(Int(outputSize.width)) \u{00D7} \(Int(outputSize.height))").font(ZervaFonts.text(12)).foregroundStyle(.secondary)
                 }
             }
             HStack(spacing: 8) {

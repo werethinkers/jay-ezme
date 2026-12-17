@@ -97,8 +97,8 @@ struct KeyDoOnboardingView: View {
 
     private func heading(_ title: String, _ sub: String) -> some View {
         VStack(spacing: 8) {
-            Text(title).font(.system(size: 30, weight: .bold)).foregroundStyle(Butter.cocoa).multilineTextAlignment(.center)
-            Text(sub).font(.system(size: 14)).foregroundStyle(Butter.cocoa.opacity(0.7)).multilineTextAlignment(.center)
+            Text(title).font(ZervaFonts.text(30, .bold)).foregroundStyle(Butter.cocoa).multilineTextAlignment(.center)
+            Text(sub).font(ZervaFonts.text(14)).foregroundStyle(Butter.cocoa.opacity(0.7)).multilineTextAlignment(.center)
         }
     }
 
@@ -122,8 +122,8 @@ struct KeyDoOnboardingView: View {
             ForEach(items) { f in
                 VStack(alignment: .leading, spacing: 6) {
                     Image(systemName: f.icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.coral)
-                    Text(f.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                    Text(f.line).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                    Text(f.title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+                    Text(f.line).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(maxWidth: .infinity, minHeight: 92, alignment: .topLeading).padding(12)
                 .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -229,14 +229,14 @@ struct KeyDoOnboardingView: View {
             heading("Try it now", "Press ⌘Space or the backslash key in any app to open KeyDo.")
             HStack(spacing: 16) {
                 HStack(spacing: 6) { keyCap("⌘"); keyCap("Space") }
-                Text("or").font(.system(size: 13)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                Text("or").font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 keyCap("\\")
             }
             Picker("Open KeyDo with", selection: $hotKeyMode) { Text("\u{2318}Space").tag("space"); Text("\u{2318}K").tag("k"); Text("Off").tag("off") }
                 .pickerStyle(.segmented).frame(maxWidth: 300).foregroundStyle(Butter.cocoa)
                 .onChange(of: hotKeyMode) { _ in KeyDoCommandK.apply() }
             Text("\u{2318}Space is Spotlight's shortcut. To give it to KeyDo, turn off Spotlight's shortcut in System Settings, Keyboard, Keyboard Shortcuts, Spotlight. The backslash always works.")
-                .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.75)).multilineTextAlignment(.center).frame(maxWidth: 420)
+                .font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.75)).multilineTextAlignment(.center).frame(maxWidth: 420)
             Button("Open Keyboard settings") { NSWorkspace.shared.open(KeyDoCommandK.spotlightSettings) }.buttonStyle(.link)
             Button("Open KeyDo") { actions.finish(nil) }.buttonStyle(KDPrimaryButton())
         }
@@ -249,14 +249,14 @@ struct KeyDoOnboardingView: View {
             Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.coral).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
-                    Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                    if required { Text("Required").font(.system(size: 10, weight: .semibold)).foregroundStyle(Butter.coral) }
+                    Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+                    if required { Text("Required").font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.coral) }
                 }
-                Text(line).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                Text(line).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
             }
             Spacer(minLength: 8)
             if granted {
-                Label("Granted", systemImage: "checkmark.circle.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(Color(red: 0.25, green: 0.55, blue: 0.3))
+                Label("Granted", systemImage: "checkmark.circle.fill").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Color(red: 0.25, green: 0.55, blue: 0.3))
             } else {
                 Button("Grant Access", action: action).buttonStyle(KDQuietButton())
             }
@@ -268,8 +268,8 @@ struct KeyDoOnboardingView: View {
         HStack(spacing: 12) {
             Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.coral).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                Text(line).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.65))
+                Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+                Text(line).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65))
             }
             Spacer(minLength: 8)
             Toggle("", isOn: on).labelsHidden().toggleStyle(.switch).tint(Butter.coral).onChange(of: on.wrappedValue) { change($0) }
@@ -292,7 +292,7 @@ struct KeyDoOnboardingView: View {
             }
             Spacer()
             if step == 3 {
-                Button("Skip for now") { step += 1 }.buttonStyle(.plain).font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                Button("Skip for now") { step += 1 }.buttonStyle(.plain).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.6))
             }
             if step == 1 || step == 2 || step == 3 {
                 Button("Continue") { step += 1 }.buttonStyle(KDPrimaryButton()).disabled(step == 3 && !accessibility)
@@ -324,7 +324,7 @@ struct KeyDoOnboardingView: View {
 private struct KDPrimaryButton: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.system(size: 13, weight: .semibold)).foregroundStyle(.white)
+        configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(.white)
             .padding(.horizontal, 18).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Butter.coral.opacity(!enabled ? 0.4 : (configuration.isPressed ? 0.8 : 1))))
     }
@@ -332,7 +332,7 @@ private struct KDPrimaryButton: ButtonStyle {
 
 private struct KDQuietButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa)
+        configuration.label.font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
             .padding(.horizontal, 14).padding(.vertical, 7)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Butter.cream.opacity(configuration.isPressed ? 0.7 : 1)))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Butter.cocoa.opacity(0.15), lineWidth: 0.5))
@@ -348,9 +348,9 @@ struct KeyDoLaunchSettings: View {
         VStack(alignment: .leading, spacing: 10) {
             Picker("Open KeyDo in any app with", selection: $hotKeyMode) { Text("\u{2318}Space").tag("space"); Text("\u{2318}K").tag("k"); Text("Off (backslash only)").tag("off") }
                 .pickerStyle(.segmented).onChange(of: hotKeyMode) { _ in KeyDoCommandK.apply() }
-            Text("\u{2318}Space is Spotlight's shortcut: turn Spotlight's off in System Settings, Keyboard, Keyboard Shortcuts, Spotlight, so KeyDo can use it.").font(.caption).foregroundStyle(Butter.inkMuted)
+            Text("\u{2318}Space is Spotlight's shortcut: turn Spotlight's off in System Settings, Keyboard, Keyboard Shortcuts, Spotlight, so KeyDo can use it.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             Button("Open Keyboard settings") { NSWorkspace.shared.open(KeyDoCommandK.spotlightSettings) }.buttonStyle(.link)
-            Text("Every app is made in WishStudio's four steps: Prompt, Design, Activate, Use.").font(.caption).foregroundStyle(.secondary)
+            Text("Every app is made in WishStudio's four steps: Prompt, Design, Activate, Use.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             Button("Show the welcome tour again", action: replayWelcome).buttonStyle(.bordered)
         }
         .toggleStyle(.switch).tint(Butter.coral).padding(8)

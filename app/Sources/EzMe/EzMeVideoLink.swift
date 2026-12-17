@@ -207,7 +207,7 @@ struct VideoLinkBar: View {
                     .help("Only cut videos you own or have permission to use")
             }
             if !note.isEmpty {
-                Text(note).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(note).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

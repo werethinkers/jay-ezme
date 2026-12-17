@@ -114,7 +114,7 @@ struct DeleteAppSheet: View {
                 Image(systemName: "trash.circle.fill").font(.system(size: 30)).foregroundStyle(.red)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Delete \u{201C}\(appName)\u{201D}?").font(KeyDoType.section)
-                    Text("Its settings are removed. Shortcuts it already made are kept.").font(.caption).foregroundStyle(.secondary)
+                    Text("Its settings are removed. Shortcuts it already made are kept.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 }
             }
             if hasPasscode {
@@ -123,7 +123,7 @@ struct DeleteAppSheet: View {
                         .textFieldStyle(.roundedBorder).frame(width: 190)
                         .onChange(of: code) { _ in code = digitsOnly(code); error = "" }
                         .onSubmit { attemptDelete() }
-                    if !error.isEmpty { Text(error).font(.caption).foregroundStyle(.red) }
+                    if !error.isEmpty { Text(error).font(ZervaFonts.text(11.5)).foregroundStyle(.red) }
                 }
             }
             HStack {
@@ -136,7 +136,7 @@ struct DeleteAppSheet: View {
             Divider()
             DisclosureGroup(hasPasscode ? "Delete passcode is on" : "Add a 6-digit passcode for deleting apps", isExpanded: $showPasscodeSettings) {
                 passcodeSettings.padding(.top, 6)
-            }.font(.system(size: 12, weight: .semibold))
+            }.font(ZervaFonts.text(12, .semibold))
         }
         .padding(20)
         .frame(width: 400)
@@ -170,7 +170,7 @@ struct DeleteAppSheet: View {
                     }.buttonStyle(.link)
                 }
             }
-            if !settingsMessage.isEmpty { Text(settingsMessage).font(.caption).foregroundStyle(.secondary) }
+            if !settingsMessage.isEmpty { Text(settingsMessage).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
         }
     }
 

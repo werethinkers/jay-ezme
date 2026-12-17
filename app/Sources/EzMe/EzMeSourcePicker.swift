@@ -56,7 +56,7 @@ struct SourcePickerView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     let tree = context.collectionTree
-                    if tree.isEmpty { Text("No collections yet.").font(.system(size: 12)).foregroundStyle(.secondary).padding(8) }
+                    if tree.isEmpty { Text("No collections yet.").font(ZervaFonts.text(12)).foregroundStyle(.secondary).padding(8) }
                     ForEach(tree) { group in categoryRow(group) }
                     shortcutsSection
                 }
@@ -166,9 +166,9 @@ struct SourcePickerView: View {
             HStack(spacing: 6) {
                 Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .bold)).frame(width: 10)
                 Image(systemName: symbol).foregroundStyle(Butter.coral)
-                Text(title).font(.system(size: 12, weight: .semibold)).lineLimit(1)
+                Text(title).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
                 Spacer()
-                Text("\(count)").font(.system(size: 10)).foregroundStyle(.secondary)
+                Text("\(count)").font(ZervaFonts.text(10)).foregroundStyle(.secondary)
             }
             .padding(.vertical, 4).contentShape(Rectangle())
         }
@@ -179,7 +179,7 @@ struct SourcePickerView: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: symbol).font(.system(size: 10)).foregroundStyle(.secondary).frame(width: 14)
-                Text(title).font(.system(size: 12)).lineLimit(1)
+                Text(title).font(ZervaFonts.text(12)).lineLimit(1)
                 Spacer()
             }
             .padding(.vertical, 3).padding(.horizontal, 4).contentShape(Rectangle())

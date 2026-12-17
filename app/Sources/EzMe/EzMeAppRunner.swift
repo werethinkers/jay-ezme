@@ -113,14 +113,14 @@ struct DesignFieldRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                Text(field.label).font(.system(size: 12, weight: .semibold)).foregroundStyle(FormVoiceInk.main)
+                Text(field.label).font(ZervaFonts.text(12, .semibold)).foregroundStyle(FormVoiceInk.main)
                 if needsValue {
-                    Text("* Required").font(.system(size: 10, weight: .bold)).foregroundStyle(Color(red: 0.74, green: 0.18, blue: 0.1))
+                    Text("* Required").font(ZervaFonts.text(10, .bold)).foregroundStyle(Color(red: 0.74, green: 0.18, blue: 0.1))
                 } else if field.kind == .image && field.collection == nil {
-                    Text("Optional").font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                    Text("Optional").font(ZervaFonts.text(10)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 }
                 if let category = field.category, !category.isEmpty {
-                    Text(category).font(.system(size: 9, weight: .semibold)).foregroundStyle(Butter.cocoa.opacity(0.8))
+                    Text(category).font(ZervaFonts.text(9, .semibold)).foregroundStyle(Butter.cocoa.opacity(0.8))
                         .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Butter.honey.opacity(0.35)))
                 }
             }
@@ -137,14 +137,14 @@ struct DesignFieldRow: View {
                 if field.dataType == .text, field.label.lowercased().contains("colour") || field.label.lowercased().contains("color") { ColourOptions(text: $text) }
                 if field.dataType != .text { DesignTypeNote(type: field.dataType, text: text) }
                 if text.trimmingCharacters(in: .whitespaces).isEmpty && !fallback.isEmpty {
-                    Text("Left empty, it uses \u{201C}\(String(fallback.prefix(40)))\u{201D}").font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                    Text("Left empty, it uses \u{201C}\(String(fallback.prefix(40)))\u{201D}").font(ZervaFonts.text(10)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 }
             case .long:
-                TextEditor(text: $text).font(.system(size: 13)).foregroundStyle(Butter.cocoa).scrollContentBackground(.hidden).frame(minHeight: 70, maxHeight: 130).padding(4)
+                TextEditor(text: $text).font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa).scrollContentBackground(.hidden).frame(minHeight: 70, maxHeight: 130).padding(4)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface)).overlay(RoundedRectangle(cornerRadius: 8).stroke(needsValue && text.trimmingCharacters(in: .whitespaces).isEmpty ? Color.red.opacity(0.55) : Butter.honey, lineWidth: 1))
                     .accessibilityLabel(field.label).help(field.label)
                 if text.trimmingCharacters(in: .whitespaces).isEmpty && !fallback.isEmpty {
-                    Text("Left empty, it uses \u{201C}\(String(fallback.replacingOccurrences(of: "\n", with: " ").prefix(40)))\u{201D}").font(.system(size: 10)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                    Text("Left empty, it uses \u{201C}\(String(fallback.replacingOccurrences(of: "\n", with: " ").prefix(40)))\u{201D}").font(ZervaFonts.text(10)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 }
             case .image:
                 VStack(alignment: .leading, spacing: 4) {
@@ -328,7 +328,7 @@ struct AppDesignRunView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(design?.appTitle ?? design?.name ?? "App").font(KeyDoType.title).foregroundStyle(Color(red: 0.114, green: 0.125, blue: 0.133))
                 Text("Fill what you like and press Make. Anything left empty uses the last value or a ready one, and you get \(format.title).")
-                    .font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.75))
+                    .font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.75))
             }
             Spacer()
             CreditChip()
@@ -342,8 +342,8 @@ struct AppDesignRunView: View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 DesignVoiceBar(guide: guide, voice: guide.voice)
-                Label("Say it in one go (optional)", systemImage: "sparkles").font(.system(size: 12, weight: .bold)).foregroundStyle(FormVoiceInk.main)
-                TextEditor(text: $prompt).font(.system(size: 13)).frame(height: 64).padding(4)
+                Label("Say it in one go (optional)", systemImage: "sparkles").font(ZervaFonts.text(12, .bold)).foregroundStyle(FormVoiceInk.main)
+                TextEditor(text: $prompt).font(ZervaFonts.text(13)).frame(height: 64).padding(4)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey, lineWidth: 1))
                 HStack {
                     Button { fillFromPrompt() } label: { Label(aiBusy ? "Reading\u{2026}" : "Fill the form from this", systemImage: "wand.and.stars") }
@@ -355,21 +355,21 @@ struct AppDesignRunView: View {
 
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
-                    Text("Details").font(.system(size: 12, weight: .bold)).foregroundStyle(FormVoiceInk.main)
+                    Text("Details").font(ZervaFonts.text(12, .bold)).foregroundStyle(FormVoiceInk.main)
                     Spacer()
                 }
                 if let design {
                     let items = DesignTemplates.items(design)
                     if items.count > 1 {
                         VStack(alignment: .leading, spacing: 5) {
-                            Text("Choose a template").font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.cocoa.opacity(0.75))
+                            Text("Choose a template").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.cocoa.opacity(0.75))
                             TemplateStrip(choices: templateChoices(items), selection: $templateName)
                         }
                     }
                 }
                 Text("Red * marks what only you can fill. Everything else already has a value, so you can just press Make.")
-                    .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.7))
-                if fields.isEmpty { Text("This app needs nothing from you. Press Make.").font(.system(size: 12)).foregroundStyle(.secondary) }
+                    .font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.7))
+                if fields.isEmpty { Text("This app needs nothing from you. Press Make.").font(ZervaFonts.text(12)).foregroundStyle(.secondary) }
                 ForEach(fields) { field in
                     DesignFieldRow(field: field, text: Binding(get: { values[field.key] ?? "" }, set: { values[field.key] = $0 }),
                                    fallback: design.map { DesignMemory.fallback($0.id, field: field) } ?? field.defaultValue)
@@ -385,16 +385,16 @@ struct AppDesignRunView: View {
                     .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.large).disabled(busy)
                 VStack(alignment: .leading, spacing: 1) {
                     CreditChip(cost: pricing.cost)
-                    Text(pricing.cost > credits.approvalLimit ? "Asks you first" : "\(credits.balance) left").font(.system(size: 9)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                    Text(pricing.cost > credits.approvalLimit ? "Asks you first" : "\(credits.balance) left").font(ZervaFonts.text(9)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 }
-                if !message.isEmpty { Text(message).font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
+                if !message.isEmpty { Text(message).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
             }
         }
     }
 
     private var previewColumn: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("PREVIEW").font(.system(size: 10, weight: .semibold)).tracking(2).foregroundStyle(.secondary)
+            Text("PREVIEW").font(ZervaFonts.text(10, .semibold)).tracking(2).foregroundStyle(.secondary)
             ZStack {
                 Rectangle().fill(Color(white: 0.95))
                 if let preview { Image(nsImage: preview).resizable().interpolation(.high).scaledToFit().padding(6) }
@@ -402,7 +402,7 @@ struct AppDesignRunView: View {
             .frame(maxHeight: .infinity).clipShape(RoundedRectangle(cornerRadius: 10))
             if let result {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(result.lastPathComponent, systemImage: "checkmark.circle.fill").font(.system(size: 12, weight: .semibold)).foregroundStyle(.green).lineLimit(1)
+                    Label(result.lastPathComponent, systemImage: "checkmark.circle.fill").font(ZervaFonts.text(12, .semibold)).foregroundStyle(.green).lineLimit(1)
                     HStack {
                         Button("Save as\u{2026}") { saveAs(result) }
                         Button("Copy") { copy(result) }
@@ -531,14 +531,14 @@ struct PublishedAppsStrip: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Your apps", systemImage: "paintpalette.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                Label("Your apps", systemImage: "paintpalette.fill").font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
                 Spacer()
                 Button { onOpenDesigner() } label: { Label("AppDesigner", systemImage: "wand.and.stars") }.buttonStyle(.bordered).controlSize(.small)
             }
             LaunchBox()
             if published.isEmpty {
                 Text("Design an app (greeting maker, NDA, catalog and more) in AppDesigner and publish it. It appears here to launch in one click.")
-                    .font(.system(size: 12)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(12)).foregroundStyle(.secondary)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 240), spacing: 10)], spacing: 10) {
                     ForEach(published) { design in
@@ -547,8 +547,8 @@ struct PublishedAppsStrip: View {
                             HStack(spacing: 10) {
                                 Image(systemName: format.symbol).foregroundStyle(.white).frame(width: 34, height: 34).background(Butter.coral, in: RoundedRectangle(cornerRadius: 9))
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(design.appTitle ?? design.name).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                                    Text(format.title).font(.system(size: 10)).foregroundStyle(.secondary)
+                                    Text(design.appTitle ?? design.name).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                                    Text(format.title).font(ZervaFonts.text(10)).foregroundStyle(.secondary)
                                 }
                                 Spacer(minLength: 0)
                             }
@@ -718,8 +718,8 @@ struct LaunchBox: View {
                         Button { AppLauncher.shared.act(item); text = ""; items = [] } label: {
                             HStack(spacing: 8) {
                                 Image(systemName: item.symbol).foregroundStyle(Butter.coral).frame(width: 18)
-                                Text(item.title).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                                Text(item.subtitle).font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                                Text(item.title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                                Text(item.subtitle).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
                                 Spacer()
                             }
                             .padding(.vertical, 5).padding(.horizontal, 8).contentShape(Rectangle())
@@ -729,8 +729,8 @@ struct LaunchBox: View {
                 }
                 .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface.opacity(0.85)))
             }
-            if !note.isEmpty { Text(note).font(.system(size: 11)).foregroundStyle(.secondary) }
-            if !speech.errorMessage.isEmpty { Text(speech.errorMessage).font(.system(size: 11)).foregroundStyle(.red) }
+            if !note.isEmpty { Text(note).font(ZervaFonts.text(11)).foregroundStyle(.secondary) }
+            if !speech.errorMessage.isEmpty { Text(speech.errorMessage).font(ZervaFonts.text(11)).foregroundStyle(.red) }
         }
         .onChange(of: text) { _, value in items = AppLauncher.shared.suggestions(for: value) }
     }

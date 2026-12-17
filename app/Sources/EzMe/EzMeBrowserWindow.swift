@@ -23,7 +23,7 @@ struct BrowserWindowView: View {
                     .background(Butter.cream, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
             }
-            Text("Browse").font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.cocoa)
+            Text("Browse").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
             Spacer()
             BrowserVoiceButton()
             Menu {
@@ -39,7 +39,7 @@ struct BrowserWindowView: View {
                     Image(systemName: "slider.horizontal.3")
                     Text("Options")
                 }
-                .font(.system(size: 12, weight: .semibold)).foregroundColor(Butter.cocoa)
+                .font(ZervaFonts.text(12, .semibold)).foregroundColor(Butter.cocoa)
                 .padding(.horizontal, 10).padding(.vertical, 5)
                 .background(Butter.cocoa.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             }

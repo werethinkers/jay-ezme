@@ -142,7 +142,7 @@ struct WishLibrarySheet: View {
                 Button("Close") { dismiss() }.buttonStyle(.bordered)
             }
             Text("Keep your transparent PNG backgrounds here. Import a library someone shared, or download yours as a zip to publish or send.")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
             MerlinBar(text: $query, placeholder: "Search the library\u{2026}", showsBadge: false)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -178,7 +178,7 @@ struct WishLibrarySheet: View {
                                     }
                                     .frame(height: 110)
                                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(chosen.contains(url) ? Butter.coral : Color.secondary.opacity(0.3), lineWidth: chosen.contains(url) ? 3 : 1))
-                                    Text(url.deletingPathExtension().lastPathComponent).font(.caption).lineLimit(1)
+                                    Text(url.deletingPathExtension().lastPathComponent).font(ZervaFonts.text(11.5)).lineLimit(1)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -195,7 +195,7 @@ struct WishLibrarySheet: View {
                 .frame(height: 300)
             }
             HStack {
-                Text(message).font(.caption).foregroundStyle(.secondary)
+                Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 Spacer()
                 if !chosen.isEmpty { Button("Remove selected", role: .destructive) { chosen.forEach { remove($0) } }.buttonStyle(.bordered) }
                 Button { useChosen() } label: { Label("Use \(chosen.count) in this app", systemImage: "checkmark") }

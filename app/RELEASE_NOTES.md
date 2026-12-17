@@ -1,5 +1,12 @@
 # KeyDo 5.20
 
+**A new look: cream, deep green and burnt orange, Inter lettering, and illustrations on every tab**
+- **Colours.** The light look now uses a warm cream page (#FFFAF1), deep green ink, forest green for buttons and links, burnt orange for accents and soft sand, mint and apricot tints. Text keeps the readable contrast (deep green on cream is about 12 to 1). The dark look is unchanged.
+- **Fonts.** All text now uses Inter, and headlines and bold text from 18 pt up use Inter Tight with tight letter spacing, on every page, sheet and popup that used KeyDo's own text styles (about 1,500 places moved from the system font). Icons are unchanged. Hindi and other scripts the fonts do not include fall back to the system font.
+- **Illustrations.** Six new original pictures. A banner under the top bar shows the one for your tab (Home: the backslash popup and keys; Create: card, gift and palette; Manage: folders and a checklist; Browse: a browser with a magnifier; Setup: gears and switches) with a two-line headline. The small x at its corner hides it, and a thin "Show illustration" bar brings it back. The Browser tab has no banner so the page keeps all its room.
+- Limits: I could not open the app from here, so colours and spacing have not been checked on screen. Text that sets its own fixed font in a few special screens (the generated WishStudio covers, Mac drawn cards) keeps its old look. Report any screen where text is hard to read.
+- Keyboard safety checked: colours, fonts and pictures only; the key tap, popup logic and voice modes are unchanged.
+
 **Clipboard: hide items, and unhide them with your passcode**
 - Every Clipboard item has a new **eye** button. **Hide** takes it out of the list at once, and hidden items are **not shown by default**: not on the Clipboard page, not in the clipboard window over other apps (Control Command C), and not in the counts, analytics or word suggestions.
 - To see them, turn on **Show hidden** on the Clipboard page. KeyDo asks for the **same passcode that unlocks hidden shortcuts** (it asks you to create one the first time). Once shown, press the eye again on an item to **unhide** it. Leaving the Clipboard page, or restarting KeyDo, hides them again.

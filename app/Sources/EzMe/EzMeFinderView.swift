@@ -65,7 +65,7 @@ private struct FinderNameField: View {
     var body: some View {
         TextField("Name", text: $text)
             .textFieldStyle(.plain)
-            .font(.system(size: 12, weight: .semibold))
+            .font(ZervaFonts.text(12, .semibold))
             .foregroundStyle(Butter.cocoa)
             .padding(.horizontal, 6).padding(.vertical, 4)
             .background(Butter.surface, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
@@ -185,7 +185,7 @@ struct FinderView: View {
                 }
                 sectionTitle("My folders")
                 if model.pinned.isEmpty {
-                    Text("Drop a folder here, or press Add folder.").font(.system(size: 13)).foregroundStyle(Butter.inkMuted).padding(.horizontal, 10).padding(.bottom, 4)
+                    Text("Drop a folder here, or press Add folder.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).padding(.horizontal, 10).padding(.bottom, 4)
                 }
                 ForEach(model.pinned, id: \.self) { url in
                     sidebarRow(url.lastPathComponent, "folder.fill", url, removable: true)
@@ -193,7 +193,7 @@ struct FinderView: View {
                 Button {
                     model.chooseFolder("Add") { model.pin($0); model.go($0) }
                 } label: {
-                    Label("Add folder", systemImage: "plus.circle.fill").font(.system(size: 14.5, weight: .semibold))
+                    Label("Add folder", systemImage: "plus.circle.fill").font(ZervaFonts.text(14.5, .semibold))
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10).padding(.vertical, 6)
                         .foregroundStyle(Butter.coralInk)
                 }
@@ -206,14 +206,14 @@ struct FinderView: View {
             }
             .padding(10)
         }
-        .font(.system(size: 15.5))
+        .font(ZervaFonts.text(15.5))
         .frame(width: 250)
         .background(Butter.coralInk.opacity(0.04))
         .onDrop(of: [UTType.fileURL], isTargeted: nil) { providers in pinDropped(providers) }
     }
 
     private func sectionTitle(_ text: String) -> some View {
-        Text(text.uppercased()).font(.system(size: 12, weight: .semibold)).tracking(0.8).foregroundStyle(Butter.inkMuted).padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 2)
+        Text(text.uppercased()).font(ZervaFonts.text(12, .semibold)).tracking(0.8).foregroundStyle(Butter.inkMuted).padding(.horizontal, 10).padding(.top, 10).padding(.bottom, 2)
     }
 
     private func sidebarRow(_ title: String, _ symbol: String, _ url: URL, removable: Bool) -> some View {
@@ -285,7 +285,7 @@ struct FinderView: View {
             Button { model.toggleProtected() } label: { Label(model.showProtected ? "Close vault" : "Protected files", systemImage: model.showProtected ? "lock.open.fill" : "lock.fill") }
         } label: {
             HStack(spacing: 5) { Image(systemName: "ellipsis.circle"); Text("More") }
-                .font(.system(size: 13, weight: .semibold)).foregroundColor(Butter.cocoa)
+                .font(ZervaFonts.text(13, .semibold)).foregroundColor(Butter.cocoa)
                 .padding(.horizontal, 10).padding(.vertical, 5)
                 .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Butter.honey, lineWidth: 1))
@@ -315,7 +315,7 @@ struct FinderView: View {
     private var selectionBar: some View {
         let urls = Array(model.selection)
         return HStack(spacing: 8) {
-            Text("\(urls.count) selected").font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
+            Text("\(urls.count) selected").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
             Button("Open") { model.open(urls) }
             Button("Copy") { model.copy(urls) }
             Button("Cut") { model.cut(urls) }
@@ -346,8 +346,8 @@ struct FinderView: View {
             VStack(spacing: 10) {
                 Spacer()
                 Image(systemName: model.loading ? "hourglass" : "folder").font(.system(size: 44)).foregroundStyle(Butter.inkMuted)
-                Text(model.loading ? "Loading…" : (model.query.isEmpty ? "This folder is empty" : "Nothing matches your search")).font(.headline)
-                Text("Drag files and folders here from your Desktop or Finder to put them in this folder.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                Text(model.loading ? "Loading…" : (model.query.isEmpty ? "This folder is empty" : "Nothing matches your search")).font(ZervaFonts.text(14, .semibold))
+                Text("Drag files and folders here from your Desktop or Finder to put them in this folder.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 Spacer()
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -463,7 +463,7 @@ struct FinderView: View {
             if isRenaming {
                 FinderNameField(text: $renameText, center: true, commit: commitRename, cancel: cancelRename).frame(width: side + 20)
             } else {
-                Text(entry.name).font(.system(size: 12, weight: .medium)).lineLimit(2).multilineTextAlignment(.center)
+                Text(entry.name).font(ZervaFonts.text(12, .medium)).lineLimit(2).multilineTextAlignment(.center)
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(selected ? Butter.coralInk : Color.clear, in: RoundedRectangle(cornerRadius: 6))
                     .foregroundStyle(selected ? Color.white : Butter.cocoa)
@@ -536,7 +536,7 @@ struct FinderView: View {
     private func headerCell(_ title: String, width: CGFloat?) -> some View {
         Button { model.setSort(title) } label: {
             HStack(spacing: 4) {
-                Text(title).font(.system(size: 13, weight: .bold))
+                Text(title).font(ZervaFonts.text(13, .bold))
                 if model.sortKey == title { Image(systemName: model.ascending ? "chevron.up" : "chevron.down").font(.system(size: 12, weight: .bold)) }
                 Spacer(minLength: 0)
             }
@@ -582,7 +582,7 @@ struct FinderView: View {
             Text(entry.isFolder ? "--" : FinderFormat.size(entry.size)).frame(width: 80, alignment: .leading)
             Text(entry.kind).lineLimit(1).frame(width: 150, alignment: .leading)
         }
-        .font(.system(size: 12)).foregroundStyle(selected ? Color.white.opacity(0.9) : Color.secondary)
+        .font(ZervaFonts.text(12)).foregroundStyle(selected ? Color.white.opacity(0.9) : Color.secondary)
         .padding(.horizontal, 10).padding(.vertical, 4)
         .background(RoundedRectangle(cornerRadius: 8).fill(rowFill(selected: selected, hover: isHover, dropping: dropRow == entry.url)))
         .contentShape(Rectangle())
@@ -662,13 +662,13 @@ struct FinderView: View {
 
     private var statusBar: some View {
         HStack(spacing: 8) {
-            Text(model.selection.isEmpty ? "\(model.visible.count) items" : "\(model.selection.count) of \(model.visible.count) selected").font(.system(size: 13)).foregroundStyle(Butter.inkMuted)
+            Text(model.selection.isEmpty ? "\(model.visible.count) items" : "\(model.selection.count) of \(model.visible.count) selected").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             if !model.message.isEmpty {
                 Text("·").foregroundStyle(Butter.inkMuted)
-                Text(model.message).font(.system(size: 13)).foregroundStyle(Butter.inkMuted).lineLimit(2)
+                Text(model.message).font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).lineLimit(2)
             }
             Spacer()
-            Text("Click to select · Shift or \u{2318} click for more · drag a box to select · double-click a name to rename").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+            Text("Click to select · Shift or \u{2318} click for more · drag a box to select · double-click a name to rename").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
         }
         .padding(.horizontal, 14).padding(.vertical, 6)
         .background(Butter.coralInk.opacity(0.04))
@@ -775,8 +775,8 @@ private struct FinderHoverPeek: View {
             .frame(width: 560, height: 380)
             .clipped()
             VStack(alignment: .leading, spacing: 2) {
-                Text(url.lastPathComponent).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
-                Text(detail).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                Text(url.lastPathComponent).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
+                Text(detail).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
             .frame(width: 560, alignment: .leading)

@@ -210,7 +210,7 @@ struct DesignVoiceBar: View {
                         KeyDoVoiceIcon(kind: .fill, size: 22, active: guide.active)
                         Text(guide.active ? "Stop voice" : "Fill by voice")
                     }
-                    .font(.system(size: 12, weight: .bold))
+                    .font(ZervaFonts.text(12, .bold))
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(Capsule().fill(guide.active ? Butter.coral : Butter.honey))
                     .overlay(Capsule().stroke(Butter.cocoa, lineWidth: 2))
@@ -228,22 +228,22 @@ struct DesignVoiceBar: View {
             if guide.active {
                 VStack(alignment: .leading, spacing: 4) {
                     if let field = guide.current {
-                        Text("Say: \(field.label)").font(.system(size: 13, weight: .bold))
-                        Text(example(field)).font(.system(size: 11)).foregroundStyle(.secondary)
+                        Text("Say: \(field.label)").font(ZervaFonts.text(13, .bold))
+                        Text(example(field)).font(ZervaFonts.text(11)).foregroundStyle(.secondary)
                     }
-                    if !voice.heard.isEmpty { Text("Hearing: \(voice.heard)").font(.system(size: 12)).foregroundStyle(.teal) }
-                    if !guide.note.isEmpty { Text(guide.note).font(.system(size: 11)).foregroundStyle(.secondary) }
+                    if !voice.heard.isEmpty { Text("Hearing: \(voice.heard)").font(ZervaFonts.text(12)).foregroundStyle(.teal) }
+                    if !guide.note.isEmpty { Text(guide.note).font(ZervaFonts.text(11)).foregroundStyle(.secondary) }
                     HStack(spacing: 6) {
                         Button("Back") { guide.back() }.disabled(guide.index == 0)
                         Button("Skip") { guide.skip() }
                         Button("Done") { guide.stop() }
-                        Text("Or say next, back, clear, \u{201C}make it\u{201D}, or several boxes at once.").font(.system(size: 10)).foregroundStyle(.secondary)
+                        Text("Or say next, back, clear, \u{201C}make it\u{201D}, or several boxes at once.").font(ZervaFonts.text(10)).foregroundStyle(.secondary)
                     }
                     .buttonStyle(.bordered).controlSize(.small)
                 }
                 .padding(10).background(RoundedRectangle(cornerRadius: 10).fill(Butter.cream))
             }
-            if !voice.errorMessage.isEmpty { Text(voice.errorMessage).font(.system(size: 11)).foregroundStyle(.red) }
+            if !voice.errorMessage.isEmpty { Text(voice.errorMessage).font(ZervaFonts.text(11)).foregroundStyle(.red) }
         }
     }
 

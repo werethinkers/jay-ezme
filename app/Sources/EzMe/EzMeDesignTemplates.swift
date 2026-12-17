@@ -284,11 +284,11 @@ struct DesignTemplateBar: View {
             let items = DesignTemplates.items(design)
             let current = items.first(where: { $0.id == selected }) ?? items[0]
             HStack(spacing: 8) {
-                Text("Templates").font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.cocoa)
+                Text("Templates").font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.cocoa)
                 ForEach(items) { item in
                     Button { selected = item.id } label: {
                         Text(item.name + (item.isDefault ? " \u{2605}" : ""))
-                            .font(.system(size: 12, weight: .semibold))
+                            .font(ZervaFonts.text(12, .semibold))
                             .padding(.horizontal, 10).padding(.vertical, 4)
                             .foregroundStyle(item.id == current.id ? Color.white : Butter.cocoa)
                             .background(Capsule().fill(item.id == current.id ? Butter.coral : Color.white))
@@ -302,7 +302,7 @@ struct DesignTemplateBar: View {
                 } label: { Label("Save as new", systemImage: "plus") }
                     .buttonStyle(.bordered).controlSize(.small).help("Save a copy of this template to keep the old one as it is")
                 Spacer()
-                Text("Name").font(.system(size: 11)).foregroundStyle(.secondary)
+                Text("Name").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
                 TextField("6 letters", text: $nameText).textFieldStyle(.roundedBorder).frame(width: 84)
                     .onSubmit { commitName(current) }
                     .onChange(of: nameText) { _, value in if value.count > DesignTemplates.maxNameLength { nameText = String(value.prefix(DesignTemplates.maxNameLength)) } }

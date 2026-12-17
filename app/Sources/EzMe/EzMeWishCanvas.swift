@@ -339,7 +339,7 @@ struct WishCardCanvas: View {
         let items = WishData.parse(text("data"))
         if items.isEmpty {
             Text("Add data on the right")
-                .font(.system(size: 15))
+                .font(ZervaFonts.text(15))
                 .foregroundStyle(ink.opacity(0.5))
         } else {
             switch design.layout {
@@ -417,7 +417,7 @@ struct WishCardCanvas: View {
                 ForEach(items) { item in
                     HStack(spacing: 12) {
                         Text(String(format: "%02d", item.id + 1))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(ZervaFonts.text(11, .semibold))
                             .foregroundStyle(chartColor(0))
                             .frame(width: 26, alignment: .leading)
                         Text(item.label)
@@ -454,7 +454,7 @@ struct WishCardCanvas: View {
                             .lineLimit(1)
                         Spacer()
                         Text(valueText(item))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(ZervaFonts.text(13, .semibold))
                             .foregroundStyle(chartColor(item.id))
                     }
                     GeometryReader { geo in
@@ -500,7 +500,7 @@ struct WishCardCanvas: View {
                             .foregroundStyle(ink)
                             .lineLimit(1)
                         Spacer()
-                        Text(valueText(item)).font(.system(size: 12, weight: .semibold)).foregroundStyle(ink.opacity(0.7))
+                        Text(valueText(item)).font(ZervaFonts.text(12, .semibold)).foregroundStyle(ink.opacity(0.7))
                     }
                 }
             }
@@ -536,7 +536,7 @@ struct WishCardCanvas: View {
             ForEach(items) { item in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(String(format: "%02d", item.id + 1))
-                        .font(.system(size: 11, weight: .bold))
+                        .font(ZervaFonts.text(11, .bold))
                         .foregroundStyle(chartColor(item.id))
                     Text(item.label)
                         .font(font(17 * CGFloat(card.textScale), weight: .semibold, italic: false))
@@ -544,7 +544,7 @@ struct WishCardCanvas: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
                     if !valueText(item).isEmpty {
-                        Text(valueText(item)).font(.system(size: 13, weight: .medium)).foregroundStyle(ink.opacity(0.65))
+                        Text(valueText(item)).font(ZervaFonts.text(13, .medium)).foregroundStyle(ink.opacity(0.65))
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
@@ -571,7 +571,7 @@ struct WishCardCanvas: View {
                             .foregroundStyle(ink)
                             .lineLimit(1)
                         if !valueText(item).isEmpty {
-                            Text(valueText(item)).font(.system(size: 12, weight: .medium)).foregroundStyle(ink.opacity(0.6))
+                            Text(valueText(item)).font(ZervaFonts.text(12, .medium)).foregroundStyle(ink.opacity(0.6))
                         }
                     }
                     .padding(.bottom, 14)
@@ -598,7 +598,7 @@ struct WishCardCanvas: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Spacer()
-                    Text(valueText(item)).font(.system(size: 14, weight: .semibold)).foregroundStyle(chartColor(0))
+                    Text(valueText(item)).font(ZervaFonts.text(14, .semibold)).foregroundStyle(chartColor(0))
                 }
                 .padding(.vertical, 6)
                 Divider().overlay(ink.opacity(0.15))

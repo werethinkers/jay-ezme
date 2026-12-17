@@ -122,18 +122,18 @@ struct CollectionRecoverySheet: View {
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
             }
             Text("KeyDo keeps each sign-in's data separately. This looks through every copy on this Mac and brings a collection into the account you are using now. Nothing is deleted from the old copies.")
-                .font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                .font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
             HStack {
                 TextField("Names to look for, separated by commas", text: $query).textFieldStyle(.roundedBorder).onSubmit { run() }
                 Button("Search") { run() }.buttonStyle(.borderedProminent).tint(Butter.coral)
             }
-            Toggle("Keep it hidden if it was hidden before", isOn: $showInList).toggleStyle(.checkbox).font(.system(size: 12))
-            if !message.isEmpty { Text(message).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa) }
+            Toggle("Keep it hidden if it was hidden before", isOn: $showInList).toggleStyle(.checkbox).font(ZervaFonts.text(12))
+            if !message.isEmpty { Text(message).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     if searched && results.isEmpty {
                         Text("Nothing with those names was found on this Mac. They may have been saved in a different Mac account, or on another computer. Try another spelling, or sign in with the email you used before and search again.")
-                            .font(.system(size: 12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            .font(ZervaFonts.text(12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(results) { item in row(item) }
                 }
@@ -146,11 +146,11 @@ struct CollectionRecoverySheet: View {
     private func row(_ item: RecoveredCollection) -> some View {
         HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 3) {
-                Text(item.name).font(.system(size: 13, weight: .semibold))
+                Text(item.name).font(ZervaFonts.text(13, .semibold))
                 Text("\(item.source) · \(item.clips.count) shortcut\(item.clips.count == 1 ? "" : "s") · \(item.records.count) record\(item.records.count == 1 ? "" : "s")" + (item.hiddenThere ? " · hidden" : ""))
-                    .font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                    .font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 if item.isCurrent && item.hiddenThere {
-                    Text("It is already in this account but hidden. Turn on “Show hidden collections” (passcode) to see it, or tap Unhide.").font(.system(size: 11)).foregroundStyle(Butter.coral)
+                    Text("It is already in this account but hidden. Turn on “Show hidden collections” (passcode) to see it, or tap Unhide.").font(ZervaFonts.text(11)).foregroundStyle(Butter.coral)
                 }
             }
             Spacer()

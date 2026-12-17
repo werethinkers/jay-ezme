@@ -553,7 +553,7 @@ struct DocumentViewerView: View {
             }
             if !model.status.isEmpty {
                 Divider()
-                Text(model.status).font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                Text(model.status).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                     .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 14).padding(.vertical, 6)
             }
         }
@@ -579,14 +579,14 @@ struct DocumentViewerView: View {
         HStack(spacing: 10) {
             Button { onClose() } label: { Label("Back", systemImage: "chevron.left") }.buttonStyle(.bordered)
             Image(systemName: model.isPDF ? "doc.richtext.fill" : "doc.text.fill").foregroundStyle(Butter.coralInk)
-            Text(model.url.lastPathComponent).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+            Text(model.url.lastPathComponent).font(ZervaFonts.text(14, .semibold)).lineLimit(1)
             Spacer(minLength: 8)
             TextField("Find in document", text: $model.query)
                 .textFieldStyle(.roundedBorder).frame(width: 190)
                 .onSubmit { model.search() }
             Button { model.step(-1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.bordered).help("Previous match")
             Button { model.step(1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.bordered).help("Next match")
-            if model.matchCount > 0 { Text("\(model.matchIndex + 1)/\(model.matchCount)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+            if model.matchCount > 0 { Text("\(model.matchIndex + 1)/\(model.matchCount)").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
             Divider().frame(height: 22)
             ForEach(DocColors.names, id: \.self) { name in
                 Button { _ = model.highlight(color: name) } label: {
@@ -634,29 +634,29 @@ struct DocumentViewerView: View {
 
     private var notesPane: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Notes about this document").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
+            Text("Notes about this document").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
             TextEditor(text: $model.side.general)
-                .font(.callout).frame(height: 90)
+                .font(ZervaFonts.text(13.5)).frame(height: 90)
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
                 .onChange(of: model.side.general) { _ in model.persist() }
-            Text("Note on the selected text").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
+            Text("Note on the selected text").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
             HStack {
                 TextField("Select text, then write a note", text: $model.noteDraft).textFieldStyle(.roundedBorder)
                     .onSubmit { model.addNote(model.noteDraft) }
                 Button("Add") { model.addNote(model.noteDraft) }.buttonStyle(.borderedProminent).tint(Butter.coralInk).disabled(model.noteDraft.isEmpty)
             }
             Divider()
-            Text("Highlights and notes (\(model.side.marks.count))").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted)
+            Text("Highlights and notes (\(model.side.marks.count))").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
             if model.side.marks.isEmpty {
-                Text("Select text in the document and press a colour to highlight it, or say “highlight green”.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                Text("Select text in the document and press a colour to highlight it, or say “highlight green”.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             }
             ForEach(model.side.marks) { mark in
                 HStack(alignment: .top, spacing: 8) {
                     Circle().fill(DocColors.swiftUI(mark.color)).frame(width: 10, height: 10).padding(.top, 4)
                     VStack(alignment: .leading, spacing: 3) {
-                        if !mark.quote.isEmpty { Text("“\(mark.quote)”").font(.system(size: 12)).lineLimit(3) }
-                        if !mark.note.isEmpty { Text(mark.note).font(.callout) }
-                        if model.isPDF { Text("Page \(mark.page + 1)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+                        if !mark.quote.isEmpty { Text("“\(mark.quote)”").font(ZervaFonts.text(12)).lineLimit(3) }
+                        if !mark.note.isEmpty { Text(mark.note).font(ZervaFonts.text(13.5)) }
+                        if model.isPDF { Text("Page \(mark.page + 1)").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                     }
                     Spacer(minLength: 4)
                     Button { model.jump(to: mark) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.plain).help("Go to it")
@@ -669,7 +669,7 @@ struct DocumentViewerView: View {
 
     private var tagsPane: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Tags help you find this document in the Database Organizer.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+            Text("Tags help you find this document in the Database Organizer.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             HStack {
                 TextField("Add tags, separated by commas", text: $model.tagDraft).textFieldStyle(.roundedBorder)
                     .onSubmit { model.addTags(model.tagDraft) }
@@ -685,7 +685,7 @@ struct DocumentViewerView: View {
                 }
             }
             if model.side.tags.isEmpty {
-                Text("No tags yet. Tap one above, or say “tag work” to add one by voice.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                Text("No tags yet. Tap one above, or say “tag work” to add one by voice.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             }
             ForEach(model.side.tags, id: \.self) { tag in
                 HStack {
@@ -701,7 +701,7 @@ struct DocumentViewerView: View {
     private var mediaPane: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Pictures and media kept with this document. They are seen in the KeyDo Document Viewer only; the original file is not changed.")
-                .font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+                .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             HStack {
                 Button { model.pickMedia() } label: { Label("Add files", systemImage: "plus") }.buttonStyle(.bordered)
                 Button { model.pasteMedia() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered)
@@ -710,7 +710,7 @@ struct DocumentViewerView: View {
                 ForEach(model.side.media) { item in
                     VStack(spacing: 4) {
                         mediaThumb(item)
-                        if model.isPDF { Text("Page \(item.page + 1)").font(.system(size: 12)).foregroundStyle(Butter.inkMuted) }
+                        if model.isPDF { Text("Page \(item.page + 1)").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                         HStack(spacing: 10) {
                             Button { NSWorkspace.shared.open(model.mediaURL(item)) } label: { Image(systemName: "arrow.up.forward.square") }.buttonStyle(.plain).help("Open")
                             if model.isPDF { Button { model.goToPage(item.page + 1) } label: { Image(systemName: "doc.text.magnifyingglass") }.buttonStyle(.plain).help("Go to its page") }
@@ -739,13 +739,13 @@ struct DocumentViewerView: View {
             }
             if model.matchCount > 0 {
                 HStack {
-                    Text("Match \(model.matchIndex + 1) of \(model.matchCount)").font(.callout)
+                    Text("Match \(model.matchIndex + 1) of \(model.matchCount)").font(ZervaFonts.text(13.5))
                     Spacer()
                     Button { model.step(-1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.bordered)
                     Button { model.step(1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.bordered)
                 }
             }
-            Text("To search across all your documents, notes and tags, use the Organizer tab.").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
+            Text("To search across all your documents, notes and tags, use the Organizer tab.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
         }
     }
 }

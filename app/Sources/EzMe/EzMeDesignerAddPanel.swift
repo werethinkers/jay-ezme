@@ -21,7 +21,7 @@ struct DesignerAddPanel: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 6)], spacing: 6) {
                 ForEach(WizardElementKind.allCases) { kind in
                     Button { start(kind) } label: {
-                        Label(kind.title, systemImage: kind.symbol).font(.system(size: 12, weight: .semibold)).frame(maxWidth: .infinity)
+                        Label(kind.title, systemImage: kind.symbol).font(ZervaFonts.text(12, .semibold)).frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.bordered).controlSize(.small)
                     .tint(draft?.kind == kind ? Butter.coral : nil)
@@ -32,7 +32,7 @@ struct DesignerAddPanel: View {
                               selected: true, onChange: {}, onSelect: {}, onDelete: { draft = nil })
                 if let current = draft, current.kind != .function, current.kind != .text, !current.fixed {
                     Toggle("Mandatory: the app cannot run until this is filled", isOn: Binding(get: { draft?.required ?? false }, set: { draft?.required = $0 }))
-                        .toggleStyle(.checkbox).font(.system(size: 11))
+                        .toggleStyle(.checkbox).font(ZervaFonts.text(11))
                 }
                 HStack {
                     Button { place() } label: { Label("Add to page", systemImage: "plus.circle.fill") }
@@ -41,12 +41,12 @@ struct DesignerAddPanel: View {
                     Button("Cancel") { draft = nil }.buttonStyle(.bordered).controlSize(.small)
                 }
                 if draft?.needsChoice == true {
-                    Text("Choose the collection subcategory or the function first.").font(.system(size: 10)).foregroundStyle(Color(red: 0.74, green: 0.18, blue: 0.1))
+                    Text("Choose the collection subcategory or the function first.").font(ZervaFonts.text(10)).foregroundStyle(Color(red: 0.74, green: 0.18, blue: 0.1))
                 }
             }
-            if !message.isEmpty { Text(message).font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
+            if !message.isEmpty { Text(message).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
             Text("Variables are optional: an app runs with whatever is filled in. Tick Mandatory on a box only when it must be filled.")
-                .font(.system(size: 10)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(10)).foregroundStyle(.secondary)
         }
     }
 

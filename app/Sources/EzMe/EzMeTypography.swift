@@ -1,6 +1,6 @@
 // EzMeTypography.swift
 // One type scale for KeyDo, following the Zerva design guide (brand/ZERVA-DESIGN.md):
-// Plus Jakarta Sans for text, Big Shoulders Display (uppercase) for big headlines.
+// Inter for text and Inter Tight ExtraBold for big headlines (the VideoCat-style look; the older Plus Jakarta Sans and Big Shoulders files stay in the bundle).
 // If a font file is missing the system font is used, so text is never lost.
 import SwiftUI
 import CoreText
@@ -12,17 +12,19 @@ enum ZervaFonts {
         for f in files where f.pathExtension == "ttf" { CTFontManagerRegisterFontsForURL(f as CFURL, .process, nil) }
     }
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        // Inter for reading, Inter Tight (the tight, heavy grotesque of the headlines) for bold text from 18 pt up.
         let name: String
+        let tight = size >= 18
         switch weight {
-        case .heavy, .black: name = "PlusJakartaSans-ExtraBold"
-        case .bold: name = "PlusJakartaSans-Bold"
-        case .semibold: name = "PlusJakartaSans-SemiBold"
-        case .medium: name = "PlusJakartaSans-Medium"
-        default: name = "PlusJakartaSans-Regular"
+        case .heavy, .black: name = tight ? "InterTight-ExtraBold" : "Inter-Bold"
+        case .bold: name = tight ? "InterTight-Bold" : "Inter-Bold"
+        case .semibold: name = tight ? "InterTight-SemiBold" : "Inter-SemiBold"
+        case .medium: name = "Inter-Medium"
+        default: name = "Inter-Regular"
         }
         return Font.custom(name, size: size)
     }
-    static func display(_ size: CGFloat) -> Font { Font.custom("BigShouldersDisplayThin-Black", size: size) }
+    static func display(_ size: CGFloat) -> Font { Font.custom("InterTight-ExtraBold", size: size) }
 }
 
 enum KeyDoType {

@@ -24,9 +24,9 @@ struct WishAccordion<Content: View>: View {
                 HStack(spacing: 8) {
                     Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(WishTheme.accent).frame(width: 20)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(title).font(.system(size: 13, weight: .semibold))
+                        Text(title).font(ZervaFonts.text(13, .semibold))
                         if !summary.isEmpty && !isOpen {
-                            Text(summary).font(.system(size: 10)).foregroundStyle(WishTheme.muted).lineLimit(1)
+                            Text(summary).font(ZervaFonts.text(10)).foregroundStyle(WishTheme.muted).lineLimit(1)
                         }
                     }
                     Spacer()
@@ -98,11 +98,11 @@ struct WishAddToTemplateSection: View {
     var body: some View {
         if let template = model.linkedTemplate {
             Text("Variables, collections, functions, text and picture boxes are added and placed by you on the background \u{201C}\(template.name)\u{201D}. Nothing is put on the card for you.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
             Button { model.designAll = false; model.designMode = true } label: { Label("Open Design: add boxes and place them", systemImage: "paintbrush.pointed") }.buttonStyle(.borderedProminent).controlSize(.small)
         } else {
             Text("This app has no background template yet. Press New template above the card, pick a background, then come back here to add boxes.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
         }
     }
 
@@ -151,19 +151,19 @@ struct WishCommandWordSection: View {
         if let target = WishAppLink.builderApp(model) {
             VStack(alignment: .leading, spacing: 8) {
                 Text("The word you type after the backslash to run this app. It can be different from the app name \u{201C}\(model.app.name)\u{201D}.")
-                    .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                    .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
                 HStack(spacing: 6) {
                     Text("\\").font(.system(size: 15, weight: .bold, design: .monospaced))
                     TextField("hbd", text: $word).textFieldStyle(.roundedBorder).frame(width: 120).onSubmit { apply(target) }
                     Button("Change") { apply(target) }.buttonStyle(.borderedProminent).controlSize(.small)
                 }
                 Text("Example: \\\(word.isEmpty ? "hbd" : word)-Rahul").font(.system(size: 11, design: .monospaced)).foregroundStyle(WishTheme.muted)
-                if !message.isEmpty { Text(message).font(.system(size: 11)).foregroundStyle(WishTheme.ink.opacity(0.8)) }
+                if !message.isEmpty { Text(message).font(ZervaFonts.text(11)).foregroundStyle(WishTheme.ink.opacity(0.8)) }
             }
             .onAppear { word = WishAppLink.currentWord(target.name) }
         } else {
             Text("This app does not run from the backslash popup yet. Apps made from an occasion or a published design do.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
         }
     }
 
@@ -196,13 +196,13 @@ struct WishMoreLooksSection: View {
     var body: some View {
         if let id = WishAppLink.designID(model) {
             Text("Send this card to ChatGPT or Gemini in the side browser and ask for more template looks. The same tool as in App Designer.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
             Button { showSheet = true } label: { Label("Find more looks in the browser", systemImage: "globe") }
                 .buttonStyle(.borderedProminent)
                 .sheet(isPresented: $showSheet) { Group { DesignMoreLooksSheet(designID: id) }.environment(\.colorScheme, .light) }
         } else {
             Text("More looks work on an App Designer design. Press Redesign above the card once to turn this card into a design, then come back.")
-                .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+                .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
         }
     }
 }
@@ -216,9 +216,9 @@ struct WishCreditsSection: View {
     var body: some View {
         HStack {
             CreditChip(cost: model.useCost)
-            Text("each time a card is made").font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+            Text("each time a card is made").font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
         }
         Text("Download, copy, share and open as a web page each count as one use. A failed save returns the credits. You have \(credits.balance) credits. Prices and the approval limit are in Credits settings.")
-            .font(.system(size: 11)).foregroundStyle(WishTheme.muted)
+            .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
     }
 }

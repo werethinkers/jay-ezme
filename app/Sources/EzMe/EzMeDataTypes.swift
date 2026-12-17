@@ -187,7 +187,7 @@ struct DesignTypeNote: View {
         let check = type.check(text)
         HStack(spacing: 4) {
             Image(systemName: check.ok ? type.symbol : "exclamationmark.triangle.fill").font(.system(size: 9))
-            Text(check.ok ? (text.isEmpty ? "\(type.title), like \(type.example)" : type.title) : check.message).font(.system(size: 10))
+            Text(check.ok ? (text.isEmpty ? "\(type.title), like \(type.example)" : type.title) : check.message).font(ZervaFonts.text(10))
         }
         .foregroundStyle(check.ok ? Butter.cocoa.opacity(0.6) : Color(red: 0.74, green: 0.18, blue: 0.1))
     }

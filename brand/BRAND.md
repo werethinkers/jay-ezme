@@ -19,6 +19,26 @@ KeyDo was called EzMe until 2026-11-12. These rules cover the name, logo, icon a
 - Coral is a graphic and button colour. Put charcoal text on coral. Do not put coral text on cream or white for small text; use the darker coral `#BC3F17` there (the website does this for links and eyebrows) because `#FC774D` is too pale to read.
 - The app's own warm palette (`Butter` in `EzMeButter.swift`) was kept for its screens. New brand surfaces (logo tiles, the app icon, the website) use the three colours above.
 
+## Look since 5.21 (colours, fonts, illustrations)
+
+Inspired by the warm cream and deep green look of modern Mac app sites. Light look tokens live in `Butter` (`EzMeButter.swift`, `EzMeStandardHeader.swift`); the dark Zerva look is unchanged.
+
+| Token | Colour | Use |
+|---|---|---|
+| `cream` | #FFFAF1 | page background |
+| `butter` | #F4ECDB | soft panels |
+| `cocoa` | #1B3A35 | text and ink (11.9:1 on cream) |
+| `inkMuted` | #4A5E58 | quiet text (6.7:1 on cream) |
+| `coralInk` | #2A5E4F forest green | solid buttons (white text, 7.5:1), links, accent icons |
+| `coral` | #EE8A4B orange | fills such as icon tiles and highlights; charcoal text on it (4.9:1) |
+| `burnt` | #B5532A | second line of a headline, small accents (4.8:1 on cream) |
+| `deep` | #17302E | window chrome and the ink outlines of the illustrations |
+| `honey` | #E7DDC9 | borders and hover; `sage` mint #DDEEE3, `dustyBlue` #B9D9D3, `blush` #F2CEA5 are the soft tints |
+
+Fonts: **Inter** (Regular, Medium, SemiBold, Bold) for reading and **Inter Tight** (SemiBold, Bold, ExtraBold) for bold text from 18 pt up and headlines, set with slightly negative tracking. Use `ZervaFonts.text(size, weight)` (or `KeyDoType`), never `.font(.system(size:))` or a text style, for text a person reads; icons (SF Symbols) keep `.font(.system(...))`. Plus Jakarta Sans and Big Shoulders stay in the bundle for the generated WishStudio covers only.
+
+Illustrations: six original pictures (`KeyDoArt-home|create|manage|browse|setup|empty.png`, drawn as flat shapes with a deep green outline) in `app/Sources/EzMe/Resources`, shown by `KeyDoArt` and by the banner under the top bar (`KeyDoArtBanner`). The source script is not kept in the repo: to change a picture, edit the PNG or redraw it in the same palette.
+
 ## Always readable (rule for every screen, popup and message)
 
 - Every message, hint, label, placeholder, status line and instruction must be clearly readable on the surface it sits on. If a person cannot read it, it is a bug and a release blocker, the same as a broken layout.

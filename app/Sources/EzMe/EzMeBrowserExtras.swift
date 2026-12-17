@@ -270,24 +270,24 @@ struct BrowserHomeFolders: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Folders", systemImage: "folder.fill").font(.system(size: 16, weight: .semibold))
+                Label("Folders", systemImage: "folder.fill").font(ZervaFonts.text(16, .semibold))
                 Spacer()
                 if !folderNames.isEmpty || !groups.isEmpty {
                     Button(expanded.isEmpty ? "Expand all" : "Collapse all") {
                         withAnimation(.easeInOut(duration: 0.15)) { expanded = expanded.isEmpty ? Set(folderNames + groups.map { "g:" + $0 }) : [] }
-                    }.buttonStyle(.borderless).font(.caption)
+                    }.buttonStyle(.borderless).font(ZervaFonts.text(11.5))
                 }
                 Button { folderName = ""; newFolderOpen = true } label: { Label("New folder", systemImage: "folder.badge.plus") }
                     .buttonStyle(.bordered).tint(Butter.coral)
             }
             if folderNames.isEmpty {
                 Text("Make a folder to keep related links together, then add links to it here or from the save button in the address bar.")
-                    .font(.callout).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
             }
             ForEach(folderNames, id: \.self) { folder in folderSection(folder) }
 
             if !groups.isEmpty {
-                Label("Tab groups", systemImage: "square.stack.3d.up.fill").font(.system(size: 16, weight: .semibold)).padding(.top, 10)
+                Label("Tab groups", systemImage: "square.stack.3d.up.fill").font(ZervaFonts.text(16, .semibold)).padding(.top, 10)
                 ForEach(groups, id: \.self) { group in groupSection(group) }
             }
         }
@@ -309,20 +309,20 @@ struct BrowserHomeFolders: View {
                 } label: {
                     HStack(spacing: 8) {
                         Image(systemName: open ? "folder.fill" : "folder").foregroundStyle(Butter.coral).frame(width: 20)
-                        Text(folder).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+                        Text(folder).font(ZervaFonts.text(14, .semibold)).lineLimit(1)
                         Text("\(links.count)").font(.caption2.weight(.semibold)).foregroundStyle(.secondary).padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.12), in: Capsule())
                         Spacer(minLength: 0)
                     }.contentShape(Rectangle())
                 }.buttonStyle(.plain)
                 if open {
-                    if !links.isEmpty { Button("Open all") { for site in links.prefix(12) { state.newTab(site.url) } }.buttonStyle(.borderless).font(.caption) }
-                    Button { linkTitle = ""; linkURL = ""; addTo = folder } label: { Label("Add link", systemImage: "plus") }.buttonStyle(.borderless).font(.caption)
+                    if !links.isEmpty { Button("Open all") { for site in links.prefix(12) { state.newTab(site.url) } }.buttonStyle(.borderless).font(ZervaFonts.text(11.5)) }
+                    Button { linkTitle = ""; linkURL = ""; addTo = folder } label: { Label("Add link", systemImage: "plus") }.buttonStyle(.borderless).font(ZervaFonts.text(11.5))
                 }
                 Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary)
             }
             if open {
                 if links.isEmpty {
-                    Text("Empty folder. Add a link, or move one here with a right click.").font(.caption).foregroundStyle(.secondary)
+                    Text("Empty folder. Add a link, or move one here with a right click.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 } else {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 10)], spacing: 10) {
                         ForEach(links) { site in linkCard(site) }
@@ -341,8 +341,8 @@ struct BrowserHomeFolders: View {
                 WebsiteIcon(url: site.url, title: site.title, size: 22).frame(width: 34, height: 34)
                     .background(Butter.coral.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(site.title).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                    Text(SiteIconCache.host(site.url) ?? site.url).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                    Text(site.title).font(ZervaFonts.text(13, .semibold)).lineLimit(1)
+                    Text(SiteIconCache.host(site.url) ?? site.url).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }
@@ -375,7 +375,7 @@ struct BrowserHomeFolders: View {
                 } label: {
                     HStack(spacing: 8) {
                         Circle().fill(color(group)).frame(width: 9, height: 9).frame(width: 20)
-                        Text(group).font(.system(size: 14, weight: .semibold)).lineLimit(1)
+                        Text(group).font(ZervaFonts.text(14, .semibold)).lineLimit(1)
                         Text("\(tabs.count) open").font(.caption2.weight(.semibold)).foregroundStyle(.secondary).padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.12), in: Capsule())
                         Spacer(minLength: 0)
                     }.contentShape(Rectangle())
@@ -386,7 +386,7 @@ struct BrowserHomeFolders: View {
                         for tab in tabs where tab.url.hasPrefix("http") {
                             state.saveCurrent(title: tab.title, url: tab.url, tags: [], note: "", collection: group)
                         }
-                    }.buttonStyle(.borderless).font(.caption).help("Keep this group's links in a folder")
+                    }.buttonStyle(.borderless).font(ZervaFonts.text(11.5)).help("Keep this group's links in a folder")
                 }
                 Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(.secondary)
             }
@@ -414,7 +414,7 @@ struct BrowserHomeFolders: View {
 
     private var addLinkSheet: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Add a link to \(addTo ?? "")").font(.title3.bold())
+            Text("Add a link to \(addTo ?? "")").font(ZervaFonts.text(17, .bold))
             TextField("Name (optional)", text: $linkTitle).textFieldStyle(.roundedBorder)
             TextField("Website address", text: $linkURL).textFieldStyle(.roundedBorder)
             HStack {

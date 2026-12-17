@@ -173,7 +173,7 @@ struct QuickCreateAppSheet: View {
                 Button { voice.stop(); onClose() } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary) }.buttonStyle(.plain)
             }
             HStack {
-                Text("What should it make?").font(.headline)
+                Text("What should it make?").font(ZervaFonts.text(14, .semibold))
                 Spacer()
                 Button(voice.isListening ? "Stop talking" : "Talk to create", systemImage: voice.isListening ? "stop.circle.fill" : "mic.fill") { toggleDescribeVoice() }
                     .buttonStyle(.bordered)
@@ -183,7 +183,7 @@ struct QuickCreateAppSheet: View {
                 .lineLimit(2...5)
                 .textFieldStyle(.roundedBorder)
             if voice.isListening {
-                Text(voice.heard.isEmpty ? "Listening. Keep talking, then say \u{201C}create\u{201D}." : voice.heard).font(.caption).foregroundStyle(Butter.coral)
+                Text(voice.heard.isEmpty ? "Listening. Keep talking, then say \u{201C}create\u{201D}." : voice.heard).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.coral)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -192,21 +192,21 @@ struct QuickCreateAppSheet: View {
                     }
                 }
             }
-            Text("Have a sample? (optional)").font(.headline)
+            Text("Have a sample? (optional)").font(ZervaFonts.text(14, .semibold))
             HStack(spacing: 12) {
                 if let imagePath, let image = NSImage(contentsOfFile: imagePath) {
                     Image(nsImage: image).resizable().scaledToFill().frame(width: 74, height: 74).clipShape(RoundedRectangle(cornerRadius: 10))
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Button(imagePath == nil ? "Choose a sample image" : "Choose another", systemImage: "photo.badge.plus") { chooseImage() }
-                    Text("A card, poster, invoice or form you like. KeyDo follows its layout and colours and never copies its text.").font(.caption).foregroundStyle(.secondary)
-                    if imagePath != nil { Button("Remove sample") { imagePath = nil }.buttonStyle(.link).font(.caption) }
+                    Text("A card, poster, invoice or form you like. KeyDo follows its layout and colours and never copies its text.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    if imagePath != nil { Button("Remove sample") { imagePath = nil }.buttonStyle(.link).font(ZervaFonts.text(11.5)) }
                 }
             }
-            if !note.isEmpty { Text(note).font(.caption).foregroundStyle(.orange) }
+            if !note.isEmpty { Text(note).font(ZervaFonts.text(11.5)).foregroundStyle(.orange) }
             HStack {
                 Text(AppBlueprintMaker.profileAndKey() == nil ? "No API key yet: a simple app is made from your words. You can edit it afterwards." : "Next, KeyDo asks for the details and can make the first result.")
-                    .font(.caption).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 Spacer()
                 Button(busy ? "Creating\u{2026}" : "Create app", systemImage: "sparkles") { create() }
                     .buttonStyle(.borderedProminent)
@@ -274,12 +274,12 @@ struct QuickCreateAppSheet: View {
                 Button { finish(generate: false) } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary) }.buttonStyle(.plain)
             }
             Text("\u{201C}\(madeName)\u{201D} is ready. Tell KeyDo each detail, one box at a time, by voice or typing. Say next to skip, back to go back, make it when you are done.")
-                .font(.callout).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(blueprint.variables.enumerated()), id: \.offset) { position, label in
                     HStack(spacing: 10) {
                         Text(position == step ? "\u{25B6}" : " ").foregroundStyle(Butter.coral).frame(width: 14)
-                        Text(label).font(.system(size: 13, weight: .semibold)).frame(width: 120, alignment: .leading)
+                        Text(label).font(ZervaFonts.text(13, .semibold)).frame(width: 120, alignment: .leading)
                         TextField(position == step ? "Say or type the \(label.lowercased())" : "", text: answerBinding(position))
                             .textFieldStyle(.roundedBorder)
                             .focused($focused, equals: position)
@@ -290,7 +290,7 @@ struct QuickCreateAppSheet: View {
             }
             .onChange(of: focused) { newValue in if let newValue { step = newValue } }
             if voice.isListening {
-                Text(voice.heard.isEmpty ? "Listening for \(currentLabel(blueprint).lowercased())\u{2026}" : voice.heard).font(.caption).foregroundStyle(Butter.coral)
+                Text(voice.heard.isEmpty ? "Listening for \(currentLabel(blueprint).lowercased())\u{2026}" : voice.heard).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.coral)
             }
             HStack {
                 Button(voice.isListening ? "Stop talking" : "Answer by voice", systemImage: voice.isListening ? "stop.circle.fill" : "mic.fill") {

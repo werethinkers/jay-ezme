@@ -1391,7 +1391,7 @@ struct WishHeader: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("WishStudio").font(KeyDoType.title)
                 Text("Greetings and infographics that open like a web page, with photos, GIFs and video.")
-                    .font(.subheadline)
+                    .font(ZervaFonts.text(13))
                     .foregroundStyle(WishTheme.muted)
             }
             Spacer()

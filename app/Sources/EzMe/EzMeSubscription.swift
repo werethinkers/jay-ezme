@@ -233,7 +233,7 @@ struct SubscriptionUpgradeView: View {
                     featureGrid
                     ctaButton
                     Text("Cancel any time. Prices in USD. Indian pricing: Pro ₹399/mo or ₹3,199/yr · Teams ₹649/mo or ₹6,399/yr per seat.")
-                        .font(.caption2).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(ZervaFonts.text(11)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         .padding(.bottom, 20)
                 }
                 .padding(24)
@@ -248,13 +248,13 @@ struct SubscriptionUpgradeView: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 if let f = sub.pendingFeature {
-                    Text("Upgrade to use \(f.displayName)").font(.headline)
+                    Text("Upgrade to use \(f.displayName)").font(ZervaFonts.text(14, .semibold))
                     Text("\(f.displayName) is available on \(f.requiredTier.displayName) and above.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 } else {
-                    Text("Upgrade KeyDo").font(.headline)
+                    Text("Upgrade KeyDo").font(ZervaFonts.text(14, .semibold))
                     Text("Unlock the full app — AppBuilder, cloud sync, AI tools and more.")
-                        .font(.caption).foregroundStyle(.secondary)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 }
             }
             Spacer()
@@ -304,17 +304,17 @@ struct SubscriptionUpgradeView: View {
         let label = selectedCycle == .monthly ? "/month" : "/month, billed yearly"
         return VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(tier.displayName).font(.headline)
+                Text(tier.displayName).font(ZervaFonts.text(14, .semibold))
                 Spacer()
                 if selected { Image(systemName: "checkmark.circle.fill").foregroundStyle(tier.badgeColor) }
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text("$\(String(format: "%.2f", price))").font(.system(size: 26, weight: .semibold)).foregroundStyle(tier.badgeColor)
-                Text(label).font(.caption).foregroundStyle(.secondary)
+                Text("$\(String(format: "%.2f", price))").font(ZervaFonts.text(26, .semibold)).foregroundStyle(tier.badgeColor)
+                Text(label).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             }
             Divider()
             ForEach(features, id: \.self) { f in
-                Label(f, systemImage: "checkmark").font(.caption).foregroundStyle(.primary).labelStyle(.titleAndIcon)
+                Label(f, systemImage: "checkmark").font(ZervaFonts.text(11.5)).foregroundStyle(.primary).labelStyle(.titleAndIcon)
             }
             Spacer(minLength: 0)
         }
@@ -333,7 +333,7 @@ struct SubscriptionUpgradeView: View {
                 Label("Live values & calculator", systemImage: "clock")
                 Label("3 collections", systemImage: "folder")
             }
-            .font(.caption).foregroundStyle(.secondary)
+            .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -345,10 +345,10 @@ struct SubscriptionUpgradeView: View {
                 dismiss()
             } label: {
                 Text("Upgrade to \(targetTier.displayName)")
-                    .font(.headline).frame(maxWidth: .infinity).padding(.vertical, 10)
+                    .font(ZervaFonts.text(14, .semibold)).frame(maxWidth: .infinity).padding(.vertical, 10)
             }
             .buttonStyle(.borderedProminent).tint(targetTier.badgeColor)
-            Text("Opens our website · secure payment by Stripe").font(.caption2).foregroundStyle(.secondary)
+            Text("Opens our website · secure payment by Stripe").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
         }
     }
 }
@@ -359,7 +359,7 @@ struct TierBadge: View {
     let tier: SubscriptionTier
     var body: some View {
         if tier != .free {
-            Text(tier.displayName).font(.system(size: 10, weight: .bold)).foregroundStyle(tier.badgeColor)
+            Text(tier.displayName).font(ZervaFonts.text(10, .bold)).foregroundStyle(tier.badgeColor)
                 .padding(.horizontal, 7).padding(.vertical, 2)
                 .background(tier.badgeColor.opacity(0.12), in: Capsule())
         }
@@ -379,9 +379,9 @@ struct ProLockOverlay: View {
                 VStack(spacing: 10) {
                     Image(systemName: "lock.fill").font(.title2).foregroundStyle(Butter.coral)
                     Text(feature.requiredTier.displayName + " feature")
-                        .font(.headline)
+                        .font(ZervaFonts.text(14, .semibold))
                     Text(feature.displayName + " is available from " + feature.requiredTier.displayName + ".")
-                        .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).multilineTextAlignment(.center)
                     Button("Upgrade") { sub.showUpgrade = true; sub.pendingFeature = feature }
                         .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
                 }
@@ -404,7 +404,7 @@ struct SubscriptionStatusView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Your plan").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
                     HStack(spacing: 8) {
-                        Text(sub.tier.displayName).font(.headline)
+                        Text(sub.tier.displayName).font(ZervaFonts.text(14, .semibold))
                         TierBadge(tier: sub.tier)
                     }
                 }
@@ -430,7 +430,7 @@ struct SubscriptionStatusView: View {
                                  .aiRewrite, .marketplace], id: \.self) { f in
                             HStack(spacing: 6) {
                                 Image(systemName: f.symbol).foregroundStyle(Butter.coral).frame(width: 18)
-                                Text(f.displayName).font(.caption)
+                                Text(f.displayName).font(ZervaFonts.text(11.5))
                                 Spacer()
                             }
                         }

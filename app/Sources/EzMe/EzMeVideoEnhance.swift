@@ -178,7 +178,7 @@ enum KeyDoEnhance {
                 }
             } label: { Label("From shortcut", systemImage: "command") }.disabled(mediaShortcuts.isEmpty)
             Spacer()
-            Text(sourceLabel).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+            Text(sourceLabel).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
         }
     }
 
@@ -189,10 +189,10 @@ enum KeyDoEnhance {
                 if let picture = shown {
                     Image(nsImage: comparing ? (original.flatMap { image(from: $0) } ?? picture) : picture).resizable().scaledToFit().padding(6)
                 } else {
-                    Text("Upload a picture, a GIF or a video to improve it.").font(.system(size: 13)).foregroundStyle(Color.white.opacity(0.85))
+                    Text("Upload a picture, a GIF or a video to improve it.").font(ZervaFonts.text(13)).foregroundStyle(Color.white.opacity(0.85))
                 }
                 if comparing {
-                    Text("ORIGINAL").font(.system(size: 11, weight: .heavy)).foregroundStyle(.white)
+                    Text("ORIGINAL").font(ZervaFonts.text(11, .heavy)).foregroundStyle(.white)
                         .padding(.horizontal, 10).padding(.vertical, 4).background(Capsule().fill(Color.black.opacity(0.6)))
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).padding(12)
                 }
@@ -204,7 +204,7 @@ enum KeyDoEnhance {
                     .buttonStyle(.bordered).disabled(shown == nil)
                 if isVideoSource && duration > 0 {
                     Slider(value: $frameTime, in: 0...max(0.1, duration)) { editing in if !editing { Task { await refresh() } } }
-                    Text("Preview frame").font(.caption).foregroundStyle(.secondary)
+                    Text("Preview frame").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 } else { Spacer() }
             }
         }
@@ -212,7 +212,7 @@ enum KeyDoEnhance {
 
     private var inspector: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Improve quality").font(.headline)
+            Text("Improve quality").font(ZervaFonts.text(14, .semibold))
             HStack(spacing: 6) {
                 preset("Auto", EnhanceSettings(auto: true, denoise: 0.3, sharpen: 0.5, colour: 0.3, size: settings.size))
                 preset("Crisp", EnhanceSettings(auto: true, denoise: 0.2, sharpen: 0.9, colour: 0.4, size: settings.size))
@@ -220,16 +220,16 @@ enum KeyDoEnhance {
                 preset("Off", EnhanceSettings(auto: false, denoise: 0, sharpen: 0, colour: 0, size: settings.size))
             }
             Toggle("AI detail: sharper, cleaner, bigger", isOn: $settings.ai).toggleStyle(.switch).tint(Butter.coral).disabled(!KeyDoSuperRes.shared.available)
-            Text(aiNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(aiNote).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Toggle("Fix light and colour automatically", isOn: $settings.auto).toggleStyle(.switch).tint(Butter.coral)
             slider("Clean grain and blocks", $settings.denoise)
             slider("Sharpen detail", $settings.sharpen)
             slider("Richer colour", $settings.colour)
             Divider()
-            Text("Size").font(.headline)
+            Text("Size").font(ZervaFonts.text(14, .semibold))
             Picker("", selection: $settings.size) { ForEach(EnhanceSettings.sizes, id: \.self) { Text($0).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden()
-            Text(sizeNote).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(sizeNote).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Divider()
             TextField("Shortcut code", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
             TextField("Displayed name", text: $name).textFieldStyle(.roundedBorder)
@@ -243,7 +243,7 @@ enum KeyDoEnhance {
             }
             Button { Task { await save() } } label: { Label(busy ? "Working\u{2026}" : "Save improved \(isVideoSource ? "video" : (isGifSource ? "GIF" : "picture"))", systemImage: "wand.and.stars").frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy || sourceURL == nil)
-            if !message.isEmpty { Text(message).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            if !message.isEmpty { Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
         }
     }
 
@@ -269,7 +269,7 @@ enum KeyDoEnhance {
 
     private func slider(_ title: String, _ value: Binding<Double>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack { Text(title).font(.system(size: 12.5)); Spacer(); Text("\(Int(value.wrappedValue * 100))%").font(.caption).foregroundStyle(.secondary) }
+            HStack { Text(title).font(ZervaFonts.text(12.5)); Spacer(); Text("\(Int(value.wrappedValue * 100))%").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
             Slider(value: value, in: 0...1).tint(Butter.coral)
         }
     }

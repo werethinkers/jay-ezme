@@ -61,19 +61,19 @@ struct DesignMoreLooksSheet: View {
             HStack {
                 Image(systemName: "sparkles.rectangle.stack.fill").foregroundStyle(Butter.coral).font(.title3)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("More looks for \(design?.appTitle ?? design?.name ?? "this design")").font(.system(size: 16, weight: .bold)).foregroundStyle(Butter.cocoa)
-                    Text("Your fixed text, logos and icons stay. Blank areas are sent empty, with no names.").font(.caption).foregroundStyle(.secondary)
+                    Text("More looks for \(design?.appTitle ?? design?.name ?? "this design")").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
+                    Text("Your fixed text, logos and icons stay. Blank areas are sent empty, with no names.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 Button("Close") { dismiss() }
             }
             HStack(spacing: 10) {
                 Stepper("Options: \(count)", value: $count, in: 2...5).onChange(of: count) { _, _ in rebuild() }.frame(width: 150)
-                Text("\(pictures.count) picture\(pictures.count == 1 ? "" : "s") attached").font(.caption).foregroundStyle(.secondary)
+                Text("\(pictures.count) picture\(pictures.count == 1 ? "" : "s") attached").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 Spacer()
                 Button { rebuild() } label: { Label("Refresh prompt", systemImage: "arrow.clockwise") }.controlSize(.small)
             }
-            TextEditor(text: $prompt).font(.system(size: 12)).frame(minHeight: 190).padding(6)
+            TextEditor(text: $prompt).font(ZervaFonts.text(12)).frame(minHeight: 190).padding(6)
                 .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10))
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
@@ -88,8 +88,8 @@ struct DesignMoreLooksSheet: View {
                 Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(prompt, forType: .string); status = "Prompt copied." } label: { Label("Copy", systemImage: "doc.on.doc") }
                 Spacer()
             }
-            if !status.isEmpty { Text(status).font(.caption).foregroundStyle(Butter.cocoa) }
-            Text("The browser opens in the side panel, the pictures are added and the prompt is sent. Sign in on the site once if it asks.").font(.caption2).foregroundStyle(.secondary)
+            if !status.isEmpty { Text(status).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa) }
+            Text("The browser opens in the side panel, the pictures are added and the prompt is sent. Sign in on the site once if it asks.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
         }
         .padding(16).frame(width: 560, height: 560)
         .onAppear { rebuild() }

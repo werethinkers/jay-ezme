@@ -548,7 +548,7 @@ struct EzAttachmentImportCard: View {
             HStack(spacing: 10) {
                 Image(systemName: "paperclip").foregroundStyle(Butter.coral)
                 Text("Build from an attached list").font(KeyDoType.section)
-                Text("optional").font(.caption).foregroundStyle(.secondary)
+                Text("optional").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 Spacer()
             }
             if !hasFile {
@@ -557,19 +557,19 @@ struct EzAttachmentImportCard: View {
                     ForEach(EzAttachmentKind.allCases) { option in Text(option.title).tag(Optional(option)) }
                 }
                 .pickerStyle(.menu)
-                if let kind { Text(kind.hint).font(.caption).foregroundStyle(.secondary) }
+                if let kind { Text(kind.hint).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
                 TextField("What is in it? e.g. Clients from Zoho, March price list (optional)", text: $note).textFieldStyle(.roundedBorder)
                 Button("From Mac Contacts (includes Google)", systemImage: "person.crop.circle.badge.checkmark") { fromMac() }
                     .buttonStyle(.bordered).disabled(kind != .contacts)
                 Button("Attach VCF or CSV file…", systemImage: "paperclip.badge.ellipsis") { choose() }
                     .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(kind == nil)
                 Text("Pick the kind first, so KeyDo knows how to read the file. Google contacts: add your Google account in System Settings, Internet Accounts, then use From Mac Contacts. Zoho: export as VCF or CSV and attach it. Signing in to Google directly is not connected yet.")
-                    .font(.caption2).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
             } else {
                 attachedRow
                 if staged.isEmpty { options } else { review }
             }
-            if !status.isEmpty { Text(status).font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            if !status.isEmpty { Text(status).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
             if status.contains("Contacts access") { Button("Open Contacts settings", systemImage: "gearshape") { MacContacts.openSettings() }.controlSize(.small) }
         }
         .onAppear {
@@ -594,8 +594,8 @@ struct EzAttachmentImportCard: View {
         HStack(spacing: 10) {
             Image(systemName: kind == .contacts ? "person.crop.rectangle.stack" : "tablecells").foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 2) {
-                Text(fileName).font(.system(size: 13, weight: .semibold)).lineLimit(1)
-                Text("\(kind?.title ?? "") · \(rowCount) rows" + (note.isEmpty ? "" : " · " + note)).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                Text(fileName).font(ZervaFonts.text(13, .semibold)).lineLimit(1)
+                Text("\(kind?.title ?? "") · \(rowCount) rows" + (note.isEmpty ? "" : " · " + note)).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
             }
             Spacer()
             Button("Remove file", systemImage: "xmark.circle") { reset() }.buttonStyle(.bordered).controlSize(.small)
@@ -615,7 +615,7 @@ struct EzAttachmentImportCard: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(EzContactField.allCases) { field in
                     Toggle(field.label, isOn: Binding(get: { fields.contains(field) }, set: { on in if on { fields.insert(field) } else { fields.remove(field) } }))
-                        .toggleStyle(.checkbox).font(.caption)
+                        .toggleStyle(.checkbox).font(ZervaFonts.text(11.5))
                 }
             }
         } else if kind != .contacts, !headers.isEmpty {
@@ -628,7 +628,7 @@ struct EzAttachmentImportCard: View {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 6)], alignment: .leading, spacing: 6) {
                 ForEach(Array(headers.enumerated()), id: \.offset) { index, title in
                     Toggle(title.isEmpty ? "Column \(index + 1)" : title, isOn: Binding(get: { columns.contains(index) }, set: { on in if on { columns.insert(index) } else { columns.remove(index) } }))
-                        .toggleStyle(.checkbox).font(.caption)
+                        .toggleStyle(.checkbox).font(ZervaFonts.text(11.5))
                 }
             }
             Picker("Shortcut starts with", selection: $shortWords) {
@@ -669,8 +669,8 @@ struct EzAttachmentImportCard: View {
                                     TextField("Shortcut", text: codeBinding($clip)).font(.system(size: 13, weight: .semibold, design: .monospaced)).textFieldStyle(.roundedBorder)
                                     TextField("Name", text: $clip.name).textFieldStyle(.roundedBorder)
                                 }
-                                TextField("Expands to", text: $clip.text).textFieldStyle(.roundedBorder).font(.system(size: 12))
-                                TextField("Search words (not pasted)", text: keywordBinding($clip)).textFieldStyle(.roundedBorder).font(.system(size: 11))
+                                TextField("Expands to", text: $clip.text).textFieldStyle(.roundedBorder).font(ZervaFonts.text(12))
+                                TextField("Search words (not pasted)", text: keywordBinding($clip)).textFieldStyle(.roundedBorder).font(ZervaFonts.text(11))
                             }
                             Button { staged.removeAll { $0.id == clip.id }; selected.remove(clip.id) } label: { Image(systemName: "trash") }
                                 .buttonStyle(.plain).foregroundStyle(.secondary).help("Remove this shortcut")
@@ -692,7 +692,7 @@ struct EzAttachmentImportCard: View {
                 }
                 .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(staged.isEmpty)
             }
-            Text("Short endings work too: type the start of an ending, such as .n for .name.").font(.caption2).foregroundStyle(.secondary)
+            Text("Short endings work too: type the start of an ending, such as .n for .name.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
         }
     }
 

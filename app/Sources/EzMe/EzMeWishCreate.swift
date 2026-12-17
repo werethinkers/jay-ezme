@@ -541,12 +541,12 @@ struct WishCreateView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("What app do you want to make?").font(KeyDoType.title)
                 Text("Say it in your own words, in English or \u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}. WishBuilder builds the app and asks for anything it does not know.")
-                    .font(.system(size: 13))
+                    .font(ZervaFonts.text(13))
                     .foregroundStyle(WishLightTheme.muted)
             }
             ZStack(alignment: .topLeading) {
                 TextEditor(text: $builder.prompt)
-                    .font(.system(size: 15))
+                    .font(ZervaFonts.text(15))
                     .scrollContentBackground(.hidden)
                     .padding(8)
                     .frame(minHeight: 130)
@@ -554,7 +554,7 @@ struct WishCreateView: View {
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishLightTheme.line, lineWidth: 1))
                 if builder.prompt.isEmpty {
                     Text("For example: a Rakhi card for my brother Rahul from Priya")
-                        .font(.system(size: 15))
+                        .font(ZervaFonts.text(15))
                         .foregroundStyle(WishLightTheme.muted.opacity(0.7))
                         .padding(.horizontal, 14)
                         .padding(.vertical, 16)
@@ -569,7 +569,7 @@ struct WishCreateView: View {
                             builder.prompt = example
                         } label: {
                             Text(example)
-                                .font(.system(size: 12))
+                                .font(ZervaFonts.text(12))
                                 .multilineTextAlignment(.leading)
                                 .padding(10)
                                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -589,10 +589,10 @@ struct WishCreateView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
                 .disabled(builder.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                Text("or tap the mic below and talk").font(.system(size: 12)).foregroundStyle(WishLightTheme.muted)
+                Text("or tap the mic below and talk").font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.muted)
             }
             Text("WishBuilder reads your words for the occasion, names, dates and lists. It does not use AI, so check the result and edit it in the five steps.")
-                .font(.system(size: 11))
+                .font(ZervaFonts.text(11))
                 .foregroundStyle(WishLightTheme.muted)
         }
     }
@@ -602,7 +602,7 @@ struct WishCreateView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("A few things I need").font(KeyDoType.title)
                 Text("These were not in your description. Fill what you know, or leave a box and the default stays.")
-                    .font(.system(size: 13))
+                    .font(ZervaFonts.text(13))
                     .foregroundStyle(WishLightTheme.muted)
             }
             ForEach(builder.draft?.questions ?? []) { question in
@@ -622,13 +622,13 @@ struct WishCreateView: View {
 
     private func questionCard(_ question: WishQuestion) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(question.ask).font(.system(size: 14, weight: .semibold))
-            Text(question.askHi).font(.system(size: 12)).foregroundStyle(WishLightTheme.muted)
+            Text(question.ask).font(ZervaFonts.text(14, .semibold))
+            Text(question.askHi).font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.muted)
             switch question.kind {
             case .text:
                 if question.longAnswer {
                     TextEditor(text: Binding(get: { question.answer }, set: { builder.setAnswer(question.id, $0) }))
-                        .font(.system(size: 13))
+                        .font(ZervaFonts.text(13))
                         .scrollContentBackground(.hidden)
                         .frame(minHeight: 70)
                         .padding(4)
@@ -660,12 +660,12 @@ struct WishCreateView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Ready to create").font(KeyDoType.title)
                 Text("Check the preview on the right. You can change everything later in the Studio and in the five steps.")
-                    .font(.system(size: 13))
+                    .font(ZervaFonts.text(13))
                     .foregroundStyle(WishLightTheme.muted)
             }
             if builder.draft != nil {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("App name").font(.system(size: 12, weight: .semibold))
+                    Text("App name").font(ZervaFonts.text(12, .semibold))
                     TextField("Name", text: Binding(get: { builder.draft?.app.name ?? "" }, set: { builder.draft?.app.name = $0 }))
                         .textFieldStyle(.roundedBorder)
                         .frame(maxWidth: 360)
@@ -675,9 +675,9 @@ struct WishCreateView: View {
                     ForEach(builder.draft?.app.fields ?? []) { field in
                         HStack(spacing: 8) {
                             Image(systemName: "checkmark.circle.fill").foregroundStyle(WishLightTheme.accent).font(.system(size: 11))
-                            Text(field.label).font(.system(size: 12, weight: .medium))
+                            Text(field.label).font(ZervaFonts.text(12, .medium))
                             Text(field.value.replacingOccurrences(of: "\n", with: " \u{00B7} "))
-                                .font(.system(size: 12))
+                                .font(ZervaFonts.text(12))
                                 .foregroundStyle(WishLightTheme.muted)
                                 .lineLimit(1)
                         }
@@ -685,13 +685,13 @@ struct WishCreateView: View {
                     if let link = builder.draft?.app.links.first {
                         HStack(spacing: 8) {
                             Image(systemName: "tray.full.fill").foregroundStyle(WishLightTheme.accent).font(.system(size: 11))
-                            Text("Names from \(link.collection)").font(.system(size: 12, weight: .medium))
+                            Text("Names from \(link.collection)").font(ZervaFonts.text(12, .medium))
                         }
                     }
                 }
                 if !builder.unanswered.isEmpty {
                     Text("Still using defaults for: " + builder.unanswered.compactMap { builder.draft?.app.field($0.fieldKey)?.label }.joined(separator: ", ") + ".")
-                        .font(.system(size: 11))
+                        .font(ZervaFonts.text(11))
                         .foregroundStyle(WishLightTheme.muted)
                 }
             }
@@ -712,7 +712,7 @@ struct WishCreateView: View {
         VStack(spacing: 8) {
             HStack {
                 Circle().fill(Color.green.opacity(0.7)).frame(width: 7, height: 7)
-                Text("PREVIEW").font(.system(size: 10, weight: .semibold)).tracking(2).foregroundStyle(WishLightTheme.muted)
+                Text("PREVIEW").font(ZervaFonts.text(10, .semibold)).tracking(2).foregroundStyle(WishLightTheme.muted)
                 Spacer()
             }
             WishWebView(stateJSON: previewJSON)

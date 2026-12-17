@@ -109,7 +109,7 @@ struct HomeAppsStrip: View {
         let list = visible(all)
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Label("Your apps and links", systemImage: "square.grid.2x2.fill").font(.system(size: 16, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                Label("Your apps and links", systemImage: "square.grid.2x2.fill").font(ZervaFonts.text(16, .semibold)).foregroundStyle(Butter.cocoa)
                 Spacer()
                 Button { onOpenDesigner() } label: { Label("AppDesigner", systemImage: "wand.and.stars") }.buttonStyle(.bordered).controlSize(.small)
             }
@@ -124,7 +124,7 @@ struct HomeAppsStrip: View {
             }
             if list.isEmpty {
                 Text("Design an app in AppDesigner and publish it, or make one in AppBuilder. It appears here to launch in one click.")
-                    .font(.system(size: 12)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(12)).foregroundStyle(.secondary)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 178, maximum: 250), spacing: 10, alignment: .top)], spacing: 10) {
                     ForEach(list) { tile in tileView(tile) }
@@ -152,8 +152,8 @@ struct HomeAppsStrip: View {
         return Button { withAnimation(.easeInOut(duration: 0.15)) { filter = title } } label: {
             HStack(spacing: 5) {
                 if let kind { Image(systemName: kind.symbol).font(.system(size: 10, weight: .bold)) }
-                Text(title).font(.system(size: 12, weight: .semibold))
-                Text("\(count)").font(.system(size: 10, weight: .bold)).opacity(0.7)
+                Text(title).font(ZervaFonts.text(12, .semibold))
+                Text("\(count)").font(ZervaFonts.text(10, .bold)).opacity(0.7)
             }
             .padding(.horizontal, 9).padding(.vertical, 5)
             .foregroundStyle(on ? Color.white : Butter.cocoa)
@@ -176,8 +176,8 @@ struct HomeAppsStrip: View {
                     .frame(width: 32, height: 32)
                     .background(LinearGradient(colors: tile.kind.colors, startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(tile.title).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                    Text(tile.subtitle).font(.system(size: 10, weight: .medium)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(tile.title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                    Text(tile.subtitle).font(ZervaFonts.text(10, .medium)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }

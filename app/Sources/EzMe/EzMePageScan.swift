@@ -244,10 +244,10 @@ struct PageScanPanel: View {
                     Label(scanning ? "Scanning…" : "Scan page for a name and shortcut", systemImage: "sparkle.magnifyingglass")
                 }.buttonStyle(.bordered).disabled(scanning)
                 if let scan, !scan.summary.isEmpty {
-                    Text(scan.summary).font(.caption).foregroundStyle(.secondary).lineLimit(1)
+                    Text(scan.summary).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
                 }
                 if let scan, !scan.imageText.isEmpty {
-                    Label("Read \(scan.imageText.count) text lines from pictures", systemImage: "text.viewfinder").font(.caption).foregroundStyle(.secondary)
+                    Label("Read \(scan.imageText.count) text lines from pictures", systemImage: "text.viewfinder").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 }
             }
             if !names.isEmpty {
@@ -257,13 +257,13 @@ struct PageScanPanel: View {
             }
             if let collection, let suggestion = kind.collection {
                 HStack(spacing: 8) {
-                    Text("This looks like a \(kind.label.lowercased()).").font(.caption).foregroundStyle(.secondary)
+                    Text("This looks like a \(kind.label.lowercased()).").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                     Button(collection.wrappedValue == suggestion ? "Saved under \(suggestion)" : "Save under \(suggestion)") { collection.wrappedValue = suggestion }
                         .buttonStyle(.bordered).controlSize(.small).disabled(collection.wrappedValue == suggestion)
                 }
             }
             Toggle(isOn: $makeShortcut) {
-                Text("Also make a KeyDo shortcut for this link").font(.system(size: 12, weight: .medium))
+                Text("Also make a KeyDo shortcut for this link").font(ZervaFonts.text(12, .medium))
             }.toggleStyle(.switch).controlSize(.small)
             if makeShortcut {
                 HStack(spacing: 8) {

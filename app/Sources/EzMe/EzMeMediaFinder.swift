@@ -104,14 +104,14 @@ struct MediaSuggestions: View {
         let hits: [Clip] = (text.isEmpty || exact) ? [] : MediaFinder.search(text, in: collection, limit: 5)
         if !hits.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Matching media. Tap one to use it.").font(.system(size: 10)).foregroundStyle(.secondary)
+                Text("Matching media. Tap one to use it.").font(ZervaFonts.text(10)).foregroundStyle(.secondary)
                 ForEach(hits, id: \.id) { clip in
                     Button { onPick(clip) } label: {
                         HStack(spacing: 8) {
                             MediaClipThumb(clip: clip)
                             VStack(alignment: .leading, spacing: 1) {
-                                Text(clip.name.isEmpty ? clip.key : clip.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                                Text(clip.key + (mediaDescription(clip).isEmpty ? "" : "  \u{00B7}  " + mediaDescription(clip))).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1)
+                                Text(clip.name.isEmpty ? clip.key : clip.name).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
+                                Text(clip.key + (mediaDescription(clip).isEmpty ? "" : "  \u{00B7}  " + mediaDescription(clip))).font(ZervaFonts.text(10)).foregroundStyle(.secondary).lineLimit(1)
                             }
                             Spacer()
                         }
@@ -143,15 +143,15 @@ struct MediaChooserList: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 4) {
                     let clips = MediaFinder.search(query, in: collection, limit: query.isEmpty ? 24 : 40)
-                    if clips.isEmpty { Text("No media found.").font(.system(size: 12)).foregroundStyle(.secondary).padding(8) }
+                    if clips.isEmpty { Text("No media found.").font(ZervaFonts.text(12)).foregroundStyle(.secondary).padding(8) }
                     ForEach(clips, id: \.id) { clip in
                         Button { onPick(clip) } label: {
                             HStack(spacing: 8) {
                                 MediaClipThumb(clip: clip)
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(clip.name.isEmpty ? clip.key : clip.name).font(.system(size: 12, weight: .semibold)).lineLimit(1)
-                                    Text(clip.key).font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.coral)
-                                    if !mediaDescription(clip).isEmpty { Text(mediaDescription(clip)).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(2) }
+                                    Text(clip.name.isEmpty ? clip.key : clip.name).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
+                                    Text(clip.key).font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.coral)
+                                    if !mediaDescription(clip).isEmpty { Text(mediaDescription(clip)).font(ZervaFonts.text(10)).foregroundStyle(.secondary).lineLimit(2) }
                                 }
                                 Spacer()
                             }

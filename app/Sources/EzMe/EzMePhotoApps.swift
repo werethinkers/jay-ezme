@@ -381,8 +381,8 @@ struct PhotoAppShell<Controls: View>: View {
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    Text(result != nil ? "Your finished picture" : "Preview. It is free until you make the picture.").font(.caption).foregroundStyle(.secondary)
-                    if !message.isEmpty { Text(message).font(.callout).foregroundStyle(Butter.cocoa).multilineTextAlignment(.center) }
+                    Text(result != nil ? "Your finished picture" : "Preview. It is free until you make the picture.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    if !message.isEmpty { Text(message).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.cocoa).multilineTextAlignment(.center) }
                     HStack(spacing: 10) {
                         Button { makeIt() } label: { Label("Make picture · \(price) credits", systemImage: "wand.and.stars") }
                             .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(!ready)
@@ -463,8 +463,8 @@ struct PhotoChooser: View {
                     Label("Paste", systemImage: "doc.on.clipboard")
                 }.buttonStyle(.bordered).help("Use the picture you copied")
             }
-            if !notice.isEmpty { Text(notice).font(.caption).foregroundStyle(.orange) }
-            Text(name.isEmpty ? "No picture yet" : name).font(.caption).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            if !notice.isEmpty { Text(notice).font(ZervaFonts.text(11.5)).foregroundStyle(.orange) }
+            Text(name.isEmpty ? "No picture yet" : name).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
         }
         .sheet(isPresented: $showLibrary) { CommonLibrarySheet(app: app) { image, label in pick(image, label) } }
     }
@@ -476,7 +476,7 @@ private struct PhotoStep<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(number). \(title)").font(.system(size: 13, weight: .bold)).foregroundStyle(Butter.cocoa)
+            Text("\(number). \(title)").font(ZervaFonts.text(13, .bold)).foregroundStyle(Butter.cocoa)
             content()
         }
         .padding(12)
@@ -563,7 +563,7 @@ struct LogoOnBackgroundApp: View {
                 }
                 Toggle("Make the plain background transparent", isOn: $removeBackground).onChange(of: removeBackground) { _ in refreshCut() }
                 if removeBackground {
-                    HStack { Text("How much to remove").font(.caption); Slider(value: $tolerance, in: 0.04...0.5, onEditingChanged: { editing in if !editing { refreshCut() } }) }
+                    HStack { Text("How much to remove").font(ZervaFonts.text(11.5)); Slider(value: $tolerance, in: 0.04...0.5, onEditingChanged: { editing in if !editing { refreshCut() } }) }
                 }
             }
             PhotoStep(number: 2, title: "The picture to put it on") {
@@ -584,9 +584,9 @@ struct LogoOnBackgroundApp: View {
                         }
                     }
                 }
-                HStack { Text("Size").font(.caption).frame(width: 60, alignment: .leading); Slider(value: $size, in: 0.05...0.8) }
-                HStack { Text("See-through").font(.caption).frame(width: 60, alignment: .leading); Slider(value: $opacity, in: 0.2...1) }
-                HStack { Text("Gap").font(.caption).frame(width: 60, alignment: .leading); Slider(value: $margin, in: 0...0.15) }
+                HStack { Text("Size").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); Slider(value: $size, in: 0.05...0.8) }
+                HStack { Text("See-through").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); Slider(value: $opacity, in: 0.2...1) }
+                HStack { Text("Gap").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); Slider(value: $margin, in: 0...0.15) }
             }
         }
     }

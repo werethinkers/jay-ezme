@@ -835,9 +835,9 @@ struct EzMeCloudOTPView: View {
                 Image(nsImage: logo).resizable().scaledToFit().frame(width: 150, height: 100)
             }
             Image(systemName: "envelope.badge.fill").font(.system(size: 48)).foregroundStyle(.purple)
-            Text("Check your email").font(.system(size: 26, weight: .semibold))
+            Text("Check your email").font(ZervaFonts.text(26, .semibold))
             Text("We sent a 6-digit code to **\(email)**.\nEnter it below to verify your account.")
-                .font(.body).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 400)
+                .font(ZervaFonts.text(14)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 400)
             TextField("6-digit code", text: $code)
                 .font(.system(size: 32, weight: .semibold, design: .monospaced))
                 .multilineTextAlignment(.center)
@@ -845,11 +845,11 @@ struct EzMeCloudOTPView: View {
                 .frame(width: 200)
                 .onChange(of: code) { v in if v.count > 6 { code = String(v.prefix(6)) } }
             Button(action: { cloud.verifyEmailOTP(code: code, onSignedIn: onSignedIn) }) {
-                Text("Verify").font(.headline).frame(width: 200, height: 26)
+                Text("Verify").font(ZervaFonts.text(14, .semibold)).frame(width: 200, height: 26)
             }
             .buttonStyle(.borderedProminent).controlSize(.large)
             .disabled(cloud.isWorking || code.count < 6)
-            Button("Back to sign in") { cloud.cancelOTP() }.buttonStyle(.link).font(.caption)
+            Button("Back to sign in") { cloud.cancelOTP() }.buttonStyle(.link).font(ZervaFonts.text(11.5))
             if cloud.isWorking {
                 HStack(spacing: 8) { ProgressView().controlSize(.small); Text(cloud.status).foregroundStyle(.secondary) }
             }
@@ -884,9 +884,9 @@ struct EzMeCloudSignInView: View {
             if let logo = ezMeBrandImage() {
                 Image(nsImage: logo).resizable().scaledToFit().frame(width: 150, height: 100)
             }
-            Text("Welcome to KeyDo").font(.system(size: 30, weight: .semibold))
+            Text("Welcome to KeyDo").font(ZervaFonts.text(30, .semibold))
             Text("Sign in to use your shortcuts, collections and media on every Mac.")
-                .font(.title3).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460)
+                .font(ZervaFonts.text(17, .semibold)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460)
             Picker("", selection: $creating) {
                 Text("Sign in").tag(false)
                 Text("Create account").tag(true)
@@ -894,11 +894,11 @@ struct EzMeCloudSignInView: View {
             .pickerStyle(.segmented).frame(width: 280).labelsHidden()
             VStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Username (your email)").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+                    Text("Username (your email)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(.secondary)
                     TextField("you@example.com", text: $email).textFieldStyle(.roundedBorder).textContentType(.username).onSubmit(submit)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Password").font(.system(size: 12, weight: .semibold)).foregroundStyle(.secondary)
+                    Text("Password").font(ZervaFonts.text(12, .semibold)).foregroundStyle(.secondary)
                     ZStack(alignment: .trailing) {
                         Group {
                             if showPassword {
@@ -919,16 +919,16 @@ struct EzMeCloudSignInView: View {
             }
             .frame(width: 320)
             Button(action: submit) {
-                Text(creating ? "Create account" : "Sign in").font(.headline).frame(width: 280, height: 26)
+                Text(creating ? "Create account" : "Sign in").font(ZervaFonts.text(14, .semibold)).frame(width: 280, height: 26)
             }
             .buttonStyle(.borderedProminent).controlSize(.large)
             .disabled(cloud.isWorking || email.isEmpty || password.isEmpty)
             if !creating {
-                Button("Forgot password?") { cloud.sendPasswordReset(email: email) }.buttonStyle(.link).font(.caption)
+                Button("Forgot password?") { cloud.sendPasswordReset(email: email) }.buttonStyle(.link).font(ZervaFonts.text(11.5))
             }
             HStack(spacing: 10) {
                 Rectangle().fill(.secondary.opacity(0.25)).frame(height: 1)
-                Text("or").font(.caption).foregroundStyle(.secondary)
+                Text("or").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 Rectangle().fill(.secondary.opacity(0.25)).frame(height: 1)
             }
             .frame(width: 320)
@@ -936,14 +936,14 @@ struct EzMeCloudSignInView: View {
             if cloud.isWorking {
                 HStack(spacing: 8) { ProgressView().controlSize(.small); Text(cloud.status).foregroundStyle(.secondary) }
             } else if !cloud.status.isEmpty {
-                Text(cloud.status).font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460)
+                Text(cloud.status).font(ZervaFonts.text(13.5)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460)
             }
             if let error = cloud.lastError {
                 Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange).frame(maxWidth: 460)
             }
             Spacer()
             Text("Everything you save, including your AI keys, lives in your private KeyDo cloud account. When you sign out, KeyDo removes it from this Mac.")
-                .font(.caption).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 520).padding(.bottom, 24)
+                .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 520).padding(.bottom, 24)
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -980,12 +980,12 @@ struct EzMeCloudAccountBox: View {
                         Label("Syncing...", systemImage: "icloud").foregroundStyle(.secondary)
                     }
                 }
-                .font(.caption)
+                .font(ZervaFonts.text(11.5))
                 if offerForce {
                     Button("Sign out anyway (unsynced changes on this Mac will be lost)", role: .destructive) {
                         Task { if await cloud.signOut(force: true) { offerForce = false; onSignedOut() } }
                     }
-                    .font(.caption)
+                    .font(ZervaFonts.text(11.5))
                 }
             }
             .padding(.vertical, 4)

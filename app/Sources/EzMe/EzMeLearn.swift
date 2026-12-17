@@ -61,13 +61,13 @@ struct LearnView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("LEARN").font(.system(size: 10.5, weight: .semibold)).tracking(0.9).foregroundStyle(Butter.coral)
-                    Text("Make everything around you a shortcut").font(.system(size: 26, weight: .semibold))
+                    Text("LEARN").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(Butter.coral)
+                    Text("Make everything around you a shortcut").font(ZervaFonts.text(26, .semibold))
                     Text("Anything you repeat, look up or keep a list of can become a short word or a collection. Follow these seven small lessons, in any order.")
-                        .font(.system(size: 13)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
+                        .font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 8) {
                         ProgressView(value: Double(done.count), total: Double(learnLessons.count)).frame(width: 160).tint(Butter.coral)
-                        Text("\(done.count) of \(learnLessons.count) done").font(.system(size: 11)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                        Text("\(done.count) of \(learnLessons.count) done").font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.6))
                     }.padding(.top, 4)
                 }
                 ForEach(Array(learnLessons.enumerated()), id: \.element.id) { index, lesson in card(index + 1, lesson) }
@@ -88,8 +88,8 @@ struct LearnView: View {
                         Image(systemName: isDone ? "checkmark" : lesson.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(isDone ? Butter.cocoa : Butter.coral)
                     }.frame(width: 34, height: 34)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("\(number). \(lesson.title)").font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.cocoa)
-                        Text(lesson.summary).font(.system(size: 12)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                        Text("\(number). \(lesson.title)").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
+                        Text(lesson.summary).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.6))
                     }
                     Spacer()
                     Image(systemName: isOpen ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.cocoa.opacity(0.4))
@@ -99,8 +99,8 @@ struct LearnView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(lesson.steps.enumerated()), id: \.offset) { at, step in
                         HStack(alignment: .top, spacing: 8) {
-                            Text("\(at + 1)").font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.coral).frame(width: 16)
-                            Text(step).font(.system(size: 13)).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true)
+                            Text("\(at + 1)").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.coral).frame(width: 16)
+                            Text(step).font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true)
                         }
                     }
                     HStack(spacing: 8) {

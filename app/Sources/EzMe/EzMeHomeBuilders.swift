@@ -26,15 +26,15 @@ struct HomeBuildersStrip: View {
     var open: (String) -> Void
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Builders").font(.headline)
+            Text("Builders").font(ZervaFonts.text(14, .semibold))
             HStack(spacing: 12) {
                 ForEach(HomeBuilders.all, id: \.name) { item in
                     Button { open(item.name) } label: {
                         HStack(spacing: 10) {
                             Image(systemName: item.symbol).font(.title2).foregroundStyle(Butter.coral).frame(width: 30)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(builderDisplayName(item.name)).font(.system(size: 14, weight: .semibold))
-                                Text(item.line).font(.caption).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
+                                Text(builderDisplayName(item.name)).font(ZervaFonts.text(14, .semibold))
+                                Text(item.line).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
                         }

@@ -196,7 +196,7 @@ struct KeyDoStoreView: View {
             } else if let err = mgr.loadError {
                 VStack(spacing: 12) {
                     Image(systemName: "wifi.slash").font(.largeTitle).foregroundStyle(.secondary)
-                    Text(err).font(.callout).foregroundStyle(.secondary)
+                    Text(err).font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
                     Button("Retry") { Task { await mgr.load() } }.buttonStyle(.bordered)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -211,8 +211,8 @@ struct KeyDoStoreView: View {
         HStack(spacing: 12) {
             Image(systemName: "storefront.fill").font(.title3).foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 1) {
-                Text("Template Marketplace").font(.headline)
-                Text("\(mgr.packs.count) packs • Install in one click • Publish your own").font(.caption).foregroundStyle(.secondary)
+                Text("Template Marketplace").font(ZervaFonts.text(14, .semibold))
+                Text("\(mgr.packs.count) packs • Install in one click • Publish your own").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
             }
             Spacer()
             TextField("Search packs…", text: $mgr.searchText).textFieldStyle(.roundedBorder).frame(width: 180)
@@ -267,22 +267,22 @@ struct PackCard: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text(pack.category.capitalized)
-                    .font(.system(size: 10, weight: .semibold)).padding(.horizontal, 8).padding(.vertical, 3)
+                    .font(ZervaFonts.text(10, .semibold)).padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Color.accentColor.opacity(0.12), in: Capsule()).foregroundStyle(Color.accentColor)
                 Spacer()
                 if pack.isStaffPick {
                     Image(systemName: "star.fill").font(.caption2).foregroundStyle(.orange)
                 }
                 Text(pack.isFree ? "Free" : "$\(String(format: "%.0f", pack.priceUsd))")
-                    .font(.system(size: 11, weight: .bold)).foregroundStyle(pack.isFree ? Color.green : Butter.coral)
+                    .font(ZervaFonts.text(11, .bold)).foregroundStyle(pack.isFree ? Color.green : Butter.coral)
             }
             Text(pack.title).font(.callout.weight(.semibold)).lineLimit(2)
-            Text(pack.description).font(.caption).foregroundStyle(.secondary).lineLimit(3)
+            Text(pack.description).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(3)
             Spacer(minLength: 0)
             HStack {
-                Label("\(pack.installCount)", systemImage: "arrow.down.circle").font(.caption2).foregroundStyle(.secondary)
+                Label("\(pack.installCount)", systemImage: "arrow.down.circle").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
                 if pack.ratingCount > 0 {
-                    Label(String(format: "%.1f", pack.averageRating), systemImage: "star").font(.caption2).foregroundStyle(.secondary)
+                    Label(String(format: "%.1f", pack.averageRating), systemImage: "star").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
                 }
                 Spacer()
                 if isInstalled {
@@ -319,7 +319,7 @@ struct PublishPackView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Publish a pack").font(.headline)
+                Text("Publish a pack").font(ZervaFonts.text(14, .semibold))
                 Spacer()
                 Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.buttonStyle(.plain)
             }
@@ -336,8 +336,8 @@ struct PublishPackView: View {
                         }.pickerStyle(.menu)
                         Text("Shortcut keys to include (from your library)").font(.caption.weight(.semibold))
                         TextField("e.g. sig, inv, thanks, fu1 (comma-separated)", text: $shortcutKeys).textFieldStyle(.roundedBorder)
-                        if let err = error { Text(err).font(.caption).foregroundStyle(.red) }
-                        if success { Label("Published! It's live in the Marketplace.", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(.callout) }
+                        if let err = error { Text(err).font(ZervaFonts.text(11.5)).foregroundStyle(.red) }
+                        if success { Label("Published! It's live in the Marketplace.", systemImage: "checkmark.circle.fill").foregroundStyle(.green).font(ZervaFonts.text(13.5)) }
                     }
                     .padding(20)
                 }

@@ -62,7 +62,7 @@ struct RecentRenameSheet: View {
                 Toggle("Number them", isOn: $numbering)
                 if numbering { Stepper("from \(start)", value: $start, in: 0...9999) }
             }
-            Text("Preview").font(.headline)
+            Text("Preview").font(ZervaFonts.text(14, .semibold))
             ScrollView {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(files.enumerated()), id: \.element.id) { index, file in
@@ -70,13 +70,13 @@ struct RecentRenameSheet: View {
                             Text((file.location as NSString).lastPathComponent).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
                             Image(systemName: "arrow.right").font(.caption)
                             Text(newFileName(file, index)).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
-                        }.font(.callout)
+                        }.font(ZervaFonts.text(13.5))
                     }
                 }
             }
             .frame(height: 150)
             HStack {
-                Text("The files are renamed on this Mac.").font(.caption).foregroundStyle(.secondary)
+                Text("The files are renamed on this Mac.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
                 Spacer()
                 Button("Rename") { apply() }.buttonStyle(.borderedProminent).tint(Butter.coral)
             }

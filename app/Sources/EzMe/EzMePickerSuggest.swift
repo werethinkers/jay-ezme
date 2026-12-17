@@ -117,8 +117,8 @@ struct PickerSuggestionRow: View {
             HStack(alignment: .center, spacing: 8) {
                 if let clip, SourceMedia.hasMedia(clip) { MediaClipThumb(clip: clip).frame(width: 34, height: 34) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.coral).lineLimit(1)
-                    if !detail.isEmpty { Text(detail).font(.system(size: 11)).foregroundStyle(Butter.cocoa).lineLimit(1) }
+                    Text(title).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.coral).lineLimit(1)
+                    if !detail.isEmpty { Text(detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
             }
@@ -162,11 +162,11 @@ struct RecordChooserRow: View {
                     }
             }
             if let current {
-                Label(current.name, systemImage: "checkmark.circle.fill").font(.system(size: 11, weight: .semibold)).foregroundStyle(.green)
+                Label(current.name, systemImage: "checkmark.circle.fill").font(ZervaFonts.text(11, .semibold)).foregroundStyle(.green)
             } else if !text.trimmingCharacters(in: .whitespaces).isEmpty {
                 let near = PickerRank.records(text, in: collection, limit: 5)
                 if near.isEmpty {
-                    Text("Nothing in \(collection) is near \u{201C}\(text)\u{201D}.").font(.system(size: 11)).foregroundStyle(.orange)
+                    Text("Nothing in \(collection) is near \u{201C}\(text)\u{201D}.").font(ZervaFonts.text(11)).foregroundStyle(.orange)
                 } else {
                     PickerSuggestionList {
                         ForEach(near, id: \.id) { record in
@@ -198,7 +198,7 @@ struct RecordListView: View {
                     ForEach(shown, id: \.id) { record in
                         PickerSuggestionRow(title: record.name, detail: record.alias) { onPick(record) }
                     }
-                    if query.isEmpty { Text("Showing the first few. Type to find others.").font(.system(size: 11)).foregroundStyle(.secondary).padding(8) }
+                    if query.isEmpty { Text("Showing the first few. Type to find others.").font(ZervaFonts.text(11)).foregroundStyle(.secondary).padding(8) }
                 }
             }
         }

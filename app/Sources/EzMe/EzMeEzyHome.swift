@@ -310,7 +310,7 @@ struct EzyVoiceBar: View {
                         KeyDoVoiceIcon(kind: .fill, size: 22, active: guide.active)
                         Text(guide.active ? "Stop voice" : "Fill by voice")
                     }
-                        .font(.system(size: 12, weight: .bold))
+                        .font(ZervaFonts.text(12, .bold))
                         .padding(.horizontal, 10).padding(.vertical, 6)
                         .background(Capsule().fill(guide.active ? EzyColor.coral : EzyColor.sun))
                         .overlay(Capsule().stroke(EzyColor.ink, lineWidth: 2))
@@ -330,30 +330,30 @@ struct EzyVoiceBar: View {
             if guide.active {
                 VStack(alignment: .leading, spacing: 4) {
                     if let field = guide.current {
-                        Text("Say: \(field.label)").font(.system(size: 13, weight: .bold))
+                        Text("Say: \(field.label)").font(ZervaFonts.text(13, .bold))
                         if let options = field.options, !options.isEmpty, field.type == "select" {
-                            Text("Choose from: " + options.prefix(8).joined(separator: ", ")).font(.system(size: 11)).foregroundStyle(EzyColor.muted)
+                            Text("Choose from: " + options.prefix(8).joined(separator: ", ")).font(ZervaFonts.text(11)).foregroundStyle(EzyColor.muted)
                         } else if let placeholder = field.placeholder, !placeholder.isEmpty {
-                            Text("For example: \(placeholder)").font(.system(size: 11)).foregroundStyle(EzyColor.muted)
+                            Text("For example: \(placeholder)").font(ZervaFonts.text(11)).foregroundStyle(EzyColor.muted)
                         }
-                        Text("Box \(guide.index + 1) of \(guide.fields.count)").font(.system(size: 10, weight: .semibold)).foregroundStyle(EzyColor.muted)
+                        Text("Box \(guide.index + 1) of \(guide.fields.count)").font(ZervaFonts.text(10, .semibold)).foregroundStyle(EzyColor.muted)
                     } else {
-                        Text("Say what you need. Keep talking to add more.").font(.system(size: 13, weight: .bold))
+                        Text("Say what you need. Keep talking to add more.").font(ZervaFonts.text(13, .bold))
                     }
-                    if !voice.heard.isEmpty { Text("Hearing: \(voice.heard)").font(.system(size: 12)).foregroundStyle(EzyColor.teal) }
-                    if !guide.note.isEmpty { Text(guide.note).font(.system(size: 11)).foregroundStyle(EzyColor.muted) }
+                    if !voice.heard.isEmpty { Text("Hearing: \(voice.heard)").font(ZervaFonts.text(12)).foregroundStyle(EzyColor.teal) }
+                    if !guide.note.isEmpty { Text(guide.note).font(ZervaFonts.text(11)).foregroundStyle(EzyColor.muted) }
                     HStack(spacing: 6) {
                         Button("Back") { guide.back() }.disabled(guide.index == 0 || guide.fields.isEmpty)
                         Button("Skip") { guide.skip() }.disabled(guide.fields.isEmpty)
                         Button("Done") { guide.stop() }
-                        Text("Or say next, back, clear, done, or “box name is answer”.").font(.system(size: 10)).foregroundStyle(EzyColor.muted)
+                        Text("Or say next, back, clear, done, or “box name is answer”.").font(ZervaFonts.text(10)).foregroundStyle(EzyColor.muted)
                     }
                     .buttonStyle(.bordered).controlSize(.small)
                 }
                 .padding(10)
                 .background(RoundedRectangle(cornerRadius: 10).fill(EzyColor.sand.opacity(0.6)))
             }
-            if !voice.errorMessage.isEmpty { Text(voice.errorMessage).font(.system(size: 11)).foregroundStyle(.red) }
+            if !voice.errorMessage.isEmpty { Text(voice.errorMessage).font(ZervaFonts.text(11)).foregroundStyle(.red) }
         }
     }
 }

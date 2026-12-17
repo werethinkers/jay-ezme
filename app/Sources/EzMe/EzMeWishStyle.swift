@@ -88,7 +88,7 @@ struct WishStyleControls: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Text("Prompt style").font(.system(size: 12, weight: .semibold))
+                Text("Prompt style").font(ZervaFonts.text(12, .semibold))
                 Menu {
                     ForEach(WishPromptStyle.all) { item in Button(item.name) { choose(item) } }
                 } label: { Label(style.name, systemImage: "square.text.square") }
@@ -101,18 +101,18 @@ struct WishStyleControls: View {
             if open {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
-                        Text("Middle line is called").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                        Text("Middle line is called").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
                         TextField("Name", text: $valueLabel).textFieldStyle(.roundedBorder).frame(width: 150)
                             .onChange(of: valueLabel) { _, v in UserDefaults.standard.set(v, forKey: "wishValueLabel." + appID); onChange() }
                     }
                     HStack(spacing: 8) {
-                        Toggle("Show a sign-off line", isOn: $showSign).toggleStyle(.checkbox).font(.system(size: 12))
+                        Toggle("Show a sign-off line", isOn: $showSign).toggleStyle(.checkbox).font(ZervaFonts.text(12))
                             .onChange(of: showSign) { _, v in UserDefaults.standard.set(v, forKey: "wishShowSign." + appID); onChange() }
-                        Text("starts with").font(.system(size: 12)).foregroundStyle(WishSimpleTheme.muted)
+                        Text("starts with").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
                         TextField("From", text: $signPrefix).textFieldStyle(.roundedBorder).frame(width: 90).disabled(!showSign)
                             .onChange(of: signPrefix) { _, v in UserDefaults.standard.set(v, forKey: "wishSignPrefix." + appID); onChange() }
                     }
-                    Text("More lines").font(.system(size: 12, weight: .semibold)).padding(.top, 2)
+                    Text("More lines").font(ZervaFonts.text(12, .semibold)).padding(.top, 2)
                     ForEach($extras) { $extra in
                         HStack(spacing: 8) {
                             TextField("Line name, e.g. Phone", text: $extra.label).textFieldStyle(.roundedBorder).frame(width: 150)
@@ -130,7 +130,7 @@ struct WishStyleControls: View {
                         } label: { Label("Add today's…", systemImage: "calendar") }.menuStyle(.borderlessButton).fixedSize()
                     }
                     Text("Typed-each-time lines become fields in the app, so they can also be filled from a shortcut, a function or a collection. Fixed lines are saved on the template.")
-                        .font(.system(size: 11)).foregroundStyle(WishSimpleTheme.muted).fixedSize(horizontal: false, vertical: true)
+                        .font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted).fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(12)
                 .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))

@@ -30,7 +30,7 @@ struct KeyDoOAuthButtons: View {
             Button { cloud.signInWithGoogle(onSignedIn: onSignedIn) } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "globe").font(.system(size: 15, weight: .semibold))
-                    Text("Sign in with Google").font(.system(size: 15, weight: .semibold))
+                    Text("Sign in with Google").font(ZervaFonts.text(15, .semibold))
                 }
                 .foregroundStyle(Color.black.opacity(0.75))
                 .frame(width: 280, height: 44)
