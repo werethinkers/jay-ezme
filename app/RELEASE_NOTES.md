@@ -1,5 +1,13 @@
 # KeyDo 5.20
 
+**Command V pastes pictures, videos and files, and Copy on attached files**
+- **Prompt Builder.** With a picture, video or file copied (a screenshot, an image copied from a web page, a file or video copied in Finder), press Command V while the prompt box or the page is in front and it is attached, like the Attach button does. Text still pastes as text. A picture that arrives together with text (copied from a page) pastes as text inside the prompt box.
+- **Same shortcut on the Document Viewer, WishStudio artwork and Video overlay pages**, next to their Paste buttons: Command V now does what Paste does.
+- **Copy.** Right-click an attached file in Prompt Builder and choose Copy: a picture is copied as a picture, a video or other file as a file, so it pastes in Finder, Mail and chat apps.
+- **Browser.** Web pages keep their own paste and Copy Image, so upload boxes and editors on a page get the clipboard exactly as in any browser; KeyDo does not take Command V from them.
+- Limits: I could not open the app from here, so none of this has been tried. Other screens with a picture box (for example the photo apps, where one page can have several picture boxes) are not wired to Command V yet; their Paste buttons still work. Videos are pasted as files (copied in Finder), not as video data copied from a web page.
+- Keyboard safety checked: this uses a local key monitor inside KeyDo's own windows only (not the key tap). It never swallows a key unless a page took the pasted media, and never in the browser page or when only text is copied; the key tap, popup key handling and watchdog are unchanged.
+
 **Release notes in KeyDo lettering, one theme in every window, sheet and popup, and the KeyDo logo on every surface**
 - **What's new and the update window.** Notes were shown as plain system text with raw marks (# and -). They now use Inter: a big headline, real bullets with bold lead-ins, bigger text (14 pt), and the KeyDo logo at the top. The windows are a little larger so nothing is cramped.
 - **One theme everywhere.** Every KeyDo window (main, browser, app windows), the Smart find, Advanced search, Extract text, Clipboard popup and app launcher windows, and the sheets and popovers in them now start from Inter 14 pt, the forest-green accent and your light or dark setting, so text without its own font no longer falls back to the system font.

@@ -774,6 +774,7 @@ struct PromptBuilderView: View {
         .animation(.easeOut(duration: 0.18), value: hasStarted)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .onDrop(of: ["public.file-url"], isTargeted: nil) { dropFiles($0) }
+        .onKeyDoPasteMedia { urls in addFiles(urls); return true }
     }
 
     /// One line that always takes the same space, so what you hear and see never makes the page jump.
@@ -1215,7 +1216,10 @@ struct PromptBuilderView: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], alignment: .leading, spacing: 8) {
                     ForEach(manualFiles) { item in
                         HStack(spacing: 4) {
-                            chip(item)
+                            chip(item).contextMenu {
+                                Button("Copy", systemImage: "doc.on.doc") { if let path = item.paths.first { KeyDoPaste.copy(path: path); notice = "Copied \(item.name)" } }
+                                Button("Remove", systemImage: "xmark") { manualFiles.removeAll { $0.id == item.id } }
+                            }
                             Button { manualFiles.removeAll { $0.id == item.id } } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove this file")
                         }
                     }

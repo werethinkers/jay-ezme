@@ -115,7 +115,7 @@ private enum OverlayLoader {
                         ForEach($overlays) { $item in overlayRow($item) }
                         HStack {
                             Button { addOverlay() } label: { Label("Add picture or GIF", systemImage: "plus") }.buttonStyle(.bordered)
-                            Button { pasteOverlay() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered)
+                            Button { pasteOverlay() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered).onKeyDoPasteMedia { _ in pasteOverlay(); return true }
                         }
                         Text("Each one fades in and out so it blends into the film. A GIF keeps playing for its seconds.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     }

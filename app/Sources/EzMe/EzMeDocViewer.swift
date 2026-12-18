@@ -704,7 +704,7 @@ struct DocumentViewerView: View {
                 .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             HStack {
                 Button { model.pickMedia() } label: { Label("Add files", systemImage: "plus") }.buttonStyle(.bordered)
-                Button { model.pasteMedia() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered)
+                Button { model.pasteMedia() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered).onKeyDoPasteMedia { _ in model.pasteMedia(); return true }
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 10) {
                 ForEach(model.side.media) { item in

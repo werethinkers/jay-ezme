@@ -1597,7 +1597,7 @@ private struct PromptStep: View {
             Menu {
                 Button("Library\u{2026}") { onLibrary() }
                 Button("Import PNG\u{2026}") { onImport() }
-                Button("Paste picture") { onPaste() }
+                Button("Paste picture") { onPaste() }.onKeyDoPasteMedia { _ in onPaste(); return true }
                 Divider()
                 Button("Crop & resize\u{2026}") { onCrop() }.disabled(lookFiles.isEmpty)
             } label: { Label("My pictures", systemImage: "photo.stack").font(ZervaFonts.text(13, .medium)) }
