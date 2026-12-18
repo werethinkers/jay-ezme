@@ -114,7 +114,7 @@ struct DeleteAppSheet: View {
                 Image(systemName: "trash.circle.fill").font(.system(size: 30)).foregroundStyle(.red)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Delete \u{201C}\(appName)\u{201D}?").font(KeyDoType.section)
-                    Text("Its settings are removed. Shortcuts it already made are kept.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text("Its settings are removed. Shortcuts it already made are kept.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 }
             }
             if hasPasscode {
@@ -170,7 +170,7 @@ struct DeleteAppSheet: View {
                     }.buttonStyle(.link)
                 }
             }
-            if !settingsMessage.isEmpty { Text(settingsMessage).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
+            if !settingsMessage.isEmpty { Text(settingsMessage).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
         }
     }
 

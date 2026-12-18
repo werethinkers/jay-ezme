@@ -156,7 +156,7 @@ struct BuilderPhrasesEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Voice and sentence commands").font(.subheadline.weight(.semibold))
+                Text("Voice and sentence commands").font(ZervaFonts.text(13, .semibold))
                 Spacer()
                 Button("Use suggestions") { text = BuilderPhrases.suggested(for: app).joined(separator: "\n") }
                     .buttonStyle(.link).font(ZervaFonts.text(11.5))
@@ -167,7 +167,7 @@ struct BuilderPhrasesEditor: View {
                 .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
             let example = BuilderPhrases.phrases(for: app).first ?? "make it for"
             Text("One phrase per line, 2 or 3 is fine. Say or type a phrase, then the details, for example \u{201C}\(example) Rohit\u{201D}. KeyDo also understands a plain Send, Create or Make followed by this app\u{2019}s name (like \u{201C}send diwali greetings to Rohit\u{201D}): words such as greetings, card and wishes are ignored, and what comes after to or for is the details.")
-                .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             Toggle("Run by itself when I say it: make the result and paste it into the app I was in", isOn: $autoRun)
                 .font(ZervaFonts.text(11.5))
                 .toggleStyle(.checkbox)

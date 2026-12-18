@@ -83,7 +83,7 @@ struct ConnectorsView: View {
                 ForEach(ConnectorCatalogue.providers) { provider in providerCard(provider) }
                 customCard
                 Text("A connector opens its tool in the KeyDo browser, where you are already signed in, and keeps it in your list. Press Connect on Google Contacts, Zoho Contacts or Zoho CRM to bring contacts in as shortcuts, through your Mac's Contacts or an export file. Signing in to the provider directly needs a developer key from it, which is not set up yet.")
-                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             .padding(28).frame(maxWidth: 900, alignment: .leading).frame(maxWidth: .infinity)
         }
@@ -96,9 +96,9 @@ struct ConnectorsView: View {
             Image(systemName: "puzzlepiece.extension.fill").font(.system(size: 18, weight: .medium)).foregroundStyle(Butter.coral)
                 .frame(width: 44, height: 44).background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
-                Text("SETUP").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(.secondary)
+                Text("SETUP").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(Butter.inkMuted)
                 Text("Connectors").font(ZervaFonts.text(26, .semibold)).tracking(-0.4)
-                Text("Bring your other tools into KeyDo.").font(ZervaFonts.text(13)).foregroundStyle(.secondary)
+                Text("Bring your other tools into KeyDo.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             }
             Spacer()
             Button { showAdd = true } label: { Label("Add connector", systemImage: "plus") }.buttonStyle(.borderedProminent).tint(Butter.coral)
@@ -112,7 +112,7 @@ struct ConnectorsView: View {
                 Image(systemName: provider.symbol).font(.system(size: 20)).foregroundStyle(Butter.coral)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(provider.name).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
-                    Text(provider.blurb).font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+                    Text(provider.blurb).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
                 Button(allAdded(tools) ? "Remove all" : "Add all") { setAll(tools, on: !allAdded(tools)) }.controlSize(.small)
@@ -133,12 +133,12 @@ struct ConnectorsView: View {
                 .frame(width: 30, height: 30).background(Butter.coral.opacity(on ? 1 : 0.55), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 1) {
                 Text(tool.name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                Text(tool.detail).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
+                Text(tool.detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
             }
             Spacer(minLength: 4)
             if Self.contactTools.contains(tool.id) { Button("Connect") { connecting = tool } .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small) }
             Button("Open") { open(tool.url) }.controlSize(.small)
-            Button(on ? "Added" : "Add") { toggle(tool.id) }.controlSize(.small).tint(on ? Color.green : Butter.coral)
+            Button(on ? "Added" : "Add") { toggle(tool.id) }.controlSize(.small).tint(on ? Butter.leaf : Butter.coral)
         }
         .padding(9)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Butter.surface.opacity(0.8)))
@@ -149,7 +149,7 @@ struct ConnectorsView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Your own connectors").font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
             if custom.isEmpty {
-                Text("Add any web tool, such as a CRM, a help desk or a spreadsheet, and it appears here.").font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+                Text("Add any web tool, such as a CRM, a help desk or a spreadsheet, and it appears here.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 10)], spacing: 10) {
                     ForEach(custom) { item in
@@ -157,7 +157,7 @@ struct ConnectorsView: View {
                             Image(systemName: "link").foregroundStyle(.white).frame(width: 30, height: 30).background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(item.name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                                Text(item.url).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
+                                Text(item.url).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                             }
                             Spacer(minLength: 4)
                             Button("Open") { open(item.url) }.controlSize(.small)
@@ -178,7 +178,7 @@ struct ConnectorsView: View {
     private var addSheet: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Add connector").font(KeyDoType.section)
-            Text("Name it and paste the web address of the tool.").font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+            Text("Name it and paste the web address of the tool.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             TextField("Name, for example HubSpot", text: $newName).textFieldStyle(.roundedBorder)
             TextField("Web address, for example https://app.hubspot.com", text: $newURL).textFieldStyle(.roundedBorder)
             HStack {

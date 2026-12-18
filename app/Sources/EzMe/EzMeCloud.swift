@@ -834,10 +834,10 @@ struct EzMeCloudOTPView: View {
             if let logo = ezMeBrandImage() {
                 Image(nsImage: logo).resizable().scaledToFit().frame(width: 150, height: 100)
             }
-            Image(systemName: "envelope.badge.fill").font(.system(size: 48)).foregroundStyle(.purple)
+            Image(systemName: "envelope.badge.fill").font(.system(size: 48)).foregroundStyle(Butter.plum)
             Text("Check your email").font(ZervaFonts.text(26, .semibold))
             Text("We sent a 6-digit code to **\(email)**.\nEnter it below to verify your account.")
-                .font(ZervaFonts.text(14)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 400)
+                .font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center).frame(maxWidth: 400)
             TextField("6-digit code", text: $code)
                 .font(.system(size: 32, weight: .semibold, design: .monospaced))
                 .multilineTextAlignment(.center)
@@ -851,16 +851,16 @@ struct EzMeCloudOTPView: View {
             .disabled(cloud.isWorking || code.count < 6)
             Button("Back to sign in") { cloud.cancelOTP() }.buttonStyle(.link).font(ZervaFonts.text(11.5))
             if cloud.isWorking {
-                HStack(spacing: 8) { ProgressView().controlSize(.small); Text(cloud.status).foregroundStyle(.secondary) }
+                HStack(spacing: 8) { ProgressView().controlSize(.small); Text(cloud.status).foregroundStyle(Butter.inkMuted) }
             }
             if let error = cloud.lastError {
-                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange).frame(maxWidth: 400)
+                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Butter.burnt).frame(maxWidth: 400)
             }
             Spacer()
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LinearGradient(colors: [Color.blue.opacity(0.04), Color.purple.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .background(LinearGradient(colors: [Butter.teal.opacity(0.04), Butter.plum.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing))
     }
 }
 
@@ -886,7 +886,7 @@ struct EzMeCloudSignInView: View {
             }
             Text("Welcome to KeyDo").font(ZervaFonts.text(30, .semibold))
             Text("Sign in to use your shortcuts, collections and media on every Mac.")
-                .font(ZervaFonts.text(17, .semibold)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460)
+                .font(ZervaFonts.text(17, .semibold)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center).frame(maxWidth: 460)
             Picker("", selection: $creating) {
                 Text("Sign in").tag(false)
                 Text("Create account").tag(true)
@@ -894,11 +894,11 @@ struct EzMeCloudSignInView: View {
             .pickerStyle(.segmented).frame(width: 280).labelsHidden()
             VStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Username (your email)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(.secondary)
+                    Text("Username (your email)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
                     TextField("you@example.com", text: $email).textFieldStyle(.roundedBorder).textContentType(.username).onSubmit(submit)
                 }
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Password").font(ZervaFonts.text(12, .semibold)).foregroundStyle(.secondary)
+                    Text("Password").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
                     ZStack(alignment: .trailing) {
                         Group {
                             if showPassword {
@@ -910,7 +910,7 @@ struct EzMeCloudSignInView: View {
                         .textFieldStyle(.roundedBorder).textContentType(.password).onSubmit(submit)
                         Button { showPassword.toggle() } label: {
                             Image(systemName: showPassword ? "eye.slash.fill" : "eye.fill")
-                                .font(.system(size: 13)).foregroundStyle(.secondary).frame(width: 28, height: 22).contentShape(Rectangle())
+                                .font(.system(size: 13)).foregroundStyle(Butter.inkMuted).frame(width: 28, height: 22).contentShape(Rectangle())
                         }
                         .buttonStyle(.plain).padding(.trailing, 4)
                         .help(showPassword ? "Hide password" : "Show password")
@@ -928,26 +928,26 @@ struct EzMeCloudSignInView: View {
             }
             HStack(spacing: 10) {
                 Rectangle().fill(.secondary.opacity(0.25)).frame(height: 1)
-                Text("or").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("or").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Rectangle().fill(.secondary.opacity(0.25)).frame(height: 1)
             }
             .frame(width: 320)
             KeyDoOAuthButtons(cloud: cloud, onSignedIn: onSignedIn)
             if cloud.isWorking {
-                HStack(spacing: 8) { ProgressView().controlSize(.small); Text(cloud.status).foregroundStyle(.secondary) }
+                HStack(spacing: 8) { ProgressView().controlSize(.small); Text(cloud.status).foregroundStyle(Butter.inkMuted) }
             } else if !cloud.status.isEmpty {
-                Text(cloud.status).font(ZervaFonts.text(13.5)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 460)
+                Text(cloud.status).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center).frame(maxWidth: 460)
             }
             if let error = cloud.lastError {
-                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange).frame(maxWidth: 460)
+                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Butter.burnt).frame(maxWidth: 460)
             }
             Spacer()
             Text("Everything you save, including your AI keys, lives in your private KeyDo cloud account. When you sign out, KeyDo removes it from this Mac.")
-                .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).multilineTextAlignment(.center).frame(maxWidth: 520).padding(.bottom, 24)
+                .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center).frame(maxWidth: 520).padding(.bottom, 24)
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LinearGradient(colors: [Color.blue.opacity(0.04), Color.purple.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing))
+        .background(LinearGradient(colors: [Butter.teal.opacity(0.04), Butter.plum.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing))
         } // end else (OTP pending)
     }
 }
@@ -972,12 +972,12 @@ struct EzMeCloudAccountBox: View {
                 }
                 Group {
                     if let error = cloud.lastError {
-                        Label(error, systemImage: "exclamationmark.icloud").foregroundStyle(.orange)
+                        Label(error, systemImage: "exclamationmark.icloud").foregroundStyle(Butter.burnt)
                     } else if let date = cloud.lastSynced {
                         Label("Synced \(date.formatted(date: .omitted, time: .shortened)). Changes upload within a few seconds.", systemImage: "checkmark.icloud")
-                            .foregroundStyle(.secondary)
+                            .foregroundStyle(Butter.inkMuted)
                     } else {
-                        Label("Syncing...", systemImage: "icloud").foregroundStyle(.secondary)
+                        Label("Syncing...", systemImage: "icloud").foregroundStyle(Butter.inkMuted)
                     }
                 }
                 .font(ZervaFonts.text(11.5))

@@ -178,7 +178,7 @@ enum KeyDoEnhance {
                 }
             } label: { Label("From shortcut", systemImage: "command") }.disabled(mediaShortcuts.isEmpty)
             Spacer()
-            Text(sourceLabel).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
+            Text(sourceLabel).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
         }
     }
 
@@ -204,7 +204,7 @@ enum KeyDoEnhance {
                     .buttonStyle(.bordered).disabled(shown == nil)
                 if isVideoSource && duration > 0 {
                     Slider(value: $frameTime, in: 0...max(0.1, duration)) { editing in if !editing { Task { await refresh() } } }
-                    Text("Preview frame").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text("Preview frame").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 } else { Spacer() }
             }
         }
@@ -220,7 +220,7 @@ enum KeyDoEnhance {
                 preset("Off", EnhanceSettings(auto: false, denoise: 0, sharpen: 0, colour: 0, size: settings.size))
             }
             Toggle("AI detail: sharper, cleaner, bigger", isOn: $settings.ai).toggleStyle(.switch).tint(Butter.coral).disabled(!KeyDoSuperRes.shared.available)
-            Text(aiNote).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(aiNote).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             Toggle("Fix light and colour automatically", isOn: $settings.auto).toggleStyle(.switch).tint(Butter.coral)
             slider("Clean grain and blocks", $settings.denoise)
             slider("Sharpen detail", $settings.sharpen)
@@ -229,7 +229,7 @@ enum KeyDoEnhance {
             Text("Size").font(ZervaFonts.text(14, .semibold))
             Picker("", selection: $settings.size) { ForEach(EnhanceSettings.sizes, id: \.self) { Text($0).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden()
-            Text(sizeNote).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text(sizeNote).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             Divider()
             TextField("Shortcut code", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
             TextField("Displayed name", text: $name).textFieldStyle(.roundedBorder)
@@ -243,7 +243,7 @@ enum KeyDoEnhance {
             }
             Button { Task { await save() } } label: { Label(busy ? "Working\u{2026}" : "Save improved \(isVideoSource ? "video" : (isGifSource ? "GIF" : "picture"))", systemImage: "wand.and.stars").frame(maxWidth: .infinity) }
                 .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy || sourceURL == nil)
-            if !message.isEmpty { Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true) }
+            if !message.isEmpty { Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true) }
         }
     }
 
@@ -269,7 +269,7 @@ enum KeyDoEnhance {
 
     private func slider(_ title: String, _ value: Binding<Double>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            HStack { Text(title).font(ZervaFonts.text(12.5)); Spacer(); Text("\(Int(value.wrappedValue * 100))%").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
+            HStack { Text(title).font(ZervaFonts.text(12.5)); Spacer(); Text("\(Int(value.wrappedValue * 100))%").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
             Slider(value: value, in: 0...1).tint(Butter.coral)
         }
     }

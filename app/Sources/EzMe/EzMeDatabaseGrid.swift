@@ -128,8 +128,8 @@ struct DBGridCard: View {
                         .help("Double-click to rename")
                         .onTapGesture(count: 2) { beginRename() }
                 }
-                Text(subtitle).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
-                if missing { Text("File not found").font(ZervaFonts.text(10)).foregroundStyle(.orange) }
+                Text(subtitle).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
+                if missing { Text("File not found").font(ZervaFonts.text(10)).foregroundStyle(Butter.burnt) }
                 HStack(spacing: 6) {
                     Text(record.collection).font(ZervaFonts.text(10, .bold)).padding(.horizontal, 7).padding(.vertical, 2)
                         .background(Butter.butter, in: Capsule())
@@ -166,13 +166,13 @@ struct DBGridCard: View {
                 Color(nsColor: .textBackgroundColor)
                 VStack(spacing: 8) {
                     WebsiteIcon(url: record.value, title: record.title, size: 56)
-                    Text(URL(string: record.value)?.host ?? "").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(URL(string: record.value)?.host ?? "").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                 }
             }
         } else if missing {
             ZStack {
                 Color(nsColor: .textBackgroundColor)
-                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 34)).foregroundStyle(.orange)
+                Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 34)).foregroundStyle(Butter.burnt)
             }
         } else {
             QuickLookThumbnailView(path: record.value)

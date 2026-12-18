@@ -196,7 +196,7 @@ struct VideoLinkBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Image(systemName: "link").foregroundStyle(.secondary)
+                Image(systemName: "link").foregroundStyle(Butter.inkMuted)
                 TextField("Paste a video link · YouTube, Vimeo, Instagram or a direct .mp4", text: $link)
                     .textFieldStyle(.roundedBorder)
                     .onSubmit { fetch() }
@@ -207,7 +207,7 @@ struct VideoLinkBar: View {
                     .help("Only cut videos you own or have permission to use")
             }
             if !note.isEmpty {
-                Text(note).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(note).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             }
         }
     }

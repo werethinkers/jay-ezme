@@ -563,7 +563,7 @@ struct DocumentViewerView: View {
     @ViewBuilder private var documentArea: some View {
         if let message = model.errorText {
             VStack(spacing: 10) {
-                Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(.orange)
+                Image(systemName: "exclamationmark.triangle").font(.largeTitle).foregroundStyle(Butter.burnt)
                 Text(message).multilineTextAlignment(.center)
                 Button("Open with another app") { NSWorkspace.shared.open(model.url) }
             }

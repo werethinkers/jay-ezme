@@ -1130,7 +1130,7 @@ struct WishCover: View {
                 WishCoverMedia(url: url, isVideo: isVideo, framing: app.coverFraming ?? WishFraming())
             } else {
                 // Same look as an AppBuilder app without a cover: a clear icon on a warm gradient.
-                LinearGradient(colors: [Butter.coral.opacity(0.86), Color.pink.opacity(0.75), Color.orange.opacity(0.62)],
+                LinearGradient(colors: [Butter.coral.opacity(0.86), Butter.rose.opacity(0.75), Butter.coral.opacity(0.62)],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 Image(systemName: app.artwork)
                     .font(.system(size: emojiSize, weight: .semibold))
@@ -1369,7 +1369,7 @@ struct WishHeader: View {
         } else if model.simple {
             // Inside an app the other apps are not shown: only a way back, so the four steps get the room.
             HStack {
-                Button { model.goHome() } label: { Label("WishStudio", systemImage: "chevron.left").font(.subheadline.weight(.semibold)) }
+                Button { model.goHome() } label: { Label("WishStudio", systemImage: "chevron.left").font(ZervaFonts.text(13, .semibold)) }
                     .buttonStyle(.bordered).tint(Butter.coral)
                 Spacer()
                 WishThemeToggle()
@@ -1387,7 +1387,7 @@ struct WishHeader: View {
                 .font(ZervaFonts.text(24))
                 .foregroundStyle(Color.white)
                 .frame(width: 48, height: 48)
-                .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Butter.coral.opacity(0.9), Color.pink.opacity(0.8), Color.orange.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)))
+                .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Butter.coral.opacity(0.9), Butter.rose.opacity(0.8), Butter.coral.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             VStack(alignment: .leading, spacing: 3) {
                 Text("WishStudio").font(KeyDoType.title)
                 Text("Greetings and infographics that open like a web page, with photos, GIFs and video.")
@@ -1413,7 +1413,7 @@ struct WishHeader: View {
                 model.goHome()
             } label: {
                 Label("WishStudio", systemImage: "chevron.left")
-                    .font(.subheadline.weight(.semibold))
+                    .font(ZervaFonts.text(13, .semibold))
                     .frame(width: 100, height: 40)
             }
             .buttonStyle(.bordered)
@@ -1488,7 +1488,7 @@ struct WishHeader: View {
         } label: {
             HStack(spacing: 10) {
                 ZStack {
-                    LinearGradient(colors: [Butter.coral.opacity(0.86), Color.pink.opacity(0.75), Color.orange.opacity(0.62)],
+                    LinearGradient(colors: [Butter.coral.opacity(0.86), Butter.rose.opacity(0.75), Butter.coral.opacity(0.62)],
                                    startPoint: .topLeading, endPoint: .bottomTrailing)
                     Image(systemName: "wand.and.stars")
                         .font(ZervaFonts.text(15, .semibold))
@@ -1621,7 +1621,7 @@ struct WishHomeView: View {
             iconPath: "",
             coverPath: cover,
             credits: "",
-            colors: [Butter.coral.opacity(0.86), Color.pink.opacity(0.75), Color.orange.opacity(0.62)],
+            colors: [Butter.coral.opacity(0.86), Butter.rose.opacity(0.75), Butter.coral.opacity(0.62)],
             action: { model.openApp(item.id) },
             coverFraming: item.coverFraming ?? WishFraming(),
             showsCredits: false,
@@ -1797,7 +1797,7 @@ struct WishStudioView: View {
     private var preview: some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
-                Circle().fill(Color.green.opacity(0.7)).frame(width: 7, height: 7)
+                Circle().fill(Butter.leaf.opacity(0.7)).frame(width: 7, height: 7)
                 Text("LIVE PAGE").font(ZervaFonts.text(10, .semibold)).tracking(2).foregroundStyle(WishTheme.muted)
                 Text("Tap any text on the card to select it.").font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
                 Spacer()
@@ -2561,7 +2561,7 @@ struct WishCommandBar: View {
                     .scaleEffect(voice.isListening ? 1 + CGFloat(voice.level) * 0.45 : 1)
                     .animation(.easeOut(duration: 0.12), value: voice.level)
                 Circle()
-                    .fill(LinearGradient(colors: voice.isListening ? [Color.red, Color.pink] : [WishTheme.accent, Color(wishHex: "#9B6FE0")], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .fill(LinearGradient(colors: voice.isListening ? [Color.red, Butter.rose] : [WishTheme.accent, Color(wishHex: "#9B6FE0")], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 52, height: 52)
                 Image(systemName: voice.isListening ? "waveform" : "mic.fill")
                     .font(KeyDoType.title)

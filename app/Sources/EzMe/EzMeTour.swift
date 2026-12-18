@@ -90,7 +90,10 @@ struct ButterTourButton: View {
     private var tourCard: some View {
         let steps = KeyDoTour.steps
         let current = steps.indices.contains(step) ? steps[step] : nil
+        let tourScenes: [String: KeyDoArtScene] = ["shortcut": .shortcuts, "collection": .manage, "wish": .create, "web": .browse, "connectors": .setup, "voice": .home, "ask": .create]
+        let artScene: KeyDoArtScene = step == 0 ? .welcome : (tourScenes[current?.id ?? ""] ?? KeyDoArtBanner.look(for: current?.id ?? "Home").scene)
         return VStack(alignment: .leading, spacing: 10) {
+            KeyDoArt(scene: artScene, height: 96).frame(maxWidth: .infinity)
             Text("Step \(step + 1) of \(steps.count)").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
             Text(current?.title ?? "").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             Text(current?.text ?? "").font(KeyDoType.body).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true)
@@ -113,7 +116,11 @@ struct ButterTourButton: View {
 
     private var whatsNew: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("What\u{2019}s new in KeyDo \(KeyDoTour.version)").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
+            HStack(alignment: .center) {
+                Text("What\u{2019}s new in KeyDo \(KeyDoTour.version)").font(ZervaFonts.display(26)).tracking(-0.6).foregroundStyle(Butter.cocoa)
+                Spacer(minLength: 8)
+                KeyDoArt(scene: .update, height: 70)
+            }
             ScrollView {
                 Text(attributed(KeyDoTour.notes.isEmpty ? "These notes are not available in this build." : KeyDoTour.notes))
                     .font(KeyDoType.small).foregroundStyle(Butter.cocoa).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)

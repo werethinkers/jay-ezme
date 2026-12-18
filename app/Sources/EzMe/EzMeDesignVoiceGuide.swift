@@ -229,15 +229,15 @@ struct DesignVoiceBar: View {
                 VStack(alignment: .leading, spacing: 4) {
                     if let field = guide.current {
                         Text("Say: \(field.label)").font(ZervaFonts.text(13, .bold))
-                        Text(example(field)).font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                        Text(example(field)).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                     }
                     if !voice.heard.isEmpty { Text("Hearing: \(voice.heard)").font(ZervaFonts.text(12)).foregroundStyle(.teal) }
-                    if !guide.note.isEmpty { Text(guide.note).font(ZervaFonts.text(11)).foregroundStyle(.secondary) }
+                    if !guide.note.isEmpty { Text(guide.note).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted) }
                     HStack(spacing: 6) {
                         Button("Back") { guide.back() }.disabled(guide.index == 0)
                         Button("Skip") { guide.skip() }
                         Button("Done") { guide.stop() }
-                        Text("Or say next, back, clear, \u{201C}make it\u{201D}, or several boxes at once.").font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                        Text("Or say next, back, clear, \u{201C}make it\u{201D}, or several boxes at once.").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                     }
                     .buttonStyle(.bordered).controlSize(.small)
                 }

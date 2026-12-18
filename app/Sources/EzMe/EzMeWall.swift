@@ -44,7 +44,7 @@ struct WallPost: Identifiable, Codable {
         switch postType {
         case "tip": return .orange
         case "showcase": return .purple
-        case "official": return Color.blue
+        case "official": return Butter.teal
         default: return Butter.coral
         }
     }
@@ -153,8 +153,8 @@ struct WallView: View {
                 Spacer()
             } else if let err = mgr.loadError {
                 VStack(spacing: 12) {
-                    Image(systemName: "wifi.slash").font(.largeTitle).foregroundStyle(.secondary)
-                    Text(err).font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
+                    Image(systemName: "wifi.slash").font(.largeTitle).foregroundStyle(Butter.inkMuted)
+                    Text(err).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
                     Button("Retry") { Task { await mgr.load() } }.buttonStyle(.bordered)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -174,7 +174,7 @@ struct WallView: View {
             Image(systemName: "sparkles.rectangle.stack.fill").font(.title3).foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 1) {
                 Text("KeyDo Wall").font(ZervaFonts.text(14, .semibold))
-                Text("Real experiences, tips and tricks from the KeyDo community.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("Real experiences, tips and tricks from the KeyDo community.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             Spacer()
             Button { showCompose = true } label: { Label("Share your experience", systemImage: "plus") }
@@ -190,7 +190,7 @@ struct WallView: View {
                     Button {
                         mgr.filterType = id
                     } label: {
-                        Label(label, systemImage: sym).font(.caption.weight(.semibold))
+                        Label(label, systemImage: sym).font(ZervaFonts.text(11.5, .semibold))
                             .padding(.horizontal, 12).padding(.vertical, 6)
                             .background(mgr.filterType == id ? Butter.coral : Color(.controlBackgroundColor), in: Capsule())
                             .foregroundStyle(mgr.filterType == id ? .white : .primary)
@@ -222,13 +222,13 @@ struct WallPostCard: View {
                     .background(post.typeColor.opacity(0.12), in: Capsule())
                     .foregroundStyle(post.typeColor)
                 if post.isKeydoOfficial {
-                    Image(systemName: "checkmark.seal.fill").foregroundStyle(Color.blue).font(.caption2)
+                    Image(systemName: "checkmark.seal.fill").foregroundStyle(Butter.teal).font(.caption2)
                 }
                 Spacer()
-                Text(post.displayName).font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text(post.displayName).font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                 if let date = post.createdAt {
-                    Text("·").foregroundStyle(.secondary)
-                    Text(date, style: .relative).font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                    Text("·").foregroundStyle(Butter.inkMuted)
+                    Text(date, style: .relative).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                 }
             }
             Text(post.content).font(ZervaFonts.text(13.5)).fixedSize(horizontal: false, vertical: true)
@@ -245,7 +245,7 @@ struct WallPostCard: View {
                     Task { await mgr.like(post: post); liking = false }
                 } label: {
                     Label("\(post.likes)", systemImage: isLiked ? "heart.fill" : "heart")
-                        .font(.caption.weight(.semibold)).foregroundStyle(isLiked ? .red : .secondary)
+                        .font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(isLiked ? .red : .secondary)
                 }
                 .buttonStyle(.plain).disabled(liking || isLiked)
             }
@@ -273,7 +273,7 @@ struct ComposeWallPostView: View {
             HStack {
                 Text("Share with the KeyDo community").font(ZervaFonts.text(14, .semibold))
                 Spacer()
-                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }.buttonStyle(.plain)
+                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }.buttonStyle(.plain)
             }
             .padding(20)
             Divider()
@@ -281,7 +281,7 @@ struct ComposeWallPostView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     if submitted {
                         VStack(spacing: 12) {
-                            Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(.green)
+                            Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(Butter.leaf)
                             Text("Thanks! Your post will appear on the Wall once approved.").font(ZervaFonts.text(13.5)).multilineTextAlignment(.center)
                             Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
                         }
@@ -296,9 +296,9 @@ struct ComposeWallPostView: View {
                         TextEditor(text: $content)
                             .font(ZervaFonts.text(13.5)).frame(minHeight: 100)
                             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary.opacity(0.3)))
-                        if content.isEmpty { Text("What do you want to share? A shortcut that saves you time, a workflow tip, how KeyDo helps your team…").font(ZervaFonts.text(11.5)).foregroundStyle(.tertiary).allowsHitTesting(false) }
+                        if content.isEmpty { Text("What do you want to share? A shortcut that saves you time, a workflow tip, how KeyDo helps your team…").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).allowsHitTesting(false) }
                         HStack {
-                            Text("Shortcut key (optional)").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                            Text("Shortcut key (optional)").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                             TextField("e.g. inv, sig, thanks", text: $shortcutKey).textFieldStyle(.roundedBorder).frame(width: 160)
                         }
                         if let err = error { Text(err).font(ZervaFonts.text(11.5)).foregroundStyle(.red) }
@@ -309,7 +309,7 @@ struct ComposeWallPostView: View {
             if !submitted {
                 Divider()
                 HStack {
-                    Text("Posts are reviewed before appearing. No spam or advertising.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                    Text("Posts are reviewed before appearing. No spam or advertising.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                     Spacer()
                     Button(submitting ? "Submitting…" : "Submit") {
                         Task { await submit() }

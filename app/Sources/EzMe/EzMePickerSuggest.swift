@@ -162,11 +162,11 @@ struct RecordChooserRow: View {
                     }
             }
             if let current {
-                Label(current.name, systemImage: "checkmark.circle.fill").font(ZervaFonts.text(11, .semibold)).foregroundStyle(.green)
+                Label(current.name, systemImage: "checkmark.circle.fill").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.leaf)
             } else if !text.trimmingCharacters(in: .whitespaces).isEmpty {
                 let near = PickerRank.records(text, in: collection, limit: 5)
                 if near.isEmpty {
-                    Text("Nothing in \(collection) is near \u{201C}\(text)\u{201D}.").font(ZervaFonts.text(11)).foregroundStyle(.orange)
+                    Text("Nothing in \(collection) is near \u{201C}\(text)\u{201D}.").font(ZervaFonts.text(11)).foregroundStyle(Butter.burnt)
                 } else {
                     PickerSuggestionList {
                         ForEach(near, id: \.id) { record in
@@ -188,7 +188,7 @@ struct RecordListView: View {
         let shown = PickerRank.records(query, in: collection, limit: 30)
         VStack(spacing: 0) {
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField("Type to search \(collection)", text: $query).textFieldStyle(.plain)
             }
             .padding(10)
@@ -198,7 +198,7 @@ struct RecordListView: View {
                     ForEach(shown, id: \.id) { record in
                         PickerSuggestionRow(title: record.name, detail: record.alias) { onPick(record) }
                     }
-                    if query.isEmpty { Text("Showing the first few. Type to find others.").font(ZervaFonts.text(11)).foregroundStyle(.secondary).padding(8) }
+                    if query.isEmpty { Text("Showing the first few. Type to find others.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).padding(8) }
                 }
             }
         }

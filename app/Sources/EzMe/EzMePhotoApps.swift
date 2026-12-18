@@ -377,11 +377,11 @@ struct PhotoAppShell<Controls: View>: View {
                         if let shown = result ?? preview {
                             Image(nsImage: shown).resizable().scaledToFit().padding(10)
                         } else {
-                            Text("Choose your picture to see it here.").foregroundStyle(.secondary)
+                            Text("Choose your picture to see it here.").foregroundStyle(Butter.inkMuted)
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    Text(result != nil ? "Your finished picture" : "Preview. It is free until you make the picture.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text(result != nil ? "Your finished picture" : "Preview. It is free until you make the picture.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     if !message.isEmpty { Text(message).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.cocoa).multilineTextAlignment(.center) }
                     HStack(spacing: 10) {
                         Button { makeIt() } label: { Label("Make picture · \(price) credits", systemImage: "wand.and.stars") }
@@ -463,8 +463,8 @@ struct PhotoChooser: View {
                     Label("Paste", systemImage: "doc.on.clipboard")
                 }.buttonStyle(.bordered).help("Use the picture you copied")
             }
-            if !notice.isEmpty { Text(notice).font(ZervaFonts.text(11.5)).foregroundStyle(.orange) }
-            Text(name.isEmpty ? "No picture yet" : name).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+            if !notice.isEmpty { Text(notice).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }
+            Text(name.isEmpty ? "No picture yet" : name).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
         }
         .sheet(isPresented: $showLibrary) { CommonLibrarySheet(app: app) { image, label in pick(image, label) } }
     }

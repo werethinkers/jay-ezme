@@ -327,7 +327,7 @@ struct RecentFilesView: View {
                 .sheet(isPresented: $showRename) { RecentRenameSheet(files: renameTarget) { store.message = $0; selection = [] } }
                 .sheet(isPresented: $showManager) { TagManagerSheet() }
             if grouped.isEmpty {
-                ContentUnavailableView("No files yet", systemImage: "clock.arrow.circlepath",
+                KeyDoEmptyState("No files yet", systemImage: "clock.arrow.circlepath",
                                        description: Text("Press \u{201C}Find files from this Mac\u{201D}. Google Sheets, Docs, Slides and Word or Excel online that you open in the KeyDo browser appear here by themselves."))
                     .frame(maxWidth: .infinity, minHeight: 240)
             } else {

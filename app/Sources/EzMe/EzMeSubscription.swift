@@ -233,7 +233,7 @@ struct SubscriptionUpgradeView: View {
                     featureGrid
                     ctaButton
                     Text("Cancel any time. Prices in USD. Indian pricing: Pro ₹399/mo or ₹3,199/yr · Teams ₹649/mo or ₹6,399/yr per seat.")
-                        .font(ZervaFonts.text(11)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center)
                         .padding(.bottom, 20)
                 }
                 .padding(24)
@@ -250,15 +250,15 @@ struct SubscriptionUpgradeView: View {
                 if let f = sub.pendingFeature {
                     Text("Upgrade to use \(f.displayName)").font(ZervaFonts.text(14, .semibold))
                     Text("\(f.displayName) is available on \(f.requiredTier.displayName) and above.")
-                        .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 } else {
                     Text("Upgrade KeyDo").font(ZervaFonts.text(14, .semibold))
                     Text("Unlock the full app — AppBuilder, cloud sync, AI tools and more.")
-                        .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 }
             }
             Spacer()
-            Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+            Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }
                 .buttonStyle(.plain).font(.title3)
         }
         .padding(20)
@@ -310,7 +310,7 @@ struct SubscriptionUpgradeView: View {
             }
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("$\(String(format: "%.2f", price))").font(ZervaFonts.text(26, .semibold)).foregroundStyle(tier.badgeColor)
-                Text(label).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text(label).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             Divider()
             ForEach(features, id: \.self) { f in
@@ -327,13 +327,13 @@ struct SubscriptionUpgradeView: View {
 
     private var featureGrid: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("What's always free").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Text("What's always free").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
             HStack(spacing: 20) {
                 Label("Unlimited text shortcuts", systemImage: "text.cursor")
                 Label("Live values & calculator", systemImage: "clock")
                 Label("3 collections", systemImage: "folder")
             }
-            .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+            .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -348,7 +348,7 @@ struct SubscriptionUpgradeView: View {
                     .font(ZervaFonts.text(14, .semibold)).frame(maxWidth: .infinity).padding(.vertical, 10)
             }
             .buttonStyle(.borderedProminent).tint(targetTier.badgeColor)
-            Text("Opens our website · secure payment by Stripe").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+            Text("Opens our website · secure payment by Stripe").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
         }
     }
 }
@@ -381,7 +381,7 @@ struct ProLockOverlay: View {
                     Text(feature.requiredTier.displayName + " feature")
                         .font(ZervaFonts.text(14, .semibold))
                     Text(feature.displayName + " is available from " + feature.requiredTier.displayName + ".")
-                        .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center)
                     Button("Upgrade") { sub.showUpgrade = true; sub.pendingFeature = feature }
                         .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
                 }
@@ -402,7 +402,7 @@ struct SubscriptionStatusView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Your plan").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("Your plan").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                     HStack(spacing: 8) {
                         Text(sub.tier.displayName).font(ZervaFonts.text(14, .semibold))
                         TierBadge(tier: sub.tier)
@@ -424,7 +424,7 @@ struct SubscriptionStatusView: View {
 
             if sub.tier == .free {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("What you're missing on Free").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("What you're missing on Free").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                     LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 6) {
                         ForEach([SubscriptionFeature.cloudSync, .unlimitedCollections, .appBuilder, .fullWishStudio,
                                  .aiRewrite, .marketplace], id: \.self) { f in

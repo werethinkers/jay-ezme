@@ -35,7 +35,7 @@ extension BuilderShortcutCommandCard {
             if items.count > 1 {
                 let defaultToken = "temp\((items.firstIndex { $0.isDefault } ?? 0) + 1)"
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Choose a template").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                    Text("Choose a template").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                     TemplateStrip(choices: numberedChoices(items),
                                   selection: Binding(get: { templatePick.isEmpty ? defaultToken : templatePick }, set: { templatePick = $0 }),
                                   size: 56)

@@ -46,7 +46,7 @@ struct DesignerAddPanel: View {
             }
             if !message.isEmpty { Text(message).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
             Text("Variables are optional: an app runs with whatever is filled in. Tick Mandatory on a box only when it must be filled.")
-                .font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
         }
     }
 

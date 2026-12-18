@@ -68,11 +68,11 @@ struct WishShortcutsMenu<Label: View>: View {
             Text("Shortcuts SubCategory").font(ZervaFonts.text(13, .semibold)).padding(12)
             Divider()
             if groups.isEmpty {
-                Text("No shortcut collections yet. Make some in My shortcuts first.").font(ZervaFonts.text(12)).foregroundStyle(.secondary).padding(14)
+                Text("No shortcut collections yet. Make some in My shortcuts first.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).padding(14)
             } else {
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("CATEGORY").font(ZervaFonts.text(10, .semibold)).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.vertical, 8)
+                        Text("CATEGORY").font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.inkMuted).padding(.horizontal, 12).padding(.vertical, 8)
                         ScrollView {
                             VStack(alignment: .leading, spacing: 2) {
                                 ForEach(groups) { group in
@@ -80,7 +80,7 @@ struct WishShortcutsMenu<Label: View>: View {
                                         HStack {
                                             Text(group.category).lineLimit(1)
                                             Spacer()
-                                            Text(CollectionCounts.note(forCategory: group.category, in: AppDesignContext.shared.collectionTree)).font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                                            Text(CollectionCounts.note(forCategory: group.category, in: AppDesignContext.shared.collectionTree)).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                                         }
                                         .padding(.horizontal, 10).padding(.vertical, 6)
                                         .background(RoundedRectangle(cornerRadius: 6).fill(group.category == current?.category ? Color.accentColor.opacity(0.18) : Color.clear))
@@ -93,16 +93,16 @@ struct WishShortcutsMenu<Label: View>: View {
                     .frame(width: 190)
                     Divider()
                     VStack(alignment: .leading, spacing: 0) {
-                        Text("SUBCATEGORY").font(ZervaFonts.text(10, .semibold)).foregroundStyle(.secondary).padding(.horizontal, 12).padding(.vertical, 8)
+                        Text("SUBCATEGORY").font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.inkMuted).padding(.horizontal, 12).padding(.vertical, 8)
                         ScrollView {
                             VStack(alignment: .leading, spacing: 2) {
                                 ForEach(current?.names ?? [], id: \.self) { name in
                                     Button { onPick(name); open = false } label: {
                                         HStack {
-                                            if MediaFinder.isMediaCollection(name) { Image(systemName: "photo").font(.system(size: 10)).foregroundStyle(.secondary) }
+                                            if MediaFinder.isMediaCollection(name) { Image(systemName: "photo").font(.system(size: 10)).foregroundStyle(Butter.inkMuted) }
                                             Text(name).lineLimit(1)
                                             Spacer()
-                                            Text(CollectionCounts.note(forSub: name)).font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                                            Text(CollectionCounts.note(forSub: name)).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                                         }
                                         .padding(.horizontal, 10).padding(.vertical, 6)
                                         .contentShape(Rectangle())
@@ -145,15 +145,15 @@ struct WishShortcutRow: View {
             }
             if let chosen {
                 HStack(alignment: .top, spacing: 6) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Butter.leaf)
                     Text(chosen.text.isEmpty ? (chosen.files.first.map { URL(fileURLWithPath: $0).lastPathComponent } ?? chosen.name) : chosen.text).font(ZervaFonts.text(12)).lineLimit(4).foregroundStyle(WishSimpleTheme.ink)
                 }
                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.green.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 8).fill(Butter.leaf.opacity(0.08)))
             } else if !text.trimmingCharacters(in: .whitespaces).isEmpty {
                 let near = PickerRank.clips(text, in: collection, limit: 4)
                 if near.isEmpty {
-                    Text("No shortcut in \(collection) is near \u{201C}\(text)\u{201D}. Press Choose to look.").font(ZervaFonts.text(12)).foregroundStyle(.orange)
+                    Text("No shortcut in \(collection) is near \u{201C}\(text)\u{201D}. Press Choose to look.").font(ZervaFonts.text(12)).foregroundStyle(Butter.burnt)
                 } else {
                     ForEach(near, id: \.id) { clip in
                         Button { text = WishShortcutLayer.typedKey(clip) } label: {

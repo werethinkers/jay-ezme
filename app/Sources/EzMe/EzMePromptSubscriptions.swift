@@ -157,13 +157,13 @@ struct PromptSubscriptionCard: View {
                     .pickerStyle(.segmented).labelsHidden().frame(width: 190)
             }
             if model.checking {
-                Text("Looking for \(model.engine.title)\u{2026}").font(KeyDoType.small).foregroundStyle(.secondary)
+                Text("Looking for \(model.engine.title)\u{2026}").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
             } else if model.connected {
                 HStack(spacing: 10) {
                     Button { model.ask(prompt) } label: { Label(model.busy ? "Asking\u{2026}" : "Ask \(model.engine.title)", systemImage: "paperplane.fill") }
                         .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(!canAsk || model.busy)
                     if model.busy { ProgressView().controlSize(.small) }
-                    Text("Uses your \(model.engine.title) account. No API key. Attached files are not sent this way.").font(KeyDoType.caption).foregroundStyle(.secondary)
+                    Text("Uses your \(model.engine.title) account. No API key. Attached files are not sent this way.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                 }
             } else {
                 HStack(spacing: 10) {
@@ -171,7 +171,7 @@ struct PromptSubscriptionCard: View {
                         .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.connecting)
                     if model.connecting { ProgressView().controlSize(.small) }
                     Text(model.step.isEmpty ? "One tap. Your browser opens, you approve, and it works here with your subscription." : model.step)
-                        .font(KeyDoType.caption).foregroundStyle(.secondary)
+                        .font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                 }
             }
             if !model.error.isEmpty { Text(model.error).font(KeyDoType.small).foregroundStyle(.red).textSelection(.enabled) }

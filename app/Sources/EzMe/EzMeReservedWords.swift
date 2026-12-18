@@ -75,14 +75,14 @@ struct ReservedWordsSettings: View {
         VStack(alignment: .leading, spacing: 10) {
             Toggle("Do not allow shortcuts that are only one of these words", isOn: $on).toggleStyle(.switch).tint(Butter.coral)
             Text("Words like send, play, call, show or make are used by voice and typed commands, and so are pronouns such as I, me, he, she. A shortcut that is only one of them would clash. Add a suffix such as .pic, .phone or .mobile to use the word anyway (send.pic). Punctuation in a shortcut is also not allowed.")
-                .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             HStack {
                 TextField("Add words, separated by commas or spaces", text: $newWords).textFieldStyle(.roundedBorder).onSubmit { add() }
                 Button("Add") { add() }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(newWords.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             HStack {
                 TextField("Search the list", text: $filter).textFieldStyle(.roundedBorder).frame(maxWidth: 220)
-                Text("\(words.count) words").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("\(words.count) words").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Button("Reset to the standard list") { ReservedShortcutWords.reset(); words = ReservedShortcutWords.list() }.buttonStyle(.bordered)
             }
@@ -90,9 +90,9 @@ struct ReservedWordsSettings: View {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 6)], alignment: .leading, spacing: 6) {
                     ForEach(shown, id: \.self) { word in
                         HStack(spacing: 4) {
-                            Text(word).font(.caption.weight(.semibold)).lineLimit(1)
+                            Text(word).font(ZervaFonts.text(11.5, .semibold)).lineLimit(1)
                             Button { words.removeAll { $0 == word }; ReservedShortcutWords.save(words) } label: { Image(systemName: "xmark.circle.fill").font(.caption) }
-                                .buttonStyle(.plain).foregroundStyle(.secondary).help("Allow “\(word)” as a shortcut")
+                                .buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Allow “\(word)” as a shortcut")
                         }
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .background(Butter.coral.opacity(0.10), in: Capsule())

@@ -239,7 +239,7 @@ struct EzMeFindAnythingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("What do you want to type?").font(.system(size: 24, weight: .bold, design: .serif)).foregroundStyle(Butter.cocoa)
-            Text("Describe it in your own words. You don't need to remember the shortcut.").foregroundStyle(.secondary)
+            Text("Describe it in your own words. You don't need to remember the shortcut.").foregroundStyle(Butter.inkMuted)
             MerlinBar(text: $query, placeholder: "Try “80s picture”, “bank details” or “thank you email”")
             if !results.isEmpty {
                 ButterAccordion("Shortcuts", subtitle: "\(results.count) found", icon: "text.cursor", open: true) {
@@ -253,11 +253,11 @@ struct EzMeFindAnythingCard: View {
                                     .padding(.horizontal, 8).padding(.vertical, 4)
                                     .background(Butter.honey.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(clip.name).font(.body.weight(.semibold)).foregroundStyle(.primary)
-                                    Text(clip.text.replacingOccurrences(of: "\n", with: " ")).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
+                                    Text(clip.name).font(ZervaFonts.text(14, .semibold)).foregroundStyle(.primary)
+                                    Text(clip.text.replacingOccurrences(of: "\n", with: " ")).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                                 }
                                 Spacer()
-                                Text(clip.group).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                                Text(clip.group).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                             }
                             .padding(10)
                             .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10))
@@ -266,7 +266,7 @@ struct EzMeFindAnythingCard: View {
                     }
                 }
                 }
-                Text("Anywhere on your Mac, type \\ and these words to get the same results.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("Anywhere on your Mac, type \\ and these words to get the same results.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             if !cardHits.isEmpty {
                 ButterAccordion("AppBuilder cards", subtitle: "\(cardHits.count) found", icon: "wand.and.stars", open: results.isEmpty) {
@@ -293,7 +293,7 @@ struct EzMeFindAnythingCard: View {
             }
             if results.isEmpty && cardHits.isEmpty && siteHits.isEmpty && !query.trimmingCharacters(in: .whitespaces).isEmpty {
                 HStack {
-                    Text("Nothing saved for “\(query)” yet.").foregroundStyle(.secondary)
+                    Text("Nothing saved for “\(query)” yet.").foregroundStyle(Butter.inkMuted)
                     Spacer()
                     Button("Create \\\(EzMeWords.suggestedTrigger(for: query, existing: Set(clips.map(\.key))).dropFirst())") { onCreate(query) }
                         .buttonStyle(.borderedProminent).tint(Butter.coral)
@@ -324,7 +324,7 @@ struct EzMeMapCard: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Image(systemName: area.2).font(.title2).foregroundStyle(Butter.coral)
                             Text(area.0).font(ZervaFonts.text(14, .semibold)).foregroundStyle(.primary)
-                            Text(area.3).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                            Text(area.3).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
                         .padding(14)
@@ -341,7 +341,7 @@ struct EzMeMapCard: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text("The naming rule").font(ZervaFonts.text(13, .bold))
                     Text("Every shortcut is its key words joined, with short forms: “80's picture” is \\80spic, “email signature” is \\mailsig, “thank you note” is \\thxnote. Forgot one? Type \\ and describe it.")
-                        .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
                 }
             }
             }
@@ -414,16 +414,16 @@ struct EzMeTriggerSuggestion: View {
             if !name.trimmingCharacters(in: .whitespaces).isEmpty {
                 HStack(spacing: 8) {
                     Image(systemName: "sparkles").foregroundStyle(Butter.coral)
-                    Text("Suggested:").foregroundStyle(.secondary)
+                    Text("Suggested:").foregroundStyle(Butter.inkMuted)
                     Text(suggestion).font(.system(.body, design: .monospaced).bold()).foregroundStyle(Butter.coral)
                     if key != suggestion { Button("Use") { key = suggestion; lastAuto = suggestion }.controlSize(.small) }
                     Spacer()
                 }
-                Text(EzMeWords.explain(name)).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text(EzMeWords.explain(name)).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             if typedIsTaken {
                 Label("Another shortcut already uses \(key). Pick a different one.", systemImage: "exclamationmark.triangle.fill")
-                    .font(ZervaFonts.text(11.5)).foregroundStyle(.orange)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt)
             }
         }
         .onChange(of: name) { _ in autofill() }

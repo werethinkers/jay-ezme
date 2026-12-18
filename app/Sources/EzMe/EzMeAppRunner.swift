@@ -369,7 +369,7 @@ struct AppDesignRunView: View {
                 }
                 Text("Red * marks what only you can fill. Everything else already has a value, so you can just press Make.")
                     .font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.7))
-                if fields.isEmpty { Text("This app needs nothing from you. Press Make.").font(ZervaFonts.text(12)).foregroundStyle(.secondary) }
+                if fields.isEmpty { Text("This app needs nothing from you. Press Make.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                 ForEach(fields) { field in
                     DesignFieldRow(field: field, text: Binding(get: { values[field.key] ?? "" }, set: { values[field.key] = $0 }),
                                    fallback: design.map { DesignMemory.fallback($0.id, field: field) } ?? field.defaultValue)
@@ -394,7 +394,7 @@ struct AppDesignRunView: View {
 
     private var previewColumn: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("PREVIEW").font(ZervaFonts.text(10, .semibold)).tracking(2).foregroundStyle(.secondary)
+            Text("PREVIEW").font(ZervaFonts.text(10, .semibold)).tracking(2).foregroundStyle(Butter.inkMuted)
             ZStack {
                 Rectangle().fill(Color(white: 0.95))
                 if let preview { Image(nsImage: preview).resizable().interpolation(.high).scaledToFit().padding(6) }
@@ -402,7 +402,7 @@ struct AppDesignRunView: View {
             .frame(maxHeight: .infinity).clipShape(RoundedRectangle(cornerRadius: 10))
             if let result {
                 VStack(alignment: .leading, spacing: 6) {
-                    Label(result.lastPathComponent, systemImage: "checkmark.circle.fill").font(ZervaFonts.text(12, .semibold)).foregroundStyle(.green).lineLimit(1)
+                    Label(result.lastPathComponent, systemImage: "checkmark.circle.fill").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.leaf).lineLimit(1)
                     HStack {
                         Button("Save as\u{2026}") { saveAs(result) }
                         Button("Copy") { copy(result) }
@@ -538,7 +538,7 @@ struct PublishedAppsStrip: View {
             LaunchBox()
             if published.isEmpty {
                 Text("Design an app (greeting maker, NDA, catalog and more) in AppDesigner and publish it. It appears here to launch in one click.")
-                    .font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170, maximum: 240), spacing: 10)], spacing: 10) {
                     ForEach(published) { design in
@@ -548,7 +548,7 @@ struct PublishedAppsStrip: View {
                                 Image(systemName: format.symbol).foregroundStyle(.white).frame(width: 34, height: 34).background(Butter.coral, in: RoundedRectangle(cornerRadius: 9))
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(design.appTitle ?? design.name).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                                    Text(format.title).font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                                    Text(format.title).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                                 }
                                 Spacer(minLength: 0)
                             }
@@ -699,7 +699,7 @@ struct LaunchBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField("Say or type: $app, @person, or \u{201C}make a greeting for Rahul\u{201D}", text: $text)
                     .textFieldStyle(.plain)
                     .accessibilityLabel("Find an app or person")
@@ -719,7 +719,7 @@ struct LaunchBox: View {
                             HStack(spacing: 8) {
                                 Image(systemName: item.symbol).foregroundStyle(Butter.coral).frame(width: 18)
                                 Text(item.title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                                Text(item.subtitle).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
+                                Text(item.subtitle).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                                 Spacer()
                             }
                             .padding(.vertical, 5).padding(.horizontal, 8).contentShape(Rectangle())
@@ -729,7 +729,7 @@ struct LaunchBox: View {
                 }
                 .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface.opacity(0.85)))
             }
-            if !note.isEmpty { Text(note).font(ZervaFonts.text(11)).foregroundStyle(.secondary) }
+            if !note.isEmpty { Text(note).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted) }
             if !speech.errorMessage.isEmpty { Text(speech.errorMessage).font(ZervaFonts.text(11)).foregroundStyle(.red) }
         }
         .onChange(of: text) { _, value in items = AppLauncher.shared.suggestions(for: value) }

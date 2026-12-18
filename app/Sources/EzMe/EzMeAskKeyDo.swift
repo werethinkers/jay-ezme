@@ -81,7 +81,7 @@ struct KeyDoAskCard: View {
             HStack(spacing: 8) {
                 Image(systemName: "bubble.left.and.text.bubble.right.fill").foregroundStyle(Butter.coral)
                 Text("Ask KeyDo").font(KeyDoType.section)
-                Text("Say what you want to do. KeyDo shows which app helps and opens it.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("Say what you want to do. KeyDo shows which app helps and opens it.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             HStack(spacing: 8) {
                 TextField("For example: make a birthday card, rename files, add my logo to a photo", text: $text)
@@ -90,13 +90,13 @@ struct KeyDoAskCard: View {
             }
             ForEach(turns.suffix(3)) { turn in
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(turn.question).font(ZervaFonts.text(12, .semibold)).foregroundStyle(.secondary)
+                    Text(turn.question).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
                     Text(turn.answer).font(ZervaFonts.text(13.5))
                     ForEach(turn.topics) { topic in
                         HStack(spacing: 10) {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(topic.title).font(ZervaFonts.text(13, .semibold))
-                                Text(topic.line).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                                Text(topic.line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                             }
                             Spacer()
                             Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.bordered).controlSize(.small)
@@ -162,11 +162,11 @@ struct KeyDoFeatureGuide: View {
                         Spacer()
                         Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.bordered).controlSize(.small)
                     }
-                    Text(topic.line).font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
+                    Text(topic.line).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
                     if let steps = KeyDoHowTo.steps[topic.title] {
                         ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                             HStack(alignment: .top, spacing: 8) {
-                                Text("\(index + 1)").font(.caption.weight(.bold)).foregroundStyle(.white).frame(width: 20, height: 20).background(Butter.coral, in: Circle())
+                                Text("\(index + 1)").font(ZervaFonts.text(11.5, .bold)).foregroundStyle(.white).frame(width: 20, height: 20).background(Butter.coral, in: Circle())
                                 Text(step).font(ZervaFonts.text(13.5))
                             }
                         }
@@ -175,7 +175,7 @@ struct KeyDoFeatureGuide: View {
                         AsyncImage(url: url) { phase in
                             switch phase {
                             case .success(let image): image.resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 10)).overlay(RoundedRectangle(cornerRadius: 10).stroke(Butter.honey))
-                            case .failure: Text("Picture of this screen coming soon.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                            case .failure: Text("Picture of this screen coming soon.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                             default: ProgressView().controlSize(.small)
                             }
                         }
@@ -204,7 +204,7 @@ struct KeyDoChatPage: View {
                     ForEach(KeyDoTopics.all) { topic in
                         VStack(alignment: .leading, spacing: 6) {
                             Text(topic.title).font(ZervaFonts.text(15, .semibold))
-                            Text(topic.line).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            Text(topic.line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
                             Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.bordered).controlSize(.small)
                         }
                         .padding(12).frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading)
@@ -215,7 +215,7 @@ struct KeyDoChatPage: View {
                 KeyDoFeatureGuide()
             default:
                 KeyDoAskCard()
-                Text("Try: \u{201C}make a birthday card\u{201D}, \u{201C}rename my files\u{201D}, \u{201C}put my logo on a photo\u{201D}, \u{201C}where are my credits\u{201D}.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("Try: \u{201C}make a birthday card\u{201D}, \u{201C}rename my files\u{201D}, \u{201C}put my logo on a photo\u{201D}, \u{201C}where are my credits\u{201D}.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
         }
         .frame(maxWidth: 980, alignment: .leading)

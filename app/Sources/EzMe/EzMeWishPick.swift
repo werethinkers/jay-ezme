@@ -114,7 +114,7 @@ struct WishChooserRow: View {
             if !settled && !text.trimmingCharacters(in: .whitespaces).isEmpty {
                 let near = PickerRank.clips(text, in: collection, limit: 5)
                 if near.isEmpty {
-                    Text("No shortcut in \(collection) is near \u{201C}\(text)\u{201D}. Press Choose to look.").font(ZervaFonts.text(11)).foregroundStyle(.orange)
+                    Text("No shortcut in \(collection) is near \u{201C}\(text)\u{201D}. Press Choose to look.").font(ZervaFonts.text(11)).foregroundStyle(Butter.burnt)
                 } else {
                     PickerSuggestionList {
                         ForEach(near, id: \.id) { clip in
@@ -125,14 +125,14 @@ struct WishChooserRow: View {
             }
             if let chosen, settled || text.trimmingCharacters(in: .whitespaces).isEmpty == false {
                 HStack(alignment: .top, spacing: 6) {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Butter.leaf)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(WishShortcutLayer.typedKey(chosen)).font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.coral)
                         Text(chosen.text).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).lineLimit(4)
                     }
                 }
                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.green.opacity(0.08)))
+                .background(RoundedRectangle(cornerRadius: 8).fill(Butter.leaf.opacity(0.08)))
             }
         }
     }
@@ -149,14 +149,14 @@ struct WishListView: View {
         let shown = PickerRank.clips(query, in: collection, limit: 30)
         VStack(spacing: 0) {
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField("Type to search \(collection)", text: $query).textFieldStyle(.plain)
-                Text(query.isEmpty ? "\(all.count) in all" : "\(shown.count) near").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                Text(query.isEmpty ? "\(all.count) in all" : "\(shown.count) near").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             }
             .padding(10)
             Divider()
             if all.isEmpty {
-                Text("No shortcuts in \(collection) yet.").font(ZervaFonts.text(12)).foregroundStyle(.secondary).padding(16)
+                Text("No shortcuts in \(collection) yet.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).padding(16)
                 Spacer()
             } else {
                 ScrollView {

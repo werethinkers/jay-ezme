@@ -48,7 +48,7 @@ struct WishBackgroundFitSheet: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("Crop and resize").font(KeyDoType.section)
             Text("Your picture keeps its own size. Pick a shape or drag on the picture to choose the part to keep.")
-                .font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             HStack(spacing: 6) {
                 ForEach(Shape.allCases) { item in
                     Button { choose(item) } label: {
@@ -81,12 +81,12 @@ struct WishBackgroundFitSheet: View {
                 .onEnded { _ in dragStart = nil })
             .frame(maxWidth: .infinity)
             HStack(spacing: 12) {
-                Text("Keeps \(Int(cropPixels.width)) \u{00D7} \(Int(cropPixels.height)) px").font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+                Text("Keeps \(Int(cropPixels.width)) \u{00D7} \(Int(cropPixels.height)) px").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Toggle("Keep original size", isOn: $keepSize).toggleStyle(.checkbox).font(ZervaFonts.text(12))
                 if !keepSize {
                     TextField("Width", text: $widthText).textFieldStyle(.roundedBorder).frame(width: 74)
-                    Text("px wide \u{2192} \(Int(outputSize.width)) \u{00D7} \(Int(outputSize.height))").font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+                    Text("px wide \u{2192} \(Int(outputSize.width)) \u{00D7} \(Int(outputSize.height))").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 }
             }
             HStack(spacing: 8) {

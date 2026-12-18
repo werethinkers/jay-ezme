@@ -28,10 +28,10 @@ struct HoverInfoPopover: ViewModifier {
                 VStack(alignment: .leading, spacing: 8) {
                     Text(title).font(ZervaFonts.text(15, .semibold)).fixedSize(horizontal: false, vertical: true)
                     if !detail.isEmpty {
-                        Text(detail).font(ZervaFonts.text(13.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        Text(detail).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
                     }
                     if !footnote.isEmpty {
-                        Label(footnote, systemImage: symbol).font(.caption.weight(.bold)).foregroundStyle(Butter.coral)
+                        Label(footnote, systemImage: symbol).font(ZervaFonts.text(11.5, .bold)).foregroundStyle(Butter.coral)
                     }
                 }
                 .padding(14)

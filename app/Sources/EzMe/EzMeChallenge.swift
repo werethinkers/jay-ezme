@@ -130,14 +130,14 @@ struct ChallengeStreakPill: View {
     var body: some View {
         if mgr.hasStarted && !mgr.isComplete {
             HStack(spacing: 6) {
-                Image(systemName: "flame.fill").foregroundStyle(.orange)
+                Image(systemName: "flame.fill").foregroundStyle(Butter.burnt)
                 Text("\(mgr.streak) / 7 days").font(ZervaFonts.text(12, .semibold))
                 if let next = mgr.nextDay {
-                    Text("· Day \(next.id): \(next.title)").font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
+                    Text("· Day \(next.id): \(next.title)").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Color.orange.opacity(0.12), in: Capsule())
+            .background(Butter.coral.opacity(0.12), in: Capsule())
         } else if mgr.isComplete {
             HStack(spacing: 6) {
                 Image(systemName: "rosette").foregroundStyle(Butter.coral)
@@ -174,24 +174,24 @@ struct ChallengeView: View {
         VStack(spacing: 10) {
             HStack(spacing: 14) {
                 ZStack {
-                    Circle().fill(Color.orange.opacity(0.15)).frame(width: 54, height: 54)
-                    Image(systemName: "flame.fill").font(.title2).foregroundStyle(.orange)
+                    Circle().fill(Butter.coral.opacity(0.15)).frame(width: 54, height: 54)
+                    Image(systemName: "flame.fill").font(.title2).foregroundStyle(Butter.burnt)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("7-Day KeyDo Challenge").font(ZervaFonts.text(14, .semibold))
-                    Text("One task a day. Finish all 7 and earn your KeyDo Pro badge.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text("One task a day. Finish all 7 and earn your KeyDo Pro badge.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("\(mgr.streak)").font(ZervaFonts.text(32, .semibold)).foregroundStyle(.orange)
-                    Text("/ 7 done").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                    Text("\(mgr.streak)").font(ZervaFonts.text(32, .semibold)).foregroundStyle(Butter.burnt)
+                    Text("/ 7 done").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                 }
             }
             ProgressView(value: Double(mgr.streak), total: 7)
-                .tint(.orange)
+                .tint(Butter.coral)
             if !mgr.hasStarted {
                 Button("Start the Challenge") { mgr.start() }
-                    .buttonStyle(.borderedProminent).tint(.orange).controlSize(.small)
+                    .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
             }
         }
         .padding(20)
@@ -208,20 +208,20 @@ struct DayCellView: View {
     var body: some View {
         HStack(spacing: 14) {
             ZStack {
-                Circle().fill(isDone ? Color.green.opacity(0.15) : (isNext ? Color.orange.opacity(0.1) : Color(.controlBackgroundColor))).frame(width: 42, height: 42)
+                Circle().fill(isDone ? Butter.leaf.opacity(0.15) : (isNext ? Butter.coral.opacity(0.1) : Color(.controlBackgroundColor))).frame(width: 42, height: 42)
                 if isDone {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(.green).font(.title3)
+                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Butter.leaf).font(.title3)
                 } else {
                     Image(systemName: day.symbol).font(.callout).foregroundStyle(isNext ? .orange : .secondary)
                 }
             }
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
-                    Text("Day \(day.id)").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
-                    if isNext { Text("NEXT").font(ZervaFonts.text(9, .bold)).padding(.horizontal, 6).padding(.vertical, 2).background(.orange.opacity(0.15), in: Capsule()).foregroundStyle(.orange) }
+                    Text("Day \(day.id)").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
+                    if isNext { Text("NEXT").font(ZervaFonts.text(9, .bold)).padding(.horizontal, 6).padding(.vertical, 2).background(Butter.coral.opacity(0.15), in: Capsule()).foregroundStyle(Butter.burnt) }
                 }
-                Text(day.title).font(.callout.weight(.semibold)).foregroundStyle(isDone ? .secondary : .primary)
-                if isNext { Text(day.detail).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(2) }
+                Text(day.title).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(isDone ? .secondary : .primary)
+                if isNext { Text(day.detail).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(2) }
             }
             Spacer()
             if !isDone {
@@ -230,7 +230,7 @@ struct DayCellView: View {
             }
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
-        .background(isNext ? Color.orange.opacity(0.04) : Color.clear)
+        .background(isNext ? Butter.coral.opacity(0.04) : Color.clear)
         .opacity(isDone ? 0.6 : 1)
     }
 }
@@ -254,9 +254,9 @@ struct BadgeView: View {
             .shadow(color: Butter.coral.opacity(0.4), radius: 20, x: 0, y: 8)
 
             VStack(spacing: 8) {
-                Text("Challenge Complete! 🎉").font(.title2.weight(.bold))
+                Text("Challenge Complete! 🎉").font(ZervaFonts.text(20, .bold))
                 Text("You've completed the 7-Day KeyDo Challenge.\nYou are now a KeyDo power user.")
-                    .font(ZervaFonts.text(13.5)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center)
             }
 
             VStack(spacing: 10) {

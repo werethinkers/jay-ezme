@@ -75,16 +75,16 @@ struct PopupImageField: View {
                 Button { if let path = PopupMedia.choose() { text = path } } label: { Label("Add image", systemImage: "photo.badge.plus") }
                     .controlSize(.small)
                 if !typed.isEmpty {
-                    Button { text = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(.secondary)
+                    Button { text = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted)
                 }
             }
             if typed.isEmpty {
                 Text("Optional. Type or say a media shortcut, or add an image. Left empty, the app uses the last picture or the template's own.")
-                    .font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
             } else if found {
-                Text("Using this picture.").font(ZervaFonts.text(10)).foregroundStyle(.green)
+                Text("Using this picture.").font(ZervaFonts.text(10)).foregroundStyle(Butter.leaf)
             } else {
-                Text("No media called \u{201C}\(typed)\u{201D} yet. Pick a match below or tap Add image.").font(ZervaFonts.text(10)).foregroundStyle(.orange)
+                Text("No media called \u{201C}\(typed)\u{201D} yet. Pick a match below or tap Add image.").font(ZervaFonts.text(10)).foregroundStyle(Butter.burnt)
             }
             MediaSuggestions(query: text, collection: collection) { clip in text = clip.key }
         }

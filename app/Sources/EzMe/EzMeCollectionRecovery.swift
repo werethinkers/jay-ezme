@@ -133,7 +133,7 @@ struct CollectionRecoverySheet: View {
                 VStack(alignment: .leading, spacing: 8) {
                     if searched && results.isEmpty {
                         Text("Nothing with those names was found on this Mac. They may have been saved in a different Mac account, or on another computer. Try another spelling, or sign in with the email you used before and search again.")
-                            .font(ZervaFonts.text(12)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                            .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
                     }
                     ForEach(results) { item in row(item) }
                 }

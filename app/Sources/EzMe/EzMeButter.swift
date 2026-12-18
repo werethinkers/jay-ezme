@@ -17,6 +17,11 @@ enum Butter {
     /// Cards, fields and sheets that used plain white.
     static var surface: Color { isDark ? Zerva.panel : Color.white }
     static var scheme: ColorScheme { isDark ? .dark : .light }
+    /// Status and tag colours in the same family (they replace the bright system blue, green, purple and pink).
+    static var leaf: Color { isDark ? Color(red: 0.435, green: 0.749, blue: 0.604) : Color(red: 0.184, green: 0.478, blue: 0.361) }
+    static var teal: Color { isDark ? Color(red: 0.431, green: 0.757, blue: 0.788) : Color(red: 0.122, green: 0.435, blue: 0.471) }
+    static var plum: Color { isDark ? Color(red: 0.663, green: 0.608, blue: 0.902) : Color(red: 0.416, green: 0.353, blue: 0.682) }
+    static var rose: Color { isDark ? Color(red: 0.941, green: 0.549, blue: 0.651) : Color(red: 0.722, green: 0.290, blue: 0.404) }
     /// Deep green-black for window chrome and dark art (the "ink" of the illustrations).
     static var deep: Color { isDark ? Zerva.panel : Color(red: 0.090, green: 0.188, blue: 0.180) }
     /// Burnt orange for the second line of a headline and small accents on cream (4.8:1 on cream).
@@ -100,6 +105,17 @@ struct ButterTopBar: View {
     var browserExtra: AnyView? = nil
     /// The row of sub-menus and the tip row under the top bar can each be hidden to give the page more room. Remembered across launches.
     @AppStorage("keydoHideTipRow") private var hideTipRow = false
+    /// The tip (suggestion) row slides in when you open a tab and slides away by itself after 3 seconds.
+    @AppStorage("keydoTipsAutoHide") private var tipsAutoHide = true
+    @State private var tipFlash = true
+    @State private var tipWork: DispatchWorkItem?
+    private func flashTip() {
+        tipWork?.cancel()
+        withAnimation(.easeInOut(duration: 0.22)) { tipFlash = true }
+        let work = DispatchWorkItem { withAnimation(.easeInOut(duration: 0.3)) { tipFlash = false } }
+        tipWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3, execute: work)
+    }
     @AppStorage(KeyDoTour.liveKey) private var liveGuidelines = false
     @State private var showStartup = false
     /// Where the browser opens: a new window (default), this KeyDo window or the side panel.
@@ -305,6 +321,9 @@ struct ButterTopBar: View {
                 }
                 Spacer(minLength: 0)
                 Menu {
+                    Button("Show the tip for this page") { flashTip() }
+                    Toggle("Hide tips after 3 seconds", isOn: $tipsAutoHide)
+                    Divider()
                     Button(hideTipRow ? "Show tip row" : "Hide tip row") { hideTipRow.toggle() }
                         .keyboardShortcut("m", modifiers: [.command, .shift])
                 } label: {
@@ -326,7 +345,7 @@ struct ButterTopBar: View {
             }
             .padding(.horizontal, 18).padding(.vertical, 10)
 
-            if !hideTipRow || liveGuidelines, let item = ButterNav.item(for: section) {
+            if liveGuidelines || (tipsAutoHide ? tipFlash : !hideTipRow), let item = ButterNav.item(for: section) {
                 HStack(spacing: 8) {
                     Image(systemName: "lightbulb.fill").foregroundStyle(Butter.coral)
                     Text(liveGuidelines ? item.hint + "  " + KeyDoTour.guideline(for: section) : item.hint).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa)
@@ -349,7 +368,8 @@ struct ButterTopBar: View {
                 .onChange(of: proxy.size.width) { barWidth = $0 }
         })
         .animation(.easeInOut(duration: 0.18), value: hideTipRow)
-        .onAppear { history.visited(section) }
+        .onChange(of: section) { _ in flashTip() }
+        .onAppear { history.visited(section); flashTip() }
         .onChange(of: section) { _, value in history.visited(value) }
     }
 }

@@ -62,14 +62,14 @@ struct DesignMoreLooksSheet: View {
                 Image(systemName: "sparkles.rectangle.stack.fill").foregroundStyle(Butter.coral).font(.title3)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("More looks for \(design?.appTitle ?? design?.name ?? "this design")").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
-                    Text("Your fixed text, logos and icons stay. Blank areas are sent empty, with no names.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text("Your fixed text, logos and icons stay. Blank areas are sent empty, with no names.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
                 Button("Close") { dismiss() }
             }
             HStack(spacing: 10) {
                 Stepper("Options: \(count)", value: $count, in: 2...5).onChange(of: count) { _, _ in rebuild() }.frame(width: 150)
-                Text("\(pictures.count) picture\(pictures.count == 1 ? "" : "s") attached").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("\(pictures.count) picture\(pictures.count == 1 ? "" : "s") attached").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Button { rebuild() } label: { Label("Refresh prompt", systemImage: "arrow.clockwise") }.controlSize(.small)
             }
@@ -89,7 +89,7 @@ struct DesignMoreLooksSheet: View {
                 Spacer()
             }
             if !status.isEmpty { Text(status).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa) }
-            Text("The browser opens in the side panel, the pictures are added and the prompt is sent. Sign in on the site once if it asks.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+            Text("The browser opens in the side panel, the pictures are added and the prompt is sent. Sign in on the site once if it asks.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
         }
         .padding(16).frame(width: 560, height: 560)
         .onAppear { rebuild() }

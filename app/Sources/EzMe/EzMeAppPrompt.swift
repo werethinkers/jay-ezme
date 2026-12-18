@@ -166,16 +166,16 @@ struct AppPromptBar: View {
             .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(focused ? Butter.coral : Butter.coral.opacity(0.25), lineWidth: focused ? 2 : 1))
             if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 if ordered.isEmpty {
-                    Label("No app found for this yet. Keep typing, or browse below.", systemImage: "questionmark.circle").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Label("No app found for this yet. Keep typing, or browse below.", systemImage: "questionmark.circle").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 } else {
                     HStack(spacing: 8) {
-                        Text("WILL USE").font(ZervaFonts.text(10, .semibold)).foregroundStyle(.tertiary)
+                        Text("WILL USE").font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.inkMuted)
                         ForEach(Array(ordered.prefix(4).enumerated()), id: \.element.id) { index, choice in
                             Button { picked = choice.id } label: {
                                 HStack(spacing: 5) {
                                     Image(systemName: index == 0 ? "checkmark.circle.fill" : "circle").font(.system(size: 11))
                                     Text(choice.title).font(ZervaFonts.text(12, .semibold))
-                                    Text(choice.detail).font(ZervaFonts.text(10.5)).foregroundStyle(.secondary)
+                                    Text(choice.detail).font(ZervaFonts.text(10.5)).foregroundStyle(Butter.inkMuted)
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .background(index == 0 ? Butter.coral.opacity(0.14) : Color.white.opacity(0.85), in: Capsule())
@@ -188,7 +188,7 @@ struct AppPromptBar: View {
                 }
             }
             if !status.isEmpty { Label(status, systemImage: "info.circle.fill").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa) }
-            else if text.isEmpty { Text("Works with your apps, Wish Studio apps and Ezyourlife apps. Use =date for today's date.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
+            else if text.isEmpty { Text("Works with your apps, Wish Studio apps and Ezyourlife apps. Use =date for today's date.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
         }
         .padding(14)
         .background(Butter.cream.opacity(0.62), in: RoundedRectangle(cornerRadius: 18, style: .continuous))

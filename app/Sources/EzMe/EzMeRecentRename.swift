@@ -67,7 +67,7 @@ struct RecentRenameSheet: View {
                 VStack(alignment: .leading, spacing: 4) {
                     ForEach(Array(files.enumerated()), id: \.element.id) { index, file in
                         HStack(spacing: 6) {
-                            Text((file.location as NSString).lastPathComponent).foregroundStyle(.secondary).lineLimit(1).truncationMode(.middle)
+                            Text((file.location as NSString).lastPathComponent).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
                             Image(systemName: "arrow.right").font(.caption)
                             Text(newFileName(file, index)).fontWeight(.semibold).lineLimit(1).truncationMode(.middle)
                         }.font(ZervaFonts.text(13.5))
@@ -76,7 +76,7 @@ struct RecentRenameSheet: View {
             }
             .frame(height: 150)
             HStack {
-                Text("The files are renamed on this Mac.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("The files are renamed on this Mac.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Button("Rename") { apply() }.buttonStyle(.borderedProminent).tint(Butter.coral)
             }

@@ -1,5 +1,13 @@
 # KeyDo 5.20
 
+**One look everywhere: same colours, same lettering, illustrations on every screen, and tips that fade by themselves**
+- **Colours everywhere.** Grey system text (about 590 places) now uses the quiet green-grey of the new look, and the bright system blue, green, orange, purple and pink in icons, tags and badges are now the matching deep teal, leaf green, burnt orange, plum and rose, so tabs, shortcut screens, the clipboard, update and tour windows all share one palette (light and dark).
+- **Lettering everywhere.** Another 116 places that still used system text styles with a weight (for example captions and sub-headings) now use Inter, so all text, including popups, sheets and tour cards, has the same shapes. The update and What's new windows have the new headline lettering.
+- **Illustrations everywhere.** Five more original pictures (clipboard, update, tour, no results, shortcuts). The update window, What's new window and each tour step carry one; the Clipboard tabs and the Shortcut tabs have their own picture in the banner; and all 23 empty screens (no media, no files, no shortcuts, the empty library and more) show a picture with two lines of text instead of a grey symbol.
+- **Tips fade by themselves.** The tip row now slides in when you open a tab and goes away after 3 seconds. The lightbulb entry in the arrow menu ("Show the tip for this page") brings it back for 3 seconds, and "Hide tips after 3 seconds" in the same menu turns this off. Live guidelines still keep the row showing.
+- Limits: I could not open the app from here, so the screens have not been looked at. Text drawn inside generated cards and covers, and a few AppKit text boxes, keep their own fonts.
+- Keyboard safety checked: colours, fonts, pictures and the tip row only; the key tap, popup logic and voice modes are unchanged.
+
 **A new look: cream, deep green and burnt orange, Inter lettering, and illustrations on every tab**
 - **Colours.** The light look now uses a warm cream page (#FFFAF1), deep green ink, forest green for buttons and links, burnt orange for accents and soft sand, mint and apricot tints. Text keeps the readable contrast (deep green on cream is about 12 to 1). The dark look is unchanged.
 - **Fonts.** All text now uses Inter, and headlines and bold text from 18 pt up use Inter Tight with tight letter spacing, on every page, sheet and popup that used KeyDo's own text styles (about 1,500 places moved from the system font). Icons are unchanged. Hindi and other scripts the fonts do not include fall back to the system font.

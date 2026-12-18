@@ -497,7 +497,7 @@ struct PromptBuilderView: View {
                 askTab
                 if showAsk { KeyDoAskCard() }
                 header
-                DisclosureGroup("Send to one particular page (optional)") { tempLinkRow }.font(ZervaFonts.text(12, .semibold)).foregroundStyle(.secondary)
+                DisclosureGroup("Send to one particular page (optional)") { tempLinkRow }.font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 8) {
                         VStack(spacing: 8) { typingBox; subscriptionCard }.frame(minWidth: 340, maxWidth: .infinity)
@@ -604,7 +604,7 @@ struct PromptBuilderView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(canSend ? "Ready to send" : "Start by writing your prompt").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
                 Text((hasPrompt ? "Prompt written" : "No prompt yet") + " · " + (fileCount == 0 ? "no media or files" : "\(fileCount) media or file\(fileCount == 1 ? "" : "s")") + " · say “send to \(quickTarget?.name.lowercased() ?? "chatgpt")” to send by voice")
-                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
             }
             Spacer(minLength: 8)
             Button { copyPrompt() } label: { Label("Copy prompt", systemImage: "doc.on.doc") }.buttonStyle(.bordered).disabled(!hasPrompt)
@@ -640,8 +640,8 @@ struct PromptBuilderView: View {
                 Text(mark).font(KeyDoType.section).foregroundStyle(tint)
                     .frame(width: 30, height: 30).background(tint.opacity(0.14), in: RoundedRectangle(cornerRadius: 8))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(.caption.weight(.semibold))
-                    Text(example).font(.caption2.monospaced()).foregroundStyle(.secondary)
+                    Text(title).font(ZervaFonts.text(11.5, .semibold))
+                    Text(example).font(.caption2.monospaced()).foregroundStyle(Butter.inkMuted)
                 }
             }
             .padding(.horizontal, 10).padding(.vertical, 6)
@@ -656,8 +656,8 @@ struct PromptBuilderView: View {
             Text("Say these while listening").font(ZervaFonts.text(14, .semibold))
             ForEach(Array(PromptVoice.helpRows.enumerated()), id: \.offset) { entry in
                 HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text("“\(entry.element.say)”").font(.callout.weight(.semibold))
-                    Text(entry.element.result).font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
+                    Text("“\(entry.element.say)”").font(ZervaFonts.text(13.5, .semibold))
+                    Text(entry.element.result).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
                 }
             }
         }
@@ -685,10 +685,10 @@ struct PromptBuilderView: View {
                 Image(systemName: symbol).font(.title3).foregroundStyle(Butter.coral).frame(width: 36, height: 36).background(Butter.honey.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(ZervaFonts.text(13, .semibold))
-                    Text(line).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
+                    Text(line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(2).multilineTextAlignment(.leading)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(.secondary)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Butter.inkMuted)
             }
             .padding(8).frame(maxWidth: .infinity, alignment: .leading)
             .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
@@ -729,7 +729,7 @@ struct PromptBuilderView: View {
                 PromptSmartToggle()
                 attachMenu
                 Spacer(minLength: 4)
-                Text("\(text.split(whereSeparator: { $0.isWhitespace }).count)w").font(ZervaFonts.text(11)).foregroundStyle(.tertiary).help("Words in the prompt")
+                Text("\(text.split(whereSeparator: { $0.isWhitespace }).count)w").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).help("Words in the prompt")
                 Menu {
                     Menu("Collections and shortcuts") { collectionsMenu }
                     Menu("Media") { mediaMenu }
@@ -766,7 +766,7 @@ struct PromptBuilderView: View {
         let line = !heard.isEmpty ? "Heard: " + heard : voiceHint
         return HStack(spacing: 6) {
             Image(systemName: heard.isEmpty ? "mic.fill" : "waveform").font(.caption).foregroundStyle(line.isEmpty ? Color.clear : Butter.coral)
-            Text(line.isEmpty ? " " : line).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1).truncationMode(heard.isEmpty ? .tail : .head)
+            Text(line.isEmpty ? " " : line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(heard.isEmpty ? .tail : .head)
             Spacer(minLength: 0)
         }
         .frame(height: 16)
@@ -794,7 +794,7 @@ struct PromptBuilderView: View {
                 .buttonStyle(.plain)
                 attachmentChips
                 if composition.attachments.isEmpty && manualFiles.isEmpty {
-                    Text("Nothing attached yet. Type # for a shortcut or collection, @ for a person or app.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text("Nothing attached yet. Type # for a shortcut or collection, @ for a person or app.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -811,8 +811,8 @@ struct PromptBuilderView: View {
                         Button { accept(item) } label: {
                             HStack(spacing: 5) {
                                 Image(systemName: item.symbol).font(.caption)
-                                Text(item.title).font(.caption.weight(.semibold))
-                                if !item.detail.isEmpty { Text(item.detail).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1) }
+                                Text(item.title).font(ZervaFonts.text(11.5, .semibold))
+                                if !item.detail.isEmpty { Text(item.detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1) }
                             }
                             .padding(.horizontal, 9).padding(.vertical, 5)
                             .background(Color.accentColor.opacity(0.12), in: Capsule())
@@ -837,18 +837,18 @@ struct PromptBuilderView: View {
         let items = shownMarks
         if !items.isEmpty {
             VStack(alignment: .leading, spacing: 5) {
-                Label("Marked for you · tap ✕ to undo", systemImage: "sparkles").font(.caption.weight(.bold)).foregroundStyle(.orange)
+                Label("Marked for you · tap ✕ to undo", systemImage: "sparkles").font(ZervaFonts.text(11.5, .bold)).foregroundStyle(Butter.burnt)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: 6)], alignment: .leading, spacing: 6) {
                     ForEach(items) { item in
                         HStack(spacing: 6) {
                             Text(item.word).font(ZervaFonts.text(11.5)).strikethrough().lineLimit(1)
-                            Image(systemName: "arrow.right").font(.caption2).foregroundStyle(.secondary)
+                            Image(systemName: "arrow.right").font(.caption2).foregroundStyle(Butter.inkMuted)
                             Text(item.token).font(.caption.monospaced().weight(.semibold)).lineLimit(1)
-                            Button { reject(item) } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary) }
+                            Button { reject(item) } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }
                                 .buttonStyle(.plain).help("Not this one: put back \(item.word)")
                         }
                         .padding(.horizontal, 9).padding(.vertical, 4)
-                        .background(Color.orange.opacity(0.12), in: Capsule())
+                        .background(Butter.coral.opacity(0.12), in: Capsule())
                     }
                 }
             }
@@ -1196,12 +1196,12 @@ struct PromptBuilderView: View {
     @ViewBuilder private var attachmentChips: some View {
         if !manualFiles.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("YOUR FILES").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
+                Text("YOUR FILES").font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.inkMuted)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], alignment: .leading, spacing: 8) {
                     ForEach(manualFiles) { item in
                         HStack(spacing: 4) {
                             chip(item)
-                            Button { manualFiles.removeAll { $0.id == item.id } } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Remove this file")
+                            Button { manualFiles.removeAll { $0.id == item.id } } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove this file")
                         }
                     }
                 }
@@ -1209,7 +1209,7 @@ struct PromptBuilderView: View {
         }
         if !composition.attachments.isEmpty {
             VStack(alignment: .leading, spacing: 6) {
-                Text("REFERENCED ITEMS · AUTO-DETECTED · HOVER TO PREVIEW").font(.caption2.weight(.bold)).foregroundStyle(.secondary)
+                Text("REFERENCED ITEMS · AUTO-DETECTED · HOVER TO PREVIEW").font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.inkMuted)
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 8)], alignment: .leading, spacing: 8) {
                     ForEach(composition.attachments) { item in chip(item) }
                 }
@@ -1220,10 +1220,10 @@ struct PromptBuilderView: View {
     private func chip(_ item: PromptAttachment) -> some View {
         HStack(spacing: 6) {
             thumbnail(item, size: 26)
-            Text(item.name).font(.caption.weight(.semibold)).lineLimit(1)
+            Text(item.name).font(ZervaFonts.text(11.5, .semibold)).lineLimit(1)
         }
         .padding(.horizontal, 8).padding(.vertical, 4)
-        .background(Color.purple.opacity(0.10), in: Capsule())
+        .background(Butter.plum.opacity(0.10), in: Capsule())
         .onHover { inside in
             if inside { hovered = item.id } else if hovered == item.id { hovered = nil }
         }
@@ -1236,7 +1236,7 @@ struct PromptBuilderView: View {
                         Label(URL(fileURLWithPath: path).lastPathComponent, systemImage: item.kind == "Video" ? "film" : "doc")
                     }
                 }
-                if item.paths.count > 3 { Text("+ \(item.paths.count - 3) more").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
+                if item.paths.count > 3 { Text("+ \(item.paths.count - 3) more").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
             }
             .padding(12)
         }
@@ -1246,7 +1246,7 @@ struct PromptBuilderView: View {
         if item.kind == "Image", let path = item.paths.first, let image = NSImage(contentsOfFile: path) {
             Image(nsImage: image).resizable().scaledToFill().frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: 5))
         } else {
-            Image(systemName: item.kind == "Video" ? "film" : "doc.fill").frame(width: size, height: size).foregroundStyle(.purple)
+            Image(systemName: item.kind == "Video" ? "film" : "doc.fill").frame(width: size, height: size).foregroundStyle(Butter.plum)
         }
     }
 
@@ -1274,7 +1274,7 @@ struct PromptBuilderView: View {
             .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.2)))
             if aiText == nil && !composition.fixes.isEmpty {
-                Text("Fixed: " + composition.fixes.joined(separator: " · ")).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(3)
+                Text("Fixed: " + composition.fixes.joined(separator: " · ")).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(3)
             }
             HStack(spacing: 8) {
                 Button { polishWithAI() } label: { Label(aiBusy ? "Writing…" : "Rewrite with AI", systemImage: "wand.and.stars") }
@@ -1412,7 +1412,7 @@ struct PromptBuilderView: View {
             }
             if editingSites { sendContent }
             else if targets.count > PromptTargets.shown(targets).count {
-                Text("More sites are saved. Say \u{201C}send to\u{201D} and a site name, or press Edit to choose which show here.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("More sites are saved. Say \u{201C}send to\u{201D} and a site name, or press Edit to choose which show here.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
         }
         .padding(.top, 8)
@@ -1427,7 +1427,7 @@ struct PromptBuilderView: View {
                         HStack(spacing: 4) {
                             Button { PromptTargets.setFavorite(target.name, !PromptTargets.isFavorite(target.name)); targets = PromptTargets.load() } label: { Image(systemName: PromptTargets.isFavorite(target.name) ? "star.fill" : "star").foregroundStyle(Butter.coral) }
                                 .buttonStyle(.borderless).help(PromptTargets.isFavorite(target.name) ? "Favourite: shown on this page. Click to hide it (voice still works)." : "Click to show this site on this page.")
-                            Text(target.name).font(.callout.weight(.semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                            Text(target.name).font(ZervaFonts.text(13.5, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                             Button { PromptTargets.move(target.name, by: -1); targets = PromptTargets.load() } label: { Image(systemName: "arrow.up") }.buttonStyle(.borderless).help("Move up (higher rank)")
                             Button { PromptTargets.move(target.name, by: 1); targets = PromptTargets.load() } label: { Image(systemName: "arrow.down") }.buttonStyle(.borderless).help("Move down")
                             Button { beginEdit(target) } label: { Image(systemName: "pencil") }.buttonStyle(.borderless).help("Edit \(target.name)")
@@ -1454,14 +1454,14 @@ struct PromptBuilderView: View {
             if !editingSites, targets.count > PromptTargets.shown(targets).count {
                 let shownNames = Set(PromptTargets.shown(targets).map { $0.name })
                 let hiddenSites = targets.filter { !shownNames.contains($0.name) }
-                Text("\(hiddenSites.count) more site\(hiddenSites.count == 1 ? "" : "s") not shown (this page shows up to \(PromptTargets.maxShown)). Say “send to \(hiddenSites[0].voice?.lowercased() ?? hiddenSites[0].name.lowercased())” or star and rank them in Edit links.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("\(hiddenSites.count) more site\(hiddenSites.count == 1 ? "" : "s") not shown (this page shows up to \(PromptTargets.maxShown)). Say “send to \(hiddenSites[0].voice?.lowercased() ?? hiddenSites[0].name.lowercased())” or star and rank them in Edit links.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             } else if editingSites {
-                Text("Star a site to show it. Use the arrows to rank them: the top \(PromptTargets.maxShown) starred sites are shown, the rest still work by voice. You can add as many sites and models as you like.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("Star a site to show it. Use the arrows to rank them: the top \(PromptTargets.maxShown) starred sites are shown, the rest still work by voice. You can add as many sites and models as you like.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             Text("Attached media goes into the site's own upload box, so the site's own sign-in is used.")
-                .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             ForEach(targets.filter { $0.learned != nil }) { target in
-                Text("\(target.name): \(target.learned?.summary ?? "")").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                Text("\(target.name): \(target.learned?.summary ?? "")").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             }
         }
     }
@@ -1543,18 +1543,18 @@ struct PromptBuilderView: View {
 
     private var editSiteSheet: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Edit AI link").font(.title3.weight(.bold))
+            Text("Edit AI link").font(ZervaFonts.text(17, .bold))
             TextField("Name", text: $editSiteName).disabled(siteBeingEdited?.builtIn == true)
             TextField("Address", text: $editSiteURL)
             if siteBeingEdited?.builtIn != true {
                 TextField("Voice command, for example story bot", text: $editSiteVoice)
-                Text("Say “send to \(editSiteVoice.isEmpty ? editSiteName.lowercased() : editSiteVoice.lowercased())” to send to this site. Up to three words.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("Say “send to \(editSiteVoice.isEmpty ? editSiteName.lowercased() : editSiteVoice.lowercased())” to send to this site. Up to three words.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
-            if !editSiteError.isEmpty { Label(editSiteError, systemImage: "exclamationmark.triangle.fill").font(ZervaFonts.text(11.5)).foregroundStyle(.orange) }
+            if !editSiteError.isEmpty { Label(editSiteError, systemImage: "exclamationmark.triangle.fill").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }
             Text(siteBeingEdited?.builtIn == true
                  ? "The name of a built-in site stays the same. You can point it at another address."
                  : "If you change the address, KeyDo reads the new page again.")
-                .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             HStack {
                 Spacer()
                 Button("Cancel") { siteBeingEdited = nil }
@@ -1581,21 +1581,21 @@ struct PromptBuilderView: View {
 
     private var addSiteSheet: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Add an AI site").font(.title3.weight(.bold)).foregroundStyle(Butter.cocoa)
-            Text("Fill in step 1 and press Add. KeyDo then guides you through the rest, in this order.").font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
+            Text("Add an AI site").font(ZervaFonts.text(17, .bold)).foregroundStyle(Butter.cocoa)
+            Text("Fill in step 1 and press Add. KeyDo then guides you through the rest, in this order.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
             setupStep(1, "Name, address and voice command", "Give the site a name that no other site uses, its web address, and the words you will say to send to it.") {
                 VStack(spacing: 8) {
                     TextField("Name, for example Mistral", text: $newSiteName).textFieldStyle(.roundedBorder)
                     TextField("Address, for example chat.mistral.ai", text: $newSiteURL).textFieldStyle(.roundedBorder)
                     TextField("Voice command (optional), for example story bot", text: $newSiteVoice).textFieldStyle(.roundedBorder)
-                    Text("The voice command is what you say: “send to \(newSiteVoice.isEmpty ? (newSiteName.isEmpty ? "mistral" : newSiteName.lowercased()) : newSiteVoice.lowercased())”. Use one to three words. Leave it empty to use the name.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
-                    if !newSiteError.isEmpty { Label(newSiteError, systemImage: "exclamationmark.triangle.fill").font(ZervaFonts.text(11.5)).foregroundStyle(.orange) }
+                    Text("The voice command is what you say: “send to \(newSiteVoice.isEmpty ? (newSiteName.isEmpty ? "mistral" : newSiteName.lowercased()) : newSiteVoice.lowercased())”. Use one to three words. Leave it empty to use the name.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
+                    if !newSiteError.isEmpty { Label(newSiteError, systemImage: "exclamationmark.triangle.fill").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }
                 }
             }
             setupStep(2, "Sign in once", "After you press Add, the page opens in the side panel. Sign in there if it asks. KeyDo uses that sign-in, never your password.")
             setupStep(3, "KeyDo reads the page", "It finds the prompt box, the places to add pictures or video, and the Send or Generate button. If something looks wrong later, right-click the site and choose Read the page again.")
             setupStep(4, "Try it", "Write a short prompt, add a file if you like, and press the site's tile. Then you can say “send to \(newSiteName.isEmpty ? "name" : newSiteName.lowercased())” any time.")
-            Text("Image and video sites may use up credits when KeyDo presses Generate.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+            Text("Image and video sites may use up credits when KeyDo presses Generate.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             HStack {
                 Spacer()
                 Button("Cancel") { showAddSite = false }
@@ -1625,7 +1625,7 @@ struct PromptBuilderView: View {
                 .frame(width: 26, height: 26).background(Butter.coral, in: Circle())
             VStack(alignment: .leading, spacing: 5) {
                 Text(title).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
-                Text(detail).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(detail).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
                 extra()
             }
         }
@@ -2058,7 +2058,7 @@ struct PromptStepper: View {
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(step.1).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Butter.cocoa)
-                        Text(step.2).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
+                        Text(step.2).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                     }
                 }
                 if index < steps.count - 1 {

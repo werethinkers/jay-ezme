@@ -711,7 +711,7 @@ struct WishCreateView: View {
     private var draftPreview: some View {
         VStack(spacing: 8) {
             HStack {
-                Circle().fill(Color.green.opacity(0.7)).frame(width: 7, height: 7)
+                Circle().fill(Butter.leaf.opacity(0.7)).frame(width: 7, height: 7)
                 Text("PREVIEW").font(ZervaFonts.text(10, .semibold)).tracking(2).foregroundStyle(WishLightTheme.muted)
                 Spacer()
             }

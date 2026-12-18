@@ -217,7 +217,7 @@ struct EzToolsHeader: View {
                 .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Color(red: 0.98, green: 0.50, blue: 0.35), Color(red: 0.92, green: 0.30, blue: 0.55), Color(red: 0.50, green: 0.36, blue: 0.92)], startPoint: .topLeading, endPoint: .bottomTrailing)))
             VStack(alignment: .leading, spacing: 3) {
                 Text("Ez Tools").font(KeyDoType.title)
-                Text("Your creative toolbox: draw, fix, resize, edit video and make fonts. Pick a tool to begin.").font(ZervaFonts.text(13)).foregroundStyle(.secondary)
+                Text("Your creative toolbox: draw, fix, resize, edit video and make fonts. Pick a tool to begin.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             }
             Spacer()
         }
@@ -237,7 +237,7 @@ struct EzToolsHome: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Choose a tool to get started").font(ZervaFonts.text(25, .semibold))
                     Text("Each tool opens in its own tab. Use the picture button on a card to give it your own picture, GIF or video.")
-                        .foregroundStyle(.secondary).frame(maxWidth: 780, alignment: .leading)
+                        .foregroundStyle(Butter.inkMuted).frame(maxWidth: 780, alignment: .leading)
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 236, maximum: 300), spacing: 16)], alignment: .leading, spacing: 16) {
                     ForEach(EzTools.all) { tool in card(tool) }

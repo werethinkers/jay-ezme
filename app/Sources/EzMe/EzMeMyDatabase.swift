@@ -524,7 +524,7 @@ struct MyDatabaseView: View {
     private var recordList: some View {
         VStack(spacing: 0) {
             if visible.isEmpty {
-                ContentUnavailableView(emptyTitle, systemImage: tabs.first { $0.0 == tab }?.1 ?? "tray", description: Text(emptyHint))
+                KeyDoEmptyState(emptyTitle, systemImage: tabs.first { $0.0 == tab }?.1 ?? "tray", description: Text(emptyHint))
                     .frame(maxWidth: .infinity, minHeight: 160)
             } else if gridView {
                 HStack {
@@ -597,7 +597,7 @@ struct MyDatabaseView: View {
                         WebsiteIcon(url: record.value, title: record.title, size: 24).padding(.top, 1)
                     } else {
                         Image(systemName: record.kind == "contact" ? "person.crop.circle" : (missing ? "exclamationmark.triangle.fill" : "doc"))
-                            .foregroundStyle(missing ? Color.orange : Butter.coralInk).frame(width: 22).padding(.top, 2)
+                            .foregroundStyle(missing ? Butter.coral : Butter.coralInk).frame(width: 22).padding(.top, 2)
                     }
                 }
             }
@@ -608,7 +608,7 @@ struct MyDatabaseView: View {
                     let extra = [record.email, record.company, record.address, record.notes].filter { !$0.isEmpty }.joined(separator: "  ·  ")
                     if !extra.isEmpty { Text(extra).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1) }
                 }
-                if missing { Text("File not found at this path. It may have been moved or renamed.").font(ZervaFonts.text(12)).foregroundStyle(.orange) }
+                if missing { Text("File not found at this path. It may have been moved or renamed.").font(ZervaFonts.text(12)).foregroundStyle(Butter.burnt) }
                 HStack(spacing: 6) {
                     Text(record.collection).font(ZervaFonts.text(12, .bold)).padding(.horizontal, 7).padding(.vertical, 2)
                         .background(Butter.butter, in: Capsule())
@@ -812,7 +812,7 @@ struct MyDatabaseView: View {
                     Spacer()
                 }
                 if store.tables.isEmpty {
-                    ContentUnavailableView("No tables yet", systemImage: "tablecells", description: Text("Upload a CSV file of your data, products or customers. You can edit it here and export it again."))
+                    KeyDoEmptyState("No tables yet", systemImage: "tablecells", description: Text("Upload a CSV file of your data, products or customers. You can edit it here and export it again."))
                         .frame(maxWidth: .infinity, minHeight: 160)
                 } else {
                     ForEach(store.tables) { table in

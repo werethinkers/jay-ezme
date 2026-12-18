@@ -80,7 +80,7 @@ struct PopupAppList: View {
         let items = PopupApps.matching(query)
         VStack(alignment: .leading, spacing: 8) {
             if items.isEmpty {
-                Text("No app matches “\(query)”. Make one in AppBuilder.").font(ZervaFonts.text(13.5)).foregroundStyle(.secondary).padding(.vertical, 10)
+                Text("No app matches “\(query)”. Make one in AppBuilder.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted).padding(.vertical, 10)
             }
             ForEach(items) { item in
                 Button { pick(item) } label: {
@@ -90,7 +90,7 @@ struct PopupAppList: View {
                             Text(item.name).font(ZervaFonts.text(14, .semibold)).foregroundStyle(SpotlightResults.appColor)
                             Text(item.isQuick ? "\\\(item.prefix)-value  ·  \(item.variableCount) value\(item.variableCount == 1 ? "" : "s"), type them after the command"
                                               : "\(item.variableCount) values: opens the form, fill it by voice, then copy and paste")
-                                .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                                .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                         }
                         Spacer()
                         Image(systemName: item.isQuick ? "bolt.fill" : "mic.fill").foregroundStyle(Butter.coral)
@@ -111,7 +111,7 @@ struct PopupModeBanner: View {
             HStack(spacing: 8) {
                 Image(systemName: mode.symbol).foregroundStyle(Butter.coral)
                 Text("\\\(mode.sigil)  \(mode.title)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
-                Text(mode.hint).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(2)
+                Text(mode.hint).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(2)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10).padding(.vertical, 6)

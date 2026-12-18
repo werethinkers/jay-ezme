@@ -69,7 +69,7 @@ struct PreviewVoiceStrip: View {
         if on || !heard.isEmpty || !voice.errorMessage.isEmpty {
             HStack(spacing: 8) {
                 if !voice.errorMessage.isEmpty {
-                    Text(voice.errorMessage).foregroundStyle(.orange)
+                    Text(voice.errorMessage).foregroundStyle(Butter.burnt)
                 } else if on && !voice.partial.isEmpty {
                     Text("Hearing: \u{201C}\(voice.partial)\u{201D}")
                 } else if on {

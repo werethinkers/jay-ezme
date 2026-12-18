@@ -370,17 +370,17 @@ struct CreditsView: View {
     private var balanceCard: some View {
         HStack(alignment: .center, spacing: 16) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Credit balance").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Credit balance").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(credits.balance.formatted()).font(ZervaFonts.text(38, .semibold)).foregroundStyle(Butter.coral)
-                    Text("credits").foregroundStyle(.secondary)
+                    Text("credits").foregroundStyle(Butter.inkMuted)
                 }
-                Text("\(credits.usedThisMonth.formatted()) used this month").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("\(credits.usedThisMonth.formatted()) used this month").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 6) {
                 Button { } label: { Label("Buy credits", systemImage: "cart") }.buttonStyle(.bordered).disabled(true)
-                Text("Buying credits is coming soon.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                Text("Buying credits is coming soon.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             }
         }
         .padding(16).background(Butter.coral.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
@@ -392,7 +392,7 @@ struct CreditsView: View {
         return VStack(alignment: .leading, spacing: 10) {
             Text("Where credits went").font(ZervaFonts.text(14, .semibold))
             if usage.isEmpty {
-                Text("Nothing used yet. Credits are used when you make a design, a picture or a video, or rewrite text with AI.").font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
+                Text("Nothing used yet. Credits are used when you make a design, a picture or a video, or rewrite text with AI.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
             }
             ForEach(usage) { row in
                 HStack(spacing: 10) {
@@ -416,13 +416,13 @@ struct CreditsView: View {
                 Spacer()
                 Button("Reset prices") { credits.resetCosts() }.buttonStyle(.borderless).font(ZervaFonts.text(11.5))
             }
-            Text("Each service has a price between 5 and 30 credits, set by how much work it does. You can change a price here.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+            Text("Each service has a price between 5 and 30 credits, set by how much work it does. You can change a price here.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             ForEach(CreditService.allCases) { service in
                 HStack(spacing: 10) {
                     Image(systemName: service.symbol).frame(width: 22).foregroundStyle(Butter.coral)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(service.title).font(.callout.weight(.semibold))
-                        Text(service.detail).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                        Text(service.title).font(ZervaFonts.text(13.5, .semibold))
+                        Text(service.detail).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     }
                     Spacer()
                     Stepper(value: Binding(get: { credits.cost(service) }, set: { credits.setCost(service, $0) }), in: 5...100, step: 5) {
@@ -432,10 +432,10 @@ struct CreditsView: View {
             }
             Divider()
             HStack(spacing: 10) {
-                Image(systemName: "hand.raised").frame(width: 22).foregroundStyle(.orange)
+                Image(systemName: "hand.raised").frame(width: 22).foregroundStyle(Butter.burnt)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Ask me first above").font(.callout.weight(.semibold))
-                    Text("Anything that costs more than this needs your approval each time. Everything else just goes ahead.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text("Ask me first above").font(ZervaFonts.text(13.5, .semibold))
+                    Text("Anything that costs more than this needs your approval each time. Everything else just goes ahead.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
                 Stepper(value: Binding(get: { credits.approvalLimit }, set: { credits.setApprovalLimit($0) }), in: 5...100, step: 5) {
@@ -455,21 +455,21 @@ struct CreditsView: View {
                     .pickerStyle(.segmented).labelsHidden().frame(width: 190)
                 Button("Export CSV") { export() }.buttonStyle(.bordered).controlSize(.small)
             }
-            if shown.isEmpty { Text("No entries yet.").font(ZervaFonts.text(13.5)).foregroundStyle(.secondary) }
+            if shown.isEmpty { Text("No entries yet.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted) }
             ForEach(shown) { entry in
                 HStack(spacing: 10) {
                     Image(systemName: entry.amount >= 0 ? "plus.circle.fill" : "minus.circle.fill")
-                        .foregroundStyle(entry.amount >= 0 ? Color.green : Butter.coral).frame(width: 22)
+                        .foregroundStyle(entry.amount >= 0 ? Butter.leaf : Butter.coral).frame(width: 22)
                     VStack(alignment: .leading, spacing: 1) {
-                        Text(entry.title).font(.callout.weight(.semibold)).lineLimit(1)
+                        Text(entry.title).font(ZervaFonts.text(13.5, .semibold)).lineLimit(1)
                         Text((entry.detail.isEmpty ? "" : entry.detail + " · ") + entry.date.formatted(date: .abbreviated, time: .shortened))
-                            .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1)
+                            .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                     }
                     Spacer()
                     VStack(alignment: .trailing, spacing: 1) {
                         Text((entry.amount > 0 ? "+" : "") + entry.amount.formatted()).font(.system(.callout).weight(.bold))
-                            .foregroundStyle(entry.amount >= 0 ? Color.green : Color.primary)
-                        Text("balance \(entry.balanceAfter.formatted())").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                            .foregroundStyle(entry.amount >= 0 ? Butter.leaf : Color.primary)
+                        Text("balance \(entry.balanceAfter.formatted())").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                     }
                 }
                 Divider()

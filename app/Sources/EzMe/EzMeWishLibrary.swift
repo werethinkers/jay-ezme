@@ -142,13 +142,13 @@ struct WishLibrarySheet: View {
                 Button("Close") { dismiss() }.buttonStyle(.bordered)
             }
             Text("Keep your transparent PNG backgrounds here. Import a library someone shared, or download yours as a zip to publish or send.")
-                .font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
             MerlinBar(text: $query, placeholder: "Search the library\u{2026}", showsBadge: false)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(chips, id: \.self) { chip in
                         Button { category = chip } label: {
-                            Text(chip).font(.caption.weight(.semibold)).lineLimit(1).fixedSize()
+                            Text(chip).font(ZervaFonts.text(11.5, .semibold)).lineLimit(1).fixedSize()
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .foregroundStyle(category == chip ? Color.white : Butter.cocoa)
                                 .background(category == chip ? Butter.coral : Butter.cream, in: Capsule())
@@ -164,7 +164,7 @@ struct WishLibrarySheet: View {
                 Button { download() } label: { Label("Download library (zip)", systemImage: "arrow.down.to.line") }.disabled(files.isEmpty)
             }
             if files.isEmpty {
-                ContentUnavailableView("The library is empty", systemImage: "photo.stack", description: Text("Import PNG files or a library zip to fill it."))
+                KeyDoEmptyState("The library is empty", systemImage: "photo.stack", description: Text("Import PNG files or a library zip to fill it."))
                     .frame(maxWidth: .infinity, minHeight: 240)
             } else {
                 ScrollView {
@@ -195,7 +195,7 @@ struct WishLibrarySheet: View {
                 .frame(height: 300)
             }
             HStack {
-                Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 if !chosen.isEmpty { Button("Remove selected", role: .destructive) { chosen.forEach { remove($0) } }.buttonStyle(.bordered) }
                 Button { useChosen() } label: { Label("Use \(chosen.count) in this app", systemImage: "checkmark") }

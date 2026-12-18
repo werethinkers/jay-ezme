@@ -783,7 +783,7 @@ struct NewAppWizardView: View {
                 }
                 if !model.message.isEmpty { Text(model.message).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
                 if model.elements.isEmpty {
-                    Text("Nothing here yet. Say what you need above, add a box, or tap \u{201C}Add the usual boxes\u{201D}.").font(ZervaFonts.text(12)).foregroundStyle(.secondary).padding(.vertical, 20)
+                    Text("Nothing here yet. Say what you need above, add a box, or tap \u{201C}Add the usual boxes\u{201D}.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).padding(.vertical, 20)
                 }
                 ForEach($model.elements) { $element in
                     ElementEditor(element: $element, selected: model.selection == element.id,
@@ -805,12 +805,12 @@ struct NewAppWizardView: View {
                 Text("3. Name it and make it yours").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("App name").font(ZervaFonts.text(11, .bold)).foregroundStyle(.secondary)
+                        Text("App name").font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.inkMuted)
                         TextField("Invoice", text: $model.appName).textFieldStyle(.roundedBorder).frame(width: 240)
                             .onChange(of: model.appName) { _, value in if model.command.isEmpty || model.command == NewAppWizardModel.suggestCommand(model.kind.title) { model.command = NewAppWizardModel.suggestCommand(value) } }
                     }
                     VStack(alignment: .leading, spacing: 3) {
-                        Text("Runs when you type  \\").font(ZervaFonts.text(11, .bold)).foregroundStyle(.secondary)
+                        Text("Runs when you type  \\").font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.inkMuted)
                         TextField("inv", text: $model.command).textFieldStyle(.roundedBorder).frame(width: 140)
                     }
                 }
@@ -825,13 +825,13 @@ struct NewAppWizardView: View {
                 Text("Mandatory boxes").font(ZervaFonts.text(13, .bold)).foregroundStyle(Butter.cocoa)
                 Text("A mandatory box must be filled before the app makes anything. All the others fall back to the last or a ready value.").font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.7))
                 let askable = model.elements.indices.filter { model.elements[$0].kind != .function && model.elements[$0].kind != .text }
-                if askable.isEmpty { Text("No boxes to fill, so nothing to mark.").font(ZervaFonts.text(12)).foregroundStyle(.secondary) }
+                if askable.isEmpty { Text("No boxes to fill, so nothing to mark.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                 ForEach(askable, id: \.self) { index in
                     Toggle(isOn: Binding(get: { model.elements[index].required }, set: { model.elements[index].required = $0; model.commit() })) {
                         HStack(spacing: 6) {
                             Image(systemName: model.elements[index].kind.symbol).foregroundStyle(Butter.coral).frame(width: 18)
                             Text(model.elements[index].kind == .collection && !model.elements[index].sub.isEmpty ? model.elements[index].sub : model.elements[index].name).font(ZervaFonts.text(13))
-                            if model.elements[index].kind == .variable { Text(model.elements[index].type.title).font(ZervaFonts.text(10)).foregroundStyle(.secondary) }
+                            if model.elements[index].kind == .variable { Text(model.elements[index].type.title).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted) }
                         }
                     }
                     .toggleStyle(.checkbox)
@@ -934,11 +934,11 @@ struct ElementEditor: View {
                     TextField("Name", text: $element.name).textFieldStyle(.roundedBorder).frame(maxWidth: 180)
                         .onSubmit { element.name = element.name.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "_"); onChange() }
                 }
-                if !selected { Text(summary).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1).truncationMode(.tail) }
+                if !selected { Text(summary).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.tail) }
                 Spacer(minLength: 4)
-                Button(action: onDuplicate) { Image(systemName: "plus.square.on.square") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Add another like this one")
+                Button(action: onDuplicate) { Image(systemName: "plus.square.on.square") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Add another like this one")
                 Button { onSelect() } label: { Image(systemName: selected ? "chevron.up" : "chevron.down") }.buttonStyle(.plain).foregroundStyle(Butter.coral).help(selected ? "Fold up" : "Open the details")
-                Button(action: onDelete) { Image(systemName: "xmark.circle") }.buttonStyle(.plain).foregroundStyle(.secondary).help("Remove this box")
+                Button(action: onDelete) { Image(systemName: "xmark.circle") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove this box")
             }
             .contentShape(Rectangle())
             if selected { details }
@@ -965,7 +965,7 @@ struct ElementEditor: View {
             switch element.kind {
             case .variable:
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("Takes").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                    Text("Takes").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                     SearchablePick(title: "Data type", options: DesignDataType.allCases.map { $0.title }, symbol: { title in DesignDataType.allCases.first { $0.title == title }?.symbol ?? "textformat" },
                                    selection: Binding(get: { element.type.title }, set: { title in if let t = DesignDataType.allCases.first(where: { $0.title == title }) { element.type = t; onChange() } }))
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -991,11 +991,11 @@ struct ElementEditor: View {
                 if !element.sub.isEmpty {
                     let keys = WishPick.clips(in: element.sub).map { $0.key }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(element.isMediaCollection ? "Default media" : "Default shortcut").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                        Text(element.isMediaCollection ? "Default media" : "Default shortcut").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                         SearchablePick(title: keys.isEmpty ? "None yet" : "First one", options: keys, symbol: { _ in element.isMediaCollection ? "photo" : "text.quote" },
                                        selection: Binding(get: { element.defaultValue }, set: { element.defaultValue = $0; onChange() })).frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    Text("The default is filled in when nothing is chosen. Expanded text or media from this subcategory is used as is.").font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                    Text("The default is filled in when nothing is chosen. Expanded text or media from this subcategory is used as is.").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                     fixedToggle(label: element.isMediaCollection ? "Make the default media fixed (always this one)" : "Make the default shortcut fixed text (always this one)")
                 } else {
                     Text("Pick the subcategory this box draws from.").font(ZervaFonts.text(10)).foregroundStyle(Color(red: 0.74, green: 0.18, blue: 0.1))
@@ -1009,7 +1009,7 @@ struct ElementEditor: View {
                     } label: { Image(systemName: "chevron.down.circle") }.menuStyle(.borderlessButton).fixedSize()
                 }
             case .picture:
-                Text("Filled with a shortcut name, a collection picture or an image the person adds.").font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                Text("Filled with a shortcut name, a collection picture or an image the person adds.").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                 HStack(spacing: 8) {
                     Button(element.defaultValue.isEmpty ? "Choose a fixed picture\u{2026}" : "Change fixed picture") {
                         let panel = NSOpenPanel()
@@ -1017,7 +1017,7 @@ struct ElementEditor: View {
                         if panel.runModal() == .OK, let url = panel.url { element.defaultValue = url.path; element.fixed = true; onChange() }
                     }
                     if !element.defaultValue.isEmpty {
-                        Text(URL(fileURLWithPath: element.defaultValue).lastPathComponent).font(ZervaFonts.text(10)).foregroundStyle(.secondary).lineLimit(1)
+                        Text(URL(fileURLWithPath: element.defaultValue).lastPathComponent).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                         Button("Ask each time instead") { element.defaultValue = ""; element.fixed = false; onChange() }.buttonStyle(.plain).font(ZervaFonts.text(10)).foregroundStyle(Butter.coral)
                     }
                 }

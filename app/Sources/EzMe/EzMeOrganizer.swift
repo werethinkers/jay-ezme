@@ -363,9 +363,9 @@ struct DatabaseOrganizerView: View {
                         Text(OrganizerScan.sizeText(file.size)).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                         if let date = file.modified { Text(date.formatted(date: .abbreviated, time: .omitted)).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                     } else {
-                        Text("Not found").font(ZervaFonts.text(12, .semibold)).foregroundStyle(.orange)
+                        Text("Not found").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.burnt)
                     }
-                    if duplicateIDs.contains(file.id) { Text("Duplicate").font(ZervaFonts.text(12, .bold)).foregroundStyle(.purple) }
+                    if duplicateIDs.contains(file.id) { Text("Duplicate").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.plum) }
                     ForEach(tagList(file).prefix(5), id: \.self) { TagChip(tag: $0, small: true) }
                     if let side, !side.marks.isEmpty { Label("\(side.marks.count)", systemImage: "highlighter").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                 }

@@ -80,7 +80,7 @@ struct MediaClipThumb: View {
             if let image = MediaFinder.thumbnail(clip) {
                 Image(nsImage: image).resizable().scaledToFill()
             } else {
-                ZStack { Color(white: 0.92); Image(systemName: "film").foregroundStyle(.secondary) }
+                ZStack { Color(white: 0.92); Image(systemName: "film").foregroundStyle(Butter.inkMuted) }
             }
         }
         .frame(width: 38, height: 38).clipShape(RoundedRectangle(cornerRadius: 7))
@@ -104,14 +104,14 @@ struct MediaSuggestions: View {
         let hits: [Clip] = (text.isEmpty || exact) ? [] : MediaFinder.search(text, in: collection, limit: 5)
         if !hits.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Matching media. Tap one to use it.").font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                Text("Matching media. Tap one to use it.").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                 ForEach(hits, id: \.id) { clip in
                     Button { onPick(clip) } label: {
                         HStack(spacing: 8) {
                             MediaClipThumb(clip: clip)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(clip.name.isEmpty ? clip.key : clip.name).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
-                                Text(clip.key + (mediaDescription(clip).isEmpty ? "" : "  \u{00B7}  " + mediaDescription(clip))).font(ZervaFonts.text(10)).foregroundStyle(.secondary).lineLimit(1)
+                                Text(clip.key + (mediaDescription(clip).isEmpty ? "" : "  \u{00B7}  " + mediaDescription(clip))).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                             }
                             Spacer()
                         }
@@ -135,7 +135,7 @@ struct MediaChooserList: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField("Search by name or description", text: $query).textFieldStyle(.plain)
             }
             .padding(10)
@@ -143,7 +143,7 @@ struct MediaChooserList: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 4) {
                     let clips = MediaFinder.search(query, in: collection, limit: query.isEmpty ? 24 : 40)
-                    if clips.isEmpty { Text("No media found.").font(ZervaFonts.text(12)).foregroundStyle(.secondary).padding(8) }
+                    if clips.isEmpty { Text("No media found.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).padding(8) }
                     ForEach(clips, id: \.id) { clip in
                         Button { onPick(clip) } label: {
                             HStack(spacing: 8) {
@@ -151,7 +151,7 @@ struct MediaChooserList: View {
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(clip.name.isEmpty ? clip.key : clip.name).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
                                     Text(clip.key).font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.coral)
-                                    if !mediaDescription(clip).isEmpty { Text(mediaDescription(clip)).font(ZervaFonts.text(10)).foregroundStyle(.secondary).lineLimit(2) }
+                                    if !mediaDescription(clip).isEmpty { Text(mediaDescription(clip)).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).lineLimit(2) }
                                 }
                                 Spacer()
                             }

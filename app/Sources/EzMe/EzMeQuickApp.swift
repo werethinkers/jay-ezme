@@ -170,7 +170,7 @@ struct QuickCreateAppSheet: View {
             HStack {
                 Text("Create an app").font(KeyDoType.title)
                 Spacer()
-                Button { voice.stop(); onClose() } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary) }.buttonStyle(.plain)
+                Button { voice.stop(); onClose() } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Butter.inkMuted) }.buttonStyle(.plain)
             }
             HStack {
                 Text("What should it make?").font(ZervaFonts.text(14, .semibold))
@@ -199,14 +199,14 @@ struct QuickCreateAppSheet: View {
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Button(imagePath == nil ? "Choose a sample image" : "Choose another", systemImage: "photo.badge.plus") { chooseImage() }
-                    Text("A card, poster, invoice or form you like. KeyDo follows its layout and colours and never copies its text.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text("A card, poster, invoice or form you like. KeyDo follows its layout and colours and never copies its text.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     if imagePath != nil { Button("Remove sample") { imagePath = nil }.buttonStyle(.link).font(ZervaFonts.text(11.5)) }
                 }
             }
-            if !note.isEmpty { Text(note).font(ZervaFonts.text(11.5)).foregroundStyle(.orange) }
+            if !note.isEmpty { Text(note).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }
             HStack {
                 Text(AppBlueprintMaker.profileAndKey() == nil ? "No API key yet: a simple app is made from your words. You can edit it afterwards." : "Next, KeyDo asks for the details and can make the first result.")
-                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Button(busy ? "Creating\u{2026}" : "Create app", systemImage: "sparkles") { create() }
                     .buttonStyle(.borderedProminent)
@@ -271,10 +271,10 @@ struct QuickCreateAppSheet: View {
             HStack {
                 Text("Now the details").font(KeyDoType.title)
                 Spacer()
-                Button { finish(generate: false) } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(.secondary) }.buttonStyle(.plain)
+                Button { finish(generate: false) } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Butter.inkMuted) }.buttonStyle(.plain)
             }
             Text("\u{201C}\(madeName)\u{201D} is ready. Tell KeyDo each detail, one box at a time, by voice or typing. Say next to skip, back to go back, make it when you are done.")
-                .font(ZervaFonts.text(13.5)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(blueprint.variables.enumerated()), id: \.offset) { position, label in
                     HStack(spacing: 10) {

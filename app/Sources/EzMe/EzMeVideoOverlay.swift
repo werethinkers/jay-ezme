@@ -98,7 +98,7 @@ private enum OverlayLoader {
                 VStack(alignment: .leading, spacing: 12) {
                     step("1. Your video") {
                         Button { openVideo() } label: { Label(sourceURL == nil ? "Choose video" : "Change video", systemImage: "film") }.buttonStyle(.bordered)
-                        Text(sourceURL.map { $0.lastPathComponent + " \u{00B7} " + clock(duration) } ?? "No video yet").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                        Text(sourceURL.map { $0.lastPathComponent + " \u{00B7} " + clock(duration) } ?? "No video yet").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     }
                     step("2. Watermark on the whole video") {
                         Toggle("Show a logo all through the video", isOn: $logoOn)
@@ -117,7 +117,7 @@ private enum OverlayLoader {
                             Button { addOverlay() } label: { Label("Add picture or GIF", systemImage: "plus") }.buttonStyle(.bordered)
                             Button { pasteOverlay() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered)
                         }
-                        Text("Each one fades in and out so it blends into the film. A GIF keeps playing for its seconds.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                        Text("Each one fades in and out so it blends into the film. A GIF keeps playing for its seconds.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     }
                 }
                 .padding(.trailing, 6)
@@ -127,7 +127,7 @@ private enum OverlayLoader {
                 ZStack {
                     RoundedRectangle(cornerRadius: 14).fill(Butter.cream)
                     if let shown = preview() { Image(nsImage: shown).resizable().scaledToFit().padding(8) }
-                    else { Text("Choose a video to see it here.").foregroundStyle(.secondary) }
+                    else { Text("Choose a video to see it here.").foregroundStyle(Butter.inkMuted) }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if duration > 0 {

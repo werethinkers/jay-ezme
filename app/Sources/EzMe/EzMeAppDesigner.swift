@@ -836,7 +836,7 @@ struct AppDesignerView: View {
                     VStack(spacing: 10) {
                         Image(systemName: "paintpalette").font(.system(size: 40)).foregroundStyle(Butter.coral)
                         Text("No designs yet").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-                        Text("Upload an NDA, agreement, bill or frame, or start blank. Then say what to change.").font(ZervaFonts.text(13)).foregroundStyle(.secondary)
+                        Text("Upload an NDA, agreement, bill or frame, or start blank. Then say what to change.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
                     }
                     .frame(maxWidth: .infinity).padding(.vertical, 50)
                     .background(RoundedRectangle(cornerRadius: 16).fill(Butter.cream))
@@ -846,7 +846,7 @@ struct AppDesignerView: View {
                     }
                 }
                 Text("Press the mic inside a design and say things like \u{201C}go to page 2\u{201D}, \u{201C}make it pink\u{201D} or \u{201C}replace Acme Ltd with variable company\u{201D}. When you are happy, say \u{201C}release\u{201D}.")
-                    .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             }
             .padding(22)
         }
@@ -903,7 +903,7 @@ struct AppDesignerView: View {
                 }
             }
             Text("\(design.pages.count) page\(design.pages.count == 1 ? "" : "s") \u{00B7} " + (design.version > 0 ? "released v\(design.version)" : "not released"))
-                .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             HStack(spacing: 6) {
                 Button("Design") { open(design) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
                 if design.version > 0 { Button("Run") { runningID = design.id }.buttonStyle(.bordered).controlSize(.small) }
@@ -1098,7 +1098,7 @@ struct AppDesignEditor: View {
 
     private var missing: some View {
         VStack(spacing: 10) {
-            Text("This design has no pages.").foregroundStyle(.secondary)
+            Text("This design has no pages.").foregroundStyle(Butter.inkMuted)
             Button("Back") { onClose() }
         }.frame(maxWidth: .infinity, maxHeight: .infinity)
     }

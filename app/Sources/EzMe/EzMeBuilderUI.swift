@@ -18,7 +18,7 @@ struct BuilderHeader<Trailing: View>: View {
                 .background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-                Text(subtitle).font(ZervaFonts.text(12)).foregroundStyle(.secondary).lineLimit(1)
+                Text(subtitle).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
             }
             Spacer(minLength: 12)
             trailing()
@@ -48,7 +48,7 @@ struct BuilderCard<Content: View, Accessory: View>: View {
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
-                    if !hint.isEmpty { Text(hint).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
+                    if !hint.isEmpty { Text(hint).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
                 }
                 Spacer(minLength: 8)
                 if open || !collapsible { accessory() }
@@ -144,7 +144,7 @@ struct BuilderSiteTile: View {
             HStack(spacing: 10) {
                 Text(String(name.prefix(1)).uppercased())
                     .font(ZervaFonts.text(13, .semibold)).foregroundStyle(.white)
-                    .frame(width: 28, height: 28).background(sending ? Color.green : tint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .frame(width: 28, height: 28).background(sending ? Butter.leaf : tint, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
                     Text(sending ? "Sending…" : "Send prompt").font(ZervaFonts.text(11)).foregroundStyle(sending ? .green : .secondary)
@@ -182,7 +182,7 @@ struct BuilderSiteChip: View {
             HStack(spacing: 7) {
                 Text(String(name.prefix(1)).uppercased())
                     .font(ZervaFonts.text(11, .semibold)).foregroundStyle(.white)
-                    .frame(width: 20, height: 20).background(sending ? Color.green : tint, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
+                    .frame(width: 20, height: 20).background(sending ? Butter.leaf : tint, in: RoundedRectangle(cornerRadius: 5, style: .continuous))
                 Text(sending ? "Sending\u{2026}" : name).font(ZervaFonts.text(12.5, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1).fixedSize()
                 Image(systemName: sending ? "checkmark.circle.fill" : "arrow.up.right").font(.system(size: 9.5, weight: .semibold)).foregroundStyle(sending ? .green : tint)
             }
@@ -208,7 +208,7 @@ struct CollectionFileRenamerBox: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Give a batch of files clear names first").font(ZervaFonts.text(13, .semibold))
                 Text("The same File Renamer as in the Files area and MyDatabase: pick files, choose a rule, preview, rename.")
-                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
         }
     }

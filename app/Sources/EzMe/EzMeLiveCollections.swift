@@ -188,7 +188,7 @@ struct CollectionLiveUpdatesBox: View {
         DisclosureGroup(isExpanded: $open) {
             VStack(alignment: .leading, spacing: 10) {
                 Text("A live collection fills itself from a feed address (RSS or Atom) and refreshes on its own while KeyDo is open. Its shortcuts are numbered, so \\news1 is always the newest. Your own shortcuts in the same collection are never changed.")
-                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 ForEach(live.sources) { source in row(source) }
                 Divider()
                 HStack(spacing: 6) {
@@ -209,15 +209,15 @@ struct CollectionLiveUpdatesBox: View {
                     Spacer()
                     Button { addSource() } label: { Label("Add live collection", systemImage: "plus.circle.fill") }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
                 }
-                if !error.isEmpty { Text(error).font(ZervaFonts.text(11.5)).foregroundStyle(.orange) }
+                if !error.isEmpty { Text(error).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }
                 Text("Ready-made ones use Google News search feeds: they bring headlines and links about the topic, not price or score tables. Check the address in a browser if a collection stays empty, or paste any other RSS or Atom address.")
-                    .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             }
             .padding(.top, 8)
         } label: {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Live updates: daily, weekly or seasonal").font(ZervaFonts.text(13, .semibold))
-                Text("News, stocks, trailers, cricket and new Hindi songs that refresh on their own.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text("News, stocks, trailers, cricket and new Hindi songs that refresh on their own.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
         }
     }
@@ -230,7 +230,7 @@ struct CollectionLiveUpdatesBox: View {
                     Text(source.frequency.short.uppercased()).font(ZervaFonts.text(9, .semibold)).foregroundStyle(.white).padding(.horizontal, 5).padding(.vertical, 1).background(Butter.coral, in: Capsule())
                 }
                 Text(source.lastStatus.isEmpty ? "Not updated yet" : source.lastStatus + (source.lastRun.map { " " + $0.formatted(date: .abbreviated, time: .shortened) } ?? ""))
-                    .font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(2)
+                    .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(2)
             }
             Spacer()
             if live.busy.contains(source.id) { ProgressView().controlSize(.small) }

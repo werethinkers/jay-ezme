@@ -104,7 +104,7 @@ struct TemplateLibraryView: View {
                     }
                 }
                 Text("An app fills a box when it has a field with the same name, for example a field called amount fills the box called amount. Text always shrinks to fit its box.")
-                    .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             }
             .padding(22)
         }
@@ -123,7 +123,7 @@ struct TemplateLibraryView: View {
         VStack(spacing: 10) {
             Image(systemName: "photo.badge.plus").font(.system(size: 40)).foregroundStyle(Butter.coral)
             Text("No templates yet").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-            Text("Upload a picture of a bill, invoice, challan, frame or poster to begin.").font(ZervaFonts.text(13)).foregroundStyle(.secondary)
+            Text("Upload a picture of a bill, invoice, challan, frame or poster to begin.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             Button { startFromFile() } label: { Label("Choose a picture", systemImage: "square.and.arrow.up") }
                 .buttonStyle(.borderedProminent).tint(Butter.coral)
         }
@@ -147,7 +147,7 @@ struct TemplateLibraryView: View {
             })
             .onTapGesture { editingID = template.id }
             Text(template.name).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-            Text("\(template.slots.count) boxes \u{00B7} \(template.pixelWidth)\u{00D7}\(template.pixelHeight)").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+            Text("\(template.slots.count) boxes \u{00B7} \(template.pixelWidth)\u{00D7}\(template.pixelHeight)").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             HStack(spacing: 6) {
                 Button("Edit") { editingID = template.id }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
                 Button("Use in apps") { usingID = template.id }.buttonStyle(.bordered).controlSize(.small)
@@ -208,7 +208,7 @@ struct TemplateUseSheet: View {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Use \u{201C}\(TemplateLinks.title(for: templateID))\u{201D} in apps").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-                    Text("Boxes and variables: \(TemplateLinks.fieldKeys(for: templateID).joined(separator: ", "))").font(ZervaFonts.text(12)).foregroundStyle(.secondary).lineLimit(2)
+                    Text("Boxes and variables: \(TemplateLinks.fieldKeys(for: templateID).joined(separator: ", "))").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(2)
                 }
                 Spacer()
                 Button("Done") { dismiss() }.buttonStyle(.borderedProminent).tint(Butter.coral)
@@ -216,7 +216,7 @@ struct TemplateUseSheet: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
                     sectionTitle("WishBuilder apps")
-                    if wishApps.isEmpty { Text("No Wish apps found yet. Open Wish Studio once to create them.").font(ZervaFonts.text(12)).foregroundStyle(.secondary) }
+                    if wishApps.isEmpty { Text("No Wish apps found yet. Open Wish Studio once to create them.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                     ForEach(wishApps) { app in
                         toggleRow(app.name, isOn: DesignSnapshots.isLinked(current: TemplateStore.wishTemplateID(appID: app.id), to: templateID, app: "wish." + app.id)) { on in
                             if on {
@@ -228,7 +228,7 @@ struct TemplateUseSheet: View {
                         }
                     }
                     sectionTitle("AppBuilder apps")
-                    if builderApps.isEmpty { Text("No AppBuilder apps of your own yet.").font(ZervaFonts.text(12)).foregroundStyle(.secondary) }
+                    if builderApps.isEmpty { Text("No AppBuilder apps of your own yet.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                     ForEach(builderApps, id: \.self) { name in
                         toggleRow(name, isOn: DesignSnapshots.isLinked(current: TemplateStore.builderTemplateID(app: name), to: templateID, app: "builder." + name)) { on in
                             if on {
@@ -242,7 +242,7 @@ struct TemplateUseSheet: View {
                 }
             }
             Text("Each app gets its own saved copy with a new name, so the app's default look and this design are never changed. Switch an app off to go back to its default. An app fills a box when it has a field with the same name.")
-                .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
         }
         .padding(20)
         .frame(width: 520, height: 520)
@@ -348,7 +348,7 @@ struct WishTemplateCard: View {
                 Image(nsImage: image).resizable().interpolation(.high).scaledToFit().padding(12)
             } else {
                 Text("The template picture is missing. Choose another template in WishBuilder, step 1.")
-                    .font(ZervaFonts.text(13)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -500,11 +500,11 @@ struct TemplateDesignerView: View {
             }
             Picker("", selection: $mode) { ForEach([Mode.design, Mode.erase], id: \.self) { Text($0.rawValue).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 150)
-            if let busy { ProgressView().controlSize(.small); Text(busy).font(ZervaFonts.text(12)).foregroundStyle(.secondary) }
+            if let busy { ProgressView().controlSize(.small); Text(busy).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
             else if !message.isEmpty { Text(message).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.8)).lineLimit(1) }
             Spacer()
             if onRelease != nil && !embedded {
-                Button { message = perform(.release) } label: { Label("Publish", systemImage: "paperplane.fill") }.buttonStyle(.borderedProminent).tint(.green)
+                Button { message = perform(.release) } label: { Label("Publish", systemImage: "paperplane.fill") }.buttonStyle(.borderedProminent).tint(Butter.leaf)
             }
             if !embedded {
                 Button { finish() } label: { Label("Save and close", systemImage: "checkmark") }
@@ -887,7 +887,7 @@ struct TemplateDesignerView: View {
             }
             .opacity(recolour ? 1 : 0.35)
             Text(recolour ? "You can say \u{201C}background pink\u{201D} too." : TemplateBackground.cannot)
-                .font(ZervaFonts.text(11)).foregroundStyle(recolour ? Butter.cocoa.opacity(0.8) : Color.orange).fixedSize(horizontal: false, vertical: true)
+                .font(ZervaFonts.text(11)).foregroundStyle(recolour ? Butter.cocoa.opacity(0.8) : Butter.coral).fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -907,7 +907,7 @@ struct TemplateDesignerView: View {
                     .onSubmit { commitAppName(); commandWord = onCommandChange?(commandWord) ?? commandWord }
             }
             if !suggestions.isEmpty {
-                Text("Suggestions").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                Text("Suggestions").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                 HStack(spacing: 6) {
                     ForEach(suggestions, id: \.self) { word in
                         Button { commitAppName(); commandWord = onCommandChange?(word) ?? word } label: {
@@ -985,7 +985,7 @@ struct TemplateDesignerView: View {
             }
             .buttonStyle(.bordered).controlSize(.small)
             Text("Or say \u{201C}add variable company\u{201D}, \u{201C}add function date\u{201D}, \u{201C}add dropdown of Diwali wishes\u{201D}. A Picture box is chosen from shortcuts or files when the app runs.")
-                .font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
         }
     }
 
@@ -996,7 +996,7 @@ struct TemplateDesignerView: View {
                 HStack(spacing: 8) {
                     Image(systemName: slot.kind.symbol).frame(width: 18).foregroundStyle(Butter.coral)
                     Text(slot.key).font(.system(size: 12, weight: slot.id == selectedID ? .bold : .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                    Text(slot.shape.title).font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                    Text(slot.shape.title).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                     Spacer()
                     Button { deleteSlot(slot.id) } label: { Image(systemName: "trash").foregroundStyle(.red.opacity(0.8)) }.buttonStyle(.plain)
                 }
@@ -2215,7 +2215,7 @@ extension TemplateDesignerView {
             let sub = pool.contains(libSub) ? libSub : (pool.first ?? "")
             let fields = Array(Set(context.records.filter { $0.collection.caseInsensitiveCompare(sub) == .orderedSame }.prefix(20).flatMap { $0.values.keys })).sorted()
             VStack(alignment: .leading, spacing: 6) {
-                Text("Category").font(ZervaFonts.text(10, .bold)).foregroundStyle(.secondary)
+                Text("Category").font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.inkMuted)
                 SearchablePick(title: "Choose a category", options: [CollectionCounts.all] + tree.map { $0.category }, symbol: { $0 == CollectionCounts.all ? "magnifyingglass" : "folder" },
                                detail: { $0 == CollectionCounts.all ? nil : CollectionCounts.note(forCategory: $0, in: tree) },
                                selection: Binding(get: { libCategory == CollectionCounts.all ? CollectionCounts.all : category.category }, set: { value in
@@ -2223,7 +2223,7 @@ extension TemplateDesignerView {
                     libSub = value == CollectionCounts.all ? (CollectionCounts.everyName(tree).first ?? "") : (tree.first(where: { $0.category == value })?.names.first ?? "")
                     libField = "name"
                 }))
-                Text("Subcategory").font(ZervaFonts.text(10, .bold)).foregroundStyle(.secondary)
+                Text("Subcategory").font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.inkMuted)
                 SearchablePick(title: "Choose a subcategory", options: libCategory == CollectionCounts.all ? CollectionCounts.everyName(tree) : category.names, symbol: { MediaFinder.isMediaCollection($0) ? "photo.on.rectangle" : "list.bullet.rectangle" },
                                detail: { CollectionCounts.note(forSub: $0) },
                                selection: Binding(get: { sub }, set: { value in
@@ -2231,7 +2231,7 @@ extension TemplateDesignerView {
                                    libSub = value; libField = "name"
                                }))
                 if !fields.isEmpty && WishPick.clips(in: sub).isEmpty {
-                    Text("Show").font(ZervaFonts.text(10, .bold)).foregroundStyle(.secondary)
+                    Text("Show").font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.inkMuted)
                     SearchablePick(title: "Name", options: ["name"] + fields, selection: $libField)
                 }
                 Button { addSubcategory(sub, fields: fields) } label: { Label("Add \(sub) to the page", systemImage: "plus.circle.fill") }
@@ -2296,7 +2296,7 @@ extension TemplateDesignerView {
         let clips = context.clips.filter { $0.allGroups.contains { $0.caseInsensitiveCompare(name) == .orderedSame } }
         VStack(alignment: .leading, spacing: 6) {
             if !records.isEmpty {
-                Text("Chosen when the app runs").font(ZervaFonts.text(10, .bold)).foregroundStyle(.secondary)
+                Text("Chosen when the app runs").font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.inkMuted)
                 chipGrid {
                     chip("name", "person.text.rectangle", "{{@\(name)/$\(variable)/name}}")
                     ForEach(fields, id: \.self) { chip($0, "tag", "{{@\(name)/$\(variable)/\($0)}}") }
@@ -2310,7 +2310,7 @@ extension TemplateDesignerView {
                 }
             }
             if !clips.isEmpty {
-                Text("Shortcuts (\(clips.count))").font(ZervaFonts.text(10, .bold)).foregroundStyle(.secondary)
+                Text("Shortcuts (\(clips.count))").font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.inkMuted)
                 chipGrid { ForEach(Array(clips.prefix(40)), id: \.id) { shortcutChip($0) } }
             }
             if records.isEmpty && clips.isEmpty { hint("Empty collection.") }
@@ -2362,7 +2362,7 @@ extension TemplateDesignerView {
                         message = "Copied: \(line.text)"
                     } label: {
                         HStack(alignment: .top, spacing: 6) {
-                            Text(line.label).font(ZervaFonts.text(10, .semibold)).foregroundStyle(.secondary).frame(width: 34, alignment: .leading)
+                            Text(line.label).font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.inkMuted).frame(width: 34, alignment: .leading)
                             Text(line.text).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa).multilineTextAlignment(.leading)
                             Spacer()
                         }
@@ -2370,7 +2370,7 @@ extension TemplateDesignerView {
                     }
                     .buttonStyle(.plain)
                 }
-                Text("Tap a line to copy it. Say less and KeyDo asks for whatever is missing.").font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                Text("Tap a line to copy it. Say less and KeyDo asks for whatever is missing.").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
             }
             .padding(8).background(RoundedRectangle(cornerRadius: 9).fill(Butter.cream))
         }
@@ -2380,7 +2380,7 @@ extension TemplateDesignerView {
         let format = DesignFormat.from(outputFormat) ?? .png
         return VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("LIVE PREVIEW").font(ZervaFonts.text(10, .semibold)).tracking(2).foregroundStyle(.secondary)
+                Text("LIVE PREVIEW").font(ZervaFonts.text(10, .semibold)).tracking(2).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Menu {
                     ForEach(DesignFormat.allCases) { option in
@@ -2396,7 +2396,7 @@ extension TemplateDesignerView {
             .frame(maxHeight: .infinity).clipShape(RoundedRectangle(cornerRadius: 10))
             if onCommandChange != nil {
                 Text("Type \\\(commandWord.isEmpty ? "word" : commandWord)-name to run this app anywhere. Change the word in step 4.")
-                    .font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             }
             exampleCommands
             DesignVoiceBar(guide: tryGuide, voice: tryGuide.voice)

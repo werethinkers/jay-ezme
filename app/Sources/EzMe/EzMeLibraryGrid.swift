@@ -134,7 +134,7 @@ struct LibraryTypeFilterBar: View {
                         Button { selection = type } label: {
                             HStack(spacing: 5) {
                                 Image(systemName: type.symbol).font(.caption)
-                                Text(type.title).font(.caption.weight(.semibold)).lineLimit(1)
+                                Text(type.title).font(ZervaFonts.text(11.5, .semibold)).lineLimit(1)
                                 Text("\(count(type))").font(ZervaFonts.text(11)).foregroundStyle(selection == type ? Color.white.opacity(0.85) : Color.secondary)
                             }
                             .fixedSize()
@@ -314,7 +314,7 @@ struct LibraryGridCard: View {
             Text(type.title)
             if clip.files.count > 1 { Text("· \(clip.files.count)") }
         }
-        .font(.caption2.weight(.semibold))
+        .font(ZervaFonts.text(11, .semibold))
         .padding(.horizontal, 7).padding(.vertical, 3)
         .background(.ultraThinMaterial, in: Capsule())
     }
@@ -326,7 +326,7 @@ struct LibraryGridCard: View {
                 .background(Circle().fill(.ultraThinMaterial))
         } else if hovering {
             Label("Edit", systemImage: "pencil")
-                .font(.caption.weight(.semibold))
+                .font(ZervaFonts.text(11.5, .semibold))
                 .padding(.horizontal, 8).padding(.vertical, 4)
                 .background(.ultraThinMaterial, in: Capsule())
         }
@@ -372,11 +372,11 @@ struct LibraryPreview: View {
             } else { missing("film") }
         case .music:
             ZStack {
-                LinearGradient(colors: [Color.purple.opacity(0.35), Color.blue.opacity(0.2)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [Butter.plum.opacity(0.35), Butter.teal.opacity(0.2)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 VStack(spacing: 8) {
-                    Image(systemName: "waveform").font(.system(size: 40, weight: .medium)).foregroundStyle(.purple)
+                    Image(systemName: "waveform").font(.system(size: 40, weight: .medium)).foregroundStyle(Butter.plum)
                     Text(URL(fileURLWithPath: clip.files.first ?? "").lastPathComponent)
-                        .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(1).padding(.horizontal, 12)
+                        .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1).padding(.horizontal, 12)
                 }
             }
         case .document, .pdf, .sheet, .word, .slides:
@@ -389,7 +389,7 @@ struct LibraryPreview: View {
             AppIconTile(clip: clip)
         case .text, .all:
             ZStack(alignment: .topLeading) {
-                LinearGradient(colors: [Color.teal.opacity(0.16), Color.blue.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [Color.teal.opacity(0.16), Butter.teal.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 Text(clip.text.isEmpty ? "No text yet" : clip.text)
                     .font(ZervaFonts.text(13)).foregroundStyle(.primary.opacity(0.85))
                     .lineLimit(6).multilineTextAlignment(.leading)
@@ -400,8 +400,8 @@ struct LibraryPreview: View {
 
     private func missing(_ symbol: String) -> some View {
         VStack(spacing: 6) {
-            Image(systemName: symbol).font(.system(size: 30)).foregroundStyle(.secondary)
-            Text("File not found").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+            Image(systemName: symbol).font(.system(size: 30)).foregroundStyle(Butter.inkMuted)
+            Text("File not found").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
         }
     }
 }
@@ -591,7 +591,7 @@ struct QuickLookThumbnailView: View {
             } else {
                 VStack(spacing: 8) {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable().scaledToFit().frame(width: 54, height: 54)
-                    Text(URL(fileURLWithPath: path).lastPathComponent).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(2).padding(.horizontal, 12)
+                    Text(URL(fileURLWithPath: path).lastPathComponent).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(2).padding(.horizontal, 12)
                 }
             }
         }
@@ -654,15 +654,15 @@ struct LinkPreviewTile: View {
                 Color(nsColor: .textBackgroundColor)
                 Image(nsImage: image).resizable().scaledToFill()
             } else {
-                LinearGradient(colors: [Color.indigo.opacity(0.28), Color.blue.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing)
+                LinearGradient(colors: [Color.indigo.opacity(0.28), Butter.teal.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing)
                 VStack(spacing: 8) {
                     WebsiteIcon(url: "https://" + host, title: host, size: 44)
-                    Text(info?.title ?? host).font(.caption.weight(.semibold)).lineLimit(2).multilineTextAlignment(.center).padding(.horizontal, 14)
+                    Text(info?.title ?? host).font(ZervaFonts.text(11.5, .semibold)).lineLimit(2).multilineTextAlignment(.center).padding(.horizontal, 14)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             Text(host)
-                .font(.caption2.weight(.semibold)).lineLimit(1)
+                .font(ZervaFonts.text(11, .semibold)).lineLimit(1)
                 .padding(.horizontal, 7).padding(.vertical, 3)
                 .background(.ultraThinMaterial, in: Capsule())
                 .padding(8)
@@ -686,7 +686,7 @@ struct AppIconTile: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(colors: [Color.brown.opacity(0.18), Color.orange.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)
+            LinearGradient(colors: [Color.brown.opacity(0.18), Butter.coral.opacity(0.08)], startPoint: .topLeading, endPoint: .bottomTrailing)
             if let icon = icon {
                 Image(nsImage: icon).resizable().scaledToFit().frame(width: 84, height: 84)
             } else {
@@ -768,7 +768,7 @@ struct LibraryMediaViewer: View {
         return VStack(alignment: .leading, spacing: 8) {
             Text("Saved at").font(ZervaFonts.text(14, .semibold))
             Text(path).font(.system(size: 12, design: .monospaced)).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-            if let size { Text(ByteCountFormatter.string(fromByteCount: size, countStyle: .file)).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary) }
+            if let size { Text(ByteCountFormatter.string(fromByteCount: size, countStyle: .file)).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
             HStack {
                 Button("Copy path") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(path, forType: .string) }
                 Button("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
@@ -811,7 +811,7 @@ struct LibraryMediaViewer: View {
             HStack(spacing: 10) {
                 if renaming, !items.isEmpty {
                     TextField("File name", text: $newName).textFieldStyle(.roundedBorder).frame(maxWidth: 320).onSubmit { commitRename() }
-                    Text("." + URL(fileURLWithPath: items[index].path).pathExtension).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text("." + URL(fileURLWithPath: items[index].path).pathExtension).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     Button("Save") { commitRename() }.buttonStyle(.borderedProminent)
                     Button("Cancel") { renaming = false; renameError = "" }
                 } else {
@@ -823,8 +823,8 @@ struct LibraryMediaViewer: View {
                     Button { showInfo.toggle() } label: { Image(systemName: "info.circle") }.buttonStyle(.borderless).help("Where this file is saved")
                         .popover(isPresented: $showInfo) { infoView }
                 }
-                if !renameError.isEmpty { Text(renameError).font(ZervaFonts.text(11.5)).foregroundStyle(.orange).lineLimit(2) }
-                Text("\(items.isEmpty ? 0 : index + 1) of \(items.count)").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                if !renameError.isEmpty { Text(renameError).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt).lineLimit(2) }
+                Text("\(items.isEmpty ? 0 : index + 1) of \(items.count)").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 voiceButton
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
@@ -837,7 +837,7 @@ struct LibraryMediaViewer: View {
             Divider()
             ZStack {
                 if items.isEmpty {
-                    Text("Nothing to show.").foregroundStyle(.secondary)
+                    Text("Nothing to show.").foregroundStyle(Butter.inkMuted)
                 } else {
                     media(items[index].path).id(items[index].id)
                 }
@@ -1019,13 +1019,13 @@ struct LibraryMediaViewer: View {
         )
         return VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
-                Text("Name").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Name").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                 Text(items[index].title).font(ZervaFonts.text(12, .semibold)).lineLimit(1).truncationMode(.middle)
-                Text("(the display name follows the file name)").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+                Text("(the display name follows the file name)").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                 Spacer()
             }
             HStack(spacing: 8) {
-                Text("Shortcut").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+                Text("Shortcut").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                 Text(displayTrigger(current)).font(.system(size: 12, weight: .semibold, design: .monospaced)).lineLimit(1)
                 ForEach(options) { option in
                     Button { applyShortcut(option.key) } label: {
@@ -1037,7 +1037,7 @@ struct LibraryMediaViewer: View {
                     .onSubmit { let base = ShortcutNaming.slug(shortcutText); if !base.isEmpty { applyShortcut(ShortcutNaming.build(base, pattern: pattern, taken: shortcutTaken())); shortcutText = "" } }
                 Spacer()
             }
-            if !pattern.isEmpty { Text(pattern.note).font(ZervaFonts.text(11)).foregroundStyle(.secondary) }
+            if !pattern.isEmpty { Text(pattern.note).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted) }
             TagEditor(tags: tagBinding, onChange: { list in edits.append(.tags(clipID, list)); heard = list.isEmpty ? "Tags removed." : "Tags: " + KeyDoTags.join(list) })
         }
         .padding(.horizontal, 12).padding(.bottom, 6)
@@ -1049,13 +1049,13 @@ struct LibraryMediaViewer: View {
 
     @ViewBuilder private func media(_ path: String) -> some View {
         if !FileManager.default.fileExists(atPath: path) {
-            Text("This file is missing.").foregroundStyle(.secondary)
+            Text("This file is missing.").foregroundStyle(Butter.inkMuted)
         } else {
             switch LibraryContentType.fileType(path) {
             case .image:
                 if let image = NSImage(contentsOfFile: path) {
                     Image(nsImage: image).resizable().scaledToFit().padding(.horizontal, 70).padding(.vertical, 12)
-                } else { Text("Could not open this picture.").foregroundStyle(.secondary) }
+                } else { Text("Could not open this picture.").foregroundStyle(Butter.inkMuted) }
             case .gif:
                 AnimatedGIFView(path: path).padding(.horizontal, 70).padding(.vertical, 12)
             default:

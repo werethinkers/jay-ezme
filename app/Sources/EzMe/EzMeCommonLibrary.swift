@@ -117,7 +117,7 @@ struct CommonLibrarySheet: View {
                 HStack(spacing: 6) {
                     ForEach(chips, id: \.self) { chip in
                         Button { category = chip } label: {
-                            Text(chip).font(.caption.weight(.semibold)).lineLimit(1).fixedSize()
+                            Text(chip).font(ZervaFonts.text(11.5, .semibold)).lineLimit(1).fixedSize()
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .foregroundStyle(category == chip ? Color.white : Butter.cocoa)
                                 .background(category == chip ? Butter.coral : Butter.cream, in: Capsule())
@@ -127,7 +127,7 @@ struct CommonLibrarySheet: View {
                 .padding(.vertical, 2)
             }
             if shown.isEmpty {
-                ContentUnavailableView("Nothing here yet", systemImage: "photo.stack", description: Text("Add pictures, or finish something and use Send to app as template."))
+                KeyDoEmptyState("Nothing here yet", systemImage: "photo.stack", description: Text("Add pictures, or finish something and use Send to app as template."))
                     .frame(maxWidth: .infinity, minHeight: 220)
             } else {
                 ScrollView {
@@ -143,7 +143,7 @@ struct CommonLibrarySheet: View {
                                     }
                                     .frame(height: 100)
                                     Text(url.deletingPathExtension().lastPathComponent).font(ZervaFonts.text(11.5)).lineLimit(1)
-                                    Text(CommonLibrary.category(of: url, map: map)).font(ZervaFonts.text(9)).foregroundStyle(.secondary).lineLimit(1)
+                                    Text(CommonLibrary.category(of: url, map: map)).font(ZervaFonts.text(9)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                                 }
                             }
                             .buttonStyle(.plain)
@@ -162,7 +162,7 @@ struct CommonLibrarySheet: View {
                 .frame(height: 300)
             }
             HStack {
-                Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Button { addPictures() } label: { Label("Add pictures", systemImage: "plus") }.buttonStyle(.bordered)
             }

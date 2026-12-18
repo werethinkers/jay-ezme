@@ -34,7 +34,7 @@ struct HomeBuildersStrip: View {
                             Image(systemName: item.symbol).font(.title2).foregroundStyle(Butter.coral).frame(width: 30)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(builderDisplayName(item.name)).font(ZervaFonts.text(14, .semibold))
-                                Text(item.line).font(ZervaFonts.text(11.5)).foregroundStyle(.secondary).lineLimit(2).multilineTextAlignment(.leading)
+                                Text(item.line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(2).multilineTextAlignment(.leading)
                             }
                             Spacer(minLength: 0)
                         }

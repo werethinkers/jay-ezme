@@ -624,12 +624,13 @@ struct EzMeUpdateSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
-                Image(systemName: "arrow.down.app.fill").font(.system(size: 34)).foregroundStyle(.purple)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("KeyDo updates").font(ZervaFonts.text(20, .bold))
+                    Text("KeyDo updates").font(ZervaFonts.display(26)).tracking(-0.6).foregroundStyle(Butter.cocoa)
                     Text("This Mac has version \(updater.currentVersion) (build \(String(updater.currentBuild))).")
-                        .font(ZervaFonts.text(13)).foregroundStyle(.secondary)
+                        .font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
                 }
+                Spacer(minLength: 8)
+                KeyDoArt(scene: .update, height: 84)
             }
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             Divider()
@@ -655,7 +656,9 @@ struct EzMeUpdateSheet: View {
         }
         .padding(24)
         // A fixed size, so the window is the same while checking, downloading and showing the notes (it was cut off before).
-        .frame(width: 560, height: 480)
+        .frame(width: 560, height: 500)
+        .background(Butter.cream)
+        .environment(\.colorScheme, Butter.scheme)
     }
 
     private var closeTitle: String {
@@ -668,7 +671,7 @@ struct EzMeUpdateSheet: View {
         case .idle, .checking:
             HStack(spacing: 10) { ProgressView().controlSize(.small); Text("Checking ezme.ezyourlife.com for a new version...") }
         case .upToDate:
-            Label("You have the latest version.", systemImage: "checkmark.seal.fill").foregroundStyle(.green)
+            Label("You have the latest version.", systemImage: "checkmark.seal.fill").foregroundStyle(Butter.leaf)
         case .available(let manifest):
             VStack(alignment: .leading, spacing: 8) {
                 Text("Version \(manifest.version) (build \(String(manifest.build))) is ready.").font(ZervaFonts.text(14, .semibold))
@@ -679,7 +682,7 @@ struct EzMeUpdateSheet: View {
                         .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))
                 }
                 Text("KeyDo will download the update, replace itself and reopen. Your shortcuts, media and settings stay as they are.")
-                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
         case .downloading(let value):
             VStack(alignment: .leading, spacing: 8) {
@@ -689,12 +692,12 @@ struct EzMeUpdateSheet: View {
                     Text(updater.downloadSummary(now: context.date)).font(.callout.monospacedDigit())
                 }
                 Text("The download keeps going even if you close this window or leave the Mac idle. It stops only when you press Cancel download.")
-                    .font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
         case .installing:
             HStack(spacing: 10) { ProgressView().controlSize(.small); Text("Installing. KeyDo will reopen in a moment.") }
         case .failed(let message):
-            Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(.orange)
+            Label(message, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Butter.burnt)
         }
     }
 }

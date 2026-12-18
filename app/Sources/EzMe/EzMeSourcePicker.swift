@@ -47,16 +47,16 @@ struct SourcePickerView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField(mediaOnly ? "Search pictures and videos" : "Search categories, collections, shortcuts", text: $query).textFieldStyle(.plain)
-                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(.secondary) }
+                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted) }
             }
             .padding(10)
             Divider()
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 2) {
                     let tree = context.collectionTree
-                    if tree.isEmpty { Text("No collections yet.").font(ZervaFonts.text(12)).foregroundStyle(.secondary).padding(8) }
+                    if tree.isEmpty { Text("No collections yet.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).padding(8) }
                     ForEach(tree) { group in categoryRow(group) }
                     shortcutsSection
                 }
@@ -168,7 +168,7 @@ struct SourcePickerView: View {
                 Image(systemName: symbol).foregroundStyle(Butter.coral)
                 Text(title).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
                 Spacer()
-                Text("\(count)").font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                Text("\(count)").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
             }
             .padding(.vertical, 4).contentShape(Rectangle())
         }
@@ -178,7 +178,7 @@ struct SourcePickerView: View {
     private func leaf(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: symbol).font(.system(size: 10)).foregroundStyle(.secondary).frame(width: 14)
+                Image(systemName: symbol).font(.system(size: 10)).foregroundStyle(Butter.inkMuted).frame(width: 14)
                 Text(title).font(ZervaFonts.text(12)).lineLimit(1)
                 Spacer()
             }

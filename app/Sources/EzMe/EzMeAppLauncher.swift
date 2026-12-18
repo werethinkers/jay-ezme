@@ -216,7 +216,7 @@ struct ContactCardView: View {
                 Image(systemName: "person.crop.circle.fill").font(.system(size: 34)).foregroundStyle(Butter.coral)
                 VStack(alignment: .leading) {
                     Text(record.name).font(KeyDoType.title).foregroundStyle(Butter.cocoa)
-                    Text(record.collection).font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+                    Text(record.collection).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
                 Button("Close") { onClose() }.buttonStyle(.bordered)
@@ -234,7 +234,7 @@ struct ContactCardView: View {
                     }
                 }
             }
-            if !copied.isEmpty { Text("Copied \(copied).").font(ZervaFonts.text(11)).foregroundStyle(.secondary) }
+            if !copied.isEmpty { Text("Copied \(copied).").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted) }
         }
         .padding(18).background(Butter.butter)
     }

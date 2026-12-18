@@ -37,7 +37,7 @@ struct SearchablePick: View {
         .popover(isPresented: $open, arrowEdge: .bottom) {
             VStack(spacing: 0) {
                 HStack {
-                    Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                    Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                     TextField("Type to find\u{2026}", text: $query).textFieldStyle(.plain).onSubmit { if let first = shown.first { pick(first) } }
                 }
                 .padding(8)
@@ -60,7 +60,7 @@ struct SearchablePick: View {
                             }
                             .buttonStyle(.plain)
                         }
-                        if shown.isEmpty { Text("Nothing matches.").font(ZervaFonts.text(11)).foregroundStyle(.secondary).padding(10) }
+                        if shown.isEmpty { Text("Nothing matches.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).padding(10) }
                     }
                 }
             }
@@ -87,7 +87,7 @@ struct FunctionPickerList: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField("Find a function, like days, sum or round", text: $query).textFieldStyle(.roundedBorder)
             }
             ScrollView(.horizontal, showsIndicators: false) {

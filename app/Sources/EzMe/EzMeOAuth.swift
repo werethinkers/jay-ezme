@@ -319,7 +319,7 @@ struct ConnectorAPISetup: View {
                     Button(working ? "Waiting for sign-in…" : "Connect \(api.title)") { connect() }
                         .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(working || clientID.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
-                if !status.isEmpty { Text(status).font(ZervaFonts.text(11)).foregroundStyle(Color.orange).lineLimit(3) }
+                if !status.isEmpty { Text(status).font(ZervaFonts.text(11)).foregroundStyle(Butter.coral).lineLimit(3) }
             }
         }
         .onAppear { clientID = auth.clientID(api) }

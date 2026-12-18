@@ -124,7 +124,7 @@ struct BackgroundIdeasSheet: View {
                 Image(systemName: "photo.badge.plus").foregroundStyle(Butter.coral).font(.title3)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Get background pictures with ChatGPT or Gemini").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
-                    Text("Download the one you like, then press Replace background and choose it.").font(ZervaFonts.text(11.5)).foregroundStyle(.secondary)
+                    Text("Download the one you like, then press Replace background and choose it.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
                 Button("Close") { dismiss() }
@@ -145,7 +145,7 @@ struct BackgroundIdeasSheet: View {
                 Spacer()
             }
             if !status.isEmpty { Text(status).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa) }
-            Text("Tip: ask for a PNG with a transparent background. A flat photo cannot change colour; a transparent PNG can.").font(ZervaFonts.text(11)).foregroundStyle(.secondary)
+            Text("Tip: ask for a PNG with a transparent background. A flat photo cannot change colour; a transparent PNG can.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
         }
         .padding(16).frame(width: 560, height: 470)
         .onAppear { build() }

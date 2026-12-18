@@ -37,7 +37,7 @@ Inspired by the warm cream and deep green look of modern Mac app sites. Light lo
 
 Fonts: **Inter** (Regular, Medium, SemiBold, Bold) for reading and **Inter Tight** (SemiBold, Bold, ExtraBold) for bold text from 18 pt up and headlines, set with slightly negative tracking. Use `ZervaFonts.text(size, weight)` (or `KeyDoType`), never `.font(.system(size:))` or a text style, for text a person reads; icons (SF Symbols) keep `.font(.system(...))`. Plus Jakarta Sans and Big Shoulders stay in the bundle for the generated WishStudio covers only.
 
-Illustrations: six original pictures (`KeyDoArt-home|create|manage|browse|setup|empty.png`, drawn as flat shapes with a deep green outline) in `app/Sources/EzMe/Resources`, shown by `KeyDoArt` and by the banner under the top bar (`KeyDoArtBanner`). The source script is not kept in the repo: to change a picture, edit the PNG or redraw it in the same palette.
+Illustrations: six original pictures (`KeyDoArt-home|create|manage|browse|setup|empty.png`, drawn as flat shapes with a deep green outline) in `app/Sources/EzMe/Resources`, shown by `KeyDoArt` and by the banner under the top bar (`KeyDoArtBanner`). Eleven pictures in all (the six tabs plus clipboard, update, welcome/tour, no results and shortcuts). The pictures are drawn by `tools/keydo-art/gen.py` (run it with an output folder, needs `rsvg-convert` and Inter fonts installed) and the PNGs are copied into `app/Sources/EzMe/Resources`. Empty lists use `KeyDoEmptyState` (same call as `ContentUnavailableView`). Status colours: `Butter.leaf` (green), `Butter.teal` (blue), `Butter.plum` (purple), `Butter.rose` (pink); do not use the bright system blue, green, purple, pink or orange.
 
 ## Always readable (rule for every screen, popup and message)
 

@@ -124,7 +124,7 @@ struct HomeAppsStrip: View {
             }
             if list.isEmpty {
                 Text("Design an app in AppDesigner and publish it, or make one in AppBuilder. It appears here to launch in one click.")
-                    .font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             } else {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 178, maximum: 250), spacing: 10, alignment: .top)], spacing: 10) {
                     ForEach(list) { tile in tileView(tile) }
@@ -177,7 +177,7 @@ struct HomeAppsStrip: View {
                     .background(LinearGradient(colors: tile.kind.colors, startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 VStack(alignment: .leading, spacing: 1) {
                     Text(tile.title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                    Text(tile.subtitle).font(ZervaFonts.text(10, .medium)).foregroundStyle(.secondary).lineLimit(1)
+                    Text(tile.subtitle).font(ZervaFonts.text(10, .medium)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }

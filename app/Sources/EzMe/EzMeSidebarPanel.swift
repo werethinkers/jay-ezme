@@ -173,7 +173,7 @@ struct KeyDoSidebarPanel: View {
                         .font(ZervaFonts.text(13, .semibold))
                     Text("available this month")
                         .font(ZervaFonts.text(10))
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
             }

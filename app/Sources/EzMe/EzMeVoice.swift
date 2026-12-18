@@ -796,7 +796,7 @@ struct VoiceControlBar: View {
                 } else {
                     Image(systemName: voice.phase == .paused ? "pause.fill" : "mic.slash.fill")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(voice.phase == .paused ? Color.orange : Color.secondary)
+                        .foregroundStyle(voice.phase == .paused ? Butter.coral : Color.secondary)
                 }
             }
             VStack(alignment: .leading, spacing: 1) {
@@ -878,12 +878,12 @@ struct VoiceSettingsPanel: View {
                     .onChange(of: locale) { _ in voice.languageChanged() }
             }
             Divider()
-            Text("What you can say").font(ZervaFonts.text(11, .semibold)).foregroundStyle(.secondary)
+            Text("What you can say").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 6, alignment: .leading)], alignment: .leading, spacing: 6) {
                 ForEach(commands, id: \.0) { item in
                     VStack(alignment: .leading, spacing: 1) {
                         Text("“\(item.0)”").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.cocoa)
-                        Text(item.1).font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                        Text(item.1).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 8).padding(.vertical, 6)
@@ -891,7 +891,7 @@ struct VoiceSettingsPanel: View {
                 }
             }
             Text("Anything else you say is the search. Voice recognition uses Apple's speech service, so words you say may be sent to Apple to be turned into text.")
-                .font(ZervaFonts.text(10)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                .font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -903,7 +903,7 @@ struct VoiceSettingsPanel: View {
         Toggle(isOn: binding) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(title).font(ZervaFonts.text(12, .medium))
-                Text(detail).font(ZervaFonts.text(10)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                Text(detail).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             }
         }.toggleStyle(.switch).controlSize(.small)
     }
@@ -1057,7 +1057,7 @@ struct VoiceSearchAssistant: View {
                 KeyDoVoiceIcon(kind: .one, size: 58, active: listening || form.active)
                 if paused {
                     Image(systemName: "pause.fill").font(.system(size: 9, weight: .semibold)).foregroundStyle(.white)
-                        .frame(width: 20, height: 20).background(Circle().fill(Color.orange)).overlay(Circle().stroke(.white, lineWidth: 1.5))
+                        .frame(width: 20, height: 20).background(Circle().fill(Butter.coral)).overlay(Circle().stroke(.white, lineWidth: 1.5))
                         .offset(x: 4, y: 4)
                 }
             }
@@ -1076,12 +1076,12 @@ struct VoiceSearchAssistant: View {
                 Text("Voice commands").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
                 Spacer()
                 Button { withAnimation { expanded = false } } label: {
-                    Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
+                    Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted)
                 }.buttonStyle(.plain).help("Hide")
             }
             if voice.context == .popup && voice.phase != .off {
                 Label("Voice is working in the shortcut popup.", systemImage: "keyboard")
-                    .font(ZervaFonts.text(12)).foregroundStyle(.secondary)
+                    .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             } else {
                 VoiceControlBar(voice: voice, context: .app, onSettings: { withAnimation(.easeInOut(duration: 0.18)) { showSettings.toggle() } })
                 if !voice.errorMessage.isEmpty && (voice.errorMessage.contains("Microphone") || voice.errorMessage.contains("Speech")) {
@@ -1125,7 +1125,7 @@ struct VoiceSearchAssistant: View {
                 }
                 .buttonStyle(.plain)
                 Text("Say a shortcut name, then “enter”. “Scroll down” shows more. Or say “open dashboard”, “my shortcuts”, “collections” or “browser”.")
-                    .font(ZervaFonts.text(10)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    .font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(13)
@@ -1147,7 +1147,7 @@ struct VoiceSearchAssistant: View {
                                     Image(systemName: clip.files.isEmpty ? "text.alignleft" : "paperclip").foregroundStyle(Butter.coral).frame(width: 16)
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(clip.key.hasPrefix("/") ? "\\" + clip.key.dropFirst() : clip.key).font(.system(.caption, design: .monospaced).bold()).lineLimit(1)
-                                        Text(clip.name + " · " + clip.allGroups.joined(separator: ", ")).font(ZervaFonts.text(11)).foregroundStyle(.secondary).lineLimit(1)
+                                        Text(clip.name + " · " + clip.allGroups.joined(separator: ", ")).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                                     }
                                     Spacer(minLength: 0)
                                     if index == model.selected { Text("enter").font(ZervaFonts.text(9, .bold)).foregroundStyle(Butter.coral) }
@@ -1168,7 +1168,7 @@ struct VoiceSearchAssistant: View {
                 }
             }
             Text("\(model.matches.count) match\(model.matches.count == 1 ? "" : "es")")
-                .font(ZervaFonts.text(10)).foregroundStyle(.secondary)
+                .font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
         }
     }
 }
