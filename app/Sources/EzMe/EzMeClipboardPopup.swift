@@ -79,7 +79,7 @@ private final class ClipboardKeyPanel: NSPanel {
         p.hasShadow = true
         p.isMovableByWindowBackground = true
         p.delegate = self
-        p.contentView = NSHostingView(rootView: ClipboardPopupView(choose: { [weak self] entry in self?.paste(entry) }, close: { [weak self] in self?.close() }))
+        p.contentView = NSHostingView(rootView: ClipboardPopupView(choose: { [weak self] entry in self?.paste(entry) }, close: { [weak self] in self?.close() }).keyDoThemed())
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)

@@ -149,7 +149,7 @@ enum BrowserAdvancedSearch {
         guard let webView else { NSSound.beep(); return }
         window?.close()
         let model = AdvancedSearchModel(webView: webView, openTab: openTab)
-        let host = NSHostingController(rootView: AdvancedSearchView(model: model, close: { window?.close(); window = nil }))
+        let host = NSHostingController(rootView: AdvancedSearchView(model: model, close: { window?.close(); window = nil }).keyDoThemed())
         let panel = NSWindow(contentViewController: host)
         panel.title = "Advanced search"
         panel.styleMask = [.titled, .closable, .resizable]

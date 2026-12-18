@@ -184,7 +184,7 @@ enum BrowserSmartFind {
         guard let webView else { NSSound.beep(); return }
         window?.close()
         let model = SmartFindModel(webView: webView, openTab: openTab)
-        let host = NSHostingController(rootView: SmartFindView(model: model, close: { window?.close(); window = nil }))
+        let host = NSHostingController(rootView: SmartFindView(model: model, close: { window?.close(); window = nil }).keyDoThemed())
         let panel = NSWindow(contentViewController: host)
         panel.title = "Smart find"
         panel.styleMask = [.titled, .closable, .resizable]

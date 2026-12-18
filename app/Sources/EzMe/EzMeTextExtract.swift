@@ -73,7 +73,7 @@ enum BrowserTextExtract {
     static func show(_ image: NSImage) {
         window?.close()
         let view = TextExtractView(image: image) { window?.close(); window = nil }
-        let host = NSHostingController(rootView: view)
+        let host = NSHostingController(rootView: view.keyDoThemed())
         let panel = NSWindow(contentViewController: host)
         panel.title = "Extract text from the page"
         panel.styleMask = [.titled, .closable, .resizable]

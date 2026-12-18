@@ -109,23 +109,23 @@ struct ButterTourButton: View {
                 }
             }
         }
-        .padding(16).frame(width: 340)
+        .padding(16).frame(width: 360)
         .background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        .keyDoThemed()
     }
 
     private var whatsNew: some View {
         VStack(alignment: .leading, spacing: 12) {
+            KeyDoBrandMark(height: 26)
             HStack(alignment: .center) {
-                Text("What\u{2019}s new in KeyDo \(KeyDoTour.version)").font(ZervaFonts.display(26)).tracking(-0.6).foregroundStyle(Butter.cocoa)
+                Text("What\u{2019}s new in \(KeyDoTour.version)").font(ZervaFonts.display(32)).tracking(-0.8).foregroundStyle(Butter.cocoa)
                 Spacer(minLength: 8)
-                KeyDoArt(scene: .update, height: 70)
+                KeyDoArt(scene: .update, height: 80)
             }
             ScrollView {
-                Text(attributed(KeyDoTour.notes.isEmpty ? "These notes are not available in this build." : KeyDoTour.notes))
-                    .font(KeyDoType.small).foregroundStyle(Butter.cocoa).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled)
+                KeyDoNotesView(markdown: KeyDoTour.notes.isEmpty ? "These notes are not available in this build." : KeyDoTour.notes)
             }
-            .frame(height: 320)
+            .frame(height: 380)
             Toggle("Don\u{2019}t show this after updates", isOn: $skipAfterUpdates).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
             HStack {
                 Button("Skip") { seen = KeyDoTour.versionKey; showNew = false }
@@ -133,7 +133,8 @@ struct ButterTourButton: View {
                 Button("Take the tour") { seen = KeyDoTour.versionKey; startTour() }.buttonStyle(.borderedProminent).tint(Butter.coral)
             }
         }
-        .padding(20).frame(width: 560)
+        .padding(24).frame(width: 640)
+        .font(ZervaFonts.text(14))
         .background(Butter.cream)
         .environment(\.colorScheme, Butter.scheme)
         .onDisappear { seen = KeyDoTour.versionKey }

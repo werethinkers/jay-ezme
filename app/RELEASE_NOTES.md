@@ -1,5 +1,12 @@
 # KeyDo 5.20
 
+**Release notes in KeyDo lettering, one theme in every window, sheet and popup, and the KeyDo logo on every surface**
+- **What's new and the update window.** Notes were shown as plain system text with raw marks (# and -). They now use Inter: a big headline, real bullets with bold lead-ins, bigger text (14 pt), and the KeyDo logo at the top. The windows are a little larger so nothing is cramped.
+- **One theme everywhere.** Every KeyDo window (main, browser, app windows), the Smart find, Advanced search, Extract text, Clipboard popup and app launcher windows, and the sheets and popovers in them now start from Inter 14 pt, the forest-green accent and your light or dark setting, so text without its own font no longer falls back to the system font.
+- **KeyDo logo on every window.** Windows opened from Create (WishStudio, AppBuilder, Clipboard and others) have a header with the KeyDo logo and the app name, like the main window. The update and What's new windows have it too.
+- Limits: I could not open the app from here, so this is not seen on screen. The backslash popup keeps its own look for now (its key handling is untouched), and gift boxes keep the Vybes mark because it is the gift brand's logo.
+- Keyboard safety checked: fonts, colours, headers and release-notes drawing only; the key tap, popup key handling and voice modes are unchanged.
+
 **Tips now really disappear after 3 seconds, or when you press x**
 - The tip row under the top bar stayed on screen for people who had "Live guidelines on every page" turned on, and its x button did nothing while "Hide tips after 3 seconds" was on. Now every tip, including the live guideline text, shows for 3 seconds and slides away, and the x closes it at once. If you turn "Hide tips after 3 seconds" off in the arrow menu, tips stay until you press x, and Live guidelines keep them showing.
 - Limits: I could not open the app from here, so this is not seen on screen.

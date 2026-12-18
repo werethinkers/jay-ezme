@@ -192,7 +192,7 @@ enum LaunchScope { case apps, contacts, everything }
         window.isReleasedWhenClosed = false
         window.delegate = self
         let close: () -> Void = { [weak window] in window?.close() }
-        window.contentView = NSHostingView(rootView: content(close))
+        window.contentView = NSHostingView(rootView: content(close).keyDoThemed())
         window.center()
         windows.append(window)
         NSApp.activate(ignoringOtherApps: true)

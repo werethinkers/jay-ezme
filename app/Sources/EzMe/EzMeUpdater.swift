@@ -623,6 +623,7 @@ struct EzMeUpdateSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            KeyDoBrandMark(height: 26)
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("KeyDo updates").font(ZervaFonts.display(26)).tracking(-0.6).foregroundStyle(Butter.cocoa)
@@ -656,9 +657,9 @@ struct EzMeUpdateSheet: View {
         }
         .padding(24)
         // A fixed size, so the window is the same while checking, downloading and showing the notes (it was cut off before).
-        .frame(width: 560, height: 500)
+        .frame(width: 600, height: 560)
         .background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        .keyDoThemed()
     }
 
     private var closeTitle: String {
@@ -676,7 +677,7 @@ struct EzMeUpdateSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 Text("Version \(manifest.version) (build \(String(manifest.build))) is ready.").font(ZervaFonts.text(14, .semibold))
                 if let notes = manifest.notes, !notes.isEmpty {
-                    ScrollView { Text(notes).font(ZervaFonts.text(13.5)).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled) }
+                    ScrollView { KeyDoNotesView(markdown: notes) }
                         .frame(maxHeight: .infinity)
                         .padding(10)
                         .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 8))

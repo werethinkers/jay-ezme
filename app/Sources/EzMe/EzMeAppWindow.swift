@@ -13,6 +13,22 @@ struct AppWindowView: View {
     static let supported: Set<String> = ["WishStudio", "AppDesigner", "Ask KeyDo", "AppBuilder", "Collection Builder", "Marketplace", "Ezyourlife apps", "My Files", "Ez Studio", "Apps & links", "Desktop apps", "Clipboard", "API configuration", "KeyDo credits", "Connectors", "Learn", "User guide"]
 
     var body: some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                KeyDoBrandMark(height: 24)
+                Text(KeyDoVoiceWindows.title(section)).font(ZervaFonts.display(18)).tracking(-0.3).foregroundStyle(Butter.cocoa)
+                Spacer()
+            }
+            .padding(.horizontal, 18).padding(.vertical, 8)
+            .background(Butter.cream)
+            Rectangle().fill(Butter.honey).frame(height: 1)
+            windowContent
+        }
+        .background(Butter.butter)
+        .frame(minWidth: 900, minHeight: 600)
+    }
+
+    private var windowContent: some View {
         Group {
             if let db {
                 AppWindowBody(db: db, section: section)
@@ -24,8 +40,6 @@ struct AppWindowView: View {
                 }.padding(40)
             }
         }
-        .background(Butter.butter)
-        .frame(minWidth: 900, minHeight: 600)
     }
 }
 
