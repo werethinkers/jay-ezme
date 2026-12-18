@@ -898,25 +898,33 @@ struct AppDesignerView: View {
             } else {
                 HStack(spacing: 6) {
                     Text(design.appTitle ?? design.name).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                    Button { renameText = design.appTitle ?? design.name; renamingID = design.id } label: { Image(systemName: "pencil") }
-                        .buttonStyle(.plain).foregroundStyle(Butter.coral).help("Rename this app")
                 }
             }
             Text("\(design.pages.count) page\(design.pages.count == 1 ? "" : "s") \u{00B7} " + (design.version > 0 ? "released v\(design.version)" : "not released"))
                 .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
-            HStack(spacing: 6) {
-                Button("Design") { open(design) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
-                if design.version > 0 { Button("Run") { runningID = design.id }.buttonStyle(.bordered).controlSize(.small) }
-                Button("Use in apps") { usingID = "design:" + design.id }.buttonStyle(.bordered).controlSize(.small)
-                Button { voiceID = design.id } label: { Image(systemName: "waveform.badge.mic") }.buttonStyle(.bordered).controlSize(.small).help("Voice command for this app")
-                    .popover(isPresented: Binding(get: { voiceID == design.id }, set: { if !$0 { voiceID = nil } })) { AppVoiceCommandBox(kind: .designer, name: design.appTitle ?? design.name).frame(width: 360).padding(8) }
-                Button { moreLooksID = design.id } label: { Label("More looks", systemImage: "sparkles") }.buttonStyle(.bordered).controlSize(.small).help("One button: a ready prompt with your template pictures, sent to ChatGPT or Gemini for 2 to 5 more options")
+            // One main action and a quiet menu, so every card reads the same and nothing competes for attention.
+            HStack(spacing: 8) {
+                Button("Open") { open(design) }.buttonStyle(.borderedProminent).tint(Butter.coralInk).controlSize(.regular)
+                if design.version > 0 { Button("Run") { runningID = design.id }.buttonStyle(.bordered).controlSize(.regular) }
                 Spacer()
-                Button {
-                    if let made = designs.duplicate(design.id) { message = "Made \u{201C}\(made.appTitle ?? made.name)\u{201D}, a copy of \(design.appTitle ?? design.name). Release it to give it its own run word." }
-                    else { message = "That app could not be copied." }
-                } label: { Image(systemName: "plus.square.on.square") }.buttonStyle(.plain).foregroundStyle(Butter.cocoa.opacity(0.8)).help("Duplicate this app")
-                Button { deleteID = design.id } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(.red.opacity(0.8))
+                Menu {
+                    Button("Use in apps", systemImage: "square.on.square") { usingID = "design:" + design.id }
+                    Button("More looks", systemImage: "sparkles") { moreLooksID = design.id }
+                    Button("Voice command", systemImage: "waveform.badge.mic") { voiceID = design.id }
+                    Divider()
+                    Button("Rename", systemImage: "pencil") { renameText = design.appTitle ?? design.name; renamingID = design.id }
+                    Button("Duplicate", systemImage: "plus.square.on.square") {
+                        if let made = designs.duplicate(design.id) { message = "Made \u{201C}\(made.appTitle ?? made.name)\u{201D}, a copy of \(design.appTitle ?? design.name). Release it to give it its own run word." }
+                        else { message = "That app could not be copied." }
+                    }
+                    Divider()
+                    Button("Delete", systemImage: "trash", role: .destructive) { deleteID = design.id }
+                } label: {
+                    Image(systemName: "ellipsis").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
+                        .frame(width: 30, height: 26).background(Butter.honey.opacity(0.55), in: RoundedRectangle(cornerRadius: 8))
+                }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                .popover(isPresented: Binding(get: { voiceID == design.id }, set: { if !$0 { voiceID = nil } })) { AppVoiceCommandBox(kind: .designer, name: design.appTitle ?? design.name).frame(width: 360).padding(8) }
             }
         }
         .padding(10)

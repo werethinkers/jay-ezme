@@ -705,6 +705,11 @@ struct PromptBuilderView: View {
         }
     }
 
+    /// True once there is a prompt or something attached; before that the page shows only the essentials.
+    private var hasStarted: Bool {
+        !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !composition.attachments.isEmpty || !manualFiles.isEmpty
+    }
+
     private var typingContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             TextEditor(text: $text)
@@ -726,10 +731,12 @@ struct PromptBuilderView: View {
                         .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
                 }
                 .buttonStyle(.plain).help("Fill the box with a random prompt idea. Press again for another.")
-                PromptSmartToggle()
-                attachMenu
+                if hasStarted {
+                    PromptSmartToggle()
+                    attachMenu
+                }
                 Spacer(minLength: 4)
-                Text("\(text.split(whereSeparator: { $0.isWhitespace }).count)w").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).help("Words in the prompt")
+                if hasStarted { Text("\(text.split(whereSeparator: { $0.isWhitespace }).count)w").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).help("Words in the prompt") }
                 Menu {
                     Menu("Collections and shortcuts") { collectionsMenu }
                     Menu("Media") { mediaMenu }
@@ -741,22 +748,30 @@ struct PromptBuilderView: View {
                         .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
                 }
                 .help("Collections, media, files, people, apps and functions: everything that goes along with your prompt")
-                Button { text = ""; notice = ""; heard = ""; voiceHint = ""; dismissed = [] } label: { iconChip("xmark.circle", "Clear the prompt") }.buttonStyle(.plain).disabled(text.isEmpty)
+                if hasStarted { Button { text = ""; notice = ""; heard = ""; voiceHint = ""; dismissed = [] } label: { iconChip("xmark.circle", "Clear the prompt") }.buttonStyle(.plain).disabled(text.isEmpty) }
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden)
-            PromptSmartEditPanel(text: $text, attachPicture: { chooseFiles() })
-            attachmentChips
             statusRow
-            VStack(alignment: .leading, spacing: 6) {
-                markStrip
-                suggestionStrip
-            }
-            sendStrip
-            HStack(spacing: 8) {
-                WhatsAppSendBox(message: { whatsAppMessage() }, files: { whatsAppFiles() }, onNotice: { notice = $0 })
-                WebDetailsChip(text: $text, onNotice: { notice = $0 })
+            // Calm start: until there is a prompt (or an attachment) the page is just the box, the mic and Add context.
+            // Everything else (editing, suggestions, where to send) appears as soon as the first words are in.
+            if hasStarted {
+                Group {
+                    PromptSmartEditPanel(text: $text, attachPicture: { chooseFiles() })
+                    attachmentChips
+                    VStack(alignment: .leading, spacing: 6) {
+                        markStrip
+                        suggestionStrip
+                    }
+                    sendStrip
+                    HStack(spacing: 8) {
+                        WhatsAppSendBox(message: { whatsAppMessage() }, files: { whatsAppFiles() }, onNotice: { notice = $0 })
+                        WebDetailsChip(text: $text, onNotice: { notice = $0 })
+                    }
+                }
+                .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
+        .animation(.easeOut(duration: 0.18), value: hasStarted)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .onDrop(of: ["public.file-url"], isTargeted: nil) { dropFiles($0) }
     }

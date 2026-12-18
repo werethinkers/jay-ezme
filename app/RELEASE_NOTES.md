@@ -1,5 +1,14 @@
 # KeyDo 5.20
 
+**Voice that acts like live control: Create apps open in their own window, a live strip shows what it hears, and calmer Prompt Builder and App Design**
+- **Say it, it opens in a new window.** "Open WishStudio", "open AppBuilder", "open Shortcut Builder", "open Clipboard", "open Ezyourlife apps", "open Ez Tools" and "open App Design" now open in their own window by default, so the page you are on stays where it is. Right-click the voice strip and switch "Open apps in a new window" off to open them in the main window as before. Clipboard and Ezyourlife apps are new spoken names.
+- **A live voice strip.** While the mic is on, a small strip at the bottom shows what KeyDo hears as you speak, what it is opening, and two buttons: Undo (drops what was just heard) and Stop.
+- **It waits for the end of your sentence.** "Open wish studio" no longer runs on the second word. KeyDo waits about half a second for more words, then acts, so you can change your mind mid-sentence.
+- **Prompt Builder starts calm.** With an empty prompt you see only the box, the mic, Random prompt and Add context. Smart tools, word count, clear, editing, suggestions, where to send, WhatsApp and web details appear as soon as you type or attach something.
+- **App Design cards are simpler.** Each card has Open (and Run once released) and one "..." menu with Use in apps, More looks, Voice command, Rename, Duplicate and Delete.
+- Limits: I could not open the app from here, so none of this has been looked at or heard. This is not the real-time screen-watching of ChatGPT Skydive: KeyDo acts on its own commands and pages, it does not see or click other apps.
+- Keyboard safety checked: the voice change only delays and cancels the spoken "open" command and adds a display strip; the key tap, popup key handling and the watchdog are unchanged, and nothing new swallows keys.
+
 **One look everywhere: same colours, same lettering, illustrations on every screen, and tips that fade by themselves**
 - **Colours everywhere.** Grey system text (about 590 places) now uses the quiet green-grey of the new look, and the bright system blue, green, orange, purple and pink in icons, tags and badges are now the matching deep teal, leaf green, burnt orange, plum and rose, so tabs, shortcut screens, the clipboard, update and tour windows all share one palette (light and dark).
 - **Lettering everywhere.** Another 116 places that still used system text styles with a weight (for example captions and sub-headings) now use Inter, so all text, including popups, sheets and tour cards, has the same shapes. The update and What's new windows have the new headline lettering.

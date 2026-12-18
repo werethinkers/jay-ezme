@@ -1,0 +1,44 @@
+// A small live strip while the mic is on, in the spirit of real-time voice control: you see what KeyDo hears as you speak,
+// what it is about to do, and what it just did, and you can stop it with one click or by saying "stop". It never takes
+// keyboard focus and it is not part of the key tap.
+import SwiftUI
+
+struct KeyDoVoiceHUD: View {
+    @ObservedObject private var voice = KeyDoVoice.shared
+    @AppStorage(KeyDoVoiceWindows.key) private var newWindows = true
+
+    private var line: String {
+        if !voice.feedback.isEmpty { return voice.feedback }
+        if !voice.partial.isEmpty { return voice.partial }
+        if !voice.phrase.isEmpty { return voice.phrase }
+        return "Listening… say “open WishStudio”, or a shortcut"
+    }
+
+    var body: some View {
+        Group {
+            if voice.phase == .listening && !voice.wakeOnly {
+                HStack(spacing: 10) {
+                    Image(systemName: "waveform").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.coral)
+                        .symbolEffect(.variableColor.iterative, isActive: true)
+                    Text(line).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.head)
+                        .frame(maxWidth: 380, alignment: .leading)
+                    Button { voice.cancelPending() } label: { Text("Undo").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted) }
+                        .buttonStyle(.plain).help("Drop what was just heard")
+                    Button { voice.userStop() } label: {
+                        Image(systemName: "stop.fill").font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.cocoa)
+                            .frame(width: 22, height: 22).background(Butter.honey, in: Circle())
+                    }.buttonStyle(.plain).help("Stop listening (or say “stop”)")
+                }
+                .padding(.horizontal, 14).padding(.vertical, 9)
+                .background(Butter.cream, in: Capsule())
+                .overlay(Capsule().stroke(Butter.coral.opacity(0.35), lineWidth: 1))
+                .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
+                .environment(\.colorScheme, .light)
+                .contextMenu { Toggle("Open apps in a new window", isOn: $newWindows) }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .padding(.bottom, 18)
+            }
+        }
+        .animation(.easeOut(duration: 0.2), value: voice.phase == .listening && !voice.wakeOnly)
+    }
+}

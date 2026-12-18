@@ -80,6 +80,8 @@ enum VoiceRouter {
         ("Desktop apps", ["desktop apps", "mac apps"]),
         ("User guide", ["user guide", "help guide", "guide", "help"]),
         ("Browser", ["browser", "web browser", "internet", "safari"]),
+        ("Clipboard", ["clipboard", "clipboard history", "my clipboard"]),
+        ("Ezyourlife apps", ["ezyourlife apps", "ezyourlife", "easy your life", "ez your life", "ezy apps"]),
         ("Ez Studio", ["ez tools", "ez studio", "studio", "image studio", "tools"]),
         ("Settings", ["settings", "preferences"])
     ]

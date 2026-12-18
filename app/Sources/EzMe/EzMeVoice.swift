@@ -620,13 +620,29 @@ final class KeyDoVoice: ObservableObject {
         // At the app level, "open the browser" or "go to dashboard" happens straight away.
         if context == .app, let first = phraseWords.first, first == "open" || first == "go",
            phraseWords.count >= 2, !["to", "the", "my", "a"].contains(phraseWords.last ?? "") {
-            let spoken = phrase
-            phraseWords = []
-            phrase = ""
-            handlers?.search("")
-            say("Opening", sound: .enter)
-            handlers?.open(spoken)
+            // Act as soon as the sentence is complete, not on its second word: wait a short beat for more words,
+            // so "open wish" is never run while you are still saying "open wish studio".
+            openTask?.cancel()
+            let captured = phrase
+            openTask = Task { [weak self] in
+                try? await Task.sleep(nanoseconds: 650_000_000)
+                guard !Task.isCancelled, let self, self.phrase == captured else { return }
+                self.phraseWords = []
+                self.phrase = ""
+                self.handlers?.search("")
+                self.say("Opening \u{201C}\(captured.replacingOccurrences(of: "open ", with: ""))\u{201D}", sound: .enter)
+                self.handlers?.open(captured)
+            }
         }
+    }
+    private var openTask: Task<Void, Never>?
+
+    /// Changing your mind mid-sentence: "no, open the browser" or "cancel" drops what is half said.
+    func cancelPending() {
+        openTask?.cancel()
+        phraseWords = []
+        phrase = ""
+        handlers?.search("")
     }
 
     private func run(_ command: VoiceCommand) {
