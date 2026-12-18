@@ -1,5 +1,10 @@
 # KeyDo 5.20
 
+**Tips now really disappear after 3 seconds, or when you press x**
+- The tip row under the top bar stayed on screen for people who had "Live guidelines on every page" turned on, and its x button did nothing while "Hide tips after 3 seconds" was on. Now every tip, including the live guideline text, shows for 3 seconds and slides away, and the x closes it at once. If you turn "Hide tips after 3 seconds" off in the arrow menu, tips stay until you press x, and Live guidelines keep them showing.
+- Limits: I could not open the app from here, so this is not seen on screen.
+- Keyboard safety checked: the tip row only; the key tap, popup and voice modes are unchanged.
+
 **Voice that acts like live control: Create apps open in their own window, a live strip shows what it hears, and calmer Prompt Builder and App Design**
 - **Say it, it opens in a new window.** "Open WishStudio", "open AppBuilder", "open Shortcut Builder", "open Clipboard", "open Ezyourlife apps", "open Ez Tools" and "open App Design" now open in their own window by default, so the page you are on stays where it is. Right-click the voice strip and switch "Open apps in a new window" off to open them in the main window as before. Clipboard and Ezyourlife apps are new spoken names.
 - **A live voice strip.** While the mic is on, a small strip at the bottom shows what KeyDo hears as you speak, what it is opening, and two buttons: Undo (drops what was just heard) and Stop.

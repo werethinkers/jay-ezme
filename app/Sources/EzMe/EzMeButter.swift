@@ -345,16 +345,16 @@ struct ButterTopBar: View {
             }
             .padding(.horizontal, 18).padding(.vertical, 10)
 
-            if liveGuidelines || (tipsAutoHide ? tipFlash : !hideTipRow), let item = ButterNav.item(for: section) {
+            if (tipsAutoHide ? tipFlash : (liveGuidelines || !hideTipRow)), let item = ButterNav.item(for: section) {
                 HStack(spacing: 8) {
                     Image(systemName: "lightbulb.fill").foregroundStyle(Butter.coral)
                     Text(liveGuidelines ? item.hint + "  " + KeyDoTour.guideline(for: section) : item.hint).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa)
                     Spacer()
-                    Button { hideTipRow = true } label: {
+                    Button { tipWork?.cancel(); withAnimation(.easeInOut(duration: 0.22)) { tipFlash = false; if !tipsAutoHide { hideTipRow = true } } } label: {
                         Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.cocoa.opacity(0.55)).padding(4)
                     }
                     .buttonStyle(.plain)
-                    .help("Hide this tip row. Bring it back from the arrow button at the top right.")
+                    .help("Close this tip. Bring it back from the arrow button at the top right.")
                 }
                 .padding(.horizontal, 18).padding(.vertical, 8)
                 .background(Butter.honey.opacity(0.35))
@@ -368,6 +368,7 @@ struct ButterTopBar: View {
                 .onChange(of: proxy.size.width) { barWidth = $0 }
         })
         .animation(.easeInOut(duration: 0.18), value: hideTipRow)
+        .animation(.easeInOut(duration: 0.22), value: tipFlash)
         .onChange(of: section) { _ in flashTip() }
         .onAppear { history.visited(section); flashTip() }
         .onChange(of: section) { _, value in history.visited(value) }
