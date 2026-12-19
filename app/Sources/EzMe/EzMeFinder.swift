@@ -18,6 +18,8 @@ struct FinderEntry: Identifiable, Hashable {
 
 @MainActor
 final class FinderModel: ObservableObject {
+    /// One list for the My Files page, the My Files window and spoken commands.
+    static let shared = FinderModel()
     static let pinnedKey = "keydoFinderPinnedFolders"
     static let lastKey = "keydoFinderLastFolder"
 

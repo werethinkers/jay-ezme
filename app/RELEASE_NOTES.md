@@ -1,5 +1,16 @@
 # KeyDo 5.20
 
+**KeyDo Live: friendlier voice for My Files, the clipboard and the browser, with compare side by side**
+- **My Files by voice.** "Rename invoice to invoice final" (the file keeps its ending), "delete report.pdf", "go to downloads", "new folder called Taxes", "find file passport", "reveal photo in Finder", "open file budget", "duplicate budget". You can say "it" or "this" for the selected file.
+- **Delete asks twice.** "Delete …" shows two questions, Continue and then Delete, and you answer by voice ("yes", then "yes, delete") or by tapping. Anything else cancels. Files only go to the Trash, so they can be put back; nothing is deleted for good.
+- **Clipboard by voice.** "Copy the previous clipboard item" (puts it back on the clipboard, then press Command V), "pin the latest clipboard item", "find invoice in clipboard", "how many items in the clipboard", "pause the clipboard", "delete the last clipboard item" (asks once) and "clear my clipboard" (asks twice; pinned items stay).
+- **Compare in the browser.** "Compare amazon and flipkart" or "iphone vs pixel side by side" opens a search or site for each in a split screen, one page per side. "Swap sides" and "close split screen" work too.
+- **Analyse the pages.** "Analyse both pages" (or "analyse this page", "which is better") reads the page or pages on screen and gives a short comparison or summary in a card with a Copy button. It needs an AI key in Settings.
+- **Say "what can I say"** for a short card of examples. Answers and questions show in small cards above the voice strip.
+- This is KeyDo's own voice control. It does not watch or click other apps the way ChatGPT's Skydive does.
+- Limits: I could not open the app from here, so none of this was heard or seen on screen. File names are matched by sound-alike words in the folder that is open in My Files; if two files match, it lists them and asks for the full name. Pages that draw their text late may read thin.
+- Keyboard safety checked: this adds spoken-command handling and display cards only; the key tap, popup key handling and watchdog are unchanged and nothing swallows keys.
+
 **Command V pastes pictures, videos and files, and Copy on attached files**
 - **Prompt Builder.** With a picture, video or file copied (a screenshot, an image copied from a web page, a file or video copied in Finder), press Command V while the prompt box or the page is in front and it is attached, like the Attach button does. Text still pastes as text. A picture that arrives together with text (copied from a page) pastes as text inside the prompt box.
 - **Same shortcut on the Document Viewer, WishStudio artwork and Video overlay pages**, next to their Paste buttons: Command V now does what Paste does.

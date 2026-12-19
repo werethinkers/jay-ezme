@@ -83,7 +83,7 @@ private struct FinderNameField: View {
 }
 
 struct FinderView: View {
-    @StateObject private var model = FinderModel()
+    @StateObject private var model = FinderModel.shared
     @State private var renaming: URL?
     @State private var renameText = ""
     @State private var infoItem: FinderInfoItem?
