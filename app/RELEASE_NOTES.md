@@ -1,5 +1,12 @@
 # KeyDo 5.20
 
+**Fix: the big mic in the bottom corner covered your text. Voice is now one mic in the top bar, and the browser uses it too**
+- The round mic that floated in the bottom-right corner hid the search box and the AppDesigner button and crowded the "+" button. It is gone. The mic now sits in the top bar, next to the theme button, and shows a coral ring that grows with your voice while it listens.
+- The browser window had its own separate "Voice" button at the top right. It now has the same top-bar mic and the same live voice strip at the bottom (what KeyDo hears, Undo, Stop), so voice works the same everywhere.
+- Short messages such as "Opening Google" now sit higher so they no longer collide with the voice strip.
+- Limits: I could not open the app or test a microphone from here, so the layout is checked only by reading the code.
+- Keyboard safety checked: only buttons and layout changed. The key tap, popup key handling and watchdog are unchanged.
+
 **Fix: voice not hearing you. The background-noise filter was too strict**
 - The near-mic filter from the last build used a fixed minimum loudness, so a Mac whose microphone is quiet could have its owner's voice cut off completely. The filter now only compares loudness with what it learns (the room's quiet level and your own voice), has no fixed minimum, lets everything through for the first few seconds while it learns, and holds open longer after each word so word endings are not clipped.
 - The default is now "Normal", which cuts only sound clearly quieter than the room's background and your voice. "Only me, near the mic" is a stricter choice and "Everything" turns the filter off. Right-click the voice strip to change it.

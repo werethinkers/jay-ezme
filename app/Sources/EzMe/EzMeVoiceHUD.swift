@@ -54,3 +54,30 @@ struct KeyDoVoiceHUD: View {
         .animation(.easeOut(duration: 0.2), value: voice.phase == .listening && !voice.wakeOnly)
     }
 }
+
+
+/// One mic button for the whole app: the top bar of the KeyDo window and the browser window use it, so voice looks and behaves the same
+/// everywhere and nothing floats over the page. The strip above (KeyDoVoiceHUD) shows what is heard.
+struct KeyDoMicButton: View {
+    @ObservedObject private var voice = KeyDoVoice.shared
+    var yielding = true
+    private var on: Bool { voice.phase == .listening && !voice.wakeOnly }
+
+    var body: some View {
+        Button {
+            if voice.phase == .off || voice.wakeOnly { voice.start(.app, yielding: yielding) } else { voice.stop() }
+        } label: {
+            ZStack {
+                Circle().fill(on ? Butter.coral.opacity(0.16) : Color.clear)
+                    .frame(width: 34 + CGFloat(on ? voice.level : 0) * 8, height: 34 + CGFloat(on ? voice.level : 0) * 8)
+                Circle().stroke(on ? Butter.coral : Butter.honey, lineWidth: 1.5).frame(width: 34, height: 34)
+                Image(systemName: on ? "mic.fill" : "mic").font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(on ? Butter.coral : Butter.cocoa)
+            }
+            .frame(width: 42, height: 42)
+        }
+        .buttonStyle(.plain)
+        .help(on ? "Listening. Click to stop." : "Voice commands. Click, then speak.")
+        .accessibilityLabel("Voice commands")
+    }
+}

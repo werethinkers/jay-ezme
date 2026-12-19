@@ -338,6 +338,7 @@ struct ButterTopBar: View {
                 .fixedSize()
                 .help("Hide or show the tip row (\u{21E7}\u{2318}M)")
                 if let browserExtra { browserExtra }
+                KeyDoMicButton()
                 ButterThemeToggle()
                 LifeWordsButton()
                 ButterTourButton(section: $section)

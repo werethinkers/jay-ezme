@@ -1049,6 +1049,7 @@ struct VoiceSearchAssistant: View {
     var clips: [Clip]
     var collections: [String]
     var onOpen: (String) -> Void
+    var showsButton = true
     @ObservedObject private var voice = KeyDoVoice.shared
     @ObservedObject private var form = FormVoice.shared
     @StateObject private var model = AppVoiceModel()
@@ -1056,9 +1057,15 @@ struct VoiceSearchAssistant: View {
     @State private var showSettings = false
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 10) {
-            if expanded { card }
-            microphoneButton
+        Group {
+            if showsButton {
+                VStack(alignment: .trailing, spacing: 10) {
+                    if expanded { card }
+                    microphoneButton
+                }
+            } else {
+                Color.clear.frame(width: 0, height: 0)
+            }
         }
         .onAppear { configure() }
         .onChange(of: clips.count) { _ in model.clips = clips }

@@ -25,7 +25,7 @@ struct BrowserWindowView: View {
             }
             Text("Browse").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
             Spacer()
-            BrowserVoiceButton()
+            KeyDoMicButton(yielding: false)
             Menu {
                 Picker("Browser opens in", selection: $opens) {
                     Text("New window").tag("window")
@@ -58,6 +58,7 @@ struct BrowserWindowView: View {
                 .padding(10)
         }
         .background(Butter.butter)
+        .overlay(alignment: .bottom) { KeyDoVoiceHUD().padding(.bottom, 14) }
         .frame(minWidth: 720, minHeight: 520)
         .onAppear {
             if let url = EzMeBrowserTabs.pendingWindowURL { EzMeBrowserTabs.pendingWindowURL = nil; state.newTab(url) }
