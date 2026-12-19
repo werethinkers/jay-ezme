@@ -6,6 +6,7 @@ import SwiftUI
 struct KeyDoVoiceHUD: View {
     @ObservedObject private var voice = KeyDoVoice.shared
     @AppStorage(KeyDoVoiceWindows.key) private var newWindows = true
+    @AppStorage(VoiceNearGate.key) private var listenMode = "near"
 
     private var line: String {
         if !voice.feedback.isEmpty { return voice.feedback }
@@ -20,6 +21,7 @@ struct KeyDoVoiceHUD: View {
                 HStack(spacing: 10) {
                     Image(systemName: "waveform").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.coral)
                         .symbolEffect(.variableColor.iterative, isActive: true)
+                    if voice.ignoringFar { Image(systemName: "speaker.slash").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).help("Ignoring distant sound") }
                     Text(line).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.head)
                         .frame(maxWidth: 380, alignment: .leading)
                     Button { voice.cancelPending() } label: { Text("Undo").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted) }
@@ -34,7 +36,16 @@ struct KeyDoVoiceHUD: View {
                 .overlay(Capsule().stroke(Butter.coral.opacity(0.35), lineWidth: 1))
                 .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
                 .environment(\.colorScheme, .light)
-                .contextMenu { Toggle("Open apps in a new window", isOn: $newWindows) }
+                .contextMenu {
+                    Picker("Listen to", selection: $listenMode) {
+                        Text("Only me, near the mic").tag("near")
+                        Text("Normal").tag("normal")
+                        Text("Everything").tag("all")
+                    }
+                    Toggle("Open apps in a new window", isOn: $newWindows)
+                    Button("What can I say?") { KeyDoLive.shared.showHelp = true }
+                }
+                .onChange(of: listenMode) { value in VoiceNearGate.shared.setMode(value) }
                 .transition(.move(edge: .bottom).combined(with: .opacity))
                 .padding(.bottom, 18)
             }

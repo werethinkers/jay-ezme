@@ -70,6 +70,59 @@ final class KeyDoLive: ObservableObject {
         }
     }
 
+    // MARK: Hearing
+
+    /// Words that help the recogniser hear KeyDo's own commands correctly.
+    static let vocabulary: [String] = ["rename", "delete", "new folder", "downloads", "desktop", "documents", "clipboard", "previous clipboard item", "clear my clipboard", "compare", "side by side", "split screen", "analyse both pages", "swap sides", "what can I say", "WishStudio", "AppBuilder", "Shortcut Builder", "Ez Tools", "My Files", "yes delete", "cancel", "KeyDo"]
+
+    /// True when the words begin one of KeyDo Live's commands, so the voice layer should hand them over once the sentence is done.
+    static func looksLikeCommand(_ w: [String]) -> Bool {
+        guard let first = w.first else { return false }
+        if shared.ask != nil { return true }
+        let text = w.joined(separator: " ")
+        let starts: Set<String> = ["rename", "compare", "analyse", "analyze", "summarise", "summarize", "swap", "duplicate", "reveal", "pin", "unpin", "delete", "trash"]
+        if starts.contains(first) { return true }
+        if first == "help" || text.hasPrefix("what can i say") || text.hasPrefix("which is better") || text.hasPrefix("what is different") || text.hasPrefix("what's different") { return true }
+        if w.contains("clipboard") && w.count >= 2 { return true }
+        if ["new", "create", "make"].contains(first) && w.contains("folder") { return true }
+        if ["find", "search", "look"].contains(first) && (w.contains("file") || w.contains("files")) { return true }
+        if text.contains("side by side") || text.contains("split screen") || text.contains("split view") { return true }
+        if ["copy", "paste", "use", "put"].contains(first) && (w.contains("previous") || w.contains("clipboard")) { return true }
+        if text.hasPrefix("close split") || text == "single screen" || text.hasPrefix("exit split") || text.hasPrefix("stop comparing") { return true }
+        return false
+    }
+
+    // MARK: Several commands in one sentence
+
+    /// "Open Clipboard and then find invoice in clipboard" is two commands. Only "and then", "then", "after that",
+    /// "afterwards" and "followed by" split a sentence; a plain "and" never does ("compare amazon and flipkart").
+    static func split(_ spoken: String) -> [String] {
+        let pattern = "\\s*(?:,\\s*)?\\b(?:and then|then|after that|afterwards|after this|followed by)\\b\\s*"
+        let marked = spoken.replacingOccurrences(of: pattern, with: "|||", options: [.regularExpression, .caseInsensitive])
+        return marked.components(separatedBy: "|||").map { $0.trimmingCharacters(in: CharacterSet(charactersIn: " ,.")) }.filter { !$0.isEmpty }
+    }
+
+    private var chainTask: Task<Void, Never>?
+
+    /// Runs the commands one after another. If one asks a question (a delete), the rest wait for the answer; cancelling drops the rest.
+    func runChain(_ parts: [String], run: @escaping (String) -> Void) {
+        chainTask?.cancel()
+        chainTask = Task { [weak self] in
+            for (index, part) in parts.enumerated() {
+                guard let self, !Task.isCancelled else { return }
+                self.say("Step \(index + 1) of \(parts.count): \(part)")
+                run(part)
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                var waited = 0
+                while self.ask != nil, waited < 900 {
+                    try? await Task.sleep(nanoseconds: 100_000_000)
+                    waited += 1
+                    if Task.isCancelled { return }
+                }
+            }
+        }
+    }
+
     // MARK: Entry point
 
     /// True when the words were a KeyDo Live command and were handled.
@@ -132,6 +185,7 @@ final class KeyDoLive: ObservableObject {
     }
 
     private func cancel(_ message: String) {
+        chainTask?.cancel()
         ask = nil
         steps = []
         say(message)

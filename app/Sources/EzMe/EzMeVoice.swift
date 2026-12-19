@@ -100,6 +100,11 @@ final class KeyDoVoice: ObservableObject {
     @Published private(set) var phrase = ""
     @Published private(set) var feedback = ""
     @Published private(set) var level: CGFloat = 0
+    /// True while far or quiet sound (a TV, a voice across the room) is being ignored.
+    @Published private(set) var ignoringFar = false
+    private var lastLevelAt = Date()
+    private var healthTask: Task<Void, Never>?
+    private var useOnDevice = false
     @Published var errorMessage = ""
     /// The voice settings panel is open inside the popup.
     @Published var popupSettingsOpen = false {
@@ -369,6 +374,9 @@ final class KeyDoVoice: ObservableObject {
         audioRequest.shouldReportPartialResults = true
         audioRequest.taskHint = .dictation
         audioRequest.contextualStrings = contextualWords()
+        // After repeated failures (no internet, the service is busy) listen on this Mac instead of giving up.
+        if useOnDevice, recognizer.supportsOnDeviceRecognition { audioRequest.requiresOnDeviceRecognition = true }
+        VoiceNearGate.shared.setMode(UserDefaults.standard.string(forKey: VoiceNearGate.key) ?? "near")
         request = audioRequest
 
         let input = engine.inputNode
@@ -390,6 +398,8 @@ final class KeyDoVoice: ObservableObject {
         }
         running = true
         lastStart = Date()
+        lastLevelAt = Date()
+        startHealthCheck()
         task = recognizer.recognitionTask(with: audioRequest) { [weak self] result, error in
             Task { @MainActor in self?.handle(result: result, error: error, token: token) }
         }
@@ -399,9 +409,12 @@ final class KeyDoVoice: ObservableObject {
     nonisolated private static func installTap(on input: AVAudioInputNode, request: SFSpeechAudioBufferRecognitionRequest, onLevel: @escaping @Sendable (Float) -> Void) {
         var counter = 0
         input.installTap(onBus: 0, bufferSize: 1024, format: nil) { buffer, _ in
+            let level = rms(buffer)
+            // Far or quiet sound (a TV across the room) is silenced before it is recognised; the voice at the mic goes through.
+            if !VoiceNearGate.shared.pass(rms: level) { VoiceNearGate.silence(buffer) }
             request.append(buffer)
             counter += 1
-            if counter % 4 == 0 { onLevel(rms(buffer)) }
+            if counter % 4 == 0 { onLevel(level) }
         }
     }
 
@@ -415,6 +428,9 @@ final class KeyDoVoice: ObservableObject {
     }
 
     private func pushLevel(_ rms: Float) {
+        lastLevelAt = Date()
+        let far = VoiceNearGate.shared.isFiltering
+        if far != ignoringFar { ignoringFar = far }
         guard phase == .listening else { if level != 0 { level = 0 }; return }
         let decibels = 20 * log10(max(rms, 0.00001))
         let normal = CGFloat(max(0, min(1, (decibels + 50) / 40)))
@@ -488,11 +504,29 @@ final class KeyDoVoice: ObservableObject {
             if sinkActive { sinkText = partial; commitSentence(restart: false) }
             else if !partial.isEmpty { process(partial, final: true) }
             quickFailures = Date().timeIntervalSince(lastStart) < 2 ? quickFailures + 1 : 0
+            if quickFailures >= 2 { useOnDevice = true }
             if quickFailures >= 5 {
                 fail("Voice commands stopped because the speech service is not responding. Check your internet connection, then press Start.")
                 return
             }
             recycle(after: 0.4)
+        }
+    }
+
+    /// If the microphone stops delivering sound while listening (a device change, another app took it), start again by itself.
+    private func startHealthCheck() {
+        guard healthTask == nil else { return }
+        healthTask = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 4_000_000_000)
+                guard let self else { return }
+                if self.phase == .off { self.healthTask = nil; return }
+                if self.phase == .listening, self.running, Date().timeIntervalSince(self.lastLevelAt) > 7 {
+                    self.say("The microphone went quiet. Starting it again\u{2026}", sound: nil)
+                    self.lastLevelAt = Date()
+                    self.recycle(after: 0.2)
+                }
+            }
         }
     }
 
@@ -536,6 +570,7 @@ final class KeyDoVoice: ObservableObject {
     private func contextualWords() -> [String] {
         var words = ["enter", "next", "down", "up", "scroll down", "scroll up", "start listening", "pause listening", "stop listening", "clear search", "close popup", "open popup", "fill by voice", "pause keydo", "stop keydo", "hey keydo", "keydo"]
         words += (handlers?.vocabulary() ?? []).prefix(120)
+        words += KeyDoLive.vocabulary
         return words
     }
 
@@ -618,19 +653,23 @@ final class KeyDoVoice: ObservableObject {
         phrase = phraseWords.joined(separator: " ")
         handlers?.search(phrase)
         // At the app level, "open the browser" or "go to dashboard" happens straight away.
-        if context == .app, let first = phraseWords.first, first == "open" || first == "go",
-           phraseWords.count >= 2, !["to", "the", "my", "a"].contains(phraseWords.last ?? "") {
+        let liveCommand = context == .app && KeyDoLive.looksLikeCommand(phraseWords)
+        if context == .app, let first = phraseWords.first, first == "open" || first == "go" || liveCommand,
+           phraseWords.count >= (liveCommand ? 1 : 2), !["to", "the", "my", "a"].contains(phraseWords.last ?? "") {
             // Act as soon as the sentence is complete, not on its second word: wait a short beat for more words,
             // so "open wish" is never run while you are still saying "open wish studio".
             openTask?.cancel()
             let captured = phrase
             openTask = Task { [weak self] in
-                try? await Task.sleep(nanoseconds: 650_000_000)
+                // A sentence that ends on "and" or "then" has another command coming: give it time.
+                let tail = captured.split(separator: " ").last.map(String.init) ?? ""
+                let more = ["and", "then", "that", "afterwards", "also"].contains(tail)
+                try? await Task.sleep(nanoseconds: more ? 1_800_000_000 : (liveCommand ? 900_000_000 : 650_000_000))
                 guard !Task.isCancelled, let self, self.phrase == captured else { return }
                 self.phraseWords = []
                 self.phrase = ""
                 self.handlers?.search("")
-                self.say("Opening \u{201C}\(captured.replacingOccurrences(of: "open ", with: ""))\u{201D}", sound: .enter)
+                self.say(liveCommand ? "Got it" : "Opening \u{201C}\(captured.replacingOccurrences(of: "open ", with: ""))\u{201D}", sound: .enter)
                 self.handlers?.open(captured)
             }
         }
