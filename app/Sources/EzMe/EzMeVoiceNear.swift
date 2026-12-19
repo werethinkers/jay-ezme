@@ -1,7 +1,7 @@
 // "Listen to me, not the TV". A noise gate in front of the speech recogniser: sound that is clearly quieter than the person
 // at the microphone (a TV across the room, other people talking far away) is replaced with silence before it is recognised,
 // so it never turns into a command. The gate adapts: it learns the room's background level and how loud you normally are at
-// the mic. The chosen mode is "near" (only voices near the mic), "normal" (cuts only quiet background) or "all" (no gate).
+// the mic. The chosen mode is "normal" (default: cuts only quiet background), "near" (stricter, only voices near the mic) or "all" (no gate). The gate only compares loudness with what it has learned, never with a fixed level, so a quiet microphone is not cut off; for the first few seconds it lets everything through while it learns.
 // Limits: a TV that is louder at the microphone than you are cannot be told apart by loudness alone; speak close to the mic
 // or turn the TV down. It only reads the loudness of the audio; it never records or stores sound and never touches the key tap.
 import AVFoundation
@@ -9,21 +9,24 @@ import AVFoundation
 final class VoiceNearGate: @unchecked Sendable {
     static let shared = VoiceNearGate()
     static let key = "keydoVoiceListen"
+    static let defaultMode = "normal"
 
     private let lock = NSLock()
     private var floorLevel: Float = 0.004
-    private var nearRef: Float = 0
+    private var voiceLevel: Float = 0
     private var hold = 0
+    private var learning = 160
     private var filteredNow = false
-    private var mode = "near"
+    private var mode = VoiceNearGate.defaultMode
 
     func setMode(_ value: String) {
         lock.lock(); defer { lock.unlock() }
-        mode = ["near", "normal", "all"].contains(value) ? value : "near"
+        mode = ["near", "normal", "all"].contains(value) ? value : VoiceNearGate.defaultMode
         hold = 0
+        learning = 160
     }
 
-    /// True while the gate is cutting something that is audible but too far or too quiet.
+    /// True while far or quiet sound is being cut.
     var isFiltering: Bool {
         lock.lock(); defer { lock.unlock() }
         return filteredNow
@@ -32,19 +35,22 @@ final class VoiceNearGate: @unchecked Sendable {
     /// True when this piece of audio should be heard; false when it should be silenced.
     func pass(rms: Float) -> Bool {
         lock.lock(); defer { lock.unlock() }
-        if mode == "all" { filteredNow = false; return true }
+        // The quiet level of the room: follows the quietest sound down quickly and drifts up slowly.
         if rms < floorLevel { floorLevel = floorLevel * 0.9 + rms * 0.1 }
-        else if rms < floorLevel * 2 { floorLevel = floorLevel * 0.998 + rms * 0.002 }
-        floorLevel = max(floorLevel, 0.0005)
-        let threshold: Float = mode == "near" ? max(0.010, floorLevel * 4, nearRef * 0.35) : max(0.006, floorLevel * 2.5)
+        else if rms < floorLevel * 1.6 { floorLevel = floorLevel * 0.999 + rms * 0.001 }
+        floorLevel = max(floorLevel, 0.0003)
+        // How loud you are: learned from clearly louder-than-room sound.
+        if rms > floorLevel * 3 { voiceLevel = voiceLevel == 0 ? rms : min(0.3, voiceLevel * 0.97 + rms * 0.03) }
+        if mode == "all" { filteredNow = false; return true }
+        if learning > 0 { learning -= 1; filteredNow = false; return true }
+        let threshold: Float = mode == "near" ? max(floorLevel * 3, voiceLevel * 0.30) : max(floorLevel * 2.2, voiceLevel * 0.10)
         if rms >= threshold {
-            hold = 16
+            hold = 28
             filteredNow = false
-            nearRef = nearRef == 0 ? rms : min(0.3, nearRef * 0.98 + rms * 0.02)
             return true
         }
         if hold > 0 { hold -= 1; filteredNow = false; return true }
-        filteredNow = rms > floorLevel * 2.5
+        filteredNow = rms > floorLevel * 2
         return false
     }
 

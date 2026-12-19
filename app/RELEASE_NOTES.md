@@ -1,5 +1,13 @@
 # KeyDo 5.20
 
+**Fix: voice not hearing you. The background-noise filter was too strict**
+- The near-mic filter from the last build used a fixed minimum loudness, so a Mac whose microphone is quiet could have its owner's voice cut off completely. The filter now only compares loudness with what it learns (the room's quiet level and your own voice), has no fixed minimum, lets everything through for the first few seconds while it learns, and holds open longer after each word so word endings are not clipped.
+- The default is now "Normal", which cuts only sound clearly quieter than the room's background and your voice. "Only me, near the mic" is a stricter choice and "Everything" turns the filter off. Right-click the voice strip to change it.
+- A small level bar on the voice strip moves when the microphone hears sound, so you can see at once whether it is hearing you.
+- If speech recognition keeps failing, KeyDo now switches between on-device and online recognition instead of staying on one that does not work, and it gives the recogniser fewer hint words.
+- Limits: I could not test with a real microphone. If the level bar does not move at all when you speak, the problem is the microphone or its permission (System Settings, Privacy, Microphone), not the filter. Tell me what the strip shows.
+- Keyboard safety checked: audio loudness and speech settings only; the key tap, popup key handling and watchdog are unchanged and nothing swallows keys.
+
 **Voice listens to you near the mic, not the TV, runs several commands in one sentence, and the new commands now really fire**
 - **Near-voice listening.** Sound that is clearly quieter than you at the microphone (a TV across the room, people far away) is silenced before it is recognised, so it can no longer trigger commands. It learns the room's background level and how loud you normally are. Right-click the voice strip and choose "Listen to": Only me, near the mic (default), Normal, or Everything. A small speaker icon on the strip shows when distant sound is being ignored.
 - **More robust listening.** If the microphone stops delivering sound (a device change, another app took it) KeyDo restarts it by itself after a few seconds. After repeated failures of the speech service it switches to on-device recognition when your Mac supports it. KeyDo's own words (rename, delete, clipboard, compare, WishStudio and so on) are given to the recogniser as hints.

@@ -6,7 +6,7 @@ import SwiftUI
 struct KeyDoVoiceHUD: View {
     @ObservedObject private var voice = KeyDoVoice.shared
     @AppStorage(KeyDoVoiceWindows.key) private var newWindows = true
-    @AppStorage(VoiceNearGate.key) private var listenMode = "near"
+    @AppStorage(VoiceNearGate.key) private var listenMode = VoiceNearGate.defaultMode
 
     private var line: String {
         if !voice.feedback.isEmpty { return voice.feedback }
@@ -22,6 +22,7 @@ struct KeyDoVoiceHUD: View {
                     Image(systemName: "waveform").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.coral)
                         .symbolEffect(.variableColor.iterative, isActive: true)
                     if voice.ignoringFar { Image(systemName: "speaker.slash").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).help("Ignoring distant sound") }
+                    Capsule().fill(Butter.coral).frame(width: 4 + voice.level * 30, height: 5).frame(width: 36, alignment: .leading).help("What the microphone hears")
                     Text(line).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.head)
                         .frame(maxWidth: 380, alignment: .leading)
                     Button { voice.cancelPending() } label: { Text("Undo").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted) }
@@ -38,8 +39,8 @@ struct KeyDoVoiceHUD: View {
                 .environment(\.colorScheme, .light)
                 .contextMenu {
                     Picker("Listen to", selection: $listenMode) {
+                        Text("Normal (recommended)").tag("normal")
                         Text("Only me, near the mic").tag("near")
-                        Text("Normal").tag("normal")
                         Text("Everything").tag("all")
                     }
                     Toggle("Open apps in a new window", isOn: $newWindows)

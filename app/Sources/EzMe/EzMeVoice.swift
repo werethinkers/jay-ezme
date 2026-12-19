@@ -376,7 +376,7 @@ final class KeyDoVoice: ObservableObject {
         audioRequest.contextualStrings = contextualWords()
         // After repeated failures (no internet, the service is busy) listen on this Mac instead of giving up.
         if useOnDevice, recognizer.supportsOnDeviceRecognition { audioRequest.requiresOnDeviceRecognition = true }
-        VoiceNearGate.shared.setMode(UserDefaults.standard.string(forKey: VoiceNearGate.key) ?? "near")
+        VoiceNearGate.shared.setMode(UserDefaults.standard.string(forKey: VoiceNearGate.key) ?? VoiceNearGate.defaultMode)
         request = audioRequest
 
         let input = engine.inputNode
@@ -504,7 +504,7 @@ final class KeyDoVoice: ObservableObject {
             if sinkActive { sinkText = partial; commitSentence(restart: false) }
             else if !partial.isEmpty { process(partial, final: true) }
             quickFailures = Date().timeIntervalSince(lastStart) < 2 ? quickFailures + 1 : 0
-            if quickFailures >= 2 { useOnDevice = true }
+            if quickFailures >= 2 { useOnDevice.toggle() }
             if quickFailures >= 5 {
                 fail("Voice commands stopped because the speech service is not responding. Check your internet connection, then press Start.")
                 return
@@ -569,7 +569,7 @@ final class KeyDoVoice: ObservableObject {
 
     private func contextualWords() -> [String] {
         var words = ["enter", "next", "down", "up", "scroll down", "scroll up", "start listening", "pause listening", "stop listening", "clear search", "close popup", "open popup", "fill by voice", "pause keydo", "stop keydo", "hey keydo", "keydo"]
-        words += (handlers?.vocabulary() ?? []).prefix(120)
+        words += (handlers?.vocabulary() ?? []).prefix(60)
         words += KeyDoLive.vocabulary
         return words
     }
