@@ -172,7 +172,7 @@ struct WishListView: View {
                                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey.opacity(0.6), lineWidth: 1))
                                 .contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                         }
                     }
                     .padding(8)

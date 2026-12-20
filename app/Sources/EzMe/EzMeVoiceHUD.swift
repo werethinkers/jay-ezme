@@ -27,11 +27,11 @@ struct KeyDoVoiceHUD: View {
                     Text(line).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.head)
                         .frame(maxWidth: 380, alignment: .leading)
                     Button { voice.cancelPending() } label: { Text("Undo").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted) }
-                        .buttonStyle(.plain).help("Drop what was just heard")
+                        .buttonStyle(.kdPress).help("Drop what was just heard")
                     Button { voice.userStop() } label: {
                         Image(systemName: "stop.fill").font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.cocoa)
                             .frame(width: 22, height: 22).background(Butter.honey, in: Circle())
-                    }.buttonStyle(.plain).help("Stop listening (or say “stop”)")
+                    }.buttonStyle(.kdPress).help("Stop listening (or say “stop”)")
                 }
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Butter.cream, in: Capsule())
@@ -78,7 +78,7 @@ struct KeyDoMicButton: View {
             }
             .frame(width: 42, height: 42)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help(on ? "Listening. Click to stop." : "Voice commands. Click, then speak.")
         .accessibilityLabel("Voice commands")
     }

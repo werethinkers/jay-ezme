@@ -952,7 +952,7 @@ struct GiftingView: View {
                 .background(RoundedRectangle(cornerRadius: 8).fill(on ? WishLightTheme.accentSoft : Color.white))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(on ? WishLightTheme.accent : WishLightTheme.line, lineWidth: on ? 2 : 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     // 1. Finish
@@ -976,7 +976,7 @@ struct GiftingView: View {
                         .background(RoundedRectangle(cornerRadius: 10).fill(state.config.finishID == f.id ? WishLightTheme.accentSoft : Color.white))
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(state.config.finishID == f.id ? WishLightTheme.accent : WishLightTheme.line, lineWidth: state.config.finishID == f.id ? 2 : 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
         }
@@ -998,7 +998,7 @@ struct GiftingView: View {
                         .background(RoundedRectangle(cornerRadius: 10).fill(state.config.layoutID == l.id ? WishLightTheme.accentSoft : Color.white))
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(state.config.layoutID == l.id ? WishLightTheme.accent : WishLightTheme.line, lineWidth: state.config.layoutID == l.id ? 2 : 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
         }
@@ -1042,7 +1042,7 @@ struct GiftingView: View {
                             .background(RoundedRectangle(cornerRadius: 10).fill(on ? WishLightTheme.accentSoft : Color.white))
                             .overlay(RoundedRectangle(cornerRadius: 10).stroke(on ? WishLightTheme.accent : WishLightTheme.line, lineWidth: on ? 2 : 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
             }
@@ -1065,7 +1065,7 @@ struct GiftingView: View {
                 }
             }
             Toggle("Lid on (turn off to see the contents from above)", isOn: Binding(get: { jar.lid }, set: { v in state.setJar(i) { $0.lid = v } }))
-                .font(ZervaFonts.text(11)).toggleStyle(.switch).controlSize(.small)
+                .font(ZervaFonts.text(11)).toggleStyle(.kdSwitch).controlSize(.small)
             if state.config.jars.count > 1 {
                 Button("Copy jar \(i + 1) to all jars") { state.applyToAllJars(from: i) }.buttonStyle(.bordered).controlSize(.small)
             }
@@ -1092,7 +1092,7 @@ struct GiftingView: View {
                             .overlay(Circle().stroke(WishLightTheme.line, lineWidth: 1))
                             .overlay(Circle().stroke(WishLightTheme.accent, lineWidth: state.config.fillingHex.lowercased() == hex.lowercased() ? 3 : 0).padding(-3))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
         }

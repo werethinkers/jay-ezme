@@ -160,7 +160,7 @@ struct HomeAppsStrip: View {
             .background(chipFill(on: on, kind: kind), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(Butter.cocoa.opacity(on ? 0 : 0.12), lineWidth: 0.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     private func chipFill(on: Bool, kind: HomeAppKind?) -> LinearGradient {
@@ -186,7 +186,7 @@ struct HomeAppsStrip: View {
             .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Butter.surface))
             .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help("Open \(tile.title)")
     }
 

@@ -48,7 +48,7 @@ struct BrowserStartupSettings: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     var body: some View {

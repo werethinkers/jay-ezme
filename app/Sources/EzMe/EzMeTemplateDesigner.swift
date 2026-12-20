@@ -257,7 +257,7 @@ struct TemplateUseSheet: View {
         HStack {
             Text(name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa)
             Spacer()
-            Toggle("", isOn: Binding(get: { isOn }, set: { set($0) })).toggleStyle(.switch).labelsHidden()
+            Toggle("", isOn: Binding(get: { isOn }, set: { set($0) })).toggleStyle(.kdSwitch).labelsHidden()
         }
         .padding(.horizontal, 12).padding(.vertical, 8)
         .background(RoundedRectangle(cornerRadius: 10).fill(Butter.cream))
@@ -738,7 +738,7 @@ struct TemplateDesignerView: View {
                             .background(RoundedRectangle(cornerRadius: 6).fill(eraseTool == tool ? Butter.coral : Color.white.opacity(0.92)))
                             .foregroundStyle(eraseTool == tool ? Color.white : Butter.cocoa)
                     }
-                    .buttonStyle(.plain).help(tool.rawValue)
+                    .buttonStyle(.kdPress).help(tool.rawValue)
                 }
                 if eraseTool == .polygon && erasePoints.count >= 3 {
                     Button("Erase it") { finishErase(erasePoints, width: width, height: height) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
@@ -839,7 +839,7 @@ struct TemplateDesignerView: View {
                 .background(RoundedRectangle(cornerRadius: 9).fill(Butter.honey.opacity(0.35)))
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             if open {
                 VStack(alignment: .leading, spacing: 14) { content() }
             }
@@ -882,7 +882,7 @@ struct TemplateDesignerView: View {
                         Circle().fill(Color(nsColor: NSColor(templateHex: item.1))).frame(width: 26, height: 26)
                             .overlay(Circle().stroke(Color.black.opacity(0.25), lineWidth: 1))
                     }
-                    .buttonStyle(.plain).help(item.0).disabled(!recolour)
+                    .buttonStyle(.kdPress).help(item.0).disabled(!recolour)
                 }
             }
             .opacity(recolour ? 1 : 0.35)
@@ -998,7 +998,7 @@ struct TemplateDesignerView: View {
                     Text(slot.key).font(.system(size: 12, weight: slot.id == selectedID ? .bold : .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
                     Text(slot.shape.title).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                     Spacer()
-                    Button { deleteSlot(slot.id) } label: { Image(systemName: "trash").foregroundStyle(.red.opacity(0.8)) }.buttonStyle(.plain)
+                    Button { deleteSlot(slot.id) } label: { Image(systemName: "trash").foregroundStyle(.red.opacity(0.8)) }.buttonStyle(.kdPress)
                 }
                 .padding(.horizontal, 8).padding(.vertical, 5)
                 .background(RoundedRectangle(cornerRadius: 8).fill(slot.id == selectedID ? Butter.honey.opacity(0.5) : Color.white.opacity(0.7)))
@@ -1053,7 +1053,7 @@ struct TemplateDesignerView: View {
                             .background(RoundedRectangle(cornerRadius: 8).fill(slot.shape == shape ? Butter.coral : Color.white))
                             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey, lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
                 if slot.shape == .random {
@@ -1510,7 +1510,7 @@ extension TemplateDesignerView {
                         .background(Circle().fill(voice.isListening ? Butter.coral : Color.white))
                         .overlay(Circle().stroke(Butter.coral.opacity(voice.isListening ? 0.4 + voice.level * 0.6 : 1), lineWidth: 1.5 + CGFloat(voice.level) * 4))
                 }
-                .buttonStyle(.plain).help(voice.isListening ? "Stop listening" : "Listen: say what to change")
+                .buttonStyle(.kdPress).help(voice.isListening ? "Stop listening" : "Listen: say what to change")
                 Picker("", selection: Binding(get: { commandLocale }, set: { value in commandLocale = value; voice.changeLanguage(value) })) {
                     Text("English").tag("en-IN")
                     Text("\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}").tag("hi-IN")
@@ -1559,7 +1559,7 @@ extension TemplateDesignerView {
                             .help("Rename this variable. Boxes that use it follow the new name.")
                         TextField(type.example, text: Binding(get: { vars[key] ?? "" }, set: { vars[key] = $0; onVariablesChange?(vars) }))
                             .textFieldStyle(.roundedBorder).onSubmit { tidyVariable(key) }
-                        Button { vars[key] = nil; vars[DesignDataType.key(key)] = nil; onVariablesChange?(vars) } label: { Image(systemName: "xmark.circle") }.buttonStyle(.plain)
+                        Button { vars[key] = nil; vars[DesignDataType.key(key)] = nil; onVariablesChange?(vars) } label: { Image(systemName: "xmark.circle") }.buttonStyle(.kdPress)
                     }
                     HStack(spacing: 6) {
                         Menu {
@@ -2368,7 +2368,7 @@ extension TemplateDesignerView {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
                 Text("Tap a line to copy it. Say less and KeyDo asks for whatever is missing.").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
             }

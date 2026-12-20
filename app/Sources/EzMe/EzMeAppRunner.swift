@@ -555,7 +555,7 @@ struct PublishedAppsStrip: View {
                             .padding(10).background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey.opacity(0.7), lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
             }
@@ -707,7 +707,7 @@ struct LaunchBox: View {
                 Button { toggleMic() } label: {
                     Image(systemName: speech.isListening ? "waveform.circle.fill" : "mic.fill").foregroundStyle(speech.isListening ? Color.red : Butter.coral)
                 }
-                .buttonStyle(.plain).help("Speak a command")
+                .buttonStyle(.kdPress).help("Speak a command")
             }
             .padding(.horizontal, 10).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface))
@@ -724,7 +724,7 @@ struct LaunchBox: View {
                             }
                             .padding(.vertical, 5).padding(.horizontal, 8).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
                 .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface.opacity(0.85)))

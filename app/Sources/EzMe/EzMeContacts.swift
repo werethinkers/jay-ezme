@@ -673,7 +673,7 @@ struct EzAttachmentImportCard: View {
                                 TextField("Search words (not pasted)", text: keywordBinding($clip)).textFieldStyle(.roundedBorder).font(ZervaFonts.text(11))
                             }
                             Button { staged.removeAll { $0.id == clip.id }; selected.remove(clip.id) } label: { Image(systemName: "trash") }
-                                .buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove this shortcut")
+                                .buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove this shortcut")
                         }
                         .padding(9).background(Butter.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
                     }

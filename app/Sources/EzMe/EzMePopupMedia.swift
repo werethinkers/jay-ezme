@@ -75,7 +75,7 @@ struct PopupImageField: View {
                 Button { if let path = PopupMedia.choose() { text = path } } label: { Label("Add image", systemImage: "photo.badge.plus") }
                     .controlSize(.small)
                 if !typed.isEmpty {
-                    Button { text = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted)
+                    Button { text = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted)
                 }
             }
             if typed.isEmpty {

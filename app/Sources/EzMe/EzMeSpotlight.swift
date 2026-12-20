@@ -130,7 +130,7 @@ struct SpotlightResults: View {
                 .padding(.horizontal, 8).padding(.vertical, 6)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             if !isClosed {
                 ForEach(rows) { entry in row(entry) }
                 if g.title == "Shortcuts" {
@@ -179,13 +179,13 @@ struct SpotlightResults: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             if let clip = entry.clip {
                 Button { onCopyKey(clip) } label: {
                     Image(systemName: "doc.on.doc").font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.coral)
                         .frame(width: 26, height: 26).background(Butter.honey.opacity(0.6), in: Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 .help("Copy shortcode")
             }
         }
@@ -255,7 +255,7 @@ struct SpotlightResults: View {
             Spacer(minLength: 12)
             Text(search.isLoading ? "\(entries.count) results \u{00B7} searching\u{2026}" : "\(entries.count) results").lineLimit(1).fixedSize()
             if showManage {
-                Button("Manage all", action: onManage).buttonStyle(.plain).foregroundStyle(Butter.coral).fontWeight(.semibold).lineLimit(1).fixedSize()
+                Button("Manage all", action: onManage).buttonStyle(.kdPress).foregroundStyle(Butter.coral).fontWeight(.semibold).lineLimit(1).fixedSize()
             }
         }
     }

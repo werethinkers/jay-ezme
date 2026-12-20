@@ -56,7 +56,7 @@ struct WishBackgroundFitSheet: View {
                             .padding(.horizontal, 9).padding(.vertical, 5)
                             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(ratio == item ? Butter.coral.opacity(0.14) : Color.clear))
                             .overlay(RoundedRectangle(cornerRadius: 7, style: .continuous).stroke(ratio == item ? Butter.coral : Color.primary.opacity(0.14), lineWidth: 0.5))
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.kdPress)
                 }
             }
             ZStack(alignment: .topLeading) {

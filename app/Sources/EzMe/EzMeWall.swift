@@ -195,7 +195,7 @@ struct WallView: View {
                             .background(mgr.filterType == id ? Butter.coral : Color(.controlBackgroundColor), in: Capsule())
                             .foregroundStyle(mgr.filterType == id ? .white : .primary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 8)
@@ -247,7 +247,7 @@ struct WallPostCard: View {
                     Label("\(post.likes)", systemImage: isLiked ? "heart.fill" : "heart")
                         .font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(isLiked ? .red : .secondary)
                 }
-                .buttonStyle(.plain).disabled(liking || isLiked)
+                .buttonStyle(.kdPress).disabled(liking || isLiked)
             }
         }
         .padding(16)
@@ -273,7 +273,7 @@ struct ComposeWallPostView: View {
             HStack {
                 Text("Share with the KeyDo community").font(ZervaFonts.text(14, .semibold))
                 Spacer()
-                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }.buttonStyle(.plain)
+                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }.buttonStyle(.kdPress)
             }
             .padding(20)
             Divider()

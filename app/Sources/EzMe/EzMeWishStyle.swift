@@ -118,7 +118,7 @@ struct WishStyleControls: View {
                             TextField("Line name, e.g. Phone", text: $extra.label).textFieldStyle(.roundedBorder).frame(width: 150)
                             Picker("", selection: $extra.fixed) { Text("Typed each time").tag(false); Text("Fixed text").tag(true) }.labelsHidden().frame(width: 140)
                             TextField(extra.fixed ? "Text that stays the same" : "Example", text: $extra.value).textFieldStyle(.roundedBorder)
-                            Button { extras.removeAll { $0.id == extra.id }; saveExtras() } label: { Image(systemName: "minus.circle") }.buttonStyle(.plain).help("Remove this line")
+                            Button { extras.removeAll { $0.id == extra.id }; saveExtras() } label: { Image(systemName: "minus.circle") }.buttonStyle(.kdPress).help("Remove this line")
                         }
                         .onChange(of: extra) { _, _ in saveExtras() }
                     }

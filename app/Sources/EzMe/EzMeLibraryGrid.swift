@@ -142,7 +142,7 @@ struct LibraryTypeFilterBar: View {
                             .foregroundStyle(selection == type ? Color.white : Color.primary)
                             .background(selection == type ? type.tint : type.tint.opacity(0.12), in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
             }
@@ -262,11 +262,8 @@ struct LibraryGridCard: View {
                 .overlay(alignment: .bottomTrailing) { if canEnlarge && !selecting { enlargeButton.padding(8) } }
                 .overlay(alignment: .bottomLeading) {
                     if !selecting {
-                        Button { onFavorite(clip.favorite != true) } label: {
-                            Image(systemName: clip.favorite == true ? "heart.fill" : "heart").foregroundStyle(clip.favorite == true ? Color.red : Color.secondary)
-                                .padding(6).background(.ultraThinMaterial, in: Circle())
-                        }
-                        .buttonStyle(.plain).padding(8).opacity(clip.favorite == true || hovering ? 1 : 0.55)
+                        KDHeartButton(isOn: clip.favorite == true, padded: true) { onFavorite(clip.favorite != true) }
+                        .padding(8).opacity(clip.favorite == true || hovering ? 1 : 0.55)
                         .help(clip.favorite == true ? "Remove from favourites" : "Add to favourites")
                     }
                 }
@@ -304,7 +301,7 @@ struct LibraryGridCard: View {
                 .background(Circle().fill(Color.black.opacity(0.62)))
                 .overlay(Circle().stroke(Color.white.opacity(0.5), lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help(type == .video ? "Play this video large" : (type == .music ? "Play this audio" : "Show this larger"))
     }
 
@@ -819,7 +816,7 @@ struct LibraryMediaViewer: View {
                     PreviewBarButton(symbol: "chevron.right", help: "Next", enabled: hasNext) { go(1) }
                     Text(items.isEmpty ? "" : URL(fileURLWithPath: items[index].path).lastPathComponent).font(ZervaFonts.text(14, .semibold)).lineLimit(1).truncationMode(.middle)
                     Button { startRename() } label: { Image(systemName: "pencil") }.buttonStyle(.borderless).help("Rename this file. The saved file is renamed too.").disabled(items.isEmpty)
-                    Button { toggleFavourite() } label: { Image(systemName: !items.isEmpty && items[index].favorite ? "heart.fill" : "heart").foregroundStyle(!items.isEmpty && items[index].favorite ? Color.red : Color.secondary) }.buttonStyle(.borderless).help("Favourite").disabled(items.isEmpty)
+                    KDHeartButton(isOn: !items.isEmpty && items[index].favorite) { toggleFavourite() }.help("Favourite").disabled(items.isEmpty)
                     Button { showInfo.toggle() } label: { Image(systemName: "info.circle") }.buttonStyle(.borderless).help("Where this file is saved")
                         .popover(isPresented: $showInfo) { infoView }
                 }

@@ -100,7 +100,7 @@ private struct ShowcaseCard: View {
             .shadow(color: .black.opacity(0.5), radius: hover ? 16 : 8, y: 8)
             .animation(.easeOut(duration: 0.18), value: hover)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .onHover { hover = $0 }
         .help(item.title)
     }

@@ -294,7 +294,7 @@ struct DesignTemplateBar: View {
                             .background(Capsule().fill(item.id == current.id ? Butter.coral : Color.white))
                             .overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                     .help(item.isDefault ? "\(item.name) is the default. Say temp\(item.index + 1) to pick it." : "Say temp\(item.index + 1) or \(item.name) to pick it.")
                 }
                 Button {
@@ -311,7 +311,7 @@ struct DesignTemplateBar: View {
                 }
                 if !current.isDefault && items.count > DesignTemplates.minimum {
                     Button { if DesignTemplates.remove(designID, itemID: current.id) { selected = "main" } } label: { Image(systemName: "trash") }
-                        .buttonStyle(.plain).foregroundStyle(.red.opacity(0.8)).help("Delete this template")
+                        .buttonStyle(.kdPress).foregroundStyle(.red.opacity(0.8)).help("Delete this template")
                 }
             }
             .padding(.horizontal, 14).padding(.vertical, 6)

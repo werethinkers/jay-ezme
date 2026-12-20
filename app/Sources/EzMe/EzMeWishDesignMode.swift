@@ -212,7 +212,7 @@ struct WishChooseBackground: View {
                                 .background(RoundedRectangle(cornerRadius: 12).fill(WZ.panel2))
                                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishTheme.line, lineWidth: 1))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                         }
                     }
                 }

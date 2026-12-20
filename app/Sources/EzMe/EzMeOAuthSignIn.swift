@@ -38,7 +38,7 @@ struct KeyDoOAuthButtons: View {
                 .clipShape(RoundedRectangle(cornerRadius: 8))
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gray.opacity(0.35), lineWidth: 1))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             .disabled(cloud.isWorking)
         }
     }

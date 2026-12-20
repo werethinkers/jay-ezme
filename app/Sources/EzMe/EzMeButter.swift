@@ -43,7 +43,7 @@ struct ButterThemeToggle: View {
                 .background(Circle().fill(hover ? Butter.honey : Butter.surface.opacity(0.7)))
                 .overlay(Circle().stroke(Butter.honey, lineWidth: 1))
         }
-        .buttonStyle(.plain).onHover { hover = $0 }
+        .buttonStyle(.kdPress).onHover { hover = $0 }
         .help(dark ? "Light look" : "Dark look")
     }
 }
@@ -138,6 +138,8 @@ struct ButterTopBar: View {
     }
 
     @State private var openArea: String?
+    /// The highlighted tab pill is one shape that glides from tab to tab.
+    @Namespace private var pillNS
     @ObservedObject private var history = KeyDoNavHistory.shared
 
     /// One round icon per page, so the drop-down menus read at a glance.
@@ -206,12 +208,24 @@ struct ButterTopBar: View {
             }
             .padding(.horizontal, 13).padding(.vertical, 8)
             .foregroundStyle(active ? Color.white : Butter.cocoa)
-            .background(active ? AnyShapeStyle(ButterTopBar.pillGradient) : AnyShapeStyle(Color.white.opacity(0.55)), in: Capsule())
+            .background { glidingPill(active: active, glow: false) }
             .overlay(Capsule().stroke(active ? Color.clear : Butter.honey.opacity(0.8), lineWidth: 1))
             .contentShape(Capsule())
         }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
         .popover(isPresented: $showStartup, arrowEdge: .bottom) { BrowserStartupSettings() }
+    }
+
+    /// The pill behind a tab. Only the active tab draws the gradient, and because every tab uses the same matched id the gradient slides from the old tab to the new one.
+    private func glidingPill(active: Bool, glow: Bool) -> some View {
+        ZStack {
+            Capsule().fill(Color.white.opacity(0.55))
+            if active {
+                Capsule().fill(ButterTopBar.pillGradient)
+                    .shadow(color: glow ? Color(red: 0.92, green: 0.30, blue: 0.45).opacity(0.28) : .clear, radius: 6, y: 3)
+                    .matchedGeometryEffect(id: "kdActivePill", in: pillNS)
+            }
+        }
     }
 
     @ViewBuilder private func areaPill(_ area: ButterArea, current: ButterArea) -> some View {
@@ -242,12 +256,11 @@ struct ButterTopBar: View {
             }
             .padding(.horizontal, area.iconOnly ? 11 : 13).padding(.vertical, 8)
             .foregroundStyle(active ? Color.white : Butter.cocoa)
-            .background(active ? AnyShapeStyle(ButterTopBar.pillGradient) : AnyShapeStyle(Color.white.opacity(0.55)), in: Capsule())
+            .background { glidingPill(active: active, glow: true) }
             .overlay(Capsule().stroke(active ? Color.clear : Butter.honey.opacity(0.8), lineWidth: 1))
-            .shadow(color: active ? Color(red: 0.92, green: 0.30, blue: 0.45).opacity(0.28) : .clear, radius: 6, y: 3)
             .contentShape(Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help(area.iconOnly ? area.title : "")
         .popover(isPresented: Binding(get: { openArea == area.id }, set: { on in if !on && openArea == area.id { openArea = nil } }), arrowEdge: .bottom) {
             areaMenu(area)
@@ -278,20 +291,21 @@ struct ButterTopBar: View {
                     .background(section == item.id ? Butter.honey.opacity(0.35) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 .overlay(alignment: .trailing) {
                     if AppWindowView.supported.contains(item.id) {
                         Button { openArea = nil; openWindow(id: "app", value: item.id) } label: {
                             Image(systemName: "macwindow.badge.plus").font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa.opacity(0.7))
                                 .frame(width: 24, height: 24).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain).padding(.trailing, 6).help("Open \(item.title) in a new window")
+                        .buttonStyle(.kdPress).padding(.trailing, 6).help("Open \(item.title) in a new window")
                     }
                 }
             }
         }
         .padding(10)
         .background(Butter.cream)
+        .kdGrowIn(anchor: .top)
     }
 
     var body: some View {
@@ -305,7 +319,7 @@ struct ButterTopBar: View {
                             .foregroundStyle(Butter.cocoa)
                             .frame(width: 30, height: 30)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                     .help("Toggle side menu")
                 }
                 KeyDoBackForward(history: history, section: $section)
@@ -318,6 +332,7 @@ struct ButterTopBar: View {
                         }
                     }
                     .padding(.vertical, 6).padding(.horizontal, 2)
+                    .animation(KDMotion.glide, value: current.id)
                 }
                 Spacer(minLength: 0)
                 Menu {
@@ -354,7 +369,7 @@ struct ButterTopBar: View {
                     Button { tipWork?.cancel(); withAnimation(.easeInOut(duration: 0.22)) { tipFlash = false; if !tipsAutoHide { hideTipRow = true } } } label: {
                         Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.cocoa.opacity(0.55)).padding(4)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                     .help("Close this tip. Bring it back from the arrow button at the top right.")
                 }
                 .padding(.horizontal, 18).padding(.vertical, 8)
@@ -389,6 +404,7 @@ struct MerlinBar: View {
     var body: some View {
         HStack(spacing: 10) {
             Image(systemName: "magnifyingglass").foregroundStyle(Butter.coral)
+                .scaleEffect(focused ? 1.18 : 1).rotationEffect(.degrees(focused ? -8 : 0))
             TextField(placeholder, text: $text)
                 .textFieldStyle(.plain)
                 .font(.system(size: 16))
@@ -397,7 +413,7 @@ struct MerlinBar: View {
                 .onSubmit(onSubmit)
             if !text.isEmpty {
                 Button { text = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.cocoa.opacity(0.4)) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
             }
             if showsBadge {
                 Text("Merlin")
@@ -410,6 +426,9 @@ struct MerlinBar: View {
         .padding(.horizontal, 16).padding(.vertical, verticalPadding)
         .background(Butter.cream, in: Capsule())
         .overlay(Capsule().stroke(focused ? Butter.coral : Butter.honey, lineWidth: focused ? 2 : 1.5))
+        .shadow(color: Butter.coral.opacity(focused ? 0.22 : 0), radius: 8, y: 2)
+        .scaleEffect(focused ? 1.012 : 1, anchor: .leading)
+        .animation(KDMotion.glide, value: focused)
     }
 }
 
@@ -456,7 +475,7 @@ struct ButterAccordion<Content: View>: View {
                 .padding(14)
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             if open {
                 Rectangle().fill(Butter.honey.opacity(0.7)).frame(height: 1)
                 content.padding(14).frame(maxWidth: .infinity, alignment: .leading)
@@ -498,7 +517,7 @@ struct ButterUpdateButton: View {
             .background(updater.updateAvailable ? Butter.coral : Color.clear, in: Capsule())
             .overlay(Capsule().stroke(updater.updateAvailable ? Butter.coral : Butter.honey, lineWidth: 1.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help("Version \(updater.currentVersion) (build \(updater.currentBuild))")
     }
 }
@@ -615,7 +634,7 @@ struct ButterHitRow: View {
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey, lineWidth: 1.2))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .onHover { hover = $0 }
     }
 }

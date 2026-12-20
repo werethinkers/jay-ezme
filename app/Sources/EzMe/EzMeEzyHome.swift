@@ -315,7 +315,7 @@ struct EzyVoiceBar: View {
                         .background(Capsule().fill(guide.active ? EzyColor.coral : EzyColor.sun))
                         .overlay(Capsule().stroke(EzyColor.ink, lineWidth: 2))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 .help("Speak your answers. KeyDo guides you through the boxes one by one.")
                 Picker("", selection: Binding(get: { guide.language }, set: { guide.changeLanguage($0) })) {
                     Text("English").tag("en-IN")

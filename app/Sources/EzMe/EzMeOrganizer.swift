@@ -245,7 +245,7 @@ struct DatabaseOrganizerView: View {
             .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     private var suggestions: some View {
@@ -303,7 +303,7 @@ struct DatabaseOrganizerView: View {
                         Text("\(item.count) · \(OrganizerScan.sizeText(item.size))").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).frame(width: 130, alignment: .trailing)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
             }
         }
     }
@@ -312,7 +312,7 @@ struct DatabaseOrganizerView: View {
         VStack(alignment: .leading, spacing: 8) {
             MerlinBar(text: $query, placeholder: "Search files, tags, notes and the words inside PDF and Word documents…", showsBadge: false)
             HStack(spacing: 10) {
-                Toggle("Search inside documents", isOn: $searchInside).toggleStyle(.switch).controlSize(.small)
+                Toggle("Search inside documents", isOn: $searchInside).toggleStyle(.kdSwitch).controlSize(.small)
                 if searchingInside { ProgressView().controlSize(.small); Text("Reading documents…").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                 Spacer()
                 Picker("", selection: $scope) { ForEach(scopes, id: \.self) { Text($0).tag($0) } }.labelsHidden().frame(width: 190)

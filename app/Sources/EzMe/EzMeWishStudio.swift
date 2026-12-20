@@ -1472,7 +1472,7 @@ struct WishHeader: View {
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(active ? Butter.coral.opacity(0.75) : Butter.coral.opacity(0.16), lineWidth: active ? 2 : 1))
             .shadow(color: Butter.coral.opacity(active ? 0.14 : 0.035), radius: active ? 8 : 3, y: 3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .fixedSize()
         .contextMenu {
             Button("Rename\u{2026}") { model.askRename(item) }
@@ -1513,7 +1513,7 @@ struct WishHeader: View {
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(active ? Butter.coral.opacity(0.75) : Butter.coral.opacity(0.16), lineWidth: active ? 2 : 1))
             .shadow(color: Butter.coral.opacity(active ? 0.14 : 0.035), radius: active ? 8 : 3, y: 3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 }
 
@@ -1633,7 +1633,7 @@ struct WishHomeView: View {
                 Image(systemName: "trash").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Color.white)
                     .frame(width: 26, height: 26).background(Color.black.opacity(0.55), in: Circle())
             }
-            .buttonStyle(.plain).padding(8).help("Delete this app")
+            .buttonStyle(.kdPress).padding(8).help("Delete this app")
         }
         .contextMenu {
             Button("Duplicate") { if let id = store.duplicateApp(item.id) { model.status = "Made a copy: \(store.app(id: id)?.name ?? "")." } }
@@ -1699,7 +1699,7 @@ struct WishHomeView: View {
             .background(RoundedRectangle(cornerRadius: 16).fill(WishTheme.accentSoft.opacity(0.5)))
             .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishTheme.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.4, dash: [6, 4])))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     private func templateCard(_ template: WishTemplate) -> some View {
@@ -1725,7 +1725,7 @@ struct WishHomeView: View {
             .background(RoundedRectangle(cornerRadius: 12).fill(WZ.panel2))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishTheme.line, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 }
 
@@ -1968,7 +1968,7 @@ struct WishFieldEditor: View {
                                     .background(Capsule().fill(on ? WishTheme.accent : WZ.panel2))
                                     .overlay(Capsule().strokeBorder(on ? WishTheme.accent : WishTheme.line, lineWidth: 1))
                                     .foregroundStyle(on ? WZ.ink : WishTheme.ink)
-                            }.buttonStyle(.plain)
+                            }.buttonStyle(.kdPress)
                         }
                     }
                 }
@@ -2010,7 +2010,7 @@ struct WishFieldEditor: View {
                                     .background(Capsule().fill(WishTheme.accentSoft))
                                     .overlay(Capsule().strokeBorder(WishTheme.line, lineWidth: 1))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                         }
                     }
                 }
@@ -2097,7 +2097,7 @@ struct WishSelectionTools: View {
                 wishCaption("Selected")
                 Text(model.selected ?? "").font(ZervaFonts.text(12, .semibold))
                 Spacer()
-                Button("Done") { model.select(nil) }.buttonStyle(.plain).font(ZervaFonts.text(12)).foregroundStyle(WishTheme.accent)
+                Button("Done") { model.select(nil) }.buttonStyle(.kdPress).font(ZervaFonts.text(12)).foregroundStyle(WishTheme.accent)
             }
             HStack(spacing: 6) {
                 ForEach(WishTheme.swatches, id: \.self) { hex in
@@ -2107,7 +2107,7 @@ struct WishSelectionTools: View {
                         Circle().fill(Color(wishHex: hex)).frame(width: 20, height: 20)
                             .overlay(Circle().strokeBorder(WishTheme.line, lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
             HStack(spacing: 6) {
@@ -2135,7 +2135,7 @@ struct WishSelectionTools: View {
                 .background(RoundedRectangle(cornerRadius: 6).fill(WZ.panel2))
                 .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(WishTheme.line, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 }
 
@@ -2166,7 +2166,7 @@ struct WishThemeTab: View {
                     wishCaption("Fine-tune")
                     Spacer()
                     Button("Reset colours") { model.resetColors() }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                         .font(ZervaFonts.text(11))
                         .foregroundStyle(WishTheme.accent)
                 }
@@ -2225,7 +2225,7 @@ struct WishThemeTab: View {
                                     .background(RoundedRectangle(cornerRadius: 8).fill(active ? WishTheme.accentSoft : Color.clear))
                                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(active ? WishTheme.accent : WishTheme.line, lineWidth: 1))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                             .help(choice.name)
                         }
                     }
@@ -2249,7 +2249,7 @@ struct WishThemeTab: View {
                 Text(palette.name).font(ZervaFonts.text(9)).foregroundStyle(WishTheme.muted).lineLimit(1)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     private func colorRow(_ title: String, hex: String, _ set: @escaping (String) -> Void) -> some View {
@@ -2277,7 +2277,7 @@ struct WishThemeTab: View {
                 Text(item.name).font(ZervaFonts.text(9)).foregroundStyle(active ? WishTheme.accent : WishTheme.muted).lineLimit(1)
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 }
 
@@ -2430,7 +2430,7 @@ struct WishTemplatesTab: View {
                         } label: {
                             Image(systemName: "trash")
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                     .padding(10)
                     .background(RoundedRectangle(cornerRadius: 10).fill(WZ.panel2))
@@ -2528,7 +2528,7 @@ struct WishCommandBar: View {
                                         .background(Capsule().fill(WZ.panel2))
                                         .overlay(Capsule().strokeBorder(WishTheme.line, lineWidth: 1))
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.kdPress)
                             }
                         }
                     }
@@ -2569,7 +2569,7 @@ struct WishCommandBar: View {
             }
             .frame(width: 72, height: 72)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help(voice.isListening ? "Listening. Click to stop." : "Start listening")
     }
 }

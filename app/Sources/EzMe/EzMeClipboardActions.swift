@@ -365,7 +365,7 @@ struct ClipboardNextButton: View {
             Image(systemName: top?.icon ?? "sparkles").font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa)
                 .frame(width: 26, height: 24).background(Circle().fill(kind.tint.opacity(0.28)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help("Next actions for \(kind.title)" + (top.map { ". Suggested: " + $0.title } ?? ""))
         .popover(isPresented: $open, arrowEdge: .bottom) { ClipboardNextPanel(entry: entry, kind: kind, close: { open = false }) }
     }
@@ -406,7 +406,7 @@ struct ClipboardNextPanel: View {
                     }
                     .padding(.horizontal, 8).padding(.vertical, 5).contentShape(Rectangle())
                 }
-                .buttonStyle(.plain).help(action.why)
+                .buttonStyle(.kdPress).help(action.why)
             }
             if !contacts.isEmpty {
                 Divider()
@@ -419,7 +419,7 @@ struct ClipboardNextPanel: View {
                                     Text("wa-" + contact.code).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
                                         .padding(.horizontal, 9).padding(.vertical, 4)
                                         .background(Capsule().fill(Color(red: 0.14, green: 0.7, blue: 0.4).opacity(0.2)))
-                                }.buttonStyle(.plain).help("Copy this and open WhatsApp on " + (contact.name.isEmpty ? "wa-" + contact.code : contact.name))
+                                }.buttonStyle(.kdPress).help("Copy this and open WhatsApp on " + (contact.name.isEmpty ? "wa-" + contact.code : contact.name))
                             }
                         }
                     }
@@ -436,7 +436,7 @@ struct ClipboardNextPanel: View {
                 Button { addTask() } label: {
                     Image(systemName: "plus").font(.system(size: 12, weight: .bold)).foregroundStyle(Color(red: 0.1, green: 0.08, blue: 0.07))
                         .frame(width: 26, height: 26).background(Circle().fill(Butter.coral))
-                }.buttonStyle(.plain).help("Add the task")
+                }.buttonStyle(.kdPress).help("Add the task")
             }
             if !result.isEmpty { Text(result).font(KeyDoType.small).foregroundStyle(Butter.coral) }
         }
@@ -484,21 +484,21 @@ struct ClipboardTasksCard: View {
                             Text("\(open.count) open").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                             Image(systemName: expanded ? "chevron.down" : "chevron.right").font(.system(size: 10)).foregroundStyle(Butter.inkMuted)
                         }
-                    }.buttonStyle(.plain).help("Tasks you made from what you copied")
+                    }.buttonStyle(.kdPress).help("Tasks you made from what you copied")
                     Spacer()
                     if !done.isEmpty {
-                        Button { showDone.toggle() } label: { Image(systemName: showDone ? "eye.slash" : "eye") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help(showDone ? "Hide finished tasks" : "Show \(done.count) finished")
-                        Button { tasks.clearDone() } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove finished tasks")
+                        Button { showDone.toggle() } label: { Image(systemName: showDone ? "eye.slash" : "eye") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help(showDone ? "Hide finished tasks" : "Show \(done.count) finished")
+                        Button { tasks.clearDone() } label: { Image(systemName: "trash") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove finished tasks")
                     }
                 }
                 if expanded {
                     ForEach(open + (showDone ? done : [])) { task in
                         HStack(spacing: 8) {
                             Button { tasks.toggle(task) } label: { Image(systemName: task.done ? "checkmark.circle.fill" : "circle").foregroundStyle(task.done ? Butter.coral : Butter.inkMuted) }
-                                .buttonStyle(.plain).help(task.done ? "Mark as not done" : "Mark as done")
+                                .buttonStyle(.kdPress).help(task.done ? "Mark as not done" : "Mark as done")
                             Text(task.title).font(KeyDoType.body).foregroundStyle(Butter.cocoa).strikethrough(task.done).lineLimit(1)
                             Spacer()
-                            Button { tasks.remove(task) } label: { Image(systemName: "xmark") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove")
+                            Button { tasks.remove(task) } label: { Image(systemName: "xmark") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove")
                         }
                     }
                 }

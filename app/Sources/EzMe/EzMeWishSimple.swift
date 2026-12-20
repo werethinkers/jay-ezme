@@ -47,6 +47,7 @@ struct SimplePrimaryButton: ButtonStyle {
         configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(WZ.ink)
             .padding(.horizontal, 16).padding(.vertical, 9)
             .background(Capsule().fill(WZ.gradient.opacity(configuration.isPressed ? 0.8 : 1)))
+            .kdSquash(configuration.isPressed).kdMagnetic()
     }
 }
 
@@ -56,6 +57,7 @@ struct SimpleQuietButton: ButtonStyle {
             .padding(.horizontal, 12).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white.opacity(configuration.isPressed ? 0.7 : 1)))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
+            .kdSquash(configuration.isPressed)
     }
 }
 
@@ -219,7 +221,7 @@ struct WishSimpleStudio: View {
                     .background(Capsule().fill(step == index ? WZ.accent.opacity(0.16) : Color.clear))
                     .contentShape(Capsule())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 .foregroundStyle(step == index ? WZ.accent : WishSimpleTheme.ink)
                 .help(item.1)
             }
@@ -280,7 +282,7 @@ struct WishSimpleStudio: View {
             Text(title.uppercased()).font(WZ.display(34)).tracking(0.4)
             Text("Wish Studio / \(model.app.name)").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
             Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(ZervaFonts.text(11, .semibold)) }
-                .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
+                .buttonStyle(.kdPress).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
             if let word = WishAppLink.commandWord(for: model.app) { Text("\\" + word + "-").font(.system(size: 12, design: .monospaced)).foregroundStyle(WishSimpleTheme.accent) }
             Text(detail).font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1).help(detail)
             Spacer()
@@ -712,7 +714,7 @@ struct WishSimpleStudio: View {
                         .frame(width: 26, height: 26)
                         .background(Circle().fill(i == current ? AnyShapeStyle(WZ.gradient) : AnyShapeStyle(WZ.panel2)))
                         .overlay(Circle().stroke(WZ.goldLine, lineWidth: 1))
-                }.buttonStyle(.plain).help("Page \(i + 1)")
+                }.buttonStyle(.kdPress).help("Page \(i + 1)")
             }
             pagerIcon("chevron.right", "Next page", enabled: current < count - 1) { selectPage(current + 1) }
             Divider().frame(height: 18)
@@ -727,7 +729,7 @@ struct WishSimpleStudio: View {
         Button(action: action) {
             Image(systemName: symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(WZ.text).frame(width: 26, height: 26)
                 .background(RoundedRectangle(cornerRadius: 8).fill(WZ.panel2))
-        }.buttonStyle(.plain).disabled(!enabled).opacity(enabled ? 1 : 0.4).help(name)
+        }.buttonStyle(.kdPress).disabled(!enabled).opacity(enabled ? 1 : 0.4).help(name)
     }
 
     private func selectPage(_ index: Int) {
@@ -800,7 +802,7 @@ struct WishSimpleStudio: View {
                     Button { setBackground(item) } label: {
                         Circle().fill(Color(wishHex: item)).frame(width: 18, height: 18)
                             .overlay(Circle().strokeBorder(item == backgroundHex ? WishSimpleTheme.accent : Color.white.opacity(0.3), lineWidth: item == backgroundHex ? 2 : 1))
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.kdPress)
                 }
             }
             DisclosureGroup("More: import and filter") {
@@ -890,7 +892,7 @@ struct WishSimpleStudio: View {
                             .help("Pick a subcategory. The person types a shortcut from it (SS1, SS2 ...) and its full text fills the box, shrunk to fit.")
                         Rectangle().fill(WZ.line).frame(width: 1, height: 30)
                         Button { clearAllText() } label: { iconFace("Clear all text", "text.badge.xmark", "Removes every text layer. Undo brings it back") }
-                            .buttonStyle(.plain).disabled(!(template?.slots.contains { $0.kind == .text } ?? false))
+                            .buttonStyle(.kdPress).disabled(!(template?.slots.contains { $0.kind == .text } ?? false))
                     }
                     // The name of the icon the pointer is on, so nothing has to be guessed.
                     Text(hoverTip.isEmpty ? "Point at an icon to see what it adds." : hoverTip)
@@ -915,7 +917,7 @@ struct WishSimpleStudio: View {
     }
 
     private func iconTile(_ title: String, _ symbol: String, _ caption: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { iconFace(title, symbol, caption) }.buttonStyle(.plain)
+        Button(action: action) { iconFace(title, symbol, caption) }.buttonStyle(.kdPress)
     }
 
     private func layerRow(_ slot: TemplateSlot) -> some View {
@@ -938,7 +940,7 @@ struct WishSimpleStudio: View {
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(slot.id == selectedSlot ? WZ.accent.opacity(0.5) : WishSimpleTheme.line, lineWidth: 1))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     private func addLayer(_ kind: String, pick: DesignFunction? = nil, sub: String = "") {
@@ -1309,7 +1311,7 @@ struct WishSimpleStudio: View {
                                                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(item.id == model.card.designID ? WishSimpleTheme.accent : WishSimpleTheme.line, lineWidth: item.id == model.card.designID ? 3 : 1))
                                                 Text(item.name).font(ZervaFonts.text(9)).lineLimit(1).frame(width: 70)
                                             }
-                                        }.buttonStyle(.plain)
+                                        }.buttonStyle(.kdPress)
                                     }
                                 }.padding(.horizontal, 14).padding(.vertical, 8)
                             }
@@ -1639,7 +1641,7 @@ private struct PromptStep: View {
                 Text("Start with a wish").font(ZervaFonts.text(22, .semibold)).tracking(-0.4)
                 Text("Wish Studio / \(model.app.name)").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
                 Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(ZervaFonts.text(11, .semibold)) }
-                    .buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
+                    .buttonStyle(.kdPress).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
                 if let word = WishAppLink.commandWord(for: model.app) { Text("\\" + word + "-").font(.system(size: 12, design: .monospaced)).foregroundStyle(WishSimpleTheme.accent) }
                 Spacer()
                 Text("Step 1 of 4").font(ZervaFonts.text(11.5, .medium)).foregroundStyle(WishSimpleTheme.muted)
@@ -1723,7 +1725,7 @@ struct LooksStrip: View {
             .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(file == selected ? WishSimpleTheme.accent : WishSimpleTheme.line, lineWidth: file == selected ? 2 : 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .contextMenu { if let onRename { Button("Rename template\u{2026}") { onRename(file) } } }
     }
 

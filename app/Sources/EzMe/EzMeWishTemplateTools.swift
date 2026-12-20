@@ -35,7 +35,7 @@ struct WishAccordion<Content: View>: View {
                 .contentShape(Rectangle())
                 .padding(.horizontal, 12).padding(.vertical, 10)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             if isOpen {
                 Divider().overlay(WishTheme.line)
                 VStack(alignment: .leading, spacing: 8) { content() }

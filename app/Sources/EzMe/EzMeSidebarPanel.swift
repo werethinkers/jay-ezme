@@ -62,7 +62,7 @@ struct KeyDoSidebarPanel: View {
                     .frame(width: 24, height: 24)
                     .background(Butter.surface.opacity(0.08), in: Circle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             .help("Close sidebar")
         }
         .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 14)
@@ -105,7 +105,7 @@ struct KeyDoSidebarPanel: View {
                         in: RoundedRectangle(cornerRadius: 9))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .foregroundStyle(active ? Color.white : Color.white.opacity(0.85))
     }
 
@@ -132,7 +132,7 @@ struct KeyDoSidebarPanel: View {
             .padding(.horizontal, 10).padding(.vertical, 8)
             .background(Butter.surface.opacity(0.09), in: RoundedRectangle(cornerRadius: 10))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .popover(isPresented: $accountPopoverShowing, arrowEdge: .top) {
             accountPopoverContent
         }
@@ -187,7 +187,7 @@ struct KeyDoSidebarPanel: View {
                     .foregroundStyle(Color.red)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
         }
         .padding(16).frame(width: 220)
     }

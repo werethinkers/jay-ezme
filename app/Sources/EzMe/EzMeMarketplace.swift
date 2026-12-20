@@ -235,7 +235,7 @@ struct KeyDoStoreView: View {
                             .background(mgr.selectedCategory == cat.id ? Butter.coral : Color(.controlBackgroundColor), in: Capsule())
                             .foregroundStyle(mgr.selectedCategory == cat.id ? .white : .primary)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
             .padding(.horizontal, 16).padding(.vertical, 8)
@@ -321,7 +321,7 @@ struct PublishPackView: View {
             HStack {
                 Text("Publish a pack").font(ZervaFonts.text(14, .semibold))
                 Spacer()
-                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }.buttonStyle(.plain)
+                Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }.buttonStyle(.kdPress)
             }
             .padding(20)
             Divider()

@@ -873,7 +873,7 @@ struct VoiceControlBar: View {
                     Button(action: onSettings) {
                         Image(systemName: "gearshape").font(.system(size: 12, weight: .semibold)).frame(width: 28, height: 28)
                             .background(Color.gray.opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
-                    }.buttonStyle(.plain).help("Voice settings")
+                    }.buttonStyle(.kdPress).help("Voice settings")
                 }
             }
         }
@@ -893,7 +893,7 @@ struct VoiceControlBar: View {
             .padding(.horizontal, 8).frame(height: 28)
             .background((enabled ? tint : Color.gray).opacity(0.12), in: RoundedRectangle(cornerRadius: 8))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .disabled(!enabled)
         .help(help)
     }
@@ -960,7 +960,7 @@ struct VoiceSettingsPanel: View {
                 Text(title).font(ZervaFonts.text(12, .medium))
                 Text(detail).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             }
-        }.toggleStyle(.switch).controlSize(.small)
+        }.toggleStyle(.kdSwitch).controlSize(.small)
     }
 }
 
@@ -1126,7 +1126,7 @@ struct VoiceSearchAssistant: View {
             .scaleEffect(1 + (listening ? voice.level * 0.10 : 0))
             .shadow(color: Butter.coral.opacity(listening ? 0.45 : 0.25), radius: 10, y: 3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help(voice.phase == .off ? "Voice commands" : "Voice commands · \(voice.phase == .listening ? "listening" : "paused")")
         .accessibilityLabel("Voice commands")
     }
@@ -1139,7 +1139,7 @@ struct VoiceSearchAssistant: View {
                 Spacer()
                 Button { withAnimation { expanded = false } } label: {
                     Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted)
-                }.buttonStyle(.plain).help("Hide")
+                }.buttonStyle(.kdPress).help("Hide")
             }
             if voice.context == .popup && voice.phase != .off {
                 Label("Voice is working in the shortcut popup.", systemImage: "keyboard")
@@ -1185,7 +1185,7 @@ struct VoiceSearchAssistant: View {
                     .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10))
                     .overlay(RoundedRectangle(cornerRadius: 10).stroke(Butter.honey, lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 Text("Say a shortcut name, then “enter”. “Scroll down” shows more. Or say “open dashboard”, “my shortcuts”, “collections” or “browser”.")
                     .font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             }
@@ -1218,7 +1218,7 @@ struct VoiceSearchAssistant: View {
                                 .background(index == model.selected ? Butter.coral.opacity(0.14) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
                                 .contentShape(RoundedRectangle(cornerRadius: 8))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                             .id(clip.id)
                         }
                     }

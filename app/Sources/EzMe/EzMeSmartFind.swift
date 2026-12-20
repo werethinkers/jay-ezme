@@ -221,7 +221,7 @@ struct SmartFindView: View {
             Text(model.domain.isEmpty ? "Open a website first." : "On " + model.domain).font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
             if !model.domain.isEmpty {
                 Toggle(model.rootDomain == model.domain ? "Include subdomains of \(model.rootDomain)" : "Whole site and all subdomains (\(model.rootDomain))", isOn: $model.wholeSite)
-                    .toggleStyle(.switch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                    .toggleStyle(.kdSwitch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
                     .help("On: search example.com and every subdomain such as docs.example.com. Off: only this page's own host.")
             }
             TextField("What are you looking for? Add limits like price or credits", text: $model.query)
@@ -235,7 +235,7 @@ struct SmartFindView: View {
                     .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.busy || model.query.trimmingCharacters(in: .whitespaces).isEmpty)
                 Button { model.askPage() } label: { Label("Ask this page", systemImage: "doc.text.magnifyingglass") }
                     .buttonStyle(.bordered).disabled(model.busy || model.query.trimmingCharacters(in: .whitespaces).isEmpty)
-                Toggle("Smart (AI)", isOn: $model.useAI).toggleStyle(.switch).controlSize(.small).disabled(!SmartFindEngine.hasKey)
+                Toggle("Smart (AI)", isOn: $model.useAI).toggleStyle(.kdSwitch).controlSize(.small).disabled(!SmartFindEngine.hasKey)
                     .help(SmartFindEngine.hasKey ? "Uses your own AI key" : "Add an AI key in API configuration to turn this on")
                 Spacer()
                 if model.busy { ProgressView().controlSize(.small) }
@@ -248,7 +248,7 @@ struct SmartFindView: View {
                             HStack { Image(systemName: "arrow.up.right.square"); Text(link.label).lineLimit(2).multilineTextAlignment(.leading); Spacer() }
                                 .font(KeyDoType.body).foregroundStyle(Butter.cocoa).padding(10)
                                 .background(Butter.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.kdPress)
                     }
                     ForEach(model.hits) { hitRow($0) }
                 }

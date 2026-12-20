@@ -144,7 +144,7 @@ struct LifeWordsSheet: View {
                         .padding(.horizontal, 8).padding(.vertical, 5)
                         .background(Butter.surface, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     if item.hits > 0 { Text("\(item.hits) copies").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted) }
-                    Button { words.remove(item.id) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove")
+                    Button { words.remove(item.id) } label: { Image(systemName: "trash") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove")
                 }
             }
             TextField(LifeWords.examples[category] ?? "", text: binding(category))
@@ -189,7 +189,7 @@ struct LifeWordsButton: View {
         Button { first = false; showing = true } label: {
             Image(systemName: "text.book.closed").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa).padding(5)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help("My words: names and things KeyDo watches for in what you copy")
         .sheet(isPresented: $showing) { LifeWordsSheet(first: first, done: { showing = false }) }
         .onAppear { schedule(attempt: 0) }
@@ -328,7 +328,7 @@ struct ClipboardDashboardView: View {
                     if let key = store.addShortcut(entry) { notice = "Shortcut \(key) saved." } else { notice = "Could not save the shortcut." }
                 }.buttonStyle(.bordered).help("Make a shortcut named from your word")
             }
-            Button { store.copy(entry) } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.plain).foregroundStyle(Butter.coral).help("Copy again")
+            Button { store.copy(entry) } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.kdPress).foregroundStyle(Butter.coral).help("Copy again")
         }
         .padding(10).background(Butter.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
@@ -396,7 +396,7 @@ struct ClipboardDashboardLinks: View {
             .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     var body: some View {

@@ -79,7 +79,7 @@ struct TagChip: View {
         HStack(spacing: 3) {
             Text(tag).font(ZervaFonts.text(small ? 9.5 : 11, .semibold)).lineLimit(1)
             if let onRemove {
-                Button(action: onRemove) { Image(systemName: "xmark").font(.system(size: 8, weight: .bold)) }.buttonStyle(.plain).help("Remove \(tag)")
+                Button(action: onRemove) { Image(systemName: "xmark").font(.system(size: 8, weight: .bold)) }.buttonStyle(.kdPress).help("Remove \(tag)")
             }
         }
         .foregroundStyle(filled ? Color.white : colour)
@@ -132,7 +132,7 @@ struct TagEditor: View {
                     Image(systemName: "tag.fill").font(.caption).foregroundStyle(Butter.inkMuted)
                     ForEach(KeyDoTags.known + tags.filter { t in !KeyDoTags.known.contains { $0.caseInsensitiveCompare(t) == .orderedSame } }, id: \.self) { tag in
                         let on = tags.contains { $0.caseInsensitiveCompare(tag) == .orderedSame }
-                        Button { toggle(tag) } label: { TagChip(tag: tag, filled: on) }.buttonStyle(.plain)
+                        Button { toggle(tag) } label: { TagChip(tag: tag, filled: on) }.buttonStyle(.kdPress)
                             .help(on ? "Remove the tag \(tag)" : "Add the tag \(tag)")
                     }
                     TextField("New tag", text: $draft).textFieldStyle(.roundedBorder).frame(width: 100).controlSize(.small).onSubmit { addDraft() }
@@ -158,14 +158,14 @@ struct TagFilterBar: View {
                     Button { selection = "" } label: {
                         Text("All tags").font(ZervaFonts.text(11, .semibold)).padding(.horizontal, 8).padding(.vertical, 3)
                             .background(selection.isEmpty ? Color.gray.opacity(0.35) : Color.gray.opacity(0.12), in: Capsule())
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.kdPress)
                     ForEach(counts, id: \.tag) { row in
                         Button { selection = selection.caseInsensitiveCompare(row.tag) == .orderedSame ? "" : row.tag } label: {
                             HStack(spacing: 4) {
                                 TagChip(tag: row.tag, filled: selection.caseInsensitiveCompare(row.tag) == .orderedSame)
                                 Text("\(row.count)").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                             }
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.kdPress)
                     }
                 }
                 .padding(.vertical, 2)

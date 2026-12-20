@@ -215,7 +215,7 @@ struct DesignVoiceBar: View {
                     .background(Capsule().fill(guide.active ? Butter.coral : Butter.honey))
                     .overlay(Capsule().stroke(Butter.cocoa, lineWidth: 2))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 .help("Speak your answers. KeyDo guides you through the boxes one by one.")
                 Picker("", selection: Binding(get: { guide.language }, set: { guide.changeLanguage($0) })) {
                     Text("English").tag("en-IN")

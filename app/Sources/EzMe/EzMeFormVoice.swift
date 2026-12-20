@@ -54,7 +54,7 @@ struct FillByVoiceButton: View {
             .overlay(Capsule().stroke(compact ? Color.clear : Butter.honey, lineWidth: 1.2))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help("Fill by voice: speak your answers box by box. For choices, say the option you want.")
     }
 }
@@ -73,7 +73,7 @@ struct FormVoiceTopButtons: View {
             } label: {
                 KeyDoVoiceIcon(kind: .command, size: 30, active: commandOn)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             .help(commandOn ? "Voice command is on. Click to stop." : "Voice command: say what to open or run. Or say \u{201C}Hey KeyDo\u{201D}.")
             FillByVoiceButton(compact: true)
         }
@@ -883,7 +883,7 @@ struct FormVoicePanelView: View {
             Button { form.stop(message: nil) } label: {
                 Image(systemName: "xmark.circle.fill").font(.system(size: 18)).foregroundStyle(FormVoiceInk.soft)
             }
-            .buttonStyle(.plain).help("Stop Fill by voice")
+            .buttonStyle(.kdPress).help("Stop Fill by voice")
         }
     }
 
@@ -928,7 +928,7 @@ struct FormVoicePanelView: View {
                     .background(RoundedRectangle(cornerRadius: 10).fill(item.selected == position ? Butter.honey.opacity(0.55) : Color.white.opacity(0.7)))
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
             }
             Text("Say a name or number to choose \u{00B7} \u{201C}scroll down\u{201D} \u{00B7} \u{201C}scroll up\u{201D} \u{00B7} \u{201C}close\u{201D}")
                 .font(ZervaFonts.text(12)).foregroundStyle(FormVoiceInk.soft)
@@ -973,6 +973,7 @@ struct VoicePillStyle: ButtonStyle {
             .background(Capsule().fill(Butter.surface.opacity(configuration.isPressed ? 0.7 : 1)))
             .overlay(Capsule().stroke(Butter.honey, lineWidth: 1.2))
             .opacity(enabled ? 1 : 0.6)
+            .kdSquash(configuration.isPressed)
     }
 }
 

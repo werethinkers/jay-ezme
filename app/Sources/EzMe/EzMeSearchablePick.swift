@@ -33,7 +33,7 @@ struct SearchablePick: View {
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey, lineWidth: 1))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .popover(isPresented: $open, arrowEdge: .bottom) {
             VStack(spacing: 0) {
                 HStack {
@@ -58,7 +58,7 @@ struct SearchablePick: View {
                                 }
                                 .padding(.vertical, 5).padding(.horizontal, 10).contentShape(Rectangle())
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                         }
                         if shown.isEmpty { Text("Nothing matches.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).padding(10) }
                     }
@@ -98,7 +98,7 @@ struct FunctionPickerList: View {
                                 .padding(.horizontal, 8).padding(.vertical, 3)
                                 .background(Capsule().fill(category == name ? Butter.coral : Butter.honey.opacity(0.35)))
                                 .foregroundStyle(category == name ? Color.white : Butter.cocoa)
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.kdPress)
                     }
                 }
             }
@@ -112,7 +112,7 @@ struct FunctionPickerList: View {
                     .background(RoundedRectangle(cornerRadius: 7).fill(Butter.surface))
                     .overlay(RoundedRectangle(cornerRadius: 7).stroke(Butter.honey.opacity(0.7), lineWidth: 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 .onDrag { NSItemProvider(object: "{=\(info.syntax)}" as NSString) }
             }
             Text("You can also just say it, like \u{201C}days to event date\u{201D} or \u{201C}today plus 7\u{201D}. No brackets needed.")

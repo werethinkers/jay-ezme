@@ -829,8 +829,8 @@ struct EzyRunPanelView: View {
                     EzyBadge(text: ezyCredits(d.credits))
                 }
                 Spacer(minLength: 0)
-                if model.phase == .app { Button("Back") { model.phase = .ask; model.output = "" }.buttonStyle(.plain).font(ZervaFonts.text(12, .semibold)) }
-                Button { close() } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)) }.buttonStyle(.plain).keyboardShortcut(.cancelAction)
+                if model.phase == .app { Button("Back") { model.phase = .ask; model.output = "" }.buttonStyle(.kdPress).font(ZervaFonts.text(12, .semibold)) }
+                Button { close() } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)) }.buttonStyle(.kdPress).keyboardShortcut(.cancelAction)
             }
             if !api.isConnected { EzyConnectCard() }
             if model.phase == .ask {
@@ -879,7 +879,7 @@ struct EzyRunPanelView: View {
                         .background(RoundedRectangle(cornerRadius: 10).fill(index == 0 ? Color.white : Color.clear))
                         .overlay(RoundedRectangle(cornerRadius: 10).stroke(index == 0 ? EzyColor.ink : .clear, lineWidth: 2))
                         .contentShape(Rectangle())
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.kdPress)
                 }
             }
             HStack(spacing: 8) {
@@ -1114,7 +1114,7 @@ struct EzyAppsView: View {
                 .padding(.horizontal, 10).padding(.vertical, 4)
                 .background(Capsule().fill(on ? color : color.opacity(color == EzyColor.ink ? 0.0 : 0.35)))
                 .overlay(Capsule().stroke(EzyColor.ink, lineWidth: on ? 2 : 1))
-        }.buttonStyle(.plain)
+        }.buttonStyle(.kdPress)
     }
 
     func card(_ app: EzyApp) -> some View {
@@ -1179,7 +1179,7 @@ struct EzyCreditsView: View {
                                             Text("\(p.credits) credits").font(ZervaFonts.text(12))
                                         }.foregroundStyle(EzyColor.ink).frame(maxWidth: .infinity, alignment: .leading).padding(10)
                                         .ezyBlock(p.id == "p250" ? EzyColor.sun : .white, radius: 12, shadow: 3)
-                                    }.buttonStyle(.plain)
+                                    }.buttonStyle(.kdPress)
                                 }
                             }
                             Text("Pays with Razorpay on ezyourlife.com in your browser. Credits show here when you come back.").font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted)

@@ -219,9 +219,9 @@ enum KeyDoEnhance {
                 preset("Clean", EnhanceSettings(auto: true, denoise: 0.8, sharpen: 0.4, colour: 0.2, size: settings.size))
                 preset("Off", EnhanceSettings(auto: false, denoise: 0, sharpen: 0, colour: 0, size: settings.size))
             }
-            Toggle("AI detail: sharper, cleaner, bigger", isOn: $settings.ai).toggleStyle(.switch).tint(Butter.coral).disabled(!KeyDoSuperRes.shared.available)
+            Toggle("AI detail: sharper, cleaner, bigger", isOn: $settings.ai).toggleStyle(.kdSwitch).tint(Butter.coral).disabled(!KeyDoSuperRes.shared.available)
             Text(aiNote).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
-            Toggle("Fix light and colour automatically", isOn: $settings.auto).toggleStyle(.switch).tint(Butter.coral)
+            Toggle("Fix light and colour automatically", isOn: $settings.auto).toggleStyle(.kdSwitch).tint(Butter.coral)
             slider("Clean grain and blocks", $settings.denoise)
             slider("Sharpen detail", $settings.sharpen)
             slider("Richer colour", $settings.colour)

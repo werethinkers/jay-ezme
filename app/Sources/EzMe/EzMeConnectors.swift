@@ -283,6 +283,6 @@ struct ConnectorConnectSheet: View {
             .padding(11).frame(maxWidth: .infinity, alignment: .leading)
             .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface.opacity(0.8)))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(route == id ? Butter.coral : Butter.cocoa.opacity(0.12), lineWidth: route == id ? 1.2 : 0.5))
-        }.buttonStyle(.plain)
+        }.buttonStyle(.kdPress)
     }
 }

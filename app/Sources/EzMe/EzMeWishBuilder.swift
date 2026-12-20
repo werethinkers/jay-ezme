@@ -146,7 +146,7 @@ struct WishBuilderView: View {
                             .background(RoundedRectangle(cornerRadius: 10).fill(active ? WishLightTheme.accentSoft : Color.clear))
                             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(active ? WishLightTheme.accent : WishLightTheme.line, lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                         .contextMenu {
                             if store.apps.count > 1 {
                                 Button("Delete app\u{2026}", systemImage: "trash", role: .destructive) { deleteCandidate = item }
@@ -173,7 +173,7 @@ struct WishBuilderView: View {
                 }
             }
             Button("Restore starter apps") { store.resetStarterApps() }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 .font(.system(size: 11))
                 .foregroundStyle(WishLightTheme.muted)
             Spacer(minLength: 0)
@@ -223,7 +223,7 @@ struct WishBuilderView: View {
                     .background(RoundedRectangle(cornerRadius: 12).fill(active ? WishLightTheme.accentSoft : Color.white))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(active ? WishLightTheme.accent : WishLightTheme.line, lineWidth: active ? 1.4 : 1))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
             }
         }
     }
@@ -364,7 +364,7 @@ struct WishApplicationStep: View {
                                 .background(RoundedRectangle(cornerRadius: 8).fill(active ? WishLightTheme.accentSoft : Color.clear))
                                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(active ? WishLightTheme.accent : WishLightTheme.line, lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                         .help(choice.name)
                     }
                 }
@@ -444,7 +444,7 @@ struct WishInformationStep: View {
                 } label: {
                     Image(systemName: "trash")
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
             }
             HStack(spacing: 10) {
                 Text("Key").font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
@@ -651,7 +651,7 @@ struct WishFunctionStep: View {
                         .background(RoundedRectangle(cornerRadius: 8).fill(WishLightTheme.page))
                         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line, lineWidth: 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
         }
@@ -672,7 +672,7 @@ struct WishFunctionStep: View {
                     } label: {
                         Image(systemName: "trash")
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
             HStack(spacing: 10) {
@@ -719,7 +719,7 @@ struct WishFunctionStep: View {
                                         Spacer()
                                     }
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.kdPress)
                             }
                         }
                         .padding(.vertical, 6)

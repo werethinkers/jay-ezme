@@ -229,7 +229,7 @@ struct ContactCardView: View {
                             Text(field).font(ZervaFonts.text(12, .semibold)).frame(width: 110, alignment: .leading)
                             Text(record.values[field] ?? "").font(ZervaFonts.text(13)).textSelection(.enabled)
                             Spacer()
-                            Button { copy(record.values[field] ?? "", field) } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.plain)
+                            Button { copy(record.values[field] ?? "", field) } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.kdPress)
                         }
                     }
                 }

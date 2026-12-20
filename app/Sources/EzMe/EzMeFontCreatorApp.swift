@@ -173,7 +173,7 @@ struct FontCreatorApp: View {
                     }
                     .padding(8).frame(maxWidth: .infinity)
                     .background(chosenID == style.id ? Butter.honey.opacity(0.6) : Butter.cream.opacity(0.7), in: RoundedRectangle(cornerRadius: 10))
-                }.buttonStyle(.plain)
+                }.buttonStyle(.kdPress)
             }
         }
     }

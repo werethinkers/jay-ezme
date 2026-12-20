@@ -259,7 +259,7 @@ struct SubscriptionUpgradeView: View {
             }
             Spacer()
             Button { dismiss() } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }
-                .buttonStyle(.plain).font(.title3)
+                .buttonStyle(.kdPress).font(.title3)
         }
         .padding(20)
     }

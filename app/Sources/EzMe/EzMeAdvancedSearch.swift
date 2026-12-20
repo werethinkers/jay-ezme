@@ -194,20 +194,20 @@ struct AdvancedSearchView: View {
             Text("Advanced search").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
             Text(model.domain.isEmpty ? "Open a website first." : "Searching only " + model.scope).font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
             if !model.domain.isEmpty && model.rootDomain != model.domain {
-                Toggle("Whole site and all subdomains (\(model.rootDomain))", isOn: $model.wholeSite).toggleStyle(.switch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                Toggle("Whole site and all subdomains (\(model.rootDomain))", isOn: $model.wholeSite).toggleStyle(.kdSwitch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
             }
             field("What are you looking for?", $model.query).onSubmit { model.run() }
             HStack(spacing: 14) {
-                Toggle("Deep search (reads the site's pages)", isOn: $model.deep).toggleStyle(.switch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                Toggle("Deep search (reads the site's pages)", isOn: $model.deep).toggleStyle(.kdSwitch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
                     .help("Reads the sitemap and the pages themselves and follows links, in three rounds. Slower, much more thorough.")
-                Toggle("AI judges the pages", isOn: $model.useAI).toggleStyle(.switch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                Toggle("AI judges the pages", isOn: $model.useAI).toggleStyle(.kdSwitch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
                     .disabled(!SmartFindEngine.hasKey || !model.deep).help(SmartFindEngine.hasKey ? "Uses your own AI key; short excerpts of the best pages are sent to it" : "Add an AI key in API configuration to turn this on")
                 Spacer()
             }
             HStack(spacing: 8) {
                 field("Link contains (e.g. blog)", $model.pathContains).frame(maxWidth: 200)
                 field("File type (e.g. pdf)", $model.fileType).frame(maxWidth: 150)
-                Toggle("Exact phrase", isOn: $model.exact).toggleStyle(.switch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                Toggle("Exact phrase", isOn: $model.exact).toggleStyle(.kdSwitch).controlSize(.small).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
                 Spacer()
             }
             HStack(spacing: 8) {

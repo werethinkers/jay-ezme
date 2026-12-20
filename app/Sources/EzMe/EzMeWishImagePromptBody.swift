@@ -262,9 +262,9 @@ struct IPBodyPanel: View {
                 Text("\(part.emoji) \(part.title)").font(ZervaFonts.text(14, .bold)).foregroundStyle(Butter.cocoa)
                 Spacer()
                 Button("Reset") { state.resetPart(part) }
-                    .buttonStyle(.plain).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
+                    .buttonStyle(.kdPress).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
                 Button("Done") { state.selectedPart = nil }
-                    .buttonStyle(.plain).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.cocoa)
+                    .buttonStyle(.kdPress).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.cocoa)
             }
             Text("Move the sliders to set how much. The picture and the prompt follow.")
                 .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
@@ -327,7 +327,7 @@ struct IPBodyPanel: View {
         slider("Elbow bend (reach)", state.poseBinding(prefix + "Elbow"), 0...150)
         slider("Forearm swing", state.poseBinding(prefix + "Wave"), -60...80)
         Button("Copy to the other arm") { state.mirrorArm(from: prefix) }
-            .buttonStyle(.plain).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
+            .buttonStyle(.kdPress).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
     }
 
     @ViewBuilder private func legControls(prefix: String) -> some View {
@@ -335,7 +335,7 @@ struct IPBodyPanel: View {
         slider("Knee bend", state.poseBinding(prefix + "Knee"), 0...140)
         slider("Legs apart", state.poseBinding("spread"), -5...35)
         Button("Copy to the other leg") { state.mirrorLeg(from: prefix) }
-            .buttonStyle(.plain).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
+            .buttonStyle(.kdPress).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
     }
 
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>, unit: String = "\u{00B0}", factor: Double = 1) -> some View {

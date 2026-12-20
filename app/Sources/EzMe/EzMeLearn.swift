@@ -94,7 +94,7 @@ struct LearnView: View {
                     Spacer()
                     Image(systemName: isOpen ? "chevron.up" : "chevron.down").font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.cocoa.opacity(0.4))
                 }
-            }.buttonStyle(.plain)
+            }.buttonStyle(.kdPress)
             if isOpen {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(lesson.steps.enumerated()), id: \.offset) { at, step in

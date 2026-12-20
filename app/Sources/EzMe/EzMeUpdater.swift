@@ -612,7 +612,7 @@ struct EzMeUpdateSidebarButton: View {
             .background(updater.updateAvailable ? Color(red: 1, green: 0.80, blue: 0.38).opacity(0.28) : Color.white.opacity(0.08),
                         in: RoundedRectangle(cornerRadius: 9))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .foregroundStyle(.white)
         .help("Version \(updater.currentVersion) (build \(updater.currentBuild))")
     }

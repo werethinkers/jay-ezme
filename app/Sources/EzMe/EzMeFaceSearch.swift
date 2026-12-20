@@ -205,7 +205,7 @@ struct FacePeopleButton: View {
             Label(model.facePerson.isEmpty ? "People" : "People: " + model.facePerson, systemImage: "person.crop.rectangle.stack")
                 .foregroundStyle(model.facePerson.isEmpty ? Butter.cocoa : Butter.coralInk)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help("Group the pictures in this folder by the person in them")
         .popover(isPresented: $open, arrowEdge: .bottom) { panel }
     }

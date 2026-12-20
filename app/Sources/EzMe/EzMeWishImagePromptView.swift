@@ -26,7 +26,7 @@ struct IPPill: View {
             .background(RoundedRectangle(cornerRadius: 10).fill(on ? Butter.coral : Color.white))
             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(on ? Butter.coral : WishLightTheme.line, lineWidth: 1))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 }
 

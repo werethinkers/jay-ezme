@@ -576,7 +576,7 @@ struct WishCreateView: View {
                                 .background(RoundedRectangle(cornerRadius: 10).fill(WishLightTheme.accentSoft.opacity(0.6)))
                                 .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(WishLightTheme.line, lineWidth: 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
             }

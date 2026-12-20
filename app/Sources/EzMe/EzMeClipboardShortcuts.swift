@@ -68,13 +68,13 @@ struct ClipboardRowTools: View {
                     .onAppear { focused = true }
             } else {
                 Button { draft = entry.title; renaming = true } label: { Image(systemName: "pencil") }
-                    .buttonStyle(.plain).foregroundStyle(dark ? Zerva.muted : Butter.inkMuted).help("Rename (saved right away)")
+                    .buttonStyle(.kdPress).foregroundStyle(dark ? Zerva.muted : Butter.inkMuted).help("Rename (saved right away)")
             }
             if let addedKey {
                 Label("Added " + displayTrigger(addedKey), systemImage: "checkmark").font(KeyDoType.caption).foregroundStyle(dark ? Zerva.accent : Butter.coral)
             } else {
                 Button { added() } label: { Image(systemName: "plus.circle.fill") }
-                    .buttonStyle(.plain).foregroundStyle(dark ? Zerva.accent : Butter.coral)
+                    .buttonStyle(.kdPress).foregroundStyle(dark ? Zerva.accent : Butter.coral)
                     .help("Add as shortcut " + displayTrigger(store.suggestedShortcut(for: entry)) + " in " + KeyDoClipboard.shortcutGroup)
             }
         }

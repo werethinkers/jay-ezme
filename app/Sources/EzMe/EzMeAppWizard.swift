@@ -691,7 +691,7 @@ struct NewAppWizardView: View {
                             .background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface))
                             .overlay(RoundedRectangle(cornerRadius: 12).stroke(model.kind == kind && model.designID != nil ? Butter.coral : Butter.honey.opacity(0.7), lineWidth: model.kind == kind && model.designID != nil ? 2 : 1))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
                 HStack(spacing: 10) {
@@ -936,9 +936,9 @@ struct ElementEditor: View {
                 }
                 if !selected { Text(summary).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.tail) }
                 Spacer(minLength: 4)
-                Button(action: onDuplicate) { Image(systemName: "plus.square.on.square") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Add another like this one")
-                Button { onSelect() } label: { Image(systemName: selected ? "chevron.up" : "chevron.down") }.buttonStyle(.plain).foregroundStyle(Butter.coral).help(selected ? "Fold up" : "Open the details")
-                Button(action: onDelete) { Image(systemName: "xmark.circle") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove this box")
+                Button(action: onDuplicate) { Image(systemName: "plus.square.on.square") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Add another like this one")
+                Button { onSelect() } label: { Image(systemName: selected ? "chevron.up" : "chevron.down") }.buttonStyle(.kdPress).foregroundStyle(Butter.coral).help(selected ? "Fold up" : "Open the details")
+                Button(action: onDelete) { Image(systemName: "xmark.circle") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove this box")
             }
             .contentShape(Rectangle())
             if selected { details }
@@ -1018,7 +1018,7 @@ struct ElementEditor: View {
                     }
                     if !element.defaultValue.isEmpty {
                         Text(URL(fileURLWithPath: element.defaultValue).lastPathComponent).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).lineLimit(1)
-                        Button("Ask each time instead") { element.defaultValue = ""; element.fixed = false; onChange() }.buttonStyle(.plain).font(ZervaFonts.text(10)).foregroundStyle(Butter.coral)
+                        Button("Ask each time instead") { element.defaultValue = ""; element.fixed = false; onChange() }.buttonStyle(.kdPress).font(ZervaFonts.text(10)).foregroundStyle(Butter.coral)
                     }
                 }
             case .text:

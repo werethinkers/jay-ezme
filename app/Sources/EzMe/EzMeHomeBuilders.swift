@@ -42,7 +42,7 @@ struct HomeBuildersStrip: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .background(Butter.coral.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                     .help("Open \(builderDisplayName(item.name)). You can also say “open \(builderDisplayName(item.name).lowercased())”.")
                 }
             }

@@ -168,7 +168,7 @@ private enum OverlayLoader {
                         let index = row * 3 + column
                         Button { anchor.wrappedValue = index } label: {
                             RoundedRectangle(cornerRadius: 6).fill(anchor.wrappedValue == index ? Butter.coral : Butter.honey.opacity(0.5)).frame(width: 40, height: 24)
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.kdPress)
                     }
                 }
             }

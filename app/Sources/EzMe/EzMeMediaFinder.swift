@@ -117,7 +117,7 @@ struct MediaSuggestions: View {
                         }
                         .contentShape(Rectangle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
             .padding(6)
@@ -157,7 +157,7 @@ struct MediaChooserList: View {
                             }
                             .padding(4).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
                 .padding(8)

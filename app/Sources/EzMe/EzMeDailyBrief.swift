@@ -207,7 +207,7 @@ struct DailyBriefView: View {
 
     private func iconButton(_ symbol: String, _ tip: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).frame(width: 30, height: 28).background(Circle().fill(Butter.honey.opacity(0.7))) }
-            .buttonStyle(.plain).help(tip)
+            .buttonStyle(.kdPress).help(tip)
     }
 
     private func makeShortcut(_ item: BriefItem) {
@@ -253,7 +253,7 @@ struct DailyBriefView: View {
                                 Text("\(group.members.count) members").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                                 if let date = group.lastActive { Text(date.formatted(.relative(presentation: .named))).font(KeyDoType.caption).foregroundStyle(Butter.inkMuted) }
                             }.contentShape(Rectangle())
-                        }.buttonStyle(.plain).help("Show the members")
+                        }.buttonStyle(.kdPress).help("Show the members")
                         if openGroup == group.id {
                             ForEach(group.members) { member in
                                 HStack(spacing: 8) {

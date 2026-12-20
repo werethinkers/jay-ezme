@@ -181,7 +181,7 @@ struct AppPromptBar: View {
                                 .background(index == 0 ? Butter.coral.opacity(0.14) : Color.white.opacity(0.85), in: Capsule())
                                 .overlay(Capsule().stroke(Butter.coral.opacity(index == 0 ? 0.5 : 0.18)))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                         }
                         Spacer(minLength: 0)
                     }

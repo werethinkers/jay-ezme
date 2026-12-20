@@ -121,7 +121,7 @@ struct CommonLibrarySheet: View {
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .foregroundStyle(category == chip ? Color.white : Butter.cocoa)
                                 .background(category == chip ? Butter.coral : Butter.cream, in: Capsule())
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.kdPress)
                     }
                 }
                 .padding(.vertical, 2)
@@ -146,7 +146,7 @@ struct CommonLibrarySheet: View {
                                     Text(CommonLibrary.category(of: url, map: map)).font(ZervaFonts.text(9)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                             .contextMenu {
                                 Menu("Move to category") {
                                     ForEach(CommonLibrary.defaultCategories, id: \.self) { name in

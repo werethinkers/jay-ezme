@@ -49,7 +49,7 @@ struct WishWordsCard: View {
                         Button { extra.fixed.toggle() } label: { Text(extra.fixed ? "Fixed" : "Typed").font(ZervaFonts.text(11, .semibold)) }
                             .buttonStyle(SimpleQuietButton()).help(extra.fixed ? "The same text every time. Press for: typed each time." : "Typed each time you make a card. Press for: fixed text.")
                         Button { extras.removeAll { $0.id == extra.id }; save() } label: { Image(systemName: "minus.circle") }
-                            .buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Delete this line")
+                            .buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Delete this line")
                     }
                     .onChange(of: extra) { _, _ in save() }
                 }
@@ -68,7 +68,7 @@ struct WishWordsCard: View {
         HStack(spacing: 4) {
             TextField(prompt, text: text).textFieldStyle(.plain).font(ZervaFonts.text(13))
             if !text.wrappedValue.isEmpty {
-                Button(action: clear) { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }.buttonStyle(.plain).help("Clear this line")
+                Button(action: clear) { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }.buttonStyle(.kdPress).help("Clear this line")
             }
         }
         .padding(.horizontal, 9).padding(.vertical, 6)

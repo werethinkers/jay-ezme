@@ -57,7 +57,7 @@ struct WishShortcutsMenu<Label: View>: View {
 
     var body: some View {
         Button { open = true } label: { label() }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             .popover(isPresented: $open, arrowEdge: .bottom) { Group { chooser }.environment(\.colorScheme, .light) }
     }
 
@@ -85,7 +85,7 @@ struct WishShortcutsMenu<Label: View>: View {
                                         .padding(.horizontal, 10).padding(.vertical, 6)
                                         .background(RoundedRectangle(cornerRadius: 6).fill(group.category == current?.category ? Color.accentColor.opacity(0.18) : Color.clear))
                                         .contentShape(Rectangle())
-                                    }.buttonStyle(.plain)
+                                    }.buttonStyle(.kdPress)
                                 }
                             }.padding(.horizontal, 6)
                         }
@@ -106,7 +106,7 @@ struct WishShortcutsMenu<Label: View>: View {
                                         }
                                         .padding(.horizontal, 10).padding(.vertical, 6)
                                         .contentShape(Rectangle())
-                                    }.buttonStyle(.plain)
+                                    }.buttonStyle(.kdPress)
                                 }
                             }.padding(.horizontal, 6)
                         }
@@ -162,7 +162,7 @@ struct WishShortcutRow: View {
                                 Text(clip.text.replacingOccurrences(of: "\n", with: " ")).font(ZervaFonts.text(12)).lineLimit(1).foregroundStyle(WishSimpleTheme.muted)
                                 Spacer()
                             }
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.kdPress)
                     }
                 }
             }

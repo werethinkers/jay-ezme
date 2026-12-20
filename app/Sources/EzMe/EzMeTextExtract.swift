@@ -159,7 +159,7 @@ struct TextExtractView: View {
                 Button { extract() } label: { Label(busy ? "Reading\u{2026}" : "Extract text", systemImage: "text.viewfinder") }
                     .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy)
                 Button("Clear box") { rect = nil }.disabled(rect == nil)
-                Toggle("Copy the text with the picture", isOn: $copyText).toggleStyle(.switch).controlSize(.small)
+                Toggle("Copy the text with the picture", isOn: $copyText).toggleStyle(.kdSwitch).controlSize(.small)
                 Spacer()
                 Button("Close") { close() }
             }

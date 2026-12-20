@@ -262,7 +262,7 @@ struct EzMeFindAnythingCard: View {
                             .padding(10)
                             .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10))
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
                 }
@@ -331,7 +331,7 @@ struct EzMeMapCard: View {
                         .background(Butter.cream, in: RoundedRectangle(cornerRadius: 14))
                         .overlay(RoundedRectangle(cornerRadius: 14).stroke(Butter.honey))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
             }

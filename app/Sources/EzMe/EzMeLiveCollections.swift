@@ -235,7 +235,7 @@ struct CollectionLiveUpdatesBox: View {
             Spacer()
             if live.busy.contains(source.id) { ProgressView().controlSize(.small) }
             Button("Update now") { Task { await live.refresh(source.id) } }.controlSize(.small).disabled(live.busy.contains(source.id))
-            Button { live.remove(source.id) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(.red.opacity(0.8)).help("Stop updating this collection (its shortcuts stay)")
+            Button { live.remove(source.id) } label: { Image(systemName: "trash") }.buttonStyle(.kdPress).foregroundStyle(.red.opacity(0.8)).help("Stop updating this collection (its shortcuts stay)")
         }
         .padding(8).background(Butter.cream, in: RoundedRectangle(cornerRadius: 10))
     }

@@ -431,12 +431,15 @@ struct MyDatabaseView: View {
         .background(Butter.coralInk.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
     }
 
+    @Namespace private var kdTabNS
+
     private var tabBar: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 4) {
                 ForEach(tabs, id: \.0) { item in
                     Button {
-                        tab = item.0; selection = []; search = ""; openTableID = nil; page = 0
+                        withAnimation(KDMotion.glide) { tab = item.0 }
+                        selection = []; search = ""; openTableID = nil; page = 0
                     } label: {
                         VStack(spacing: 7) {
                             Label(item.0, systemImage: item.1)
@@ -444,10 +447,15 @@ struct MyDatabaseView: View {
                                 .lineLimit(1).fixedSize()
                                 .foregroundStyle(tab == item.0 ? Butter.coralInk : Butter.cocoa.opacity(0.7))
                                 .padding(.horizontal, 10).padding(.top, 6)
-                            Rectangle().fill(tab == item.0 ? Butter.coralInk : Color.clear).frame(height: 2)
+                            ZStack {
+                                Rectangle().fill(Color.clear).frame(height: 2)
+                                if tab == item.0 {
+                                    Rectangle().fill(Butter.coralInk).frame(height: 2).matchedGeometryEffect(id: "kdTabUnderline", in: kdTabNS)
+                                }
+                            }
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
             .overlay(alignment: .bottom) { Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5) }
@@ -866,7 +874,7 @@ struct MyDatabaseView: View {
                     ForEach(start..<end, id: \.self) { row in
                         HStack(spacing: 4) {
                             Button { store.removeRow(table: table.id, row: row) } label: { Image(systemName: "minus.circle").foregroundStyle(.red.opacity(0.7)) }
-                                .buttonStyle(.plain).frame(width: 30).help("Delete this row")
+                                .buttonStyle(.kdPress).frame(width: 30).help("Delete this row")
                             ForEach(0..<table.headers.count, id: \.self) { column in
                                 TextField("", text: Binding(
                                     get: { row < table.rows.count && column < table.rows[row].count ? table.rows[row][column] : "" },

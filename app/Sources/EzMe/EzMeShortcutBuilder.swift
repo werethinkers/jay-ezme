@@ -197,7 +197,7 @@ struct MemoryBuilderView: View {
                             .foregroundStyle(part == index ? Color.white : Butter.cocoa)
                             .frame(maxWidth: .infinity).padding(.vertical, 7)
                             .background(RoundedRectangle(cornerRadius: 8).fill(part == index ? Butter.coral : Butter.cocoa.opacity(0.05)))
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.kdPress)
                     }
                 }
                 partEditor
@@ -256,7 +256,7 @@ struct MemoryBuilderView: View {
             .padding(11)
             .background(RoundedRectangle(cornerRadius: 10).fill(Butter.surface.opacity(0.8)))
             .overlay(RoundedRectangle(cornerRadius: 10).stroke(on ? Butter.coral : Butter.cocoa.opacity(0.12), lineWidth: on ? 1.2 : 0.5))
-        }.buttonStyle(.plain)
+        }.buttonStyle(.kdPress)
     }
 
     @ViewBuilder private var partEditor: some View {
@@ -427,7 +427,7 @@ struct MemoryBuilderView: View {
                             HStack {
                                 TextField("Name", text: $e.name).textFieldStyle(.roundedBorder)
                                 HStack(spacing: 2) { Text("/"); TextField("short", text: $e.shortcut).textFieldStyle(.roundedBorder) }.frame(width: 140)
-                                Button { entries.removeAll { $0.id == e.id } } label: { Image(systemName: "minus.circle") }.buttonStyle(.plain)
+                                Button { entries.removeAll { $0.id == e.id } } label: { Image(systemName: "minus.circle") }.buttonStyle(.kdPress)
                             }
                             TextField("Past", text: $e.past).textFieldStyle(.roundedBorder)
                             TextField("Present", text: $e.present).textFieldStyle(.roundedBorder)
@@ -540,7 +540,7 @@ private struct FlowChips: View {
                     .padding(.horizontal, 9).padding(.vertical, 7)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Butter.cocoa.opacity(0.04)))
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.cocoa.opacity(0.1), lineWidth: 0.5))
-                }.buttonStyle(.plain)
+                }.buttonStyle(.kdPress)
             }
         }
     }
@@ -595,7 +595,7 @@ struct QuickImportView: View {
                             .padding(12).frame(maxWidth: .infinity, minHeight: 74, alignment: .leading)
                             .background(RoundedRectangle(cornerRadius: 11).fill(Butter.surface.opacity(0.8)))
                             .overlay(RoundedRectangle(cornerRadius: 11).stroke(route == tile.id ? Butter.coral : Butter.cocoa.opacity(0.12), lineWidth: route == tile.id ? 1.2 : 0.5))
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.kdPress)
                     }
                 }
                 if let route {

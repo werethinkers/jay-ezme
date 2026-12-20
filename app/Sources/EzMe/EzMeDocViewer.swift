@@ -593,7 +593,7 @@ struct DocumentViewerView: View {
                     Circle().fill(DocColors.swiftUI(name)).frame(width: 20, height: 20)
                         .overlay(Circle().stroke(Color.black.opacity(0.25), lineWidth: 1))
                 }
-                .buttonStyle(.plain).help("Highlight the selected text in \(name)")
+                .buttonStyle(.kdPress).help("Highlight the selected text in \(name)")
             }
             Button { model.copySelection() } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.bordered).help("Copy the selected text")
             Button { NSWorkspace.shared.activateFileViewerSelecting([model.url]) } label: { Image(systemName: "folder") }.buttonStyle(.bordered).help("Show in Finder")
@@ -659,8 +659,8 @@ struct DocumentViewerView: View {
                         if model.isPDF { Text("Page \(mark.page + 1)").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                     }
                     Spacer(minLength: 4)
-                    Button { model.jump(to: mark) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.plain).help("Go to it")
-                    Button { model.remove(mark) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove")
+                    Button { model.jump(to: mark) } label: { Image(systemName: "arrow.right.circle") }.buttonStyle(.kdPress).help("Go to it")
+                    Button { model.remove(mark) } label: { Image(systemName: "trash") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove")
                 }
                 .padding(8).background(Butter.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
             }
@@ -680,7 +680,7 @@ struct DocumentViewerView: View {
                     ForEach(KeyDoTags.known, id: \.self) { tag in
                         let on = model.side.tags.contains { $0.caseInsensitiveCompare(tag) == .orderedSame }
                         Button { if on { model.removeTag(model.side.tags.first { $0.caseInsensitiveCompare(tag) == .orderedSame } ?? tag) } else { model.addTags(tag) } } label: { TagChip(tag: tag, filled: on) }
-                            .buttonStyle(.plain).help(on ? "Remove \(tag)" : "Add \(tag)")
+                            .buttonStyle(.kdPress).help(on ? "Remove \(tag)" : "Add \(tag)")
                     }
                 }
             }
@@ -691,7 +691,7 @@ struct DocumentViewerView: View {
                 HStack {
                     TagChip(tag: tag)
                     Spacer()
-                    Button { model.removeTag(tag) } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted)
+                    Button { model.removeTag(tag) } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted)
                 }
                 .padding(8).background(Butter.surface.opacity(0.7), in: RoundedRectangle(cornerRadius: 8))
             }
@@ -712,9 +712,9 @@ struct DocumentViewerView: View {
                         mediaThumb(item)
                         if model.isPDF { Text("Page \(item.page + 1)").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                         HStack(spacing: 10) {
-                            Button { NSWorkspace.shared.open(model.mediaURL(item)) } label: { Image(systemName: "arrow.up.forward.square") }.buttonStyle(.plain).help("Open")
-                            if model.isPDF { Button { model.goToPage(item.page + 1) } label: { Image(systemName: "doc.text.magnifyingglass") }.buttonStyle(.plain).help("Go to its page") }
-                            Button { model.removeMedia(item) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove")
+                            Button { NSWorkspace.shared.open(model.mediaURL(item)) } label: { Image(systemName: "arrow.up.forward.square") }.buttonStyle(.kdPress).help("Open")
+                            if model.isPDF { Button { model.goToPage(item.page + 1) } label: { Image(systemName: "doc.text.magnifyingglass") }.buttonStyle(.kdPress).help("Go to its page") }
+                            Button { model.removeMedia(item) } label: { Image(systemName: "trash") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove")
                         }
                     }
                 }

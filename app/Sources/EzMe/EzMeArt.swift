@@ -82,7 +82,7 @@ struct KeyDoArtBanner: View {
                 Image(systemName: "xmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 24, height: 24)
                     .background(Circle().fill(Butter.surface.opacity(0.8)))
             }
-            .buttonStyle(.plain).padding(8).help("Hide the illustration (a small bar stays to bring it back)")
+            .buttonStyle(.kdPress).padding(8).help("Hide the illustration (a small bar stays to bring it back)")
         }
         .transition(.opacity)
     }
@@ -96,7 +96,7 @@ struct KeyDoArtBanner: View {
             }
             .foregroundStyle(Butter.inkMuted).padding(.horizontal, 22).padding(.vertical, 4).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 }
 

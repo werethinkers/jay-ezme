@@ -893,7 +893,7 @@ struct AppDesignerView: View {
                 HStack(spacing: 6) {
                     TextField("App name", text: $renameText).textFieldStyle(.roundedBorder).onSubmit { saveRename(design) }
                     Button("Save") { saveRename(design) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
-                    Button { renamingID = nil } label: { Image(systemName: "xmark") }.buttonStyle(.plain)
+                    Button { renamingID = nil } label: { Image(systemName: "xmark") }.buttonStyle(.kdPress)
                 }
             } else {
                 HStack(spacing: 6) {

@@ -264,7 +264,7 @@ struct PageScanPanel: View {
             }
             Toggle(isOn: $makeShortcut) {
                 Text("Also make a KeyDo shortcut for this link").font(ZervaFonts.text(12, .medium))
-            }.toggleStyle(.switch).controlSize(.small)
+            }.toggleStyle(.kdSwitch).controlSize(.small)
             if makeShortcut {
                 HStack(spacing: 8) {
                     Text("\\").font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(Butter.inkMuted)

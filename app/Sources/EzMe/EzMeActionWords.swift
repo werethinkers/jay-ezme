@@ -145,7 +145,7 @@ struct ActionWordsCard: View {
                             .padding(.horizontal, 12).padding(.vertical, 6)
                             .background(on ? Butter.honey : Butter.surface, in: Capsule())
                             .overlay(Capsule().stroke(on ? Butter.coral : Butter.cocoa.opacity(0.25), lineWidth: on ? 2 : 1))
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.kdPress)
                 }
                 TextField("or write your own", text: Binding(get: { typed[purpose.id] ?? "" }, set: { typed[purpose.id] = $0 }))
                     .textFieldStyle(.plain).font(KeyDoType.small).foregroundStyle(Butter.cocoa)
@@ -177,7 +177,7 @@ struct ActionWordsCard: View {
                         .background(Butter.cream, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                     if choice.uses > 0 { Text("used \(choice.uses)\u{00D7}").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted) }
                     Spacer()
-                    Button { words.forget(choice.id) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted)
+                    Button { words.forget(choice.id) } label: { Image(systemName: "trash") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted)
                 }
             }
             Text("Add a purpose of your own").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
@@ -225,7 +225,7 @@ struct ActionChips: View {
                         Text("/" + choice.word).font(KeyDoType.caption).foregroundStyle(Butter.cocoa)
                             .padding(.horizontal, 9).padding(.vertical, 3)
                             .background(Butter.honey.opacity(0.7), in: Capsule()).overlay(Capsule().stroke(Butter.coral, lineWidth: 1))
-                    }.buttonStyle(.plain).help(choice.title)
+                    }.buttonStyle(.kdPress).help(choice.title)
                 }
                 Spacer(minLength: 0)
             }

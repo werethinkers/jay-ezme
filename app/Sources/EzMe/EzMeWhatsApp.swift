@@ -297,9 +297,9 @@ struct WhatsAppSendBox: View {
             Button { send() } label: {
                 Image(systemName: "paperplane.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Color(red: 0.1, green: 0.08, blue: 0.07))
                     .frame(width: 30, height: 28).background(Circle().fill(Color(red: 0.14, green: 0.7, blue: 0.4)))
-            }.buttonStyle(.plain).help("Copy the message and open WhatsApp on this chat. With no code, WhatsApp opens and you choose the chat.")
+            }.buttonStyle(.kdPress).help("Copy the message and open WhatsApp on this chat. With no code, WhatsApp opens and you choose the chat.")
             Button { managing = true } label: { Image(systemName: "person.crop.circle.badge.plus").font(.system(size: 15)).foregroundStyle(Butter.coral) }
-                .buttonStyle(.plain).help("Save a person or a group with a short code")
+                .buttonStyle(.kdPress).help("Save a person or a group with a short code")
             Spacer(minLength: 0)
         }
         .sheet(isPresented: $managing, onDismiss: { contacts = WhatsAppBook.load() }) { WhatsAppManagerSheet(done: { managing = false }) }
@@ -352,7 +352,7 @@ struct WhatsAppManagerSheet: View {
                             Spacer()
                             Text(contact.isGroup ? (contact.groupLink.isEmpty ? "Group" + (contact.memberCount.map { ", \($0) members" } ?? "") : "Group link") : "+" + contact.number).font(KeyDoType.small).foregroundStyle(Butter.inkMuted).lineLimit(1)
                             Button { list.removeAll { $0.id == contact.id }; WhatsAppBook.save(list) } label: { Image(systemName: "trash") }
-                                .buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove")
+                                .buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove")
                         }
                         .padding(10).background(Butter.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }

@@ -37,7 +37,7 @@ struct PreviewVoiceButton: View {
             .background(RoundedRectangle(cornerRadius: 8).fill(on ? Color.red.opacity(0.08) : Butter.cocoa.opacity(0.05)))
             .overlay(RoundedRectangle(cornerRadius: 8).stroke(on ? Color.red.opacity(0.45) : Butter.cocoa.opacity(0.12), lineWidth: 0.5))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help(on ? "Voice is on. Click to turn it off." : hint)
     }
 }
@@ -56,7 +56,7 @@ struct PreviewBarButton: View {
                 .background(RoundedRectangle(cornerRadius: 7).fill(Butter.cocoa.opacity(0.05)))
                 .overlay(RoundedRectangle(cornerRadius: 7).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
         }
-        .buttonStyle(.plain).disabled(!enabled).help(help)
+        .buttonStyle(.kdPress).disabled(!enabled).help(help)
     }
 }
 
@@ -96,7 +96,7 @@ struct PreviewSideButton: View {
                 .frame(width: 40, height: 40)
                 .background(Circle().fill(Color.black.opacity(enabled ? 0.55 : 0.15)))
         }
-        .buttonStyle(.plain).disabled(!enabled).help(symbol == "chevron.left" ? "Previous" : "Next")
+        .buttonStyle(.kdPress).disabled(!enabled).help(symbol == "chevron.left" ? "Previous" : "Next")
         .opacity(enabled ? 1 : 0.5)
     }
 }
@@ -255,7 +255,7 @@ struct FinderPreviewSheet: View {
             Spacer(minLength: 8)
             PreviewBarButton(symbol: "minus.magnifyingglass", help: "Zoom out (\u{2318}\u{2212})", enabled: zoom > 0.26) { setZoom(zoom / 1.25) }
             Button("\(Int((zoom * 100).rounded()))%") { setZoom(1) }
-                .buttonStyle(.plain).font(ZervaFonts.text(12, .medium)).foregroundStyle(Butter.cocoa)
+                .buttonStyle(.kdPress).font(ZervaFonts.text(12, .medium)).foregroundStyle(Butter.cocoa)
                 .frame(minWidth: 44).help("Back to 100% (\u{2318}0)")
             PreviewBarButton(symbol: "plus.magnifyingglass", help: "Zoom in (\u{2318}+)", enabled: zoom < 4.99) { setZoom(zoom * 1.25) }
             PreviewVoiceButton { toggleVoice() }

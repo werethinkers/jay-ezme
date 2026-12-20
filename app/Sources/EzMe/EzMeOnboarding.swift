@@ -272,7 +272,7 @@ struct KeyDoOnboardingView: View {
                 Text(line).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65))
             }
             Spacer(minLength: 8)
-            Toggle("", isOn: on).labelsHidden().toggleStyle(.switch).tint(Butter.coral).onChange(of: on.wrappedValue) { change($0) }
+            Toggle("", isOn: on).labelsHidden().toggleStyle(.kdSwitch).tint(Butter.coral).onChange(of: on.wrappedValue) { change($0) }
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
     }
@@ -284,7 +284,7 @@ struct KeyDoOnboardingView: View {
             HStack(spacing: 4) {
                 if step > 0 {
                     Button { step -= 1 } label: { Image(systemName: "chevron.left").font(.system(size: 12, weight: .semibold)).frame(width: 26, height: 26).contentShape(Rectangle()) }
-                        .buttonStyle(.plain).foregroundStyle(Butter.cocoa).help("Back")
+                        .buttonStyle(.kdPress).foregroundStyle(Butter.cocoa).help("Back")
                 }
                 ForEach(0..<total, id: \.self) { i in
                     Capsule().fill(i <= step ? Butter.coral : Butter.cocoa.opacity(0.18)).frame(width: 22, height: 4)
@@ -292,7 +292,7 @@ struct KeyDoOnboardingView: View {
             }
             Spacer()
             if step == 3 {
-                Button("Skip for now") { step += 1 }.buttonStyle(.plain).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                Button("Skip for now") { step += 1 }.buttonStyle(.kdPress).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.6))
             }
             if step == 1 || step == 2 || step == 3 {
                 Button("Continue") { step += 1 }.buttonStyle(KDPrimaryButton()).disabled(step == 3 && !accessibility)
@@ -327,6 +327,7 @@ private struct KDPrimaryButton: ButtonStyle {
         configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(.white)
             .padding(.horizontal, 18).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Butter.coral.opacity(!enabled ? 0.4 : (configuration.isPressed ? 0.8 : 1))))
+            .kdSquash(configuration.isPressed).kdMagnetic()
     }
 }
 
@@ -336,6 +337,7 @@ private struct KDQuietButton: ButtonStyle {
             .padding(.horizontal, 14).padding(.vertical, 7)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Butter.cream.opacity(configuration.isPressed ? 0.7 : 1)))
             .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Butter.cocoa.opacity(0.15), lineWidth: 0.5))
+            .kdSquash(configuration.isPressed)
     }
 }
 
@@ -353,6 +355,6 @@ struct KeyDoLaunchSettings: View {
             Text("Every app is made in WishStudio's four steps: Prompt, Design, Activate, Use.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             Button("Show the welcome tour again", action: replayWelcome).buttonStyle(.bordered)
         }
-        .toggleStyle(.switch).tint(Butter.coral).padding(8)
+        .toggleStyle(.kdSwitch).tint(Butter.coral).padding(8)
     }
 }

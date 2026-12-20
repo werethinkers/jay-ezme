@@ -247,7 +247,7 @@ struct WebDetailsChip: View {
                 .background(Capsule().fill(Color(wishHex: "#3B9BFF").opacity(0.28)))
                 .overlay(Capsule().strokeBorder(Color(wishHex: "#3B9BFF").opacity(0.7), lineWidth: 1))
             }
-            .buttonStyle(.plain).disabled(busy)
+            .buttonStyle(.kdPress).disabled(busy)
             .help(WebContext.isLinkedIn(link) ? "Add what KeyDo knows about this LinkedIn profile (from your export) to the prompt" : "Read this page and add its title, summary and main text to the prompt, so the AI knows what it is about")
         }
     }

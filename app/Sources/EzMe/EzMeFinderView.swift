@@ -197,7 +197,7 @@ struct FinderView: View {
                         .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 10).padding(.vertical, 6)
                         .foregroundStyle(Butter.coralInk)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 let drives = FinderModel.drives
                 if !drives.isEmpty {
                     sectionTitle("Drives")
@@ -305,7 +305,7 @@ struct FinderView: View {
                             .padding(.horizontal, 6).padding(.vertical, 3)
                             .background(index == crumbs.count - 1 ? Butter.coralInk.opacity(0.14) : Color.clear, in: Capsule())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                 }
             }
         }
@@ -517,7 +517,7 @@ struct FinderView: View {
             Image(systemName: symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
                 .frame(width: 22, height: 22).background(Circle().fill(Color.black.opacity(0.55)))
         }
-        .buttonStyle(.plain).help(help)
+        .buttonStyle(.kdPress).help(help)
     }
 
     // MARK: List
@@ -544,7 +544,7 @@ struct FinderView: View {
             .frame(width: width, alignment: .leading)
             .frame(maxWidth: width == nil ? .infinity : nil, alignment: .leading)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     private func listRows(_ list: [FinderEntry]) -> some View {

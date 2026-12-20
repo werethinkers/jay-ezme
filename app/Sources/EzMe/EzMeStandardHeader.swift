@@ -23,7 +23,7 @@ struct KeyDoSlimHeader<Trailing: View>: View {
                 }
                 .contentShape(Rectangle())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.kdPress)
             .help(open ? "Hide the page tip" : "Show the page tip")
             if open {
                 VStack(alignment: .leading, spacing: 2) {

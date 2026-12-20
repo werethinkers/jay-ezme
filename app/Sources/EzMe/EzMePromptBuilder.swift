@@ -587,7 +587,7 @@ struct PromptBuilderView: View {
                     .padding(.horizontal, 11).padding(.vertical, 5)
                     .background(showAsk ? Butter.coral : Butter.honey.opacity(0.5), in: Capsule())
             }
-            .buttonStyle(.plain).help("Ask which KeyDo app can help, and open it")
+            .buttonStyle(.kdPress).help("Ask which KeyDo app can help, and open it")
             Spacer()
         }
     }
@@ -647,7 +647,7 @@ struct PromptBuilderView: View {
             .padding(.horizontal, 10).padding(.vertical, 6)
             .background(tint.opacity(0.06), in: RoundedRectangle(cornerRadius: 10))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help("Click to start typing \(mark)")
     }
 
@@ -693,7 +693,7 @@ struct PromptBuilderView: View {
             .padding(8).frame(maxWidth: .infinity, alignment: .leading)
             .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.coral.opacity(0.15)))
-        }.buttonStyle(.plain)
+        }.buttonStyle(.kdPress)
     }
 
     /// Both prompt boxes, the one you write in and the checked one, are exactly this tall.
@@ -730,7 +730,7 @@ struct PromptBuilderView: View {
                     Label("Random prompt", systemImage: "dice").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coral)
                         .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
                 }
-                .buttonStyle(.plain).help("Fill the box with a random prompt idea. Press again for another.")
+                .buttonStyle(.kdPress).help("Fill the box with a random prompt idea. Press again for another.")
                 if hasStarted {
                     PromptSmartToggle()
                     attachMenu
@@ -748,7 +748,7 @@ struct PromptBuilderView: View {
                         .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
                 }
                 .help("Collections, media, files, people, apps and functions: everything that goes along with your prompt")
-                if hasStarted { Button { text = ""; notice = ""; heard = ""; voiceHint = ""; dismissed = [] } label: { iconChip("xmark.circle", "Clear the prompt") }.buttonStyle(.plain).disabled(text.isEmpty) }
+                if hasStarted { Button { text = ""; notice = ""; heard = ""; voiceHint = ""; dismissed = [] } label: { iconChip("xmark.circle", "Clear the prompt") }.buttonStyle(.kdPress).disabled(text.isEmpty) }
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden)
             statusRow
@@ -807,7 +807,7 @@ struct PromptBuilderView: View {
                     Menu { functionsMenu } label: { BuilderChipLabel(text: "Functions", symbol: "function") }
                 }
                 .menuStyle(.borderlessButton)
-                .buttonStyle(.plain)
+                .buttonStyle(.kdPress)
                 attachmentChips
                 if composition.attachments.isEmpty && manualFiles.isEmpty {
                     Text("Nothing attached yet. Type # for a shortcut or collection, @ for a person or app.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -833,7 +833,7 @@ struct PromptBuilderView: View {
                             .padding(.horizontal, 9).padding(.vertical, 5)
                             .background(Color.accentColor.opacity(0.12), in: Capsule())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.kdPress)
                     }
                 }
             }
@@ -861,7 +861,7 @@ struct PromptBuilderView: View {
                             Image(systemName: "arrow.right").font(.caption2).foregroundStyle(Butter.inkMuted)
                             Text(item.token).font(.caption.monospaced().weight(.semibold)).lineLimit(1)
                             Button { reject(item) } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Butter.inkMuted) }
-                                .buttonStyle(.plain).help("Not this one: put back \(item.word)")
+                                .buttonStyle(.kdPress).help("Not this one: put back \(item.word)")
                         }
                         .padding(.horizontal, 9).padding(.vertical, 4)
                         .background(Butter.coral.opacity(0.12), in: Capsule())
@@ -1220,7 +1220,7 @@ struct PromptBuilderView: View {
                                 Button("Copy", systemImage: "doc.on.doc") { if let path = item.paths.first { KeyDoPaste.copy(path: path); notice = "Copied \(item.name)" } }
                                 Button("Remove", systemImage: "xmark") { manualFiles.removeAll { $0.id == item.id } }
                             }
-                            Button { manualFiles.removeAll { $0.id == item.id } } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove this file")
+                            Button { manualFiles.removeAll { $0.id == item.id } } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove this file")
                         }
                     }
                 }
@@ -1273,7 +1273,7 @@ struct PromptBuilderView: View {
 
     private var liveBox: some View {
         BuilderCard(step: nil, title: aiText == nil ? "Check the prompt" : "Polished by AI", symbol: "checkmark.seal", collapsible: true, accessory: {
-            Toggle("Auto-correct", isOn: $autoCorrect).toggleStyle(.switch).controlSize(.mini)
+            Toggle("Auto-correct", isOn: $autoCorrect).toggleStyle(.kdSwitch).controlSize(.mini)
         }) {
             liveContent
         }
@@ -1301,7 +1301,7 @@ struct PromptBuilderView: View {
                 Picker("Tone", selection: $rewriteTone) { ForEach(RewriteTone.all, id: \.self) { Text($0).tag($0) } }
                     .labelsHidden().pickerStyle(.menu).frame(width: 150).help("The tone the rewrite or rephrase is written in")
                 Button { showAboutMe.toggle() } label: { Image(systemName: aboutMe.isEmpty ? "person.crop.circle.badge.plus" : "person.crop.circle.fill") }
-                    .buttonStyle(.plain).foregroundStyle(Butter.coral).help("Tell KeyDo about you so rewrites sound like you")
+                    .buttonStyle(.kdPress).foregroundStyle(Butter.coral).help("Tell KeyDo about you so rewrites sound like you")
                     .popover(isPresented: $showAboutMe) { aboutMePopover }
                 if aiText != nil { Button("Use my words") { aiText = nil } }
                 Spacer()
@@ -1389,8 +1389,8 @@ struct PromptBuilderView: View {
     private var sendBox: some View {
         BuilderCard(step: nil, title: "Send to an AI site", symbol: "paperplane", collapsible: true, accessory: {
             HStack(spacing: 8) {
-                Button { showAddSite = true } label: { BuilderChipLabel(text: "Add site", symbol: "plus") }.buttonStyle(.plain)
-                Button { editingSites.toggle() } label: { BuilderChipLabel(text: editingSites ? "Done" : "Edit links", symbol: editingSites ? "checkmark" : "pencil") }.buttonStyle(.plain)
+                Button { showAddSite = true } label: { BuilderChipLabel(text: "Add site", symbol: "plus") }.buttonStyle(.kdPress)
+                Button { editingSites.toggle() } label: { BuilderChipLabel(text: editingSites ? "Done" : "Edit links", symbol: editingSites ? "checkmark" : "pencil") }.buttonStyle(.kdPress)
             }
         }) {
             sendContent
@@ -1426,8 +1426,8 @@ struct PromptBuilderView: View {
                         .padding(.vertical, 2)
                     }
                 }
-                Button { showAddSite = true } label: { BuilderChipLabel(text: "Add site", symbol: "plus") }.buttonStyle(.plain)
-                Button { editingSites.toggle() } label: { BuilderChipLabel(text: editingSites ? "Done" : "Edit", symbol: editingSites ? "checkmark" : "pencil") }.buttonStyle(.plain)
+                Button { showAddSite = true } label: { BuilderChipLabel(text: "Add site", symbol: "plus") }.buttonStyle(.kdPress)
+                Button { editingSites.toggle() } label: { BuilderChipLabel(text: editingSites ? "Done" : "Edit", symbol: editingSites ? "checkmark" : "pencil") }.buttonStyle(.kdPress)
             }
             if editingSites { sendContent }
             else if targets.count > PromptTargets.shown(targets).count {

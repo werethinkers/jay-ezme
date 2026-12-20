@@ -158,7 +158,7 @@ struct BuilderSiteTile: View {
             .opacity(enabled ? 1 : 0.5)
             .animation(.easeOut(duration: 0.14), value: hovering)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .onHover { hovering = $0 }
     }
 }
@@ -191,7 +191,7 @@ struct BuilderSiteChip: View {
             .overlay(Capsule().stroke(hovering && enabled ? tint.opacity(0.5) : Butter.cocoa.opacity(0.12), lineWidth: 0.5))
             .opacity(enabled ? 1 : 0.5)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .onHover { hovering = $0 }
         .help(enabled ? "Send the prompt to \(name)" : "Write a prompt or attach media first")
     }

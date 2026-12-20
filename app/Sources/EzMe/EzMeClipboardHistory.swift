@@ -327,7 +327,7 @@ struct ClipboardHistoryView: View {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField("Search what you copied", text: $query).textFieldStyle(.plain).font(KeyDoType.body)
-                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted) }
+                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted) }
             }
             .padding(.horizontal, 12).padding(.vertical, 9)
             .background(Butter.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -337,9 +337,9 @@ struct ClipboardHistoryView: View {
                     .pickerStyle(.segmented).labelsHidden().frame(width: 300)
                 Spacer()
                 Toggle("Show hidden (\(store.hiddenCount))", isOn: Binding(get: { store.showHidden }, set: { store.setShowHidden($0) }))
-                    .toggleStyle(.switch).controlSize(.small).foregroundStyle(Butter.cocoa)
+                    .toggleStyle(.kdSwitch).controlSize(.small).foregroundStyle(Butter.cocoa)
                     .help("Hidden items stay out of sight until you turn this on and enter your passcode, the same one that unlocks hidden shortcuts.")
-                Toggle("Open anywhere with \u{2303}\u{2318}C", isOn: $hotKey).toggleStyle(.switch).controlSize(.small)
+                Toggle("Open anywhere with \u{2303}\u{2318}C", isOn: $hotKey).toggleStyle(.kdSwitch).controlSize(.small)
                     .onChange(of: hotKey) { _ in KeyDoClipboardHotKey.apply() }
                     .help("Opens a small clipboard window over any app. Press Command 1 to 9 to paste one of the latest nine.")
             }
@@ -370,16 +370,16 @@ struct ClipboardHistoryView: View {
         HStack(spacing: 6) {
             Button { store.copy(entry); copiedID = entry.id } label: {
                 ClipboardRowLabel(entry: entry, number: number, selected: copiedID == entry.id, dark: false)
-            }.buttonStyle(.plain).help("Click to copy")
+            }.buttonStyle(.kdPress).help("Click to copy")
             if copiedID == entry.id { Label("Copied", systemImage: "checkmark").font(KeyDoType.caption).foregroundStyle(Butter.coral) }
             if entry.isLink, let url = URL(string: entry.text.trimmingCharacters(in: .whitespacesAndNewlines)) {
-                Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Open the link")
+                Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Open the link")
             }
             ClipboardRowTools(entry: entry)
             ClipboardNextButton(entry: entry)
-            Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.plain).foregroundStyle(entry.pinned ? Butter.coral : Butter.inkMuted).help(entry.pinned ? "Unpin" : "Pin so it is kept")
-            Button { store.toggleHidden(entry) } label: { Image(systemName: entry.hidden ? "eye" : "eye.slash") }.buttonStyle(.plain).foregroundStyle(entry.hidden ? Butter.coral : Butter.inkMuted).help(entry.hidden ? "Unhide" : "Hide. It disappears from the list until you turn on Show hidden and enter your passcode")
-            Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Remove").padding(.trailing, 8)
+            Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.kdPress).foregroundStyle(entry.pinned ? Butter.coral : Butter.inkMuted).help(entry.pinned ? "Unpin" : "Pin so it is kept")
+            Button { store.toggleHidden(entry) } label: { Image(systemName: entry.hidden ? "eye" : "eye.slash") }.buttonStyle(.kdPress).foregroundStyle(entry.hidden ? Butter.coral : Butter.inkMuted).help(entry.hidden ? "Unhide" : "Hide. It disappears from the list until you turn on Show hidden and enter your passcode")
+            Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove").padding(.trailing, 8)
         }
         .background(Butter.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(entry.pinned ? Butter.coral.opacity(0.5) : Butter.cocoa.opacity(0.1), lineWidth: entry.pinned ? 1 : 0.5))

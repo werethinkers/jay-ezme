@@ -49,7 +49,7 @@ struct SourcePickerView: View {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
                 TextField(mediaOnly ? "Search pictures and videos" : "Search categories, collections, shortcuts", text: $query).textFieldStyle(.plain)
-                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.plain).foregroundStyle(Butter.inkMuted) }
+                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted) }
             }
             .padding(10)
             Divider()
@@ -172,7 +172,7 @@ struct SourcePickerView: View {
             }
             .padding(.vertical, 4).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 
     private func leaf(_ title: String, symbol: String, action: @escaping () -> Void) -> some View {
@@ -184,6 +184,6 @@ struct SourcePickerView: View {
             }
             .padding(.vertical, 3).padding(.horizontal, 4).contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
     }
 }

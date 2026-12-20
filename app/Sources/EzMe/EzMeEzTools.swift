@@ -89,7 +89,7 @@ struct EzToolTabs: View {
             .overlay(RoundedRectangle(cornerRadius: 14).stroke(on ? Butter.coral : Butter.honey.opacity(0.7), lineWidth: on ? 2 : 1))
             .shadow(color: .black.opacity(on ? 0.08 : 0), radius: 5, y: 2)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .contextMenu {
             Button("Change picture…") { if EzToolPictures.choose(EzToolPictures.tabKey(tool.id)) { pictureRevision += 1 } }
             if EzToolPictures.image(EzToolPictures.tabKey(tool.id)) != nil {
@@ -262,7 +262,7 @@ struct EzToolsHome: View {
                     Image(systemName: "photo.badge.plus").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
                         .padding(7).background(Color.black.opacity(0.45), in: Circle())
                 }
-                .buttonStyle(.plain).padding(10).help("Change this tool's picture, GIF or video")
+                .buttonStyle(.kdPress).padding(10).help("Change this tool's picture, GIF or video")
             }
             .contextMenu {
                 Button("Change picture, GIF or video\u{2026}") { if EzToolPictures.choose(key) { pictureRevision += 1 } }

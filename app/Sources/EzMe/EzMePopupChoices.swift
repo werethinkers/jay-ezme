@@ -34,7 +34,7 @@ struct TemplateStrip: View {
                             .overlay(RoundedRectangle(cornerRadius: 8).stroke(selection == choice.token ? Butter.coral : Color.secondary.opacity(0.25), lineWidth: selection == choice.token ? 2.5 : 1))
                             Text(choice.name).font(.system(size: 10, weight: selection == choice.token ? .bold : .regular)).lineLimit(1).frame(width: size + 4)
                         }
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.kdPress)
                 }
             }.padding(.vertical, 2).padding(.horizontal, 2)
         }
@@ -58,7 +58,7 @@ struct ColourOptions: View {
                     Circle().fill(option.1).frame(width: 22, height: 22)
                         .overlay(Circle().stroke(Color.secondary.opacity(0.45), lineWidth: 1))
                         .overlay(Circle().stroke(Butter.coral, lineWidth: chosen ? 3 : 0).padding(-3))
-                }.buttonStyle(.plain).help(option.0)
+                }.buttonStyle(.kdPress).help(option.0)
             }
             Spacer(minLength: 0)
         }.padding(.top, 2)

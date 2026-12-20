@@ -112,7 +112,7 @@ struct DBGridCard: View {
                             Image(systemName: [.video, .music].contains(LibraryContentType.fileType(record.value)) ? "play.fill" : "arrow.up.left.and.arrow.down.right")
                                 .font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
                                 .frame(width: 28, height: 28).background(Circle().fill(Color.black.opacity(0.62)))
-                        }.buttonStyle(.plain).help("Show this larger").padding(8)
+                        }.buttonStyle(.kdPress).help("Show this larger").padding(8)
                     }
                 }
             VStack(alignment: .leading, spacing: 3) {
@@ -191,7 +191,7 @@ struct DBGridCard: View {
                 .font(.title3).foregroundStyle(isSelected ? Butter.coral : Color.secondary)
                 .background(Circle().fill(.ultraThinMaterial))
         }
-        .buttonStyle(.plain).opacity(hovering || isSelected ? 1 : 0.55)
+        .buttonStyle(.kdPress).opacity(hovering || isSelected ? 1 : 0.55)
     }
 
     // MARK: Actions
@@ -208,7 +208,7 @@ struct DBGridCard: View {
 
     private func tile(_ symbol: String, _ help: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).frame(width: 28, height: 28) }
-            .buttonStyle(.plain).background(.ultraThinMaterial, in: Circle()).help(help)
+            .buttonStyle(.kdPress).background(.ultraThinMaterial, in: Circle()).help(help)
     }
 
     @ViewBuilder private var menuItems: some View {

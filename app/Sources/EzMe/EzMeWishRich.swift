@@ -224,7 +224,7 @@ private struct RichIcon: View {
                 .frame(width: 30, height: 28)
                 .background(RoundedRectangle(cornerRadius: 8).fill(hover || active ? AnyShapeStyle(WZ.gradient) : AnyShapeStyle(Color.clear)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .onHover { hover = $0 }
         .help(name)
         .overlay(alignment: .top) {

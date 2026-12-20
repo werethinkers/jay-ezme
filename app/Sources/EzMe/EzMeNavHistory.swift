@@ -73,7 +73,7 @@ struct KeyDoBackForward: View {
                 .foregroundStyle(Butter.cocoa.opacity(enabled ? 0.9 : 0.3))
                 .frame(width: 28, height: 28).contentShape(Rectangle())
         }
-        .buttonStyle(.plain).disabled(!enabled).help(help)
+        .buttonStyle(.kdPress).disabled(!enabled).help(help)
         .accessibilityLabel(symbol == "chevron.left" ? "Back" : "Forward")
     }
 }

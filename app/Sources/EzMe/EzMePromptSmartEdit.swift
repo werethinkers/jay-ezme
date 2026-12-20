@@ -116,7 +116,7 @@ struct PromptSmartToggle: View {
                 .padding(.horizontal, 10).padding(.vertical, 5)
                 .background(on ? Butter.coral : Butter.honey.opacity(0.55), in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .help(on ? "Smart edit is on: press to turn it off" : "Smart edit: find the parts of your prompt you can change (person, camera angle, background, light, style) and change them one by one")
     }
 }
@@ -177,7 +177,7 @@ struct PromptSmartEditPanel: View {
                         .background(Capsule().fill(kind.color.opacity(active ? 0.38 : 0.14)))
                         .overlay(Capsule().strokeBorder(kind.color.opacity(active ? 0.9 : 0.35), lineWidth: active ? 1.5 : 1))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.kdPress)
                     .help("\(kind.name): \(count > 0 ? "\(count) found in your prompt. " : "not in your prompt yet. ")\(kind.hint)")
                 }
             }
@@ -217,7 +217,7 @@ struct PromptSmartEditPanel: View {
                                 .background(Capsule().fill(current.color.opacity(index == selOccurrence ? 0.4 : 0.14)))
                                 .overlay(Capsule().strokeBorder(current.color.opacity(index == selOccurrence ? 1 : 0.4), lineWidth: index == selOccurrence ? 1.5 : 1))
                         }
-                        .buttonStyle(.plain).help("Change this part")
+                        .buttonStyle(.kdPress).help("Change this part")
                     }
                 }
             }
@@ -229,7 +229,7 @@ struct PromptSmartEditPanel: View {
                             .background(Capsule().fill(Butter.surface))
                             .overlay(Capsule().strokeBorder(current.color.opacity(0.55), lineWidth: 1))
                     }
-                    .buttonStyle(.plain).help(currentHit == nil ? "Add “\(option)” to the prompt" : "Change the selected part to “\(option)”")
+                    .buttonStyle(.kdPress).help(currentHit == nil ? "Add “\(option)” to the prompt" : "Change the selected part to “\(option)”")
                 }
                 if current.id == "subject" {
                     Button { attachPicture() } label: {
@@ -238,7 +238,7 @@ struct PromptSmartEditPanel: View {
                             .background(Capsule().fill(current.color.opacity(0.2)))
                             .overlay(Capsule().strokeBorder(current.color.opacity(0.8), lineWidth: 1))
                     }
-                    .buttonStyle(.plain).help("Attach your own picture from your Mac to use instead of describing a person")
+                    .buttonStyle(.kdPress).help("Attach your own picture from your Mac to use instead of describing a person")
                 }
             }
             HStack(spacing: 6) {
@@ -251,7 +251,7 @@ struct PromptSmartEditPanel: View {
                     Image(systemName: "checkmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Color(red: 0.1, green: 0.08, blue: 0.07))
                         .frame(width: 30, height: 28).background(Circle().fill(current.color))
                 }
-                .buttonStyle(.plain).disabled(custom.trimmingCharacters(in: .whitespaces).isEmpty)
+                .buttonStyle(.kdPress).disabled(custom.trimmingCharacters(in: .whitespaces).isEmpty)
                 .help(currentHit == nil ? "Add this to the prompt" : "Replace the selected part with this")
             }
         }

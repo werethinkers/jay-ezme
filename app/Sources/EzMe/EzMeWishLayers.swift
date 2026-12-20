@@ -211,7 +211,7 @@ struct WishCanvas: View {
 
     private func zoomButton(_ symbol: String, _ tip: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).frame(width: 28, height: 26).contentShape(Rectangle()) }
-            .buttonStyle(.plain).help(tip)
+            .buttonStyle(.kdPress).help(tip)
     }
 }
 
@@ -244,7 +244,7 @@ struct WishLayerProperties: View {
                 HStack {
                     Text("Layer").font(ZervaFonts.text(13, .semibold))
                     Spacer()
-                    Button("Remove") { remove() }.buttonStyle(.plain).foregroundStyle(WishSimpleTheme.accent).font(ZervaFonts.text(12))
+                    Button("Remove") { remove() }.buttonStyle(.kdPress).foregroundStyle(WishSimpleTheme.accent).font(ZervaFonts.text(12))
                 }
                 if kind != .function && kind != .logo && kind != .shortcuts { modeSwitch(slot) }
                 Text(explanation(slot)).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
@@ -292,7 +292,7 @@ struct WishLayerProperties: View {
                                 Button { if let i = index { template.slots[i].colorHex = hex } } label: {
                                     Circle().fill(Color(wishHex: hex)).frame(width: 20, height: 20)
                                         .overlay(Circle().strokeBorder(hex.caseInsensitiveCompare(slot.colorHex) == .orderedSame ? WishSimpleTheme.accent : Color.black.opacity(0.2), lineWidth: hex.caseInsensitiveCompare(slot.colorHex) == .orderedSame ? 2 : 1))
-                                }.buttonStyle(.plain)
+                                }.buttonStyle(.kdPress)
                             }
                         }
                     }
@@ -342,7 +342,7 @@ struct WishLayerProperties: View {
                     Text(title).font(ZervaFonts.text(12, .semibold)).frame(maxWidth: .infinity).padding(.vertical, 6)
                         .background(RoundedRectangle(cornerRadius: 6).fill(on ? WishSimpleTheme.accent : Color.clear))
                         .foregroundStyle(on ? WZ.ink : WishSimpleTheme.ink)
-                }.buttonStyle(.plain)
+                }.buttonStyle(.kdPress)
             }
         }
         .padding(2)
@@ -523,6 +523,7 @@ private struct SimpleQuietMini: ButtonStyle {
             .padding(.horizontal, 10).padding(.vertical, 6)
             .background(RoundedRectangle(cornerRadius: 7).fill(WishSimpleTheme.white.opacity(configuration.isPressed ? 0.7 : 1)))
             .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
+            .kdSquash(configuration.isPressed)
     }
 }
 

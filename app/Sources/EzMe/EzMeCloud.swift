@@ -912,7 +912,7 @@ struct EzMeCloudSignInView: View {
                             Image(systemName: showPassword ? "eye.slash.fill" : "eye.fill")
                                 .font(.system(size: 13)).foregroundStyle(Butter.inkMuted).frame(width: 28, height: 22).contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain).padding(.trailing, 4)
+                        .buttonStyle(.kdPress).padding(.trailing, 4)
                         .help(showPassword ? "Hide password" : "Show password")
                     }
                 }

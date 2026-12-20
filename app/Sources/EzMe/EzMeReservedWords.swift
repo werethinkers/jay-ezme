@@ -73,7 +73,7 @@ struct ReservedWordsSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Toggle("Do not allow shortcuts that are only one of these words", isOn: $on).toggleStyle(.switch).tint(Butter.coral)
+            Toggle("Do not allow shortcuts that are only one of these words", isOn: $on).toggleStyle(.kdSwitch).tint(Butter.coral)
             Text("Words like send, play, call, show or make are used by voice and typed commands, and so are pronouns such as I, me, he, she. A shortcut that is only one of them would clash. Add a suffix such as .pic, .phone or .mobile to use the word anyway (send.pic). Punctuation in a shortcut is also not allowed.")
                 .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             HStack {
@@ -92,7 +92,7 @@ struct ReservedWordsSettings: View {
                         HStack(spacing: 4) {
                             Text(word).font(ZervaFonts.text(11.5, .semibold)).lineLimit(1)
                             Button { words.removeAll { $0 == word }; ReservedShortcutWords.save(words) } label: { Image(systemName: "xmark.circle.fill").font(.caption) }
-                                .buttonStyle(.plain).foregroundStyle(Butter.inkMuted).help("Allow “\(word)” as a shortcut")
+                                .buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Allow “\(word)” as a shortcut")
                         }
                         .padding(.horizontal, 8).padding(.vertical, 4)
                         .background(Butter.coral.opacity(0.10), in: Capsule())

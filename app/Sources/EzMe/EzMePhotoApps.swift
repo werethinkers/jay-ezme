@@ -579,7 +579,7 @@ struct LogoOnBackgroundApp: View {
                                 let index = row * 3 + column
                                 Button { anchor = index } label: {
                                     RoundedRectangle(cornerRadius: 6).fill(anchor == index ? Butter.coral : Butter.honey.opacity(0.5)).frame(width: 44, height: 28)
-                                }.buttonStyle(.plain)
+                                }.buttonStyle(.kdPress)
                             }
                         }
                     }

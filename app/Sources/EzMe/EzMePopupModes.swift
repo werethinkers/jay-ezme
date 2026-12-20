@@ -97,7 +97,7 @@ struct PopupAppList: View {
                     }
                     .padding(10).frame(maxWidth: .infinity, alignment: .leading)
                     .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
-                }.buttonStyle(.plain)
+                }.buttonStyle(.kdPress)
             }
         }
     }

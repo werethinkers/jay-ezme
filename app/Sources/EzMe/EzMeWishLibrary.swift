@@ -152,7 +152,7 @@ struct WishLibrarySheet: View {
                                 .padding(.horizontal, 10).padding(.vertical, 5)
                                 .foregroundStyle(category == chip ? Color.white : Butter.cocoa)
                                 .background(category == chip ? Butter.coral : Butter.cream, in: Capsule())
-                        }.buttonStyle(.plain)
+                        }.buttonStyle(.kdPress)
                     }
                 }
                 .padding(.vertical, 2)
@@ -181,7 +181,7 @@ struct WishLibrarySheet: View {
                                     Text(url.deletingPathExtension().lastPathComponent).font(ZervaFonts.text(11.5)).lineLimit(1)
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                             .contextMenu {
                                 Menu("Move to category") {
                                     ForEach(CommonLibrary.defaultCategories, id: \.self) { name in Button(name) { CommonLibrary.setCategory(url, name); map = CommonLibrary.loadMap() } }

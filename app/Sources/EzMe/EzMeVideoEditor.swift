@@ -736,7 +736,7 @@ private enum PrismSamples {
                                     Text(item.name).font(.system(size: 11, weight: selected == item.id ? .bold : .regular)).lineLimit(1).frame(width: 96)
                                 }
                             }
-                            .buttonStyle(.plain).id(item.id)
+                            .buttonStyle(.kdPress).id(item.id)
                         }
                     }
                     .padding(.vertical, 3).padding(.horizontal, 2)
@@ -767,7 +767,7 @@ private enum PrismSamples {
                     }.buttonStyle(.bordered).controlSize(.small)
                 }
                 Spacer()
-                Button("Reset") { amounts[selected] = filter.start }.buttonStyle(.plain).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.coral)
+                Button("Reset") { amounts[selected] = filter.start }.buttonStyle(.kdPress).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.coral)
             }
             Text("CSS filter").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
             Text("filter: \(filter.css(amount));").font(.system(size: 11, design: .monospaced)).textSelection(.enabled)

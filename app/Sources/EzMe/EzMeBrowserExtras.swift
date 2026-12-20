@@ -313,7 +313,7 @@ struct BrowserHomeFolders: View {
                         Text("\(links.count)").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted).padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.12), in: Capsule())
                         Spacer(minLength: 0)
                     }.contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                }.buttonStyle(.kdPress)
                 if open {
                     if !links.isEmpty { Button("Open all") { for site in links.prefix(12) { state.newTab(site.url) } }.buttonStyle(.borderless).font(ZervaFonts.text(11.5)) }
                     Button { linkTitle = ""; linkURL = ""; addTo = folder } label: { Label("Add link", systemImage: "plus") }.buttonStyle(.borderless).font(ZervaFonts.text(11.5))
@@ -350,7 +350,7 @@ struct BrowserHomeFolders: View {
             .background(.background, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.coral.opacity(0.15)))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .contextMenu {
             Menu("Move to folder") {
                 ForEach(allFolderChoices, id: \.self) { name in
@@ -379,7 +379,7 @@ struct BrowserHomeFolders: View {
                         Text("\(tabs.count) open").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted).padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.12), in: Capsule())
                         Spacer(minLength: 0)
                     }.contentShape(Rectangle())
-                }.buttonStyle(.plain)
+                }.buttonStyle(.kdPress)
                 if open {
                     Button("Save as folder", systemImage: "folder.badge.plus") {
                         state.ensureCollection(group)
@@ -401,7 +401,7 @@ struct BrowserHomeFolders: View {
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 7)
                                 .background(color(group).opacity(0.13), in: Capsule())
-                            }.buttonStyle(.plain)
+                            }.buttonStyle(.kdPress)
                         }
                     }
                 }

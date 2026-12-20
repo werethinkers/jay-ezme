@@ -634,7 +634,7 @@ struct SidebarPlace: View {
             .background(targeted ? Butter.coralInk.opacity(0.28) : (active ? Butter.coralInk.opacity(0.14) : Color.clear), in: RoundedRectangle(cornerRadius: 8))
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.kdPress)
         .onDrop(of: [UTType.fileURL], isTargeted: $targeted) { providers in drop(providers) }
         .contextMenu { if removable { Button("Remove from My folders", action: remove) } }
     }

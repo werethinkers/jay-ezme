@@ -170,7 +170,7 @@ struct QuickCreateAppSheet: View {
             HStack {
                 Text("Create an app").font(KeyDoType.title)
                 Spacer()
-                Button { voice.stop(); onClose() } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Butter.inkMuted) }.buttonStyle(.plain)
+                Button { voice.stop(); onClose() } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Butter.inkMuted) }.buttonStyle(.kdPress)
             }
             HStack {
                 Text("What should it make?").font(ZervaFonts.text(14, .semibold))
@@ -271,7 +271,7 @@ struct QuickCreateAppSheet: View {
             HStack {
                 Text("Now the details").font(KeyDoType.title)
                 Spacer()
-                Button { finish(generate: false) } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Butter.inkMuted) }.buttonStyle(.plain)
+                Button { finish(generate: false) } label: { Image(systemName: "xmark.circle.fill").font(.title2).foregroundStyle(Butter.inkMuted) }.buttonStyle(.kdPress)
             }
             Text("\u{201C}\(madeName)\u{201D} is ready. Tell KeyDo each detail, one box at a time, by voice or typing. Say next to skip, back to go back, make it when you are done.")
                 .font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)

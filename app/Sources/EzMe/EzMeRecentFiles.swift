@@ -286,7 +286,7 @@ struct RecentFilesView: View {
                     Button { tagFilter = tag } label: {
                         Text(tag).font(ZervaFonts.text(12, .semibold)).lineLimit(1).fixedSize().padding(.horizontal, 10).padding(.vertical, 5)
                             .background(tagFilter == tag ? Butter.coralInk.opacity(0.25) : Color.secondary.opacity(0.12), in: Capsule())
-                    }.buttonStyle(.plain)
+                    }.buttonStyle(.kdPress)
                 }
                 if store.allTags.count > 10 {
                     Button { showMoreTags = true } label: { Text("More (\(store.allTags.count - 10))").font(ZervaFonts.text(12, .semibold)).fixedSize() }
@@ -298,7 +298,7 @@ struct RecentFilesView: View {
                                         Button { tagFilter = tag; showMoreTags = false } label: {
                                             Text(tag).font(ZervaFonts.text(12, .semibold)).lineLimit(1).padding(.horizontal, 8).padding(.vertical, 4)
                                                 .background(tagFilter == tag ? Butter.coralInk.opacity(0.25) : Color.secondary.opacity(0.12), in: Capsule())
-                                        }.buttonStyle(.plain)
+                                        }.buttonStyle(.kdPress)
                                     }
                                 }.padding(12)
                             }.frame(width: 340, height: 240)
@@ -368,7 +368,7 @@ struct RecentFilesView: View {
             HStack(spacing: 10) {
                 Button { if selection.contains(file.id) { selection.remove(file.id) } else { selection.insert(file.id) } } label: {
                     Image(systemName: selection.contains(file.id) ? "checkmark.square.fill" : "square").foregroundStyle(Butter.coralInk)
-                }.buttonStyle(.plain)
+                }.buttonStyle(.kdPress)
                 Image(systemName: file.kind == "web" ? "globe" : "doc").foregroundStyle(Butter.coralInk)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(file.title).font(ZervaFonts.text(13, .semibold)).lineLimit(1).truncationMode(.middle)
@@ -395,7 +395,7 @@ struct RecentFilesView: View {
                             Button { store.setTags(file.id, on ? file.tags.filter { $0 != tag } : file.tags + [tag]) } label: {
                                 Text(tag).font(ZervaFonts.text(12, .semibold)).padding(.horizontal, 8).padding(.vertical, 3)
                                     .background(on ? Butter.coralInk.opacity(0.3) : Color.secondary.opacity(0.12), in: Capsule())
-                            }.buttonStyle(.plain)
+                            }.buttonStyle(.kdPress)
                         }
                         TextField("New tag", text: $newTag).textFieldStyle(.roundedBorder).frame(width: 110)
                             .onSubmit {

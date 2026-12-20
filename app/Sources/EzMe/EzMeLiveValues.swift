@@ -246,7 +246,7 @@ struct LiveValuesList: View {
                             } label: {
                                 Image(systemName: onPick == nil ? "doc.on.doc" : "plus.circle")
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.kdPress)
                             .help(onPick == nil ? "Copy \(item.token)" : "Insert \(item.token)")
                         }
                     }
