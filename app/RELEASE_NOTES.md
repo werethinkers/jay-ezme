@@ -1,5 +1,11 @@
 # KeyDo 5.20
 
+**Fix: Collections pages did not stay in Grid view**
+- The List / Grid choice in Collections is now remembered. Before, it went back to List when you moved to another collection or page.
+- Grid now rebuilds when you change page or collection, so the tiles on the new page show at once and the list starts at the top.
+- The List / Grid switch is now also shown for Category items, which can now be shown as a grid of cards. Before, only Shortcuts had it.
+- Limits: I could not open the app to see this, and I am not sure which of these was the cause on your screen. If a page still does not change in Grid, tell me which collection and whether it was Shortcuts or Category items.
+
 **Fix: overlapping buttons in My Files and other screens**
 - The Icons / List switch in My Files was squeezed to a fixed width and sat on top of the Sort menu. It now keeps its natural width. The same squeeze was fixed on 13 other switches (Shortcut Builder, Collections, WishStudio design sync, Credits, Cloud, Video editor, Ask KeyDo and the shortcut library).
 - The "File Renamer" tab sat higher than the other tabs because its icon is taller. All tabs now have the same height.
