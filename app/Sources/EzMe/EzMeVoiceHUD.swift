@@ -7,6 +7,7 @@ struct KeyDoVoiceHUD: View {
     @ObservedObject private var voice = KeyDoVoice.shared
     @AppStorage(KeyDoVoiceWindows.key) private var newWindows = true
     @AppStorage(VoiceNearGate.key) private var listenMode = VoiceNearGate.defaultMode
+    @AppStorage(KeyDoCompanion.enabledKey) private var companionOn = true
 
     private var line: String {
         if !voice.feedback.isEmpty { return voice.feedback }
@@ -44,6 +45,7 @@ struct KeyDoVoiceHUD: View {
                         Text("Everything").tag("all")
                     }
                     Toggle("Open apps in a new window", isOn: $newWindows)
+                    Toggle("Let KeyDo click and type in other apps", isOn: $companionOn)
                     Button("What can I say?") { KeyDoLive.shared.showHelp = true }
                 }
                 .onChange(of: listenMode) { value in VoiceNearGate.shared.setMode(value) }

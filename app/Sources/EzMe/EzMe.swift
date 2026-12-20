@@ -3941,6 +3941,7 @@ private func miniJSlashTap(_ proxy:CGEventTapProxy,_ type:CGEventType,_ event:CG
  let app=Unmanaged<MiniJAppDelegate>.fromOpaque(p).takeUnretainedValue()
  if type == .tapDisabledByTimeout || type == .tapDisabledByUserInput {app.pickerActive=false;app.imagePromptMode=false;app.triggerTracking=false;miniJModeSince=0;if let tap=app.slashTap,!app.tapPausedByWatchdog{CGEvent.tapEnable(tap:tap,enable:true)};return Unmanaged.passUnretained(event)}
  guard type == .keyDown else{return Unmanaged.passUnretained(event)}
+ if event.getIntegerValueField(.eventSourceUserData)==KeyDoCompanion.marker{return Unmanaged.passUnretained(event)}
  let key=event.getIntegerValueField(.keyboardEventKeycode)
  // Keyboard safety. KeyDo may only hold on to keys while its popup is really open. If a mode is stuck on (popup gone, or no key handled for a minute), let go at once so the keyboard works in every app.
  if app.pickerActive || app.imagePromptMode {

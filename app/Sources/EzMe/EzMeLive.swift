@@ -17,6 +17,8 @@ import WebKit
 final class KeyDoLive: ObservableObject {
     static let shared = KeyDoLive()
 
+    init() { KeyDoCompanion.shared.install() }
+
     struct Ask: Equatable {
         var title: String
         var detail: String
@@ -73,7 +75,7 @@ final class KeyDoLive: ObservableObject {
     // MARK: Hearing
 
     /// Words that help the recogniser hear KeyDo's own commands correctly.
-    static let vocabulary: [String] = ["rename", "delete", "new folder", "downloads", "desktop", "documents", "clipboard", "previous clipboard item", "clear my clipboard", "compare", "side by side", "split screen", "analyse both pages", "swap sides", "what can I say", "WishStudio", "AppBuilder", "Shortcut Builder", "Ez Tools", "My Files", "yes delete", "cancel", "KeyDo"]
+    static let vocabulary: [String] = ["click", "scroll down", "press enter", "on screen", "switch to", "rename", "delete", "new folder", "downloads", "desktop", "documents", "clipboard", "previous clipboard item", "clear my clipboard", "compare", "side by side", "split screen", "analyse both pages", "swap sides", "what can I say", "WishStudio", "AppBuilder", "Shortcut Builder", "Ez Tools", "My Files", "yes delete", "cancel", "KeyDo"]
 
     /// True when the words begin one of KeyDo Live's commands, so the voice layer should hand them over once the sentence is done.
     static func looksLikeCommand(_ w: [String]) -> Bool {
@@ -82,6 +84,7 @@ final class KeyDoLive: ObservableObject {
         let text = w.joined(separator: " ")
         let starts: Set<String> = ["rename", "compare", "analyse", "analyze", "summarise", "summarize", "swap", "duplicate", "reveal", "pin", "unpin", "delete", "trash"]
         if starts.contains(first) { return true }
+        if companionTriggers(w) { return true }
         if first == "help" || text.hasPrefix("what can i say") || text.hasPrefix("which is better") || text.hasPrefix("what is different") || text.hasPrefix("what's different") { return true }
         if w.contains("clipboard") && w.count >= 2 { return true }
         if ["new", "create", "make"].contains(first) && w.contains("folder") { return true }
@@ -138,6 +141,7 @@ final class KeyDoLive: ObservableObject {
         }
         if matchHelp(w) { showHelp = true; return true }
         if analysis != nil, w == ["close"] || w == ["dismiss"] { analysis = nil; return true }
+        if companionCommand(original, w) { return true }
         if browserCommand(original, w, host) { return true }
         if clipboardCommand(w) { return true }
         if filesCommand(original, w, host) { return true }
@@ -151,7 +155,7 @@ final class KeyDoLive: ObservableObject {
 
     // MARK: Confirmations
 
-    private func start(_ ask: Ask, steps: [() -> Void], finalWords: Set<String>) {
+    func start(_ ask: Ask, steps: [() -> Void], finalWords: Set<String>) {
         self.ask = ask
         self.steps = steps
         self.finalWords = finalWords
@@ -631,6 +635,7 @@ struct KeyDoLiveCards: View {
                 group("My Files", ["rename invoice to invoice final", "delete report.pdf (asks twice, then the Trash)", "go to downloads", "new folder called Taxes", "find file passport"])
                 group("Clipboard", ["copy the previous clipboard item", "pin the latest clipboard item", "find invoice in clipboard", "clear my clipboard (asks twice)", "pause the clipboard"])
                 group("Browser", ["compare amazon and flipkart", "iphone vs pixel side by side", "analyse both pages", "swap sides, close split screen"])
+                group("Other apps (companion cursor)", ["click Send", "type thanks for your time", "press enter", "scroll down", "where is Search", "switch to Mail"])
                 group("Anywhere", ["open WishStudio, open Clipboard", "yes / cancel to answer a question"])
             }
         }

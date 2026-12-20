@@ -1,5 +1,14 @@
 # KeyDo 5.20
 
+**New: the companion cursor. Say "click Send" and KeyDo clicks it in the app you are using**
+- Speak while another app is in front: "click Send", "click the Search box", "type thanks for your time", "press enter", "scroll down", "where is Share" (the cursor only points), "switch to Mail". A coral cursor flies from your pointer to the control, says what it is doing, then presses it. From inside KeyDo, start with "on screen": "on screen click Reply".
+- It reads the other app through macOS Accessibility, so nothing is recorded or sent anywhere. The first time, macOS asks you to allow KeyDo under System Settings, Privacy, Accessibility.
+- Buttons are pressed without moving your own pointer where the app allows it. Where it does not, KeyDo makes one real click and puts your pointer back.
+- Anything that looks like send, delete, pay, buy, submit or sign out asks first: say yes or tap Click. KeyDo never types into a password box.
+- Turn it off any time: right-click the voice strip and untick "Let KeyDo click and type in other apps".
+- Limits: I could not run the app or try this on a Mac from here, so it is untested. It finds controls by their names, so a control with no name or picture only may not be found; say "where is ..." to check what it sees. Some apps (games, remote desktops) hide their controls from Accessibility. The cursor guides you using names, it does not look at pictures of your screen. If an update asks for the Accessibility permission again, turn KeyDo off and on in that list.
+- Keyboard safety checked: the key tap now lets keys that KeyDo types itself pass straight through (it never holds them), and nothing else about the tap, popup or watchdog changed. KeyDo only types or clicks when you ask by voice.
+
 **Fix: the big mic in the bottom corner covered your text. Voice is now one mic in the top bar, and the browser uses it too**
 - The round mic that floated in the bottom-right corner hid the search box and the AppDesigner button and crowded the "+" button. It is gone. The mic now sits in the top bar, next to the theme button, and shows a coral ring that grows with your voice while it listens.
 - The browser window had its own separate "Voice" button at the top right. It now has the same top-bar mic and the same live voice strip at the bottom (what KeyDo hears, Undo, Stop), so voice works the same everywhere.
