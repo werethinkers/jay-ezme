@@ -265,10 +265,7 @@ struct SubscriptionUpgradeView: View {
     }
 
     private var cycleToggle: some View {
-        Picker("Billing", selection: $selectedCycle) {
-            ForEach(BillingCycle.allCases, id: \.self) { Text($0.label).tag($0) }
-        }
-        .pickerStyle(.segmented).labelsHidden()
+        KDSegmentedPicker(selection: $selectedCycle, options: BillingCycle.allCases.map { KDSegmentOption(value: $0, title: "\($0.label)", icon: nil) }, label: "Billing").labelsHidden()
     }
 
     private var proCard: some View {

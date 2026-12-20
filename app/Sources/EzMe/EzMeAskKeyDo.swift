@@ -195,9 +195,7 @@ struct KeyDoChatPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             EzMeSectionHero(title: "Ask KeyDo", subtitle: "Say what you want to do. KeyDo shows which app helps and opens it.", symbol: "bubble.left.and.text.bubble.right.fill", eyebrow: "YOUR HELPER")
-            Picker("", selection: $tab) {
-                Text("Ask").tag("Ask"); Text("What each app does").tag("Apps"); Text("How to use, with pictures").tag("Guide")
-            }.pickerStyle(.segmented).labelsHidden().frame(width: 480)
+            KDSegmentedPicker(selection: $tab, options: [KDSegmentOption(value: "Ask", title: "Ask", icon: nil), KDSegmentOption(value: "Apps", title: "What each app does", icon: nil), KDSegmentOption(value: "Guide", title: "How to use, with pictures", icon: nil)]).labelsHidden().frame(width: 480)
             switch tab {
             case "Apps":
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 280), spacing: 12)], spacing: 12) {

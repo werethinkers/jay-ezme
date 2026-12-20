@@ -875,11 +875,7 @@ struct FormVoicePanelView: View {
             }
             Spacer(minLength: 6)
             ProgressView(value: voice.level).frame(width: 40).tint(Butter.coral)
-            Picker("", selection: Binding(get: { form.language }, set: { form.changeLanguage($0) })) {
-                Text("English").tag("en-IN")
-                Text("\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}").tag("hi-IN")
-            }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 120)
+            KDSegmentedPicker(selection: Binding(get: { form.language }, set: { form.changeLanguage($0) }), options: [KDSegmentOption(value: "en-IN", title: "English", icon: nil), KDSegmentOption(value: "hi-IN", title: "\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}", icon: nil)]).labelsHidden().frame(width: 120)
             Button { form.stop(message: nil) } label: {
                 Image(systemName: "xmark.circle.fill").font(.system(size: 18)).foregroundStyle(FormVoiceInk.soft)
             }

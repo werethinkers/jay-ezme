@@ -244,14 +244,10 @@ struct FinderView: View {
                 FacePeopleButton(model: model)
             }
             HStack(spacing: 8) {
-                Picker("View", selection: $model.iconView) {
-                    Label("Icons", systemImage: "square.grid.2x2").tag(true)
-                    Label("List", systemImage: "list.bullet").tag(false)
-                }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 100).help("Icons or list")
+                KDSegmentedPicker(selection: $model.iconView, options: [KDSegmentOption(value: true, title: "Icons", icon: "square.grid.2x2"), KDSegmentOption(value: false, title: "List", icon: "list.bullet")], label: "View").labelsHidden().frame(width: 100).help("Icons or list")
                 if model.iconView {
                     Image(systemName: "photo").font(.system(size: 12)).foregroundStyle(Butter.inkMuted)
-                    Slider(value: $model.iconSize, in: 64...200).frame(width: 90).help("Icon size")
+                    KDSlider(value: $model.iconSize, in: 64...200).frame(width: 90).help("Icon size")
                     Image(systemName: "photo").font(.system(size: 15)).foregroundStyle(Butter.inkMuted)
                 }
                 Menu {

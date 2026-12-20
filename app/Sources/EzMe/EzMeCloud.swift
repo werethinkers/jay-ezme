@@ -887,11 +887,7 @@ struct EzMeCloudSignInView: View {
             Text("Welcome to KeyDo").font(ZervaFonts.text(30, .semibold))
             Text("Sign in to use your shortcuts, collections and media on every Mac.")
                 .font(ZervaFonts.text(17, .semibold)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center).frame(maxWidth: 460)
-            Picker("", selection: $creating) {
-                Text("Sign in").tag(false)
-                Text("Create account").tag(true)
-            }
-            .pickerStyle(.segmented).frame(width: 280).labelsHidden()
+            KDSegmentedPicker(selection: $creating, options: [KDSegmentOption(value: false, title: "Sign in", icon: nil), KDSegmentOption(value: true, title: "Create account", icon: nil)]).frame(width: 280).labelsHidden()
             VStack(spacing: 10) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Username (your email)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)

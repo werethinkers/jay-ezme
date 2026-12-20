@@ -87,12 +87,7 @@ struct WishModeBar: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            Picker("", selection: selection) {
-                Label("Design", systemImage: "paintbrush.pointed").tag(0)
-                Label("Card", systemImage: "rectangle.portrait").tag(1)
-                Label("All designs", systemImage: "rectangle.stack").tag(2)
-            }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 330)
+            KDSegmentedPicker(selection: selection, options: [KDSegmentOption(value: 0, title: "Design", icon: "paintbrush.pointed"), KDSegmentOption(value: 1, title: "Card", icon: "rectangle.portrait"), KDSegmentOption(value: 2, title: "All designs", icon: "rectangle.stack")]).labelsHidden().frame(width: 330)
             Text(model.designAll ? "Every design and template. Open one to edit it here."
                  : model.designMode ? "Background, boxes, positions and the app name. Press Card to try your words."
                  : "Type in Details and the card changes as you type. Colours and sizes work by voice.")

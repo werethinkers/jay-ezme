@@ -481,11 +481,7 @@ struct MyDatabaseView: View {
                     Button { renamedCollection = collectionFilter; showRenameCollection = true } label: { Label("Rename", systemImage: "pencil") }
                         .help("Rename this collection")
                 }
-                Picker("", selection: $gridView) {
-                    Image(systemName: "list.bullet").tag(false)
-                    Image(systemName: "square.grid.2x2").tag(true)
-                }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 84).help("List or grid")
+                KDSegmentedPicker(selection: $gridView, options: [KDSegmentOption(value: false, title: "", icon: "list.bullet"), KDSegmentOption(value: true, title: "", icon: "square.grid.2x2")]).labelsHidden().frame(width: 84).help("List or grid")
             }
             HStack(spacing: 8) {
                 Button { editing = DBRecord(kind: kind, title: "", value: "", collection: currentCollection) } label: { Label("Add", systemImage: "plus") }

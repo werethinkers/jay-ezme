@@ -89,10 +89,7 @@ struct ImagePromptView: View {
                     .font(ZervaFonts.text(13.5)).foregroundStyle(WishLightTheme.muted)
             }
             Spacer()
-            Picker("", selection: $state.mode) {
-                ForEach(IPMode.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 220)
+            KDSegmentedPicker(selection: $state.mode, options: IPMode.allCases.map { KDSegmentOption(value: $0, title: "\($0.title)", icon: nil) }).labelsHidden().frame(width: 220)
         }
     }
 
@@ -217,7 +214,7 @@ struct ImagePromptView: View {
     private func sliderRow(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
         HStack(spacing: 8) {
             Text(title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).frame(width: 52, alignment: .leading)
-            Slider(value: value, in: range).tint(Butter.coral)
+            KDSlider(value: value, in: range).tint(Butter.coral)
             Text("\(Int(value.wrappedValue))\u{00B0}").font(.system(size: 12).monospacedDigit()).foregroundStyle(Butter.cocoa)
                 .frame(width: 44, alignment: .trailing)
         }
@@ -242,7 +239,7 @@ struct ImagePromptView: View {
             if state.productImage != nil {
                 HStack(spacing: 8) {
                     Text("Line detail").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
-                    Slider(value: $state.lineDetail, in: 0...1).tint(Butter.coral)
+                    KDSlider(value: $state.lineDetail, in: 0...1).tint(Butter.coral)
                 }
             }
         }
@@ -287,7 +284,7 @@ struct ImagePromptView: View {
                     .frame(width: 110)
                 if !state.playing {
                     Text("Move").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
-                    Slider(value: $state.phase, in: 0...1).tint(Butter.coral)
+                    KDSlider(value: $state.phase, in: 0...1).tint(Butter.coral)
                 } else {
                     Spacer()
                 }
@@ -303,10 +300,7 @@ struct ImagePromptView: View {
             HStack {
                 Text("Your prompt").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                 Spacer()
-                Picker("", selection: $state.detail) {
-                    ForEach(IPDetail.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 240)
+                KDSegmentedPicker(selection: $state.detail, options: IPDetail.allCases.map { KDSegmentOption(value: $0, title: "\($0.title)", icon: nil) }).labelsHidden().frame(width: 240)
             }
             Text(state.promptAttributed)
                 .font(ZervaFonts.text(14))

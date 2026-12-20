@@ -321,20 +321,12 @@ struct ClipboardHistoryView: View {
                         .font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
+                KDExpandingSearch(text: $query, prompt: "Search what you copied")
                 Button { store.paused.toggle() } label: { Label(store.paused ? "Resume" : "Pause", systemImage: store.paused ? "play.fill" : "pause.fill") }.buttonStyle(.kdBordered)
-                Button(role: .destructive) { confirmClear = true } label: { Label("Clear", systemImage: "trash") }.buttonStyle(.kdBordered).disabled(store.visibleEntries.isEmpty)
+                KDHoldToConfirmButton(title: "Hold to clear", systemImage: "trash", seconds: 1.0, tint: Color.red) { store.clearUnpinned() }.disabled(store.visibleEntries.isEmpty)
             }
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
-                TextField("Search what you copied", text: $query).textFieldStyle(.plain).font(KeyDoType.body)
-                if !query.isEmpty { Button { query = "" } label: { Image(systemName: "xmark.circle.fill") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted) }
-            }
-            .padding(.horizontal, 12).padding(.vertical, 9)
-            .background(Butter.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
             HStack(spacing: 10) {
-                Picker("", selection: $filter) { ForEach(["All", "Text", "Links", "Images", "Pinned"], id: \.self) { Text($0).tag($0) } }
-                    .pickerStyle(.segmented).labelsHidden().frame(width: 300)
+                KDSegmentedPicker(selection: $filter, options: ["All", "Text", "Links", "Images", "Pinned"].map { KDSegmentOption(value: $0, title: "\($0)", icon: nil) }).labelsHidden().frame(width: 300)
                 Spacer()
                 Toggle("Show hidden (\(store.hiddenCount))", isOn: Binding(get: { store.showHidden }, set: { store.setShowHidden($0) }))
                     .toggleStyle(.kdSwitch).controlSize(.small).foregroundStyle(Butter.cocoa)
@@ -351,7 +343,7 @@ struct ClipboardHistoryView: View {
                 Spacer()
             } else {
                 ScrollView {
-                    LazyVStack(spacing: 6) { ForEach(Array(shown.enumerated()), id: \.element.id) { index, entry in row(entry, number: index < 9 ? index + 1 : nil) } }
+                    LazyVStack(spacing: 6) { ForEach(Array(shown.enumerated()), id: \.element.id) { index, entry in row(entry, number: index < 9 ? index + 1 : nil).kdStagger(index).kdHoverLift(1.008) } }
                         .padding(.bottom, 20)
                 }
             }

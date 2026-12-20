@@ -288,11 +288,7 @@ struct ComposeWallPostView: View {
                         .frame(maxWidth: .infinity).padding(40)
                     } else {
                         TextField("Your name or handle", text: $displayName).textFieldStyle(.roundedBorder)
-                        Picker("Post type", selection: $postType) {
-                            Text("My experience").tag("experience")
-                            Text("A tip").tag("tip")
-                            Text("Showcase").tag("showcase")
-                        }.pickerStyle(.segmented)
+                        KDSegmentedPicker(selection: $postType, options: [KDSegmentOption(value: "experience", title: "My experience", icon: nil), KDSegmentOption(value: "tip", title: "A tip", icon: nil), KDSegmentOption(value: "showcase", title: "Showcase", icon: nil)], label: "Post type")
                         TextEditor(text: $content)
                             .font(ZervaFonts.text(13.5)).frame(minHeight: 100)
                             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary.opacity(0.3)))

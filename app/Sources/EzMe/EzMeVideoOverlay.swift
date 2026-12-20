@@ -131,7 +131,7 @@ private enum OverlayLoader {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 if duration > 0 {
-                    HStack { Text(clock(time)).font(.caption.monospacedDigit()); Slider(value: $time, in: 0...max(0.1, duration), onEditingChanged: { editing in if !editing { Task { await grabFrame() } } }); Text(clock(duration)).font(.caption.monospacedDigit()) }
+                    HStack { Text(clock(time)).font(.caption.monospacedDigit()); KDSlider(value: $time, in: 0...max(0.1, duration), onEditingChanged: { editing in if !editing { Task { await grabFrame() } } }); Text(clock(duration)).font(.caption.monospacedDigit()) }
                 }
                 HStack(spacing: 8) {
                     TextField("Name", text: $name).textFieldStyle(.roundedBorder).frame(width: 180)
@@ -157,7 +157,7 @@ private enum OverlayLoader {
     }
 
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
-        HStack { Text(title).font(ZervaFonts.text(11.5)).frame(width: 70, alignment: .leading); Slider(value: value, in: range) }
+        HStack { Text(title).font(ZervaFonts.text(11.5)).frame(width: 70, alignment: .leading); KDSlider(value: value, in: range) }
     }
 
     private func anchorGrid(_ anchor: Binding<Int>) -> some View {

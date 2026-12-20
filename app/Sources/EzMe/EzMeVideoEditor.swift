@@ -63,14 +63,7 @@ private func editorExport(_ session: AVAssetExportSession, to url: URL) async th
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
                 Text("Video Editor").font(KeyDoType.title)
-                Picker("", selection: $mode) {
-                    Text("Cut").tag("Cut")
-                    Text("Join clips").tag("Join clips")
-                    Text("Filters").tag("Filters")
-                    Text("Enhance").tag("Enhance")
-                    Text("Watermark").tag("Watermark")
-                }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 520)
+                KDSegmentedPicker(selection: $mode, options: [KDSegmentOption(value: "Cut", title: "Cut", icon: nil), KDSegmentOption(value: "Join clips", title: "Join clips", icon: nil), KDSegmentOption(value: "Filters", title: "Filters", icon: nil), KDSegmentOption(value: "Enhance", title: "Enhance", icon: nil), KDSegmentOption(value: "Watermark", title: "Watermark", icon: nil)]).labelsHidden().frame(width: 520)
                 Spacer()
             }
             switch mode {
@@ -226,10 +219,7 @@ private enum JoinStills {
                 TextField("Name", text: $name).textFieldStyle(.roundedBorder)
                 Text("Video size").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                 Picker("", selection: $outputSize) { ForEach(Self.sizes, id: \.0) { Text($0.0).tag($0.0) } }.labelsHidden()
-                Picker("Save as", selection: $saveTo) {
-                    Text("Shortcut").tag("Save as shortcut")
-                    Text("Desktop file").tag("Save to Desktop")
-                }.pickerStyle(.segmented)
+                KDSegmentedPicker(selection: $saveTo, options: [KDSegmentOption(value: "Save as shortcut", title: "Shortcut", icon: nil), KDSegmentOption(value: "Save to Desktop", title: "Desktop file", icon: nil)], label: "Save as")
                 Button { Task { await join() } } label: { Label(busy ? "Joining\u{2026}" : "Join and save", systemImage: "link") }
                     .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large).disabled(busy || items.count < 2)
                 if busy { ProgressView().controlSize(.small) }
@@ -711,7 +701,7 @@ private enum PrismSamples {
                 Spacer()
                 if isVideoSource, duration > 0 {
                     Text("Preview frame").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
-                    Slider(value: $frameTime, in: 0...max(0.1, duration), onEditingChanged: { editing in if !editing { reloadFrame() } }).frame(width: 160)
+                    KDSlider(value: $frameTime, in: 0...max(0.1, duration), onEditingChanged: { editing in if !editing { reloadFrame() } }).frame(width: 160)
                     Text(editorClock(frameTime)).font(.system(.caption, design: .monospaced))
                 }
             }
@@ -758,7 +748,7 @@ private enum PrismSamples {
                 Spacer()
                 Text(filter.readout(amount)).font(.system(size: 15, weight: .bold, design: .monospaced)).foregroundStyle(Butter.coral)
             }
-            Slider(value: Binding(get: { amount }, set: { amounts[selected] = $0 }), in: filter.range).tint(Butter.coral)
+            KDSlider(value: Binding(get: { amount }, set: { amounts[selected] = $0 }), in: filter.range).tint(Butter.coral)
             HStack(spacing: 6) {
                 ForEach([25, 50, 75, 100], id: \.self) { percent in
                     Button("\(percent)%") {
@@ -777,10 +767,7 @@ private enum PrismSamples {
             Text("Save").font(ZervaFonts.text(14, .semibold))
             TextField("Shortcut code", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
             TextField("Displayed name", text: $name).textFieldStyle(.roundedBorder)
-            Picker("", selection: $saveTo) {
-                Text("Shortcut").tag("Save as shortcut")
-                Text("Desktop file").tag("Save to Desktop")
-            }.pickerStyle(.segmented).labelsHidden()
+            KDSegmentedPicker(selection: $saveTo, options: [KDSegmentOption(value: "Save as shortcut", title: "Shortcut", icon: nil), KDSegmentOption(value: "Save to Desktop", title: "Desktop file", icon: nil)]).labelsHidden()
             Button { Task { await save() } } label: { Label(busy ? "Saving\u{2026}" : (isVideoSource ? "Export filtered video" : "Export picture"), systemImage: "square.and.arrow.down") }
                 .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large).disabled(busy || base == nil)
             if busy { ProgressView().controlSize(.small) }

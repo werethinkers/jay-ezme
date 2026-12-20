@@ -203,7 +203,7 @@ enum KeyDoEnhance {
                 Button { comparing.toggle() } label: { Label(comparing ? "Show improved" : "Compare with original", systemImage: "rectangle.split.2x1") }
                     .buttonStyle(.kdBordered).disabled(shown == nil)
                 if isVideoSource && duration > 0 {
-                    Slider(value: $frameTime, in: 0...max(0.1, duration)) { editing in if !editing { Task { await refresh() } } }
+                    KDSlider(value: $frameTime, in: 0...max(0.1, duration)) { editing in if !editing { Task { await refresh() } } }
                     Text("Preview frame").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 } else { Spacer() }
             }
@@ -227,17 +227,14 @@ enum KeyDoEnhance {
             slider("Richer colour", $settings.colour)
             Divider()
             Text("Size").font(ZervaFonts.text(14, .semibold))
-            Picker("", selection: $settings.size) { ForEach(EnhanceSettings.sizes, id: \.self) { Text($0).tag($0) } }
-                .pickerStyle(.segmented).labelsHidden()
+            KDSegmentedPicker(selection: $settings.size, options: EnhanceSettings.sizes.map { KDSegmentOption(value: $0, title: "\($0)", icon: nil) }).labelsHidden()
             Text(sizeNote).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             Divider()
             TextField("Shortcut code", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
             TextField("Displayed name", text: $name).textFieldStyle(.roundedBorder)
-            Picker("", selection: $saveTo) { Text("Save as shortcut").tag("Save as shortcut"); Text("Save to Desktop").tag("Save to Desktop") }
-                .pickerStyle(.segmented).labelsHidden()
+            KDSegmentedPicker(selection: $saveTo, options: [KDSegmentOption(value: "Save as shortcut", title: "Save as shortcut", icon: nil), KDSegmentOption(value: "Save to Desktop", title: "Save to Desktop", icon: nil)]).labelsHidden()
             if isGifSource {
-                Picker("", selection: $gifOutput) { Text("Keep as GIF").tag("GIF"); Text("Make an MP4").tag("MP4 video") }
-                    .pickerStyle(.segmented).labelsHidden()
+                KDSegmentedPicker(selection: $gifOutput, options: [KDSegmentOption(value: "GIF", title: "Keep as GIF", icon: nil), KDSegmentOption(value: "MP4 video", title: "Make an MP4", icon: nil)]).labelsHidden()
                 Button { Task { await save(convertOnly: true) } } label: { Label("Convert to MP4 only (no changes)", systemImage: "film").frame(maxWidth: .infinity) }
                     .buttonStyle(.kdBordered).disabled(busy)
             }
@@ -270,7 +267,7 @@ enum KeyDoEnhance {
     private func slider(_ title: String, _ value: Binding<Double>) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack { Text(title).font(ZervaFonts.text(12.5)); Spacer(); Text("\(Int(value.wrappedValue * 100))%").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
-            Slider(value: value, in: 0...1).tint(Butter.coral)
+            KDSlider(value: value, in: 0...1).tint(Butter.coral)
         }
     }
 

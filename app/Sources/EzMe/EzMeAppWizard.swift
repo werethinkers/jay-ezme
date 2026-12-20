@@ -743,7 +743,7 @@ struct NewAppWizardView: View {
             }
             HStack(spacing: 10) {
                 Text("Size").font(ZervaFonts.text(12))
-                Slider(value: Binding(get: { model.logo?.w ?? 0.14 }, set: { model.resizeLogo($0) }), in: 0.06...0.4).frame(width: 180)
+                KDSlider(value: Binding(get: { model.logo?.w ?? 0.14 }, set: { model.resizeLogo($0) }), in: 0.06...0.4).frame(width: 180)
                 SearchablePick(title: "Logo style", options: TemplateLogos.builtIn.map { $0.name }, symbol: { name in TemplateLogos.builtIn.first { $0.name == name }?.symbol ?? "star" },
                                selection: Binding(get: { model.logo?.logo ?? "Star" }, set: { model.setLogo($0) })).frame(width: 150)
                 Button { model.uploadLogo() } label: { Label("Upload logo", systemImage: "square.and.arrow.up") }.buttonStyle(.kdBordered).controlSize(.small)

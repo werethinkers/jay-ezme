@@ -451,8 +451,7 @@ struct CreditsView: View {
             HStack {
                 Text("History").font(ZervaFonts.text(14, .semibold))
                 Spacer()
-                Picker("", selection: $filter) { Text("All").tag("All"); Text("Used").tag("Used"); Text("Added").tag("Added") }
-                    .pickerStyle(.segmented).labelsHidden().frame(width: 190)
+                KDSegmentedPicker(selection: $filter, options: [KDSegmentOption(value: "All", title: "All", icon: nil), KDSegmentOption(value: "Used", title: "Used", icon: nil), KDSegmentOption(value: "Added", title: "Added", icon: nil)]).labelsHidden().frame(width: 190)
                 Button("Export CSV") { export() }.buttonStyle(.kdBordered).controlSize(.small)
             }
             if shown.isEmpty { Text("No entries yet.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted) }

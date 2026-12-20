@@ -32,11 +32,7 @@ struct ShortcutBuilderHost: View {
                     Text("Research a topic, import what you already have, or remember people and things.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa.opacity(0.55))
                 }
                 Spacer()
-                Picker("", selection: $mode) {
-                    Text("Research with AI").tag("ai")
-                    Text("Quick import").tag("simple")
-                    Text("People & things").tag("memory")
-                }.pickerStyle(.segmented).labelsHidden().frame(width: 400)
+                KDSegmentedPicker(selection: $mode, options: [KDSegmentOption(value: "ai", title: "Research with AI", icon: nil), KDSegmentOption(value: "simple", title: "Quick import", icon: nil), KDSegmentOption(value: "memory", title: "People & things", icon: nil)]).labelsHidden().frame(width: 400)
             }
             .padding(.horizontal, 18).padding(.vertical, 10)
             Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5)
@@ -348,7 +344,7 @@ struct MemoryBuilderView: View {
     private var preview: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Your world, taking shape").font(ZervaFonts.text(14, .semibold))
-            Picker("", selection: $previewTab) { Text("Patterns").tag(0); Text("The full picture").tag(1) }.pickerStyle(.segmented).labelsHidden()
+            KDSegmentedPicker(selection: $previewTab, options: [KDSegmentOption(value: 0, title: "Patterns", icon: nil), KDSegmentOption(value: 1, title: "The full picture", icon: nil)]).labelsHidden()
             VStack(alignment: .leading, spacing: 8) {
                 let shown = allEntries
                 if shown.isEmpty {

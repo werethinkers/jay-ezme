@@ -631,11 +631,7 @@ struct EzAttachmentImportCard: View {
                         .toggleStyle(.checkbox).font(ZervaFonts.text(11.5))
                 }
             }
-            Picker("Shortcut starts with", selection: $shortWords) {
-                Text("The name as one word").tag(false)
-                Text("First 3 letters of each word").tag(true)
-            }
-            .pickerStyle(.segmented)
+            KDSegmentedPicker(selection: $shortWords, options: [KDSegmentOption(value: false, title: "The name as one word", icon: nil), KDSegmentOption(value: true, title: "First 3 letters of each word", icon: nil)], label: "Shortcut starts with")
         }
         TextField("Collection name", text: $group).textFieldStyle(.roundedBorder)
         Button("Review shortcuts", systemImage: "list.bullet.rectangle") { buildStaged() }

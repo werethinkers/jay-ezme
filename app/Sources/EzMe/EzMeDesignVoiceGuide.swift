@@ -217,11 +217,7 @@ struct DesignVoiceBar: View {
                 }
                 .buttonStyle(.kdPress)
                 .help("Speak your answers. KeyDo guides you through the boxes one by one.")
-                Picker("", selection: Binding(get: { guide.language }, set: { guide.changeLanguage($0) })) {
-                    Text("English").tag("en-IN")
-                    Text("\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}").tag("hi-IN")
-                }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 130)
+                KDSegmentedPicker(selection: Binding(get: { guide.language }, set: { guide.changeLanguage($0) }), options: [KDSegmentOption(value: "en-IN", title: "English", icon: nil), KDSegmentOption(value: "hi-IN", title: "\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}", icon: nil)]).labelsHidden().frame(width: 130)
                 if guide.active { ProgressView(value: voice.level).frame(width: 46).tint(.teal) }
                 Spacer(minLength: 0)
             }

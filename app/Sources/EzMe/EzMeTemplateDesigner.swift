@@ -498,8 +498,7 @@ struct TemplateDesignerView: View {
                 }
                 .buttonStyle(.kdBordered).controlSize(.small)
             }
-            Picker("", selection: $mode) { ForEach([Mode.design, Mode.erase], id: \.self) { Text($0.rawValue).tag($0) } }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 150)
+            KDSegmentedPicker(selection: $mode, options: [Mode.design, Mode.erase].map { KDSegmentOption(value: $0, title: "\($0.rawValue)", icon: nil) }).labelsHidden().frame(width: 150)
             if let busy { ProgressView().controlSize(.small); Text(busy).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
             else if !message.isEmpty { Text(message).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.8)).lineLimit(1) }
             Spacer()
@@ -1021,13 +1020,10 @@ struct TemplateDesignerView: View {
                 hint("Fixed means the ready value is printed as is and the form stops asking for it.")
                 if slot.kind == .text {
                     let isFixed = !(slot.content ?? "").isEmpty && !(slot.content ?? "").contains("{{") && !(slot.content ?? "").contains("{=")
-                    Picker("", selection: Binding(get: { isFixed }, set: { fixed in
+                    KDSegmentedPicker(selection: Binding(get: { isFixed }, set: { fixed in
                         if fixed { template.slots[index].content = slot.sample.isEmpty ? "Your text" : slot.sample }
                         else { template.slots[index].content = nil }
-                    })) {
-                        Text("Typed each time").tag(false)
-                        Text("Fixed words").tag(true)
-                    }.pickerStyle(.segmented).labelsHidden()
+                    }), options: [KDSegmentOption(value: false, title: "Typed each time", icon: nil), KDSegmentOption(value: true, title: "Fixed words", icon: nil)]).labelsHidden()
                     if isFixed {
                         TextField("The words on the page", text: Binding(get: { template.slots[index].content ?? "" }, set: { template.slots[index].content = $0; template.slots[index].sample = $0 }), axis: .vertical)
                             .textFieldStyle(.roundedBorder)
@@ -1036,9 +1032,7 @@ struct TemplateDesignerView: View {
                         hint("The app asks for this text every time it runs.")
                     }
                 }
-                Picker("", selection: $template.slots[index].kind) {
-                    ForEach(TemplateSlotKind.allCases, id: \.self) { Text($0.title).tag($0) }
-                }.pickerStyle(.segmented).labelsHidden()
+                KDSegmentedPicker(selection: $template.slots[index].kind, options: TemplateSlotKind.allCases.map { KDSegmentOption(value: $0, title: "\($0.title)", icon: nil) }).labelsHidden()
             }
             card("Shape and angle") {
                 HStack(spacing: 6) {
@@ -1066,7 +1060,7 @@ struct TemplateDesignerView: View {
                 }
                 HStack {
                     Text("Angle").font(ZervaFonts.text(12, .semibold))
-                    Slider(value: $template.slots[index].angle, in: -180...180, step: 1)
+                    KDSlider(value: $template.slots[index].angle, in: -180...180, step: 1)
                     Text("\(Int(slot.angle))\u{00B0}").font(.system(size: 12, design: .monospaced)).frame(width: 44, alignment: .trailing)
                     Button("0\u{00B0}") { template.slots[index].angle = 0 }.buttonStyle(.kdBordered).controlSize(.small)
                 }
@@ -1101,7 +1095,7 @@ struct TemplateDesignerView: View {
                     Text("Size").font(ZervaFonts.text(12, .semibold))
                     Stepper(value: points, in: 4...300, step: 1) { Text("\(Int(points.wrappedValue)) pt").font(.system(size: 12, design: .monospaced)) }
                 }
-                Slider(value: points, in: 6...160, step: 1)
+                KDSlider(value: points, in: 6...160, step: 1)
                 hint("This is the biggest the text gets. It still shrinks if it does not fit the box. (Points on an A4 page.)")
             }
             HStack(spacing: 10) {
@@ -1109,11 +1103,7 @@ struct TemplateDesignerView: View {
                 Toggle("Italic", isOn: $template.slots[index].italic).toggleStyle(.checkbox)
                 Toggle("CAPITALS", isOn: $template.slots[index].uppercase).toggleStyle(.checkbox)
             }.font(ZervaFonts.text(12))
-            Picker("", selection: $template.slots[index].align) {
-                Image(systemName: "text.alignleft").tag("left")
-                Image(systemName: "text.aligncenter").tag("center")
-                Image(systemName: "text.alignright").tag("right")
-            }.pickerStyle(.segmented).labelsHidden()
+            KDSegmentedPicker(selection: $template.slots[index].align, options: [KDSegmentOption(value: "left", title: "", icon: "text.alignleft"), KDSegmentOption(value: "center", title: "", icon: "text.aligncenter"), KDSegmentOption(value: "right", title: "", icon: "text.alignright")]).labelsHidden()
             HStack {
                 ColorPicker("Text colour", selection: color($template.slots[index].colorHex), supportsOpacity: false).font(.system(size: 12))
             }
@@ -1511,11 +1501,7 @@ extension TemplateDesignerView {
                         .overlay(Circle().stroke(Butter.coral.opacity(voice.isListening ? 0.4 + voice.level * 0.6 : 1), lineWidth: 1.5 + CGFloat(voice.level) * 4))
                 }
                 .buttonStyle(.kdPress).help(voice.isListening ? "Stop listening" : "Listen: say what to change")
-                Picker("", selection: Binding(get: { commandLocale }, set: { value in commandLocale = value; voice.changeLanguage(value) })) {
-                    Text("English").tag("en-IN")
-                    Text("\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}").tag("hi-IN")
-                }
-                .pickerStyle(.segmented).labelsHidden().frame(width: 118).help("Language the command mic listens in")
+                KDSegmentedPicker(selection: Binding(get: { commandLocale }, set: { value in commandLocale = value; voice.changeLanguage(value) }), options: [KDSegmentOption(value: "en-IN", title: "English", icon: nil), KDSegmentOption(value: "hi-IN", title: "\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}", icon: nil)]).labelsHidden().frame(width: 118).help("Language the command mic listens in")
                 TextField("Say or type a change, like \u{201C}make the text pink\u{201D} or \u{201C}go to page 2\u{201D}", text: $commandText)
                     .textFieldStyle(.roundedBorder).focused($commandFocused)
                     .onSubmit { submitCommand() }

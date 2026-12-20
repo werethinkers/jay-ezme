@@ -511,6 +511,7 @@ private struct KDButtonBody: View {
     @State private var rippleGrown = false
     @State private var copied = false
     @State private var pasteCount = 0
+    @State private var hovering = false
 
     /// Text size, side padding, top padding and corner radius for the control size in force.
     private var metrics: (font: CGFloat, h: CGFloat, v: CGFloat, r: CGFloat) {
@@ -525,22 +526,36 @@ private struct KDButtonBody: View {
     var body: some View {
         let pressed = configuration.isPressed
         let down = pressed && !reduceMotion
-        styledLabel
-            .scaleEffect(down ? scale : 1)
-            .offset(y: down && chrome != .none ? 1 : 0)
-            .brightness(down && chrome == .prominent ? -0.1 : 0)
-            .opacity(enabled ? (pressed && chrome == .none ? 0.78 : 1) : 0.45)
-            .animation(reduceMotion ? nil : Animation.spring(response: 0.3, dampingFraction: 0.45), value: pressed)
-            .overlay { ripple }
-            .overlay(alignment: .topTrailing) { tick }
-            .onChange(of: pressed) { old, new in
-                if new { pressDown() } else if old { released() }
+        let chromeOn = chrome != .none
+        let effectiveScale: CGFloat = chromeOn ? 0.98 : scale
+        Group {
+            if chrome == .prominent {
+                styledLabel.kdMagnetic(pull: 0.12, limit: 4)
+            } else {
+                styledLabel
             }
+        }
+        .scaleEffect(down ? effectiveScale : (hovering && chromeOn && enabled && !reduceMotion ? 1.025 : 1))
+        .brightness(chrome == .prominent && enabled ? (down ? -0.06 : (hovering ? 0.05 : 0)) : 0)
+        .opacity(enabled ? (pressed && chrome == .none ? 0.78 : 1) : 0.45)
+        .animation(reduceMotion ? nil : Animation.spring(response: 0.3, dampingFraction: 0.45), value: pressed)
+        .animation(reduceMotion ? nil : Animation.spring(response: 0.3, dampingFraction: 0.7), value: hovering)
+        .onHover { hovering = $0 }
+        .overlay { ripple }
+        .overlay(alignment: .topTrailing) { tick }
+        .onChange(of: pressed) { old, new in
+            if new { pressDown() } else if old { released() }
+        }
     }
+
+    /// The depth of the key's bottom edge. Pressing pushes the face down onto it.
+    private var depth: CGFloat { controlSize == .mini || controlSize == .small ? 2 : 3 }
 
     @ViewBuilder private var styledLabel: some View {
         let m = metrics
         let destructive = configuration.role == .destructive
+        let pressed = configuration.isPressed && !reduceMotion
+        let shape = RoundedRectangle(cornerRadius: m.r, style: .continuous)
         switch chrome {
         case .none:
             configuration.label
@@ -549,16 +564,22 @@ private struct KDButtonBody: View {
                 .font(ZervaFonts.text(m.font, .semibold))
                 .foregroundStyle(destructive ? Color.red : Butter.cocoa)
                 .padding(.horizontal, m.h).padding(.vertical, m.v)
-                .background(RoundedRectangle(cornerRadius: m.r, style: .continuous).fill(Butter.surface))
-                .overlay(RoundedRectangle(cornerRadius: m.r, style: .continuous).stroke(Butter.cocoa.opacity(0.2), lineWidth: 1))
-                .shadow(color: Color.black.opacity(configuration.isPressed ? 0 : 0.1), radius: 1.5, y: 1)
+                .background(shape.fill(LinearGradient(colors: [Butter.surface, Butter.surface.opacity(0.9)], startPoint: .top, endPoint: .bottom)))
+                .overlay(shape.stroke(hovering ? Butter.coral.opacity(0.75) : Butter.cocoa.opacity(0.22), lineWidth: 1))
+                .offset(y: pressed ? depth : (hovering && enabled ? -1 : 0))
+                .background(shape.fill(Butter.cocoa.opacity(0.24)).offset(y: depth))
+                .padding(.bottom, depth)
         case .prominent:
             configuration.label
                 .font(ZervaFonts.text(m.font, .semibold))
                 .foregroundStyle(Color.white)
                 .padding(.horizontal, m.h).padding(.vertical, m.v)
-                .background(RoundedRectangle(cornerRadius: m.r, style: .continuous).fill(destructive ? AnyShapeStyle(Color.red) : AnyShapeStyle(TintShapeStyle())))
-                .shadow(color: Color.black.opacity(configuration.isPressed ? 0 : 0.18), radius: 2, y: 1)
+                .background(shape.fill(destructive ? AnyShapeStyle(Color.red) : AnyShapeStyle(TintShapeStyle())))
+                .overlay(shape.fill(LinearGradient(colors: [Color.white.opacity(0.28), Color.white.opacity(0)], startPoint: .top, endPoint: .center)))
+                .overlay(shape.stroke(Color.white.opacity(0.25), lineWidth: 0.5))
+                .offset(y: pressed ? depth : (hovering && enabled ? -1 : 0))
+                .background(shape.fill(destructive ? AnyShapeStyle(Color.red) : AnyShapeStyle(TintShapeStyle())).brightness(-0.32).offset(y: depth))
+                .padding(.bottom, depth)
         }
     }
 
@@ -682,42 +703,6 @@ struct KDConfirmButton: View {
 }
 
 // MARK: - Segmented choice with a sliding pill (Week | Month)
-
-/// A segmented choice whose highlight slides to the chosen option instead of jumping.
-struct KDSegmentedPicker<Value: Hashable>: View {
-    @Binding var selection: Value
-    var options: [(value: Value, title: String)]
-    @Namespace private var pillNS
-
-    var body: some View {
-        HStack(spacing: 2) {
-            ForEach(options.indices, id: \.self) { i in
-                let option = options[i]
-                let chosen = selection == option.value
-                Button {
-                    withAnimation(KDMotion.glide) { selection = option.value }
-                } label: {
-                    Text(option.title)
-                        .font(ZervaFonts.text(12, .semibold))
-                        .foregroundStyle(Butter.cocoa.opacity(chosen ? 1 : 0.68))
-                        .padding(.horizontal, 14).padding(.vertical, 5)
-                        .background {
-                            if chosen {
-                                Capsule().fill(Butter.surface)
-                                    .shadow(color: Color.black.opacity(0.12), radius: 2, y: 1)
-                                    .matchedGeometryEffect(id: "kdSegmentPill", in: pillNS)
-                            }
-                        }
-                }
-                .buttonStyle(.kdPress)
-                .accessibilityAddTraits(chosen ? .isSelected : [])
-            }
-        }
-        .padding(2)
-        .background(Capsule().fill(Butter.honey.opacity(0.6)))
-        .accessibilityElement(children: .contain)
-    }
-}
 
 extension View {
     /// Numbers roll to their new value instead of swapping. Pass the value the text shows.

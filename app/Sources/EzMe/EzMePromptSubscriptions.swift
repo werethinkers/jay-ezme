@@ -153,8 +153,7 @@ struct PromptSubscriptionCard: View {
             HStack(spacing: 10) {
                 Label("Ask here with your subscription", systemImage: "sparkles").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
                 Spacer()
-                Picker("", selection: $model.engine) { ForEach(PromptSubscription.allCases) { Text($0.title).tag($0) } }
-                    .pickerStyle(.segmented).labelsHidden().frame(width: 190)
+                KDSegmentedPicker(selection: $model.engine, options: PromptSubscription.allCases.map { KDSegmentOption(value: $0, title: "\($0.title)", icon: nil) }).labelsHidden().frame(width: 190)
             }
             if model.checking {
                 Text("Looking for \(model.engine.title)\u{2026}").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)

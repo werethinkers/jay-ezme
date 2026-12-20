@@ -260,15 +260,15 @@ struct WishLayerProperties: View {
                 }
                 if slot.kind == .text {
                     labelled("Text size") {
-                        Slider(value: $size, in: 0.02...0.16, onEditingChanged: { editing in
+                        KDSlider(value: $size, in: 0.02...0.16, onEditingChanged: { editing in
                             if !editing, let i = index { template.slots[i].fontSize = size }
                         })
                     }
                     labelled("Box width: \(Int((slot.w * 100).rounded()))% of the card") {
-                        Slider(value: Binding(get: { slot.w }, set: { if let i = index { template.slots[i].w = min(1, max(0.1, $0)) } }), in: 0.1...1)
+                        KDSlider(value: Binding(get: { slot.w }, set: { if let i = index { template.slots[i].w = min(1, max(0.1, $0)) } }), in: 0.1...1)
                     }
                     labelled("Box height: \(Int((slot.h * 100).rounded()))% of the card") {
-                        Slider(value: Binding(get: { slot.h }, set: { if let i = index { template.slots[i].h = min(1, max(0.04, $0)) } }), in: 0.04...1)
+                        KDSlider(value: Binding(get: { slot.h }, set: { if let i = index { template.slots[i].h = min(1, max(0.04, $0)) } }), in: 0.04...1)
                     }
                     labelled("Font") {
                         Picker("", selection: Binding(get: { slot.fontName }, set: { if let i = index { template.slots[i].fontName = $0 } })) {
@@ -279,7 +279,7 @@ struct WishLayerProperties: View {
                     }
                     labelled("Angle") {
                         HStack(spacing: 6) {
-                            Slider(value: Binding(get: { slot.angle }, set: { if let i = index { template.slots[i].angle = (($0 / 5).rounded() * 5) } }), in: -180...180)
+                            KDSlider(value: Binding(get: { slot.angle }, set: { if let i = index { template.slots[i].angle = (($0 / 5).rounded() * 5) } }), in: -180...180)
                             Text("\(Int(slot.angle))\u{00B0}").font(.system(size: 12, design: .monospaced)).frame(width: 44, alignment: .trailing)
                             Button("0\u{00B0}") { if let i = index { template.slots[i].angle = 0 } }.buttonStyle(.kdBordered).controlSize(.small)
                             Button("\u{2212}15") { if let i = index { template.slots[i].angle = max(-180, slot.angle - 15) } }.buttonStyle(.kdBordered).controlSize(.small)

@@ -72,12 +72,7 @@ struct WishBuilderView: View {
 
     private var modeBar: some View {
         HStack(spacing: 12) {
-            Picker("", selection: $builder.mode) {
-                ForEach(WishBuilderMode.allCases, id: \.self) { mode in
-                    Text(mode.rawValue).tag(mode)
-                }
-            }
-            .pickerStyle(.segmented)
+            KDSegmentedPicker(selection: $builder.mode, options: WishBuilderMode.allCases.map { mode in KDSegmentOption(value: mode, title: "\(mode.rawValue)", icon: nil) })
             .labelsHidden()
             .frame(width: 360)
             Text(builder.mode == .create ? "Describe an app in your own words. WishBuilder asks for what is missing." : "Change what an app asks for, which collections it uses, its functions and its voice commands.")
@@ -323,18 +318,10 @@ struct WishApplicationStep: View {
             AppVoiceCommandBox(kind: .wish, name: app.name).id("voice." + app.name)
             HStack(spacing: 12) {
                 labelled("Kind of app") {
-                    Picker("", selection: $app.kind) {
-                        ForEach(WishKind.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.segmented)
+                    KDSegmentedPicker(selection: $app.kind, options: WishKind.allCases.map { KDSegmentOption(value: $0, title: "\($0.title)", icon: nil) })
                 }
                 labelled("Starts in") {
-                    Picker("", selection: $app.defaultLanguage) {
-                        ForEach(WishLanguage.allCases, id: \.self) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .pickerStyle(.segmented)
+                    KDSegmentedPicker(selection: $app.defaultLanguage, options: WishLanguage.allCases.map { KDSegmentOption(value: $0, title: "\($0.title)", icon: nil) })
                 }
             }
             labelled("Prompt: describe the app in your own words") {
@@ -536,11 +523,7 @@ struct WishCollectionStep: View {
                         ForEach(app.fields) { Text($0.label).tag($0.key) }
                     }
                     .frame(width: 220)
-                    Picker("", selection: $app.links[index].useShortcutText) {
-                        Text("Record names").tag(false)
-                        Text("Shortcut text").tag(true)
-                    }
-                    .pickerStyle(.segmented)
+                    KDSegmentedPicker(selection: $app.links[index].useShortcutText, options: [KDSegmentOption(value: false, title: "Record names", icon: nil), KDSegmentOption(value: true, title: "Shortcut text", icon: nil)])
                     .labelsHidden()
                     .frame(width: 230)
                 }
@@ -759,12 +742,7 @@ struct WishLiveStep: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 Text("Language the mic understands").font(ZervaFonts.text(12, .semibold))
-                Picker("", selection: $app.live.recognition) {
-                    Text("Follow the card").tag("card")
-                    Text("English").tag("english")
-                    Text("\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}").tag("hindi")
-                }
-                .pickerStyle(.segmented)
+                KDSegmentedPicker(selection: $app.live.recognition, options: [KDSegmentOption(value: "card", title: "Follow the card", icon: nil), KDSegmentOption(value: "english", title: "English", icon: nil), KDSegmentOption(value: "hindi", title: "\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}", icon: nil)])
                 .labelsHidden()
                 .frame(width: 360)
             }
@@ -833,7 +811,7 @@ struct WishLiveStep: View {
                 Spacer()
                 Text(String(format: format, value.wrappedValue)).font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.accent)
             }
-            Slider(value: value, in: range)
+            KDSlider(value: value, in: range)
             Text(note).font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
         }
         .frame(maxWidth: 520)

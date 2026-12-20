@@ -39,11 +39,7 @@ struct FontCreatorApp: View {
                             .font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
                     }
                 }
-                Picker("", selection: $tab) {
-                    Text("Make from a letter").tag(0)
-                    Text("20 KeyDo fonts").tag(1)
-                    Text("My fonts (\(saved.count))").tag(2)
-                }.labelsHidden().pickerStyle(.segmented)
+                KDSegmentedPicker(selection: $tab, options: [KDSegmentOption(value: 0, title: "Make from a letter", icon: nil), KDSegmentOption(value: 1, title: "20 KeyDo fonts", icon: nil), KDSegmentOption(value: 2, title: "My fonts (\(saved.count))", icon: nil)])
 
                 wishBar
 
@@ -90,15 +86,15 @@ struct FontCreatorApp: View {
                 Text("2. Fine tune").font(ZervaFonts.text(13, .bold))
                 TextField("Font name", text: $fontName).textFieldStyle(.roundedBorder)
                 let binding = Binding<KeyDoFontStyle>(get: { self.draft ?? draft }, set: { self.draft = $0 })
-                HStack { Text("Thickness").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: binding.weight, in: 0.04...0.3) }
-                HStack { Text("Width").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: binding.width, in: 0.6...1.5) }
-                HStack { Text("Lean").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: binding.slant, in: -20...20) }
-                HStack { Text("Spacing").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: binding.spacing, in: 0...0.2) }
-                HStack { Text("Serifs").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: Binding(get: { self.draft?.serif ?? 0 }, set: { self.draft?.serif = $0 }), in: 0...0.22) }
-                HStack { Text("Thick & thin").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); Slider(value: Binding(get: { self.draft?.contrast ?? 0 }, set: { self.draft?.contrast = $0 }), in: 0...0.75) }
+                HStack { Text("Thickness").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); KDSlider(value: binding.weight, in: 0.04...0.3) }
+                HStack { Text("Width").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); KDSlider(value: binding.width, in: 0.6...1.5) }
+                HStack { Text("Lean").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); KDSlider(value: binding.slant, in: -20...20) }
+                HStack { Text("Spacing").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); KDSlider(value: binding.spacing, in: 0...0.2) }
+                HStack { Text("Serifs").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); KDSlider(value: Binding(get: { self.draft?.serif ?? 0 }, set: { self.draft?.serif = $0 }), in: 0...0.22) }
+                HStack { Text("Thick & thin").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); KDSlider(value: Binding(get: { self.draft?.contrast ?? 0 }, set: { self.draft?.contrast = $0 }), in: 0...0.75) }
                 Text("KeyDo reads the stroke thickness, corners, lean, serifs and thick-and-thin from your letter, then draws every other letter the same way. Thick & thin shows in the Solid style.")
                     .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
-                Picker("Corners", selection: binding.cap) { Text("Flat").tag(0); Text("Round").tag(1); Text("Square").tag(2) }.pickerStyle(.segmented)
+                KDSegmentedPicker(selection: binding.cap, options: [KDSegmentOption(value: 0, title: "Flat", icon: nil), KDSegmentOption(value: 1, title: "Round", icon: nil), KDSegmentOption(value: 2, title: "Square", icon: nil)], label: "Corners")
                 Picker("Style", selection: binding.mode) { ForEach(0..<KeyDoFontStyle.modes.count, id: \.self) { Text(KeyDoFontStyle.modes[$0]).tag($0) } }
                 if !draft.palette.isEmpty {
                     HStack(spacing: 6) {

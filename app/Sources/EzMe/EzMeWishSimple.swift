@@ -837,7 +837,7 @@ struct WishSimpleStudio: View {
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
             if selection != nil {
                 Text("Strength").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
-                Slider(value: Binding(get: { filterDraft ?? (selection?.amount ?? 0) }, set: { filterDraft = $0 }), in: selection?.filter.range ?? 0...1,
+                KDSlider(value: Binding(get: { filterDraft ?? (selection?.amount ?? 0) }, set: { filterDraft = $0 }), in: selection?.filter.range ?? 0...1,
                        onEditingChanged: { editing in if !editing, let value = filterDraft { setFilterAmount(value); filterDraft = nil } })
                     .frame(maxWidth: 120)
             }
@@ -1652,8 +1652,7 @@ private struct PromptStep: View {
             HStack(alignment: .top, spacing: 16) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 10) {
-                        Picker("", selection: $mode) { Text("Image background").tag(0); Text("Text document (letter, agreement)").tag(1) }
-                            .pickerStyle(.segmented).labelsHidden().frame(maxWidth: 460)
+                        KDSegmentedPicker(selection: $mode, options: [KDSegmentOption(value: 0, title: "Image background", icon: nil), KDSegmentOption(value: 1, title: "Text document (letter, agreement)", icon: nil)]).labelsHidden().frame(maxWidth: 460)
                             .onChange(of: mode) { _, value in if value == 0 { onImageMode() } }
                         if mode == 0 { imageContent } else { WishLetterEditor(appID: appID, hasDocument: hasDocument, onUse: { onDocument($0) }) }
                     }

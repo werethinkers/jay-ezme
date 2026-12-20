@@ -604,10 +604,7 @@ struct DocumentViewerView: View {
 
     private var sidebar: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $model.sideTab) {
-                ForEach(["Notes", "Tags", "Media", "Find"], id: \.self) { Text($0).tag($0) }
-            }
-            .pickerStyle(.segmented).labelsHidden().padding(10)
+            KDSegmentedPicker(selection: $model.sideTab, options: ["Notes", "Tags", "Media", "Find"].map { KDSegmentOption(value: $0, title: "\($0)", icon: nil) }).labelsHidden().padding(10)
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     switch model.sideTab {

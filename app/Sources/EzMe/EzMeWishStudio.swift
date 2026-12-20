@@ -1308,15 +1308,10 @@ struct WishFramingControls: View {
     var body: some View {
         DisclosureGroup(isExpanded: $open) {
             VStack(alignment: .leading, spacing: 10) {
-                Picker("", selection: Binding(
+                KDSegmentedPicker(selection: Binding(
                     get: { nearest(framing.py(video: isVideo)) },
                     set: { framing.y = $0 }
-                )) {
-                    Text("Top").tag(0.0)
-                    Text("Middle").tag(0.5)
-                    Text("Bottom").tag(1.0)
-                }
-                .pickerStyle(.segmented)
+                ), options: [KDSegmentOption(value: 0.0, title: "Top", icon: nil), KDSegmentOption(value: 0.5, title: "Middle", icon: nil), KDSegmentOption(value: 1.0, title: "Bottom", icon: nil)])
                 .labelsHidden()
                 slider("Up / down", value: Binding(get: { framing.py(video: isVideo) }, set: { framing.y = $0 }), range: 0...1)
                 slider("Left / right", value: Binding(get: { framing.px() }, set: { framing.x = $0 }), range: 0...1)
@@ -1352,7 +1347,7 @@ struct WishFramingControls: View {
     private func slider(_ title: String, value: Binding<Double>, range: ClosedRange<Double>) -> some View {
         HStack(spacing: 8) {
             Text(title).font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted).frame(width: 84, alignment: .leading)
-            Slider(value: value, in: range)
+            KDSlider(value: value, in: range)
         }
     }
 }
@@ -1849,12 +1844,7 @@ struct WishInspector: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $model.inspector) {
-                ForEach(WishInspectorTab.allCases, id: \.self) { tab in
-                    Text(tab.rawValue).tag(tab)
-                }
-            }
-            .pickerStyle(.segmented)
+            KDSegmentedPicker(selection: $model.inspector, options: WishInspectorTab.allCases.map { tab in KDSegmentOption(value: tab, title: "\(tab.rawValue)", icon: nil) })
             .labelsHidden()
             .padding(12)
             Divider().overlay(WishTheme.line)
@@ -1893,12 +1883,7 @@ struct WishDetailsTab: View {
                     .font(ZervaFonts.text(12))
                     .foregroundStyle(WishTheme.muted)
             }
-            Picker("", selection: Binding(get: { model.card.language }, set: { model.setLanguage($0) })) {
-                ForEach(WishLanguage.allCases, id: \.self) { language in
-                    Text(language.title).tag(language)
-                }
-            }
-            .pickerStyle(.segmented)
+            KDSegmentedPicker(selection: Binding(get: { model.card.language }, set: { model.setLanguage($0) }), options: WishLanguage.allCases.map { language in KDSegmentOption(value: language, title: "\(language.title)", icon: nil) })
             .labelsHidden()
 
             ForEach(model.app.fields) { field in
@@ -2184,14 +2169,14 @@ struct WishThemeTab: View {
                 }
                 HStack {
                     Text("Text size").font(ZervaFonts.text(12))
-                    Slider(value: Binding(get: { model.card.textScale }, set: { model.card.textScale = $0 }), in: 0.6...1.8) { editing in
+                    KDSlider(value: Binding(get: { model.card.textScale }, set: { model.card.textScale = $0 }), in: 0.6...1.8) { editing in
                         if editing { model.beginSlider() }
                     }
                     Text("\(Int((model.card.textScale * 100).rounded()))%").font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted).frame(width: 40)
                 }
                 HStack {
                     Text("Magic").font(ZervaFonts.text(12))
-                    Slider(value: Binding(get: { Double(model.card.magic) }, set: { model.card.magic = Int($0.rounded()) }), in: 0...3, step: 1) { editing in
+                    KDSlider(value: Binding(get: { Double(model.card.magic) }, set: { model.card.magic = Int($0.rounded()) }), in: 0...3, step: 1) { editing in
                         if editing { model.beginSlider() }
                     }
                     Text(["None", "A little", "Just enough", "Lots"][min(3, max(0, model.card.magic))])
@@ -2484,12 +2469,7 @@ struct WishCommandBar: View {
                 HStack(spacing: 10) {
                     Text(model.contextLine).font(ZervaFonts.text(12, .semibold))
                     Spacer()
-                    Picker("", selection: Binding(get: { model.voiceChoice }, set: { model.setVoiceChoice($0) })) {
-                        Text("Auto").tag("auto")
-                        Text("English").tag("english")
-                        Text("\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}").tag("hindi")
-                    }
-                    .pickerStyle(.segmented)
+                    KDSegmentedPicker(selection: Binding(get: { model.voiceChoice }, set: { model.setVoiceChoice($0) }), options: [KDSegmentOption(value: "auto", title: "Auto", icon: nil), KDSegmentOption(value: "english", title: "English", icon: nil), KDSegmentOption(value: "hindi", title: "\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}", icon: nil)])
                     .labelsHidden()
                     .frame(width: 190)
                     .help("Language the microphone listens for")

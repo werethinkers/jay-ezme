@@ -809,11 +809,7 @@ struct AppDesignerView: View {
 
     private var gallery: some View {
         VStack(spacing: 0) {
-            Picker("", selection: $tab) {
-                Text("Designs").tag(0)
-                Text("Templates (single pictures)").tag(1)
-            }
-            .pickerStyle(.segmented).labelsHidden().frame(width: 380).padding(.top, 12)
+            KDSegmentedPicker(selection: $tab, options: [KDSegmentOption(value: 0, title: "Designs", icon: nil), KDSegmentOption(value: 1, title: "Templates (single pictures)", icon: nil)]).labelsHidden().frame(width: 380).padding(.top, 12)
             if tab == 1 {
                 TemplateLibraryView(wishDirectory: wishDirectory)
             } else {

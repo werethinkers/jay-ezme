@@ -232,8 +232,7 @@ struct KeyDoOnboardingView: View {
                 Text("or").font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 keyCap("\\")
             }
-            Picker("Open KeyDo with", selection: $hotKeyMode) { Text("\u{2318}Space").tag("space"); Text("\u{2318}K").tag("k"); Text("Off").tag("off") }
-                .pickerStyle(.segmented).frame(maxWidth: 300).foregroundStyle(Butter.cocoa)
+            KDSegmentedPicker(selection: $hotKeyMode, options: [KDSegmentOption(value: "space", title: "\u{2318}Space", icon: nil), KDSegmentOption(value: "k", title: "\u{2318}K", icon: nil), KDSegmentOption(value: "off", title: "Off", icon: nil)], label: "Open KeyDo with").frame(maxWidth: 300).foregroundStyle(Butter.cocoa)
                 .onChange(of: hotKeyMode) { _ in KeyDoCommandK.apply() }
             Text("\u{2318}Space is Spotlight's shortcut. To give it to KeyDo, turn off Spotlight's shortcut in System Settings, Keyboard, Keyboard Shortcuts, Spotlight. The backslash always works.")
                 .font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.75)).multilineTextAlignment(.center).frame(maxWidth: 420)
@@ -348,8 +347,7 @@ struct KeyDoLaunchSettings: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Picker("Open KeyDo in any app with", selection: $hotKeyMode) { Text("\u{2318}Space").tag("space"); Text("\u{2318}K").tag("k"); Text("Off (backslash only)").tag("off") }
-                .pickerStyle(.segmented).onChange(of: hotKeyMode) { _ in KeyDoCommandK.apply() }
+            KDSegmentedPicker(selection: $hotKeyMode, options: [KDSegmentOption(value: "space", title: "\u{2318}Space", icon: nil), KDSegmentOption(value: "k", title: "\u{2318}K", icon: nil), KDSegmentOption(value: "off", title: "Off (backslash only)", icon: nil)], label: "Open KeyDo in any app with").onChange(of: hotKeyMode) { _ in KeyDoCommandK.apply() }
             Text("\u{2318}Space is Spotlight's shortcut: turn Spotlight's off in System Settings, Keyboard, Keyboard Shortcuts, Spotlight, so KeyDo can use it.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             Button("Open Keyboard settings") { NSWorkspace.shared.open(KeyDoCommandK.spotlightSettings) }.buttonStyle(.link)
             Text("Every app is made in WishStudio's four steps: Prompt, Design, Activate, Use.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)

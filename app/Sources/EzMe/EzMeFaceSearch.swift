@@ -226,7 +226,7 @@ struct FacePeopleButton: View {
             if !index.progress.isEmpty { Text(index.progress).font(KeyDoType.small).foregroundStyle(Butter.cocoa) }
             HStack {
                 Text("Looser").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
-                Slider(value: $index.threshold, in: 0.6...0.95).frame(width: 150)
+                KDSlider(value: $index.threshold, in: 0.6...0.95).frame(width: 150)
                 Text("Stricter").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
             }
             .help("How alike two faces must look to count as one person. Applies to the next scan.")

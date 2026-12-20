@@ -22,11 +22,7 @@ struct WishCreateChoiceSheet: View {
                 Spacer()
                 Button("Close") { dismiss() }.buttonStyle(.kdBordered)
             }
-            Picker("", selection: $mode) {
-                Text("From a prompt").tag("prompt")
-                Text("Blank").tag("blank")
-                Text("Duplicate an app").tag("copy")
-            }.pickerStyle(.segmented).labelsHidden()
+            KDSegmentedPicker(selection: $mode, options: [KDSegmentOption(value: "prompt", title: "From a prompt", icon: nil), KDSegmentOption(value: "blank", title: "Blank", icon: nil), KDSegmentOption(value: "copy", title: "Duplicate an app", icon: nil)]).labelsHidden()
             switch mode {
             case "prompt":
                 Text("Say what you want, for example \u{201C}anniversary card for my wife, warm and romantic\u{201D}. KeyDo copies the app you choose as the template and changes the name, heading and sign-off to match.")

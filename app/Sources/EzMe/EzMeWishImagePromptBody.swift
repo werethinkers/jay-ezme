@@ -341,7 +341,7 @@ struct IPBodyPanel: View {
     private func slider(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>, unit: String = "\u{00B0}", factor: Double = 1) -> some View {
         HStack(spacing: 8) {
             Text(title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).frame(width: 118, alignment: .leading)
-            Slider(value: value, in: range).tint(Butter.coral)
+            KDSlider(value: value, in: range).tint(Butter.coral)
             Text("\(Int(value.wrappedValue * factor))\(unit)").font(.system(size: 12).monospacedDigit()).foregroundStyle(Butter.cocoa)
                 .frame(width: 48, alignment: .trailing)
         }
@@ -350,7 +350,7 @@ struct IPBodyPanel: View {
     private func scale(_ title: String, _ value: Binding<Double>, _ range: ClosedRange<Double>) -> some View {
         HStack(spacing: 8) {
             Text(title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).frame(width: 118, alignment: .leading)
-            Slider(value: value, in: range).tint(Butter.coral)
+            KDSlider(value: value, in: range).tint(Butter.coral)
             Text("\(Int(value.wrappedValue * 100))%").font(.system(size: 12).monospacedDigit()).foregroundStyle(Butter.cocoa)
                 .frame(width: 48, alignment: .trailing)
         }
@@ -359,7 +359,7 @@ struct IPBodyPanel: View {
     private func percent(_ title: String, _ value: Binding<Double>) -> some View {
         HStack(spacing: 8) {
             Text(title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).frame(width: 118, alignment: .leading)
-            Slider(value: value, in: -1...1).tint(Butter.coral)
+            KDSlider(value: value, in: -1...1).tint(Butter.coral)
             Text(value.wrappedValue > 0.05 ? "+\(Int(value.wrappedValue * 100))%" : "\(Int(value.wrappedValue * 100))%")
                 .font(.system(size: 12).monospacedDigit()).foregroundStyle(Butter.cocoa).frame(width: 48, alignment: .trailing)
         }

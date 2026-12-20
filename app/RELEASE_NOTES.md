@@ -19,6 +19,14 @@
 - **Favourite hearts fill like liquid.** In My Files and the preview window the red fills up from the bottom, the heart pops and a ring ripples out.
 - **Loading shows placeholders, not a spinner.** While shortcuts are searched, grey rows shimmer and are replaced by the real results.
 - **Main buttons lean toward your pointer** (Wish Studio and welcome-tour primary buttons) when you hover.
+- **Bolder look: buttons are keys.** Bordered and filled buttons now have a bottom edge. Press one and the face drops onto it; on hover it lifts and the filled ones lean toward the pointer.
+- **Tabs and choice bars slide.** All the grey All / Text / Links style choice bars (57 of them, on every page) are now a capsule with a pill that slides to the choice you pick.
+- **Pages rise in.** Each page fades and rises into place when you open it, and Clipboard rows slide up one after another and lift when you point at them.
+- **Hold to clear.** Clipboard "Clear" now fills while you hold it and clears when full, so there is no alert to dismiss. Pinned items stay.
+- **Search opens from an icon.** On Clipboard the magnifier opens into a field with a coral glow, and folds back when empty.
+- **Sliders tilt.** Every slider (about 40) shows its value in a bubble that leans with how fast you drag.
+- Limits: Photo Apps look chooser and two lists in the main window keep the grey bar. Menus and tab strips in Wish Studio and the browser keep their old motion. Not checked with Reduce motion on a real Mac; the compile and launch test is the only check from here.
+- Keyboard safety checked: none of this touches the key tap, the popup, voice or the watchdog.
 - Also added and ready to use on any page, but not on a page yet: Pay-then-Paid button (spinner, then green tick, or red cross if it failed), a Week/Month-style segmented choice whose highlight slides, numbers that roll to a new value, Hold to confirm (a delete-type button that needs a one-second hold), Button to progress (the button fills as work runs) and a slider whose value bubble tilts with how fast you drag.
 - Reduce motion: with System Settings, Accessibility, Display, Reduce motion turned on, nothing scales, glides or shimmers; controls only change state.
 - Limits: I could not compile or open the app from here, so none of this has been run on a Mac. Drop-down pickers, link buttons and the browser's own tab strip are not changed. Check the top-bar tabs, the switches and a Save or Copy button first; if a button in a menu or a sheet's default (Return) button misbehaves, tell me which.

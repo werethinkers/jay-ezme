@@ -563,7 +563,7 @@ struct LogoOnBackgroundApp: View {
                 }
                 Toggle("Make the plain background transparent", isOn: $removeBackground).onChange(of: removeBackground) { _ in refreshCut() }
                 if removeBackground {
-                    HStack { Text("How much to remove").font(ZervaFonts.text(11.5)); Slider(value: $tolerance, in: 0.04...0.5, onEditingChanged: { editing in if !editing { refreshCut() } }) }
+                    HStack { Text("How much to remove").font(ZervaFonts.text(11.5)); KDSlider(value: $tolerance, in: 0.04...0.5, onEditingChanged: { editing in if !editing { refreshCut() } }) }
                 }
             }
             PhotoStep(number: 2, title: "The picture to put it on") {
@@ -584,9 +584,9 @@ struct LogoOnBackgroundApp: View {
                         }
                     }
                 }
-                HStack { Text("Size").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); Slider(value: $size, in: 0.05...0.8) }
-                HStack { Text("See-through").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); Slider(value: $opacity, in: 0.2...1) }
-                HStack { Text("Gap").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); Slider(value: $margin, in: 0...0.15) }
+                HStack { Text("Size").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); KDSlider(value: $size, in: 0.05...0.8) }
+                HStack { Text("See-through").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); KDSlider(value: $opacity, in: 0.2...1) }
+                HStack { Text("Gap").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); KDSlider(value: $margin, in: 0...0.15) }
             }
         }
     }

@@ -821,10 +821,7 @@ struct GiftingView: View {
                     VybesLogoView().frame(width: 92, height: 58)
                 }
                 HStack {
-                    Picker("", selection: Binding(get: { state.view }, set: { state.show($0) })) {
-                        ForEach(GiftView.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                    }
-                    .pickerStyle(.segmented).labelsHidden()
+                    KDSegmentedPicker(selection: Binding(get: { state.view }, set: { state.show($0) }), options: GiftView.allCases.map { KDSegmentOption(value: $0, title: "\($0.rawValue)", icon: nil) }).labelsHidden()
                     Spacer(minLength: 12)
                     Text(giftRupees(state.config.unitPrice)).font(KeyDoType.title).foregroundStyle(WishLightTheme.accent)
                 }
@@ -1183,13 +1180,7 @@ struct GiftingView: View {
                 .font(ZervaFonts.text(12))
                 .frame(height: 110)
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishLightTheme.line, lineWidth: 1))
-            Picker("", selection: Binding(get: { state.config.cardStyle }, set: { state.config.cardStyle = $0 })) {
-                Text("Classic").tag("classic")
-                Text("Modern").tag("modern")
-                Text("Festive").tag("festive")
-                Text("Dark").tag("dark")
-            }
-            .pickerStyle(.segmented)
+            KDSegmentedPicker(selection: Binding(get: { state.config.cardStyle }, set: { state.config.cardStyle = $0 }), options: [KDSegmentOption(value: "classic", title: "Classic", icon: nil), KDSegmentOption(value: "modern", title: "Modern", icon: nil), KDSegmentOption(value: "festive", title: "Festive", icon: nil), KDSegmentOption(value: "dark", title: "Dark", icon: nil)])
             .labelsHidden()
         }
     }
