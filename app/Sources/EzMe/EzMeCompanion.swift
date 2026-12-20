@@ -227,11 +227,11 @@ final class KeyDoCompanion {
         }
         let dest = cocoaPoint(point)
         let target = NSRect(x: dest.x - 22, y: dest.y - 22, width: 300, height: 44)
-        NSAnimationContext.runAnimationGroup { context in
+        NSAnimationContext.runAnimationGroup({ context in
             context.duration = 0.6
             context.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
             p.animator().setFrame(target, display: true)
-        }
+        }, completionHandler: nil)
         try? await Task.sleep(nanoseconds: 700_000_000)
         model.pulse = true
     }
