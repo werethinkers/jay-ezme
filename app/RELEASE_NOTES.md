@@ -1,5 +1,10 @@
 # KeyDo 5.20
 
+**Fix: overlapping buttons in My Files and other screens**
+- The Icons / List switch in My Files was squeezed to a fixed width and sat on top of the Sort menu. It now keeps its natural width. The same squeeze was fixed on 13 other switches (Shortcut Builder, Collections, WishStudio design sync, Credits, Cloud, Video editor, Ask KeyDo and the shortcut library).
+- The "File Renamer" tab sat higher than the other tabs because its icon is taller. All tabs now have the same height.
+- Limits: I could not open the app, so I fixed the cause I could see in the screenshot (a fixed width on a switch that cannot shrink). If another screen still overlaps, send a screenshot of it.
+
 **Fix: the button animations were not showing. KeyDo now draws every button itself**
 - The last build wrapped the grey and filled system buttons, but macOS handles the mouse for those buttons itself, so the press never reached the animation and most buttons looked unchanged. All 560 or so of them (bordered, filled and icon buttons on every page) are now drawn by KeyDo: they sink and squash while the mouse is down, spring back with a bounce, and a coral ripple runs round the bordered and filled ones.
 - Stronger movement on the plain icon, pill and card buttons too (they shrink to about 92% and dim while pressed), so the press is easy to see.

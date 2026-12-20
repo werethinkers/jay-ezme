@@ -446,6 +446,7 @@ struct MyDatabaseView: View {
                                 .font(.system(size: 13, weight: tab == item.0 ? .semibold : .medium))
                                 .lineLimit(1).fixedSize()
                                 .foregroundStyle(tab == item.0 ? Butter.coralInk : Butter.cocoa.opacity(0.7))
+                                .frame(height: 20)
                                 .padding(.horizontal, 10).padding(.top, 6)
                             ZStack {
                                 Rectangle().fill(Color.clear).frame(height: 2)
@@ -481,7 +482,7 @@ struct MyDatabaseView: View {
                     Button { renamedCollection = collectionFilter; showRenameCollection = true } label: { Label("Rename", systemImage: "pencil") }
                         .help("Rename this collection")
                 }
-                KDSegmentedPicker(selection: $gridView, options: [KDSegmentOption(value: false, title: "", icon: "list.bullet"), KDSegmentOption(value: true, title: "", icon: "square.grid.2x2")]).labelsHidden().frame(width: 84).help("List or grid")
+                KDSegmentedPicker(selection: $gridView, options: [KDSegmentOption(value: false, title: "", icon: "list.bullet"), KDSegmentOption(value: true, title: "", icon: "square.grid.2x2")]).labelsHidden().frame(minWidth: 84).help("List or grid")
             }
             HStack(spacing: 8) {
                 Button { editing = DBRecord(kind: kind, title: "", value: "", collection: currentCollection) } label: { Label("Add", systemImage: "plus") }

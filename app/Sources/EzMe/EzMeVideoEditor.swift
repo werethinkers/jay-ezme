@@ -63,7 +63,7 @@ private func editorExport(_ session: AVAssetExportSession, to url: URL) async th
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
                 Text("Video Editor").font(KeyDoType.title)
-                KDSegmentedPicker(selection: $mode, options: [KDSegmentOption(value: "Cut", title: "Cut", icon: nil), KDSegmentOption(value: "Join clips", title: "Join clips", icon: nil), KDSegmentOption(value: "Filters", title: "Filters", icon: nil), KDSegmentOption(value: "Enhance", title: "Enhance", icon: nil), KDSegmentOption(value: "Watermark", title: "Watermark", icon: nil)]).labelsHidden().frame(width: 520)
+                KDSegmentedPicker(selection: $mode, options: [KDSegmentOption(value: "Cut", title: "Cut", icon: nil), KDSegmentOption(value: "Join clips", title: "Join clips", icon: nil), KDSegmentOption(value: "Filters", title: "Filters", icon: nil), KDSegmentOption(value: "Enhance", title: "Enhance", icon: nil), KDSegmentOption(value: "Watermark", title: "Watermark", icon: nil)]).labelsHidden().frame(minWidth: 520)
                 Spacer()
             }
             switch mode {
