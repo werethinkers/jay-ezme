@@ -111,7 +111,7 @@ struct HomeAppsStrip: View {
             HStack {
                 Label("Your apps and links", systemImage: "square.grid.2x2.fill").font(ZervaFonts.text(16, .semibold)).foregroundStyle(Butter.cocoa)
                 Spacer()
-                Button { onOpenDesigner() } label: { Label("AppDesigner", systemImage: "wand.and.stars") }.buttonStyle(.bordered).controlSize(.small)
+                Button { onOpenDesigner() } label: { Label("AppDesigner", systemImage: "wand.and.stars") }.buttonStyle(.kdBordered).controlSize(.small)
             }
             LaunchBox()
             ScrollView(.horizontal, showsIndicators: false) {
@@ -131,10 +131,10 @@ struct HomeAppsStrip: View {
                 }
                 if filter == "All" && all.count > list.count && !showAll {
                     Button { withAnimation { showAll = true } } label: { Label("Show all \(all.count)", systemImage: "chevron.down") }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .buttonStyle(.kdBordered).controlSize(.small)
                 } else if filter == "All" && showAll {
                     Button { withAnimation { showAll = false } } label: { Label("Show fewer", systemImage: "chevron.up") }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .buttonStyle(.kdBordered).controlSize(.small)
                 }
             }
         }

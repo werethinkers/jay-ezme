@@ -251,17 +251,17 @@ struct KDProgressButton: View {
                 Text(finished ? doneTitle : (working ? "\(workingTitle) \(Int(value * 100))%" : title))
             }
             .font(ZervaFonts.text(13, .semibold))
-            // Text on coral is charcoal (brand rule).
-            .foregroundStyle(Color(red: 0.12, green: 0.12, blue: 0.13))
+            // Text on coral is charcoal (brand rule); on the finished green it is white in the light look and charcoal in the dark look.
+            .foregroundStyle(finished && !Butter.isDark ? Color.white : Color(red: 0.12, green: 0.12, blue: 0.13))
             .padding(.horizontal, 18).padding(.vertical, 9)
             .background(alignment: .leading) {
                 GeometryReader { proxy in
-                    Rectangle().fill(Butter.coral).frame(width: proxy.size.width * value)
+                    Rectangle().fill(finished ? Butter.leaf : Butter.coral).frame(width: proxy.size.width * value)
                 }
             }
             .background(Butter.surface)
             .clipShape(Capsule())
-            .overlay(Capsule().stroke(Butter.coral, lineWidth: 1.5))
+            .overlay(Capsule().stroke(finished ? Butter.leaf : Butter.coral, lineWidth: 1.5))
             .animation(.easeOut(duration: 0.3), value: value)
             .animation(KDMotion.pop, value: finished)
         }
@@ -484,5 +484,215 @@ struct KDTiltSlider: View {
             @unknown default: break
             }
         }
+    }
+}
+
+// MARK: - Every native button answers back
+
+enum KDButtonKind { case bordered, prominent, borderless }
+
+/// Wraps the system bordered, prominent and borderless buttons so that every one of them reacts when pressed:
+/// it sinks and squashes under the pointer, a coral ripple answers the click, and if the click put something on the
+/// clipboard (every Copy button) a green tick pops on the button. The system button inside is unchanged, so default
+/// buttons, keyboard shortcuts, tints, sizes and the disabled look all keep working.
+struct KDActionButtonStyle: PrimitiveButtonStyle {
+    var kind: KDButtonKind
+    func makeBody(configuration: Configuration) -> some View {
+        KDActionButtonBody(configuration: configuration, kind: kind)
+    }
+}
+
+extension PrimitiveButtonStyle where Self == KDActionButtonStyle {
+    static var kdBordered: KDActionButtonStyle { KDActionButtonStyle(kind: .bordered) }
+    static var kdProminent: KDActionButtonStyle { KDActionButtonStyle(kind: .prominent) }
+    static var kdBorderless: KDActionButtonStyle { KDActionButtonStyle(kind: .borderless) }
+}
+
+private struct KDActionButtonBody: View {
+    let configuration: PrimitiveButtonStyleConfiguration
+    let kind: KDButtonKind
+    @GestureState private var pressed = false
+    @State private var size = CGSize.zero
+    @State private var rippleOn = false
+    @State private var rippleGrown = false
+    @State private var copied = false
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @ViewBuilder private var inner: some View {
+        switch kind {
+        case .bordered: Button(configuration).buttonStyle(.bordered)
+        case .prominent: Button(configuration).buttonStyle(.borderedProminent)
+        case .borderless: Button(configuration).buttonStyle(.borderless)
+        }
+    }
+
+    var body: some View {
+        inner
+            .background(
+                GeometryReader { proxy in
+                    Color.clear
+                        .onAppear { size = proxy.size }
+                        .onChange(of: proxy.size) { _, new in size = new }
+                }
+            )
+            .offset(y: pressed && !reduceMotion ? 1 : 0)
+            .kdSquash(pressed, scale: kind == .borderless ? 0.88 : 0.95)
+            .overlay {
+                if rippleOn {
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .stroke(Butter.coral, lineWidth: 2)
+                        .scaleEffect(rippleGrown ? 1.18 : 1)
+                        .opacity(rippleGrown ? 0 : 0.7)
+                        .allowsHitTesting(false)
+                }
+            }
+            .overlay(alignment: .topTrailing) {
+                if copied {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: 15))
+                        .foregroundStyle(Butter.leaf)
+                        .background(Circle().fill(Color.white).padding(2))
+                        .offset(x: 6, y: -6)
+                        .transition(.scale.combined(with: .opacity))
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .simultaneousGesture(
+                DragGesture(minimumDistance: 0)
+                    .updating($pressed) { _, state, _ in state = true }
+                    .onEnded { value in released(at: value.location) }
+            )
+    }
+
+    /// Runs when the pointer is lifted. Looks only at the pointer position and the clipboard counter: nothing slow, and no keys.
+    private func released(at point: CGPoint) {
+        guard enabled, !reduceMotion else { return }
+        guard point.x >= 0, point.y >= 0, point.x <= size.width, point.y <= size.height else { return }
+        let before = NSPasteboard.general.changeCount
+        rippleOn = true
+        rippleGrown = false
+        DispatchQueue.main.async { withAnimation(.easeOut(duration: 0.45)) { rippleGrown = true } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { rippleOn = false }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            guard NSPasteboard.general.changeCount != before else { return }
+            withAnimation(KDMotion.pop) { copied = true }
+            AccessibilityNotification.Announcement("Copied").post()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) { withAnimation(.easeOut(duration: 0.25)) { copied = false } }
+        }
+    }
+}
+
+// MARK: - Idle, working, done (Pay, then Paid)
+
+/// A button that answers for itself: it shows a spinner while its work runs, then turns green with a tick
+/// ("Pay" becomes "Paid"), or red with a cross if the work reports failure, and goes back to normal after a moment.
+struct KDConfirmButton: View {
+    var title: String
+    var workingTitle: String = "Working…"
+    var doneTitle: String = "Done"
+    var failedTitle: String = "Try again"
+    var resetAfter: Double = 1.8
+    /// Return true when the work succeeded.
+    var perform: () async -> Bool
+
+    private enum Phase { case idle, working, done, failed }
+    @State private var phase: Phase = .idle
+
+    private var fill: Color {
+        switch phase {
+        case .idle, .working: return Butter.coral
+        case .done: return Butter.leaf
+        case .failed: return Butter.rose
+        }
+    }
+    private var textColor: Color {
+        if !Butter.isDark && (phase == .done || phase == .failed) { return Color.white }
+        return Color(red: 0.12, green: 0.12, blue: 0.13)
+    }
+    private var label: String {
+        switch phase {
+        case .idle: return title
+        case .working: return workingTitle
+        case .done: return doneTitle
+        case .failed: return failedTitle
+        }
+    }
+
+    var body: some View {
+        Button {
+            guard phase == .idle else { return }
+            phase = .working
+            Task { @MainActor in
+                let ok = await perform()
+                withAnimation(KDMotion.pop) { phase = ok ? .done : .failed }
+                try? await Task.sleep(nanoseconds: UInt64(resetAfter * 1_000_000_000))
+                withAnimation(KDMotion.glide) { phase = .idle }
+            }
+        } label: {
+            HStack(spacing: 6) {
+                switch phase {
+                case .idle: EmptyView()
+                case .working: ProgressView().controlSize(.small)
+                case .done: Image(systemName: "checkmark").transition(.scale.combined(with: .opacity))
+                case .failed: Image(systemName: "xmark").transition(.scale.combined(with: .opacity))
+                }
+                Text(label)
+            }
+            .font(ZervaFonts.text(13, .semibold))
+            .foregroundStyle(textColor)
+            .padding(.horizontal, 18).padding(.vertical, 9)
+            .background(fill, in: Capsule())
+            .animation(.easeInOut(duration: 0.25), value: phase)
+        }
+        .buttonStyle(.kdPress)
+        .disabled(phase == .working)
+        .accessibilityLabel(label)
+    }
+}
+
+// MARK: - Segmented choice with a sliding pill (Week | Month)
+
+/// A segmented choice whose highlight slides to the chosen option instead of jumping.
+struct KDSegmentedPicker<Value: Hashable>: View {
+    @Binding var selection: Value
+    var options: [(value: Value, title: String)]
+    @Namespace private var pillNS
+
+    var body: some View {
+        HStack(spacing: 2) {
+            ForEach(options.indices, id: \.self) { i in
+                let option = options[i]
+                let chosen = selection == option.value
+                Button {
+                    withAnimation(KDMotion.glide) { selection = option.value }
+                } label: {
+                    Text(option.title)
+                        .font(ZervaFonts.text(12, .semibold))
+                        .foregroundStyle(Butter.cocoa.opacity(chosen ? 1 : 0.68))
+                        .padding(.horizontal, 14).padding(.vertical, 5)
+                        .background {
+                            if chosen {
+                                Capsule().fill(Butter.surface)
+                                    .shadow(color: Color.black.opacity(0.12), radius: 2, y: 1)
+                                    .matchedGeometryEffect(id: "kdSegmentPill", in: pillNS)
+                            }
+                        }
+                }
+                .buttonStyle(.kdPress)
+                .accessibilityAddTraits(chosen ? .isSelected : [])
+            }
+        }
+        .padding(2)
+        .background(Capsule().fill(Butter.honey.opacity(0.6)))
+        .accessibilityElement(children: .contain)
+    }
+}
+
+extension View {
+    /// Numbers roll to their new value instead of swapping. Pass the value the text shows.
+    func kdNumberMorph<V: Equatable>(_ value: V) -> some View {
+        self.contentTransition(.numericText()).animation(KDMotion.glide, value: value)
     }
 }

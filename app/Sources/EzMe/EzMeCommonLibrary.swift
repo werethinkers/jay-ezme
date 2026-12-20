@@ -110,7 +110,7 @@ struct CommonLibrarySheet: View {
             HStack {
                 Text("Library").font(KeyDoType.title)
                 Spacer()
-                Button("Close") { dismiss() }.buttonStyle(.bordered)
+                Button("Close") { dismiss() }.buttonStyle(.kdBordered)
             }
             MerlinBar(text: $query, placeholder: "Search the library\u{2026}", showsBadge: false)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -164,7 +164,7 @@ struct CommonLibrarySheet: View {
             HStack {
                 Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
-                Button { addPictures() } label: { Label("Add pictures", systemImage: "plus") }.buttonStyle(.bordered)
+                Button { addPictures() } label: { Label("Add pictures", systemImage: "plus") }.buttonStyle(.kdBordered)
             }
         }
         .padding(22).frame(width: 640)

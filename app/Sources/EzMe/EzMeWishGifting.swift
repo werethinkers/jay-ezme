@@ -848,7 +848,7 @@ struct GiftingView: View {
                 Button(state.isPlaying ? "Stop" : "Replay") {
                     if state.isPlaying { state.stopUnbox() } else { state.startUnbox() }
                 }
-                .buttonStyle(.bordered).controlSize(.small)
+                .buttonStyle(.kdBordered).controlSize(.small)
             }
         }
     }
@@ -1067,7 +1067,7 @@ struct GiftingView: View {
             Toggle("Lid on (turn off to see the contents from above)", isOn: Binding(get: { jar.lid }, set: { v in state.setJar(i) { $0.lid = v } }))
                 .font(ZervaFonts.text(11)).toggleStyle(.kdSwitch).controlSize(.small)
             if state.config.jars.count > 1 {
-                Button("Copy jar \(i + 1) to all jars") { state.applyToAllJars(from: i) }.buttonStyle(.bordered).controlSize(.small)
+                Button("Copy jar \(i + 1) to all jars") { state.applyToAllJars(from: i) }.buttonStyle(.kdBordered).controlSize(.small)
             }
         }
         .padding(10)
@@ -1202,9 +1202,9 @@ struct GiftingView: View {
                 .frame(height: 84)
                 .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishLightTheme.line, lineWidth: 1))
             HStack {
-                Button("Use suggested note") { state.config.note = "" }.buttonStyle(.bordered).controlSize(.small)
-                Button("Save picture to Desktop") { state.savePicture() }.buttonStyle(.bordered).controlSize(.small)
-                Button("Undo") { state.undo() }.buttonStyle(.bordered).controlSize(.small)
+                Button("Use suggested note") { state.config.note = "" }.buttonStyle(.kdBordered).controlSize(.small)
+                Button("Save picture to Desktop") { state.savePicture() }.buttonStyle(.kdBordered).controlSize(.small)
+                Button("Undo") { state.undo() }.buttonStyle(.kdBordered).controlSize(.small)
             }
         }
     }
@@ -1226,14 +1226,14 @@ struct GiftingView: View {
             Button { state.placeOrder() } label: {
                 Label("Place order", systemImage: "bag.fill").frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent).controlSize(.large)
+            .buttonStyle(.kdProminent).controlSize(.large)
             if let order = state.placed {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Order \(order.id) placed").font(ZervaFonts.text(13, .bold))
                     Text("Saved on this Mac. The summary is copied, so you can paste it anywhere.").font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
                     HStack {
-                        Button("Send on WhatsApp") { state.shareWhatsApp() }.buttonStyle(.bordered).controlSize(.small)
-                        Button("Send by email") { state.shareEmail() }.buttonStyle(.bordered).controlSize(.small)
+                        Button("Send on WhatsApp") { state.shareWhatsApp() }.buttonStyle(.kdBordered).controlSize(.small)
+                        Button("Send by email") { state.shareEmail() }.buttonStyle(.kdBordered).controlSize(.small)
                     }
                 }
                 .padding(10)

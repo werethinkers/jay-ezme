@@ -169,7 +169,7 @@ enum KeyDoEnhance {
 
     private var sourceBar: some View {
         HStack(spacing: 8) {
-            Button { openFile() } label: { Label("Upload", systemImage: "square.and.arrow.up") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+            Button { openFile() } label: { Label("Upload", systemImage: "square.and.arrow.up") }.buttonStyle(.kdProminent).tint(Butter.coral)
             Menu {
                 ForEach(mediaShortcuts) { clip in
                     Button("\(displayTrigger(clip.key)) \u{00B7} \(clip.name)") {
@@ -201,7 +201,7 @@ enum KeyDoEnhance {
             .clipShape(RoundedRectangle(cornerRadius: 12))
             HStack(spacing: 10) {
                 Button { comparing.toggle() } label: { Label(comparing ? "Show improved" : "Compare with original", systemImage: "rectangle.split.2x1") }
-                    .buttonStyle(.bordered).disabled(shown == nil)
+                    .buttonStyle(.kdBordered).disabled(shown == nil)
                 if isVideoSource && duration > 0 {
                     Slider(value: $frameTime, in: 0...max(0.1, duration)) { editing in if !editing { Task { await refresh() } } }
                     Text("Preview frame").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -239,10 +239,10 @@ enum KeyDoEnhance {
                 Picker("", selection: $gifOutput) { Text("Keep as GIF").tag("GIF"); Text("Make an MP4").tag("MP4 video") }
                     .pickerStyle(.segmented).labelsHidden()
                 Button { Task { await save(convertOnly: true) } } label: { Label("Convert to MP4 only (no changes)", systemImage: "film").frame(maxWidth: .infinity) }
-                    .buttonStyle(.bordered).disabled(busy)
+                    .buttonStyle(.kdBordered).disabled(busy)
             }
             Button { Task { await save() } } label: { Label(busy ? "Working\u{2026}" : "Save improved \(isVideoSource ? "video" : (isGifSource ? "GIF" : "picture"))", systemImage: "wand.and.stars").frame(maxWidth: .infinity) }
-                .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy || sourceURL == nil)
+                .buttonStyle(.kdProminent).tint(Butter.coral).disabled(busy || sourceURL == nil)
             if !message.isEmpty { Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true) }
         }
     }
@@ -264,7 +264,7 @@ enum KeyDoEnhance {
     }
 
     private func preset(_ title: String, _ value: EnhanceSettings) -> some View {
-        Button(title) { settings = value }.buttonStyle(.bordered).controlSize(.small)
+        Button(title) { settings = value }.buttonStyle(.kdBordered).controlSize(.small)
     }
 
     private func slider(_ title: String, _ value: Binding<Double>) -> some View {

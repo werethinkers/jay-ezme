@@ -78,7 +78,7 @@ struct FontCreatorApp: View {
                 HStack(alignment: .top, spacing: 10) {
                     VStack(spacing: 4) {
                         Image(nsImage: letter).resizable().scaledToFit().frame(height: 70).background(Butter.surface, in: RoundedRectangle(cornerRadius: 8))
-                        Button { showCrop = true } label: { Label("Crop", systemImage: "crop") }.buttonStyle(.bordered).controlSize(.small)
+                        Button { showCrop = true } label: { Label("Crop", systemImage: "crop") }.buttonStyle(.kdBordered).controlSize(.small)
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Which letters are in the picture, left to right? For example HES").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -114,10 +114,10 @@ struct FontCreatorApp: View {
                     Toggle("Capitals and numbers", isOn: $aiCaps)
                     Toggle("Small letters", isOn: $aiSmall)
                     Button { Task { await generateRest() } } label: { Label(aiBusy ? "Drawing\u{2026}" : "Create with AI", systemImage: "wand.and.stars") }
-                        .buttonStyle(.bordered).disabled(aiBusy || letter == nil || (!aiCaps && !aiSmall))
+                        .buttonStyle(.kdBordered).disabled(aiBusy || letter == nil || (!aiCaps && !aiSmall))
                     if !aiGlyphs.isEmpty { Text("\(aiGlyphs.count) letters drawn by AI").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
                 }
-                Button { saveDraft() } label: { Label("Save font", systemImage: "square.and.arrow.down") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button { saveDraft() } label: { Label("Save font", systemImage: "square.and.arrow.down") }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
         }
         .sheet(isPresented: $showCrop) {
@@ -188,8 +188,8 @@ struct FontCreatorApp: View {
                 if let sheet = KeyDoFonts.alphabetSheet(style: style, sample: sample, color: NSColor(Butter.cocoa)) {
                     Image(nsImage: sheet).resizable().scaledToFit().background(Butter.surface, in: RoundedRectangle(cornerRadius: 10))
                     HStack {
-                        Button("Save alphabet picture") { savePNG(sheet, style.name) }.buttonStyle(.bordered)
-                        if !style.builtIn, tab == 2 { Button("Delete this font", role: .destructive) { KeyDoFonts.deleteUser(style.id); saved = KeyDoFonts.user; chosenID = "summit-block" }.buttonStyle(.bordered) }
+                        Button("Save alphabet picture") { savePNG(sheet, style.name) }.buttonStyle(.kdBordered)
+                        if !style.builtIn, tab == 2 { Button("Delete this font", role: .destructive) { KeyDoFonts.deleteUser(style.id); saved = KeyDoFonts.user; chosenID = "summit-block" }.buttonStyle(.kdBordered) }
                     }
                 }
                 Text("In Wish Studio, Template Designer and AppDesigner, pick \u{201C}\(style.fontName)\u{201D} in the Font list.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -288,7 +288,7 @@ struct FontCreatorApp: View {
             }
             Spacer()
             Button { sendToWishStudio() } label: { Label("Send to WishStudio", systemImage: "paperplane.fill") }
-                .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(name.isEmpty)
+                .buttonStyle(.kdProminent).tint(Butter.coral).disabled(name.isEmpty)
         }
         .padding(12)
         .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
@@ -382,9 +382,9 @@ struct FontCropSheet: View {
             HStack(spacing: 8) {
                 TextField("Letters in the selection (for example H)", text: $typed).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
                 Button("Add these letters") { if let part = cropped() { onAdd(part, typed); dismiss() } }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(selection == nil || typed.filter { !$0.isWhitespace }.isEmpty)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(selection == nil || typed.filter { !$0.isWhitespace }.isEmpty)
                 Button("Use this part as my picture") { if let part = cropped() { onUse(part); dismiss() } }
-                    .buttonStyle(.bordered).disabled(selection == nil)
+                    .buttonStyle(.kdBordered).disabled(selection == nil)
                 Spacer()
                 Button("Cancel") { dismiss() }
             }

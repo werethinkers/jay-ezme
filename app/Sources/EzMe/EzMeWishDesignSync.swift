@@ -102,7 +102,7 @@ struct WishModeBar: View {
             Button { model.simple = true } label: { Label("Simple view", systemImage: "sparkles") }
             if hasDesign {
                 Button { message = WishDesignSync.launch(model) } label: { Label("Launch", systemImage: "paperplane.fill") }
-                    .buttonStyle(.borderedProminent).tint(WishTheme.accent)
+                    .buttonStyle(.kdProminent).tint(WishTheme.accent)
                     .help("Publishes this design as the app. Cards, shortcuts and credits then use it.")
             }
         }

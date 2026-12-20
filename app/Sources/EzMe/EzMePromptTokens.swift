@@ -931,7 +931,7 @@ struct PromptMicButton: View {
                     .frame(width: 74, alignment: .leading)
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.kdBordered)
             .help("The mic turns itself off after 25 seconds of silence, with a 4 second countdown. Speaking keeps it on.")
             Menu {
                 ForEach(Self.languages, id: \.0) { item in

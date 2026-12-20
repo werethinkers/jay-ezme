@@ -159,7 +159,7 @@ struct ActionWordsCard: View {
                 Spacer()
                 Button("Not now") { words.notNow(purpose) }
                 Button("Save") { words.answer(purpose, word: chosen(purpose), consented: consent[purpose.id] ?? false) }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(chosen(purpose).isEmpty)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(chosen(purpose).isEmpty)
             }
         }
         .padding(12).frame(maxWidth: .infinity, alignment: .leading)
@@ -199,7 +199,7 @@ struct ActionWordsCard: View {
             HStack {
                 Label("Your action words", systemImage: "text.cursor").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                 Spacer()
-                Button(showMine ? "Hide mine" : "My words (\(words.choices.count))") { showMine.toggle() }.buttonStyle(.bordered)
+                Button(showMine ? "Hide mine" : "My words (\(words.choices.count))") { showMine.toggle() }.buttonStyle(.kdBordered)
             }
             Text("You choose the words. KeyDo suggests four for each purpose, or write your own, and remembers a choice only when you tick the box.")
                 .font(KeyDoType.small).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)

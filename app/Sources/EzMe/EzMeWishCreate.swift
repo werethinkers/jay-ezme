@@ -586,7 +586,7 @@ struct WishCreateView: View {
                 } label: {
                     Label("Build my app", systemImage: "wand.and.stars")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.kdProminent)
                 .controlSize(.large)
                 .disabled(builder.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 Text("or tap the mic below and talk").font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.muted)
@@ -615,7 +615,7 @@ struct WishCreateView: View {
                 } label: {
                     Label("Preview", systemImage: "eye")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.kdProminent)
             }
         }
     }
@@ -702,7 +702,7 @@ struct WishCreateView: View {
                 } label: {
                     Label("Create app", systemImage: "checkmark.circle.fill")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.kdProminent)
                 .controlSize(.large)
             }
         }

@@ -202,7 +202,7 @@ struct DesignDatePickButton: View {
 
     var body: some View {
         Button { picked = WishFormula.parseDate(text) ?? Date(); open = true } label: { Image(systemName: type.symbol) }
-            .buttonStyle(.bordered).controlSize(.small).help(type == .date ? "Pick a date" : "Pick a time")
+            .buttonStyle(.kdBordered).controlSize(.small).help(type == .date ? "Pick a date" : "Pick a time")
             .popover(isPresented: $open, arrowEdge: .bottom) {
                 VStack(spacing: 8) {
                     if type == .date { DatePicker("", selection: $picked, displayedComponents: .date).datePickerStyle(.graphical).labelsHidden() }
@@ -213,7 +213,7 @@ struct DesignDatePickButton: View {
                         formatter.dateFormat = type == .date ? "d MMMM yyyy" : "h:mm a"
                         text = formatter.string(from: picked)
                         open = false
-                    }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                    }.buttonStyle(.kdProminent).tint(Butter.coral)
                 }
                 .padding(12)
             }

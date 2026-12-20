@@ -86,7 +86,7 @@ struct KeyDoAskCard: View {
             HStack(spacing: 8) {
                 TextField("For example: make a birthday card, rename files, add my logo to a photo", text: $text)
                     .textFieldStyle(.roundedBorder).onSubmit { ask() }
-                Button("Ask") { ask() }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+                Button("Ask") { ask() }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             ForEach(turns.suffix(3)) { turn in
                 VStack(alignment: .leading, spacing: 6) {
@@ -99,7 +99,7 @@ struct KeyDoAskCard: View {
                                 Text(topic.line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                             }
                             Spacer()
-                            Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.bordered).controlSize(.small)
+                            Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.kdBordered).controlSize(.small)
                         }
                         .padding(8).background(Butter.coral.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
                     }
@@ -160,7 +160,7 @@ struct KeyDoFeatureGuide: View {
                     HStack {
                         Text(topic.title).font(ZervaFonts.text(16, .semibold))
                         Spacer()
-                        Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.bordered).controlSize(.small)
+                        Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.kdBordered).controlSize(.small)
                     }
                     Text(topic.line).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
                     if let steps = KeyDoHowTo.steps[topic.title] {
@@ -205,7 +205,7 @@ struct KeyDoChatPage: View {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(topic.title).font(ZervaFonts.text(15, .semibold))
                             Text(topic.line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
-                            Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.bordered).controlSize(.small)
+                            Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.kdBordered).controlSize(.small)
                         }
                         .padding(12).frame(maxWidth: .infinity, minHeight: 110, alignment: .topLeading)
                         .background(Butter.cream.opacity(0.7), in: RoundedRectangle(cornerRadius: 14))

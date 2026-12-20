@@ -28,14 +28,14 @@ struct TagManagerSheet: View {
             HStack {
                 Text("Manage tags").font(KeyDoType.title)
                 Spacer()
-                Button("Done") { dismiss() }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Done") { dismiss() }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
             Text("Tags are shared by Recent Files and Database Organizer records. Renaming or deleting a tag here changes it everywhere those are kept. Shortcut tags are not included yet.")
                 .font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
             HStack {
                 TextField("Search tags", text: $search).textFieldStyle(.roundedBorder)
                 TextField("New tag", text: $newTag).textFieldStyle(.roundedBorder).frame(width: 140).onSubmit { addTag() }
-                Button("Add") { addTag() }.buttonStyle(.bordered)
+                Button("Add") { addTag() }.buttonStyle(.kdBordered)
             }
             ScrollView {
                 VStack(spacing: 6) {
@@ -52,15 +52,15 @@ struct TagManagerSheet: View {
         return HStack(spacing: 8) {
             if renaming == tag {
                 TextField("New name", text: $draft).textFieldStyle(.roundedBorder).onSubmit { applyRename(tag) }
-                Button("Save") { applyRename(tag) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
-                Button("Cancel") { renaming = nil }.buttonStyle(.bordered).controlSize(.small)
+                Button("Save") { applyRename(tag) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
+                Button("Cancel") { renaming = nil }.buttonStyle(.kdBordered).controlSize(.small)
             } else {
                 TagChip(tag: tag)
                 Text("\(count) item\(count == 1 ? "" : "s")").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 if !isDefault {
-                    Button("Rename") { renaming = tag; draft = tag }.buttonStyle(.bordered).controlSize(.small)
-                    Button("Delete", role: .destructive) { change(tag, to: nil) }.buttonStyle(.bordered).controlSize(.small)
+                    Button("Rename") { renaming = tag; draft = tag }.buttonStyle(.kdBordered).controlSize(.small)
+                    Button("Delete", role: .destructive) { change(tag, to: nil) }.buttonStyle(.kdBordered).controlSize(.small)
                 }
             }
         }

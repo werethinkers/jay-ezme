@@ -214,14 +214,14 @@ struct SpotlightResults: View {
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Button(entry.clip == nil ? "Open" : "Paste") { entry.run() }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                     if let clip = entry.clip {
-                        Button("Edit") { onEdit(clip) }.buttonStyle(.bordered).controlSize(.small)
+                        Button("Edit") { onEdit(clip) }.buttonStyle(.kdBordered).controlSize(.small)
                     }
                 }
                 if let clip = entry.clip {
                     Button { onCopyKey(clip) } label: { Label("Copy shortcode", systemImage: "doc.on.doc") }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .buttonStyle(.kdBordered).controlSize(.small)
                 }
             }
             .padding(.top, 10)

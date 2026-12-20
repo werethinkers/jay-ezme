@@ -204,7 +204,7 @@ struct MemoryBuilderView: View {
                 HStack {
                     Button { if part > 0 { part -= 1 } } label: { Label("Previous part", systemImage: "chevron.left") }.disabled(part == 0).controlSize(.small)
                     Spacer()
-                    if part < 3 { Button { part += 1 } label: { Label("Continue to \(MemoryPattern.parts(for: kind)[part + 1])", systemImage: "chevron.right") }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty) }
+                    if part < 3 { Button { part += 1 } label: { Label("Continue to \(MemoryPattern.parts(for: kind)[part + 1])", systemImage: "chevron.right") }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small).disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty) }
                 }
             }
             card("", "Already have the details?") {
@@ -214,7 +214,7 @@ struct MemoryBuilderView: View {
                     .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface))
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
                 HStack {
-                    Button { organise() } label: { Label("Organise these details", systemImage: "text.badge.checkmark") }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    Button { organise() } label: { Label("Organise these details", systemImage: "text.badge.checkmark") }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small).disabled(notes.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     Button { importFile() } label: { Label("Import a text or CSV file", systemImage: "square.and.arrow.down") }.controlSize(.small)
                 }
             }
@@ -406,7 +406,7 @@ struct MemoryBuilderView: View {
                 Spacer()
                 Button { addAnother() } label: { Label("Add another", systemImage: "plus") }.disabled(draft.name.trimmingCharacters(in: .whitespaces).isEmpty)
                 Button { addAnother(); showReview = true } label: { Label("Review shortcuts", systemImage: "checkmark.seal") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(allEntries.isEmpty)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(allEntries.isEmpty)
             }
         }
     }
@@ -438,7 +438,7 @@ struct MemoryBuilderView: View {
             }
             HStack {
                 Spacer()
-                Button("Create \(entries.count) shortcut\(entries.count == 1 ? "" : "s")") { create() }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(entries.isEmpty)
+                Button("Create \(entries.count) shortcut\(entries.count == 1 ? "" : "s")") { create() }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(entries.isEmpty)
             }
         }
         .padding(18).frame(width: 600, height: 480)

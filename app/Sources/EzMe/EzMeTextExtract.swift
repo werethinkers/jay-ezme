@@ -157,7 +157,7 @@ struct TextExtractView: View {
             .frame(minHeight: 300).background(Butter.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             HStack(spacing: 10) {
                 Button { extract() } label: { Label(busy ? "Reading\u{2026}" : "Extract text", systemImage: "text.viewfinder") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(busy)
                 Button("Clear box") { rect = nil }.disabled(rect == nil)
                 Toggle("Copy the text with the picture", isOn: $copyText).toggleStyle(.kdSwitch).controlSize(.small)
                 Spacer()

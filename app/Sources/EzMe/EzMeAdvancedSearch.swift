@@ -181,8 +181,8 @@ struct AdvancedSearchView: View {
             Text(hit.url).font(KeyDoType.small).foregroundStyle(Butter.coralInk).lineLimit(2).textSelection(.enabled)
             if !hit.snippet.isEmpty { Text(hit.snippet).font(KeyDoType.small).foregroundStyle(Butter.inkMuted).lineLimit(3) }
             HStack(spacing: 8) {
-                Button("Open in new tab") { model.openTab(hit.url) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
-                Button("Copy link") { model.copy(hit.url) }.buttonStyle(.bordered).controlSize(.small)
+                Button("Open in new tab") { model.openTab(hit.url) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
+                Button("Copy link") { model.copy(hit.url) }.buttonStyle(.kdBordered).controlSize(.small)
             }.padding(.top, 2)
         }
         .frame(maxWidth: .infinity, alignment: .leading).padding(10)
@@ -212,7 +212,7 @@ struct AdvancedSearchView: View {
             }
             HStack(spacing: 8) {
                 Button { model.run() } label: { Label("Search", systemImage: "magnifyingglass") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.busy || model.query.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(model.busy || model.query.trimmingCharacters(in: .whitespaces).isEmpty)
                 if model.busy { ProgressView().controlSize(.small) }
                 Spacer()
                 if model.hosts.count > 1 {

@@ -176,7 +176,7 @@ struct QuickCreateAppSheet: View {
                 Text("What should it make?").font(ZervaFonts.text(14, .semibold))
                 Spacer()
                 Button(voice.isListening ? "Stop talking" : "Talk to create", systemImage: voice.isListening ? "stop.circle.fill" : "mic.fill") { toggleDescribeVoice() }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.kdBordered)
                     .tint(voice.isListening ? .red : Butter.coral)
             }
             TextField("Example: Send an NDA to a client", text: $request, axis: .vertical)
@@ -188,7 +188,7 @@ struct QuickCreateAppSheet: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
                     ForEach(examples, id: \.self) { example in
-                        Button(example) { request = example }.buttonStyle(.bordered).controlSize(.small)
+                        Button(example) { request = example }.buttonStyle(.kdBordered).controlSize(.small)
                     }
                 }
             }
@@ -209,7 +209,7 @@ struct QuickCreateAppSheet: View {
                     .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Button(busy ? "Creating\u{2026}" : "Create app", systemImage: "sparkles") { create() }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.kdProminent)
                     .disabled(busy || (request.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && imagePath == nil))
             }
         }
@@ -296,12 +296,12 @@ struct QuickCreateAppSheet: View {
                 Button(voice.isListening ? "Stop talking" : "Answer by voice", systemImage: voice.isListening ? "stop.circle.fill" : "mic.fill") {
                     if voice.isListening { voice.stop() } else { startFillVoice() }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.kdBordered)
                 .tint(voice.isListening ? .red : Butter.coral)
                 Spacer()
                 Button("Skip for now") { finish(generate: false) }
                 Button("Make it", systemImage: "sparkles") { finish(generate: true) }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.kdProminent)
                     .disabled(answers.contains { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty })
             }
         }

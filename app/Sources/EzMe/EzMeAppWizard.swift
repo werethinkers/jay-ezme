@@ -696,7 +696,7 @@ struct NewAppWizardView: View {
                 }
                 HStack(spacing: 10) {
                     Button { uploadBackground() } label: { Label("Upload my own background", systemImage: "photo.badge.plus") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral)
+                        .buttonStyle(.kdProminent).tint(Butter.coral)
                     Text(model.uploaded ? "Using your picture for \(model.kind.title.lowercased())." : "Choose a kind first, or upload and then pick what it is for.")
                         .font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.7))
                 }
@@ -738,7 +738,7 @@ struct NewAppWizardView: View {
                                                       ("Bottom left", 0.14, 0.93), ("Bottom centre", 0.5, 0.93), ("Bottom right", 0.86, 0.93)]
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], alignment: .leading, spacing: 8) {
                 ForEach(0..<spots.count, id: \.self) { index in
-                    Button(spots[index].0) { model.moveLogo(cx: spots[index].1, cy: spots[index].2) }.buttonStyle(.bordered).controlSize(.small)
+                    Button(spots[index].0) { model.moveLogo(cx: spots[index].1, cy: spots[index].2) }.buttonStyle(.kdBordered).controlSize(.small)
                 }
             }
             HStack(spacing: 10) {
@@ -746,7 +746,7 @@ struct NewAppWizardView: View {
                 Slider(value: Binding(get: { model.logo?.w ?? 0.14 }, set: { model.resizeLogo($0) }), in: 0.06...0.4).frame(width: 180)
                 SearchablePick(title: "Logo style", options: TemplateLogos.builtIn.map { $0.name }, symbol: { name in TemplateLogos.builtIn.first { $0.name == name }?.symbol ?? "star" },
                                selection: Binding(get: { model.logo?.logo ?? "Star" }, set: { model.setLogo($0) })).frame(width: 150)
-                Button { model.uploadLogo() } label: { Label("Upload logo", systemImage: "square.and.arrow.up") }.buttonStyle(.bordered).controlSize(.small)
+                Button { model.uploadLogo() } label: { Label("Upload logo", systemImage: "square.and.arrow.up") }.buttonStyle(.kdBordered).controlSize(.small)
             }
         }
         .padding(12).background(RoundedRectangle(cornerRadius: 12).fill(Butter.surface.opacity(0.7)))
@@ -762,24 +762,24 @@ struct NewAppWizardView: View {
                     HStack {
                         TextField("customer, date, amount, phone   or   two variables, two collections, one picture", text: $model.spokenSpec)
                             .textFieldStyle(.roundedBorder).onSubmit { model.fromSpoken(model.spokenSpec); model.spokenSpec = "" }
-                        Button("Add") { model.fromSpoken(model.spokenSpec); model.spokenSpec = "" }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                        Button("Add") { model.fromSpoken(model.spokenSpec); model.spokenSpec = "" }.buttonStyle(.kdProminent).tint(Butter.coral)
                         VoiceDictationButton(onTranscript: { said in model.fromSpoken(said) })
                     }
                 }
                 HStack(spacing: 8) {
                     ForEach(WizardElementKind.allCases) { kind in
                         Button { model.add(kind) } label: { Label(kind.title, systemImage: kind.symbol).font(ZervaFonts.text(12, .semibold)) }
-                            .buttonStyle(.bordered).controlSize(.small).tint(Butter.coral).help("Add one \(kind.title.lowercased()) box. Click again for another.")
+                            .buttonStyle(.kdBordered).controlSize(.small).tint(Butter.coral).help("Add one \(kind.title.lowercased()) box. Click again for another.")
                     }
                     if !model.kind.suggested.isEmpty {
-                        Button { model.addSuggested() } label: { Label("Add the usual boxes", systemImage: "sparkles") }.buttonStyle(.bordered).controlSize(.small)
+                        Button { model.addSuggested() } label: { Label("Add the usual boxes", systemImage: "sparkles") }.buttonStyle(.kdBordered).controlSize(.small)
                     }
-                    Button { model.importReference() } label: { Label("From a reference", systemImage: "square.and.arrow.up") }.buttonStyle(.bordered).controlSize(.small).disabled(model.busy)
+                    Button { model.importReference() } label: { Label("From a reference", systemImage: "square.and.arrow.up") }.buttonStyle(.kdBordered).controlSize(.small).disabled(model.busy)
                         .help("Upload a picture or PDF of an app or form you like. AI picks the variables and fixed text from it.")
                     Spacer()
-                    Button { model.relayout(); model.message = "Tidied in reading order." } label: { Label("Tidy", systemImage: "rectangle.3.group") }.buttonStyle(.bordered).controlSize(.small)
+                    Button { model.relayout(); model.message = "Tidied in reading order." } label: { Label("Tidy", systemImage: "rectangle.3.group") }.buttonStyle(.kdBordered).controlSize(.small)
                     Button { model.askAI() } label: { Label(model.busy ? "Asking\u{2026}" : "Ask AI to design it", systemImage: "wand.and.stars") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(model.busy)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small).disabled(model.busy)
                 }
                 if !model.message.isEmpty { Text(model.message).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
                 if model.elements.isEmpty {
@@ -884,7 +884,7 @@ struct NewAppWizardView: View {
                     .shadow(color: .black.opacity(0.12), radius: 6)
                 Text("Drag the logo to place it. Click it to change it, or a box to edit it.").font(ZervaFonts.text(10)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 Button { showPrompt = true } label: { Label("Make a prompt for ChatGPT or Gemini", systemImage: "sparkles.rectangle.stack") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                     .help("A ready prompt with this page's picture, without the sample words, to get 2 to 5 more looks")
             }
             Spacer()
@@ -894,14 +894,14 @@ struct NewAppWizardView: View {
 
     private var footer: some View {
         HStack {
-            Button("Cancel") { model.discardDraft(); onDone(nil) }.buttonStyle(.bordered)
+            Button("Cancel") { model.discardDraft(); onDone(nil) }.buttonStyle(.kdBordered)
             Spacer()
-            if model.step > 0 { Button("Back") { model.step -= 1 }.buttonStyle(.bordered) }
+            if model.step > 0 { Button("Back") { model.step -= 1 }.buttonStyle(.kdBordered) }
             if model.step < 2 {
-                Button("Next") { model.step += 1 }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.designID == nil)
+                Button("Next") { model.step += 1 }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(model.designID == nil)
                     .help(model.designID == nil ? "Choose a background first" : "")
             } else {
-                Button("Create the app") { onDone(model.finish()) }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.designID == nil)
+                Button("Create the app") { onDone(model.finish()) }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(model.designID == nil)
             }
         }
         .padding(.horizontal, 20).padding(.vertical, 12)

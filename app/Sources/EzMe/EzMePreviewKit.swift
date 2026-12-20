@@ -245,7 +245,7 @@ struct FinderPreviewSheet: View {
             if renaming, let url = current {
                 TextField("File name", text: $newName).textFieldStyle(.roundedBorder).frame(maxWidth: 300).focused($nameFocused).onSubmit { commit() }
                 if !url.pathExtension.isEmpty { Text("." + url.pathExtension).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
-                Button("Save") { commit() }.buttonStyle(.borderedProminent).controlSize(.small)
+                Button("Save") { commit() }.buttonStyle(.kdProminent).controlSize(.small)
                 Button("Cancel") { renaming = false; error = "" }.controlSize(.small)
             } else {
                 Text(current?.lastPathComponent ?? "").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)

@@ -78,7 +78,7 @@ struct WishThemeToggle: View {
             Label(dark ? "Light" : "Dark", systemImage: dark ? "sun.max.fill" : "moon.fill")
                 .font(ZervaFonts.text(12, .bold))
         }
-        .buttonStyle(.bordered).controlSize(.small)
+        .buttonStyle(.kdBordered).controlSize(.small)
         .help(dark ? "Switch the whole app to the light look" : "Switch the whole app to the dark look")
     }
 }

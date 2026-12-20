@@ -275,10 +275,10 @@ struct BrowserHomeFolders: View {
                 if !folderNames.isEmpty || !groups.isEmpty {
                     Button(expanded.isEmpty ? "Expand all" : "Collapse all") {
                         withAnimation(.easeInOut(duration: 0.15)) { expanded = expanded.isEmpty ? Set(folderNames + groups.map { "g:" + $0 }) : [] }
-                    }.buttonStyle(.borderless).font(ZervaFonts.text(11.5))
+                    }.buttonStyle(.kdBorderless).font(ZervaFonts.text(11.5))
                 }
                 Button { folderName = ""; newFolderOpen = true } label: { Label("New folder", systemImage: "folder.badge.plus") }
-                    .buttonStyle(.bordered).tint(Butter.coral)
+                    .buttonStyle(.kdBordered).tint(Butter.coral)
             }
             if folderNames.isEmpty {
                 Text("Make a folder to keep related links together, then add links to it here or from the save button in the address bar.")
@@ -315,8 +315,8 @@ struct BrowserHomeFolders: View {
                     }.contentShape(Rectangle())
                 }.buttonStyle(.kdPress)
                 if open {
-                    if !links.isEmpty { Button("Open all") { for site in links.prefix(12) { state.newTab(site.url) } }.buttonStyle(.borderless).font(ZervaFonts.text(11.5)) }
-                    Button { linkTitle = ""; linkURL = ""; addTo = folder } label: { Label("Add link", systemImage: "plus") }.buttonStyle(.borderless).font(ZervaFonts.text(11.5))
+                    if !links.isEmpty { Button("Open all") { for site in links.prefix(12) { state.newTab(site.url) } }.buttonStyle(.kdBorderless).font(ZervaFonts.text(11.5)) }
+                    Button { linkTitle = ""; linkURL = ""; addTo = folder } label: { Label("Add link", systemImage: "plus") }.buttonStyle(.kdBorderless).font(ZervaFonts.text(11.5))
                 }
                 Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.inkMuted)
             }
@@ -386,7 +386,7 @@ struct BrowserHomeFolders: View {
                         for tab in tabs where tab.url.hasPrefix("http") {
                             state.saveCurrent(title: tab.title, url: tab.url, tags: [], note: "", collection: group)
                         }
-                    }.buttonStyle(.borderless).font(ZervaFonts.text(11.5)).help("Keep this group's links in a folder")
+                    }.buttonStyle(.kdBorderless).font(ZervaFonts.text(11.5)).help("Keep this group's links in a folder")
                 }
                 Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.inkMuted)
             }
@@ -427,7 +427,7 @@ struct BrowserHomeFolders: View {
                     let name = linkTitle.trimmingCharacters(in: .whitespacesAndNewlines)
                     state.saveCurrent(title: name.isEmpty ? (SiteIconCache.host(address) ?? address) : name, url: address, tags: [], note: "", collection: folder)
                     addTo = nil
-                }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(linkURL.trimmingCharacters(in: .whitespaces).isEmpty)
+                }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(linkURL.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }.padding(20).frame(width: 400)
     }

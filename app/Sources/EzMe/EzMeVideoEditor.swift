@@ -189,7 +189,7 @@ private enum JoinStills {
         HStack(alignment: .top, spacing: 18) {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Button { addFiles() } label: { Label("Add videos\u{2026}", systemImage: "plus") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                    Button { addFiles() } label: { Label("Add videos\u{2026}", systemImage: "plus") }.buttonStyle(.kdProminent).tint(Butter.coral)
                     Menu {
                         ForEach(videoShortcuts) { clip in
                             Button("\(displayTrigger(clip.key)) \u{00B7} \(clip.name)") { add(clip.files.map { URL(fileURLWithPath: $0) }.filter { editorIsVideo($0) }) }
@@ -231,7 +231,7 @@ private enum JoinStills {
                     Text("Desktop file").tag("Save to Desktop")
                 }.pickerStyle(.segmented)
                 Button { Task { await join() } } label: { Label(busy ? "Joining\u{2026}" : "Join and save", systemImage: "link") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.large).disabled(busy || items.count < 2)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large).disabled(busy || items.count < 2)
                 if busy { ProgressView().controlSize(.small) }
                 if !message.isEmpty { Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
                 Text("Clips of different sizes are fitted to the video size, with black bars where needed.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
@@ -264,9 +264,9 @@ private enum JoinStills {
             Menu("Position") {
                 ForEach(items.indices, id: \.self) { slot in Button("Move to \(slot + 1)") { place(index, at: slot) } }
             }.menuStyle(.borderlessButton).fixedSize()
-            Button { move(index, by: -1) } label: { Image(systemName: "arrow.up") }.buttonStyle(.bordered).controlSize(.small).disabled(index == 0)
-            Button { move(index, by: 1) } label: { Image(systemName: "arrow.down") }.buttonStyle(.bordered).controlSize(.small).disabled(index == items.count - 1)
-            Button { items.remove(at: index) } label: { Image(systemName: "trash") }.buttonStyle(.bordered).controlSize(.small)
+            Button { move(index, by: -1) } label: { Image(systemName: "arrow.up") }.buttonStyle(.kdBordered).controlSize(.small).disabled(index == 0)
+            Button { move(index, by: 1) } label: { Image(systemName: "arrow.down") }.buttonStyle(.kdBordered).controlSize(.small).disabled(index == items.count - 1)
+            Button { items.remove(at: index) } label: { Image(systemName: "trash") }.buttonStyle(.kdBordered).controlSize(.small)
         }
         .padding(.vertical, 4)
     }
@@ -666,7 +666,7 @@ private enum PrismSamples {
 
     private var sourceBar: some View {
         HStack(spacing: 8) {
-            Button { openFile() } label: { Label("Upload", systemImage: "square.and.arrow.up") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+            Button { openFile() } label: { Label("Upload", systemImage: "square.and.arrow.up") }.buttonStyle(.kdProminent).tint(Butter.coral)
             Menu {
                 ForEach(mediaShortcuts) { clip in
                     Button("\(displayTrigger(clip.key)) \u{00B7} \(clip.name)") {
@@ -707,7 +707,7 @@ private enum PrismSamples {
                     .overlay(Capsule().stroke(Butter.coral.opacity(0.5)))
                     .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, pressing: { comparing = $0 }, perform: {})
                     .help("Press and hold to see the original")
-                Button { fullScreen = true } label: { Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") }.buttonStyle(.bordered)
+                Button { fullScreen = true } label: { Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") }.buttonStyle(.kdBordered)
                 Spacer()
                 if isVideoSource, duration > 0 {
                     Text("Preview frame").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -720,7 +720,7 @@ private enum PrismSamples {
 
     private var carousel: some View {
         HStack(spacing: 6) {
-            Button { step(-1) } label: { Image(systemName: "chevron.left") }.buttonStyle(.bordered)
+            Button { step(-1) } label: { Image(systemName: "chevron.left") }.buttonStyle(.kdBordered)
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
@@ -743,7 +743,7 @@ private enum PrismSamples {
                 }
                 .onChange(of: selected) { value in withAnimation { proxy.scrollTo(value, anchor: .center) } }
             }
-            Button { step(1) } label: { Image(systemName: "chevron.right") }.buttonStyle(.bordered)
+            Button { step(1) } label: { Image(systemName: "chevron.right") }.buttonStyle(.kdBordered)
         }
     }
 
@@ -764,7 +764,7 @@ private enum PrismSamples {
                     Button("\(percent)%") {
                         let low = filter.range.lowerBound, high = filter.range.upperBound
                         amounts[selected] = low + (high - low) * Double(percent) / 100
-                    }.buttonStyle(.bordered).controlSize(.small)
+                    }.buttonStyle(.kdBordered).controlSize(.small)
                 }
                 Spacer()
                 Button("Reset") { amounts[selected] = filter.start }.buttonStyle(.kdPress).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.coral)
@@ -782,7 +782,7 @@ private enum PrismSamples {
                 Text("Desktop file").tag("Save to Desktop")
             }.pickerStyle(.segmented).labelsHidden()
             Button { Task { await save() } } label: { Label(busy ? "Saving\u{2026}" : (isVideoSource ? "Export filtered video" : "Export picture"), systemImage: "square.and.arrow.down") }
-                .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.large).disabled(busy || base == nil)
+                .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large).disabled(busy || base == nil)
             if busy { ProgressView().controlSize(.small) }
             if !message.isEmpty { Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
         }
@@ -794,7 +794,7 @@ private enum PrismSamples {
         ZStack(alignment: .topTrailing) {
             Color.black
             if let picture = shown { Image(nsImage: picture).resizable().scaledToFit().padding(20) }
-            Button("Close") { fullScreen = false }.buttonStyle(.borderedProminent).tint(Butter.coral).padding(16)
+            Button("Close") { fullScreen = false }.buttonStyle(.kdProminent).tint(Butter.coral).padding(16)
         }
         .frame(minWidth: 900, minHeight: 640)
     }

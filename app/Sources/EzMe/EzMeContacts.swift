@@ -560,9 +560,9 @@ struct EzAttachmentImportCard: View {
                 if let kind { Text(kind.hint).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
                 TextField("What is in it? e.g. Clients from Zoho, March price list (optional)", text: $note).textFieldStyle(.roundedBorder)
                 Button("From Mac Contacts (includes Google)", systemImage: "person.crop.circle.badge.checkmark") { fromMac() }
-                    .buttonStyle(.bordered).disabled(kind != .contacts)
+                    .buttonStyle(.kdBordered).disabled(kind != .contacts)
                 Button("Attach VCF or CSV file…", systemImage: "paperclip.badge.ellipsis") { choose() }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(kind == nil)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(kind == nil)
                 Text("Pick the kind first, so KeyDo knows how to read the file. Google contacts: add your Google account in System Settings, Internet Accounts, then use From Mac Contacts. Zoho: export as VCF or CSV and attach it. Signing in to Google directly is not connected yet.")
                     .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             } else {
@@ -598,7 +598,7 @@ struct EzAttachmentImportCard: View {
                 Text("\(kind?.title ?? "") · \(rowCount) rows" + (note.isEmpty ? "" : " · " + note)).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
             }
             Spacer()
-            Button("Remove file", systemImage: "xmark.circle") { reset() }.buttonStyle(.bordered).controlSize(.small)
+            Button("Remove file", systemImage: "xmark.circle") { reset() }.buttonStyle(.kdBordered).controlSize(.small)
         }
         .padding(10).background(Butter.coral.opacity(0.06), in: RoundedRectangle(cornerRadius: 11))
     }
@@ -639,7 +639,7 @@ struct EzAttachmentImportCard: View {
         }
         TextField("Collection name", text: $group).textFieldStyle(.roundedBorder)
         Button("Review shortcuts", systemImage: "list.bullet.rectangle") { buildStaged() }
-            .buttonStyle(.borderedProminent).tint(Butter.coral)
+            .buttonStyle(.kdProminent).tint(Butter.coral)
     }
 
     private var review: some View {
@@ -656,7 +656,7 @@ struct EzAttachmentImportCard: View {
                     staged.removeAll { selected.contains($0.id) }; selected.removeAll()
                 }.controlSize(.small).disabled(selected.isEmpty)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.kdBordered)
             ScrollView {
                 LazyVStack(spacing: 8) {
                     ForEach($staged) { $clip in
@@ -681,7 +681,7 @@ struct EzAttachmentImportCard: View {
             }
             .frame(maxHeight: 380)
             HStack {
-                Button("Back to options", systemImage: "chevron.left") { staged = []; selected = [] }.buttonStyle(.bordered)
+                Button("Back to options", systemImage: "chevron.left") { staged = []; selected = [] }.buttonStyle(.kdBordered)
                 Spacer()
                 Button("Add \(staged.count) shortcuts to My Shortcuts", systemImage: "plus.circle.fill") {
                     let name = group.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -690,7 +690,7 @@ struct EzAttachmentImportCard: View {
                     status = "Added \(count) shortcuts to \(name.isEmpty ? "Imported" : name)."
                     staged = []; selected = []
                 }
-                .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(staged.isEmpty)
+                .buttonStyle(.kdProminent).tint(Butter.coral).disabled(staged.isEmpty)
             }
             Text("Short endings work too: type the start of an ending, such as .n for .name.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
         }

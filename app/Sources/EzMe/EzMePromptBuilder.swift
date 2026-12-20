@@ -557,19 +557,19 @@ struct PromptBuilderView: View {
             BuilderHeader(symbol: "text.bubble.fill", title: "Big ideas. Better prompts.", subtitle: canSend ? "Ready: say “send to \(quickTarget?.name.lowercased() ?? "chatgpt")” or press Send." : "Write or speak one prompt, add media with # and @, then send it to any AI site.") {
                 HStack(spacing: 6) {
                     Button { showVoiceHelp.toggle() } label: { Image(systemName: "waveform") }
-                        .buttonStyle(.bordered).controlSize(.small).help("Voice commands")
+                        .buttonStyle(.kdBordered).controlSize(.small).help("Voice commands")
                         .popover(isPresented: $showVoiceHelp, arrowEdge: .bottom) { voiceHelp }
                     Button { copyPrompt() } label: { Image(systemName: "doc.on.doc") }
-                        .buttonStyle(.bordered).controlSize(.small).disabled(finalPrompt.isEmpty).help("Copy the prompt")
+                        .buttonStyle(.kdBordered).controlSize(.small).disabled(finalPrompt.isEmpty).help("Copy the prompt")
                     Button { copyMedia() } label: { Image(systemName: "photo.on.rectangle") }
-                        .buttonStyle(.bordered).controlSize(.small).disabled(fileCount == 0).help("Copy the attached media, then paste it with Command V")
+                        .buttonStyle(.kdBordered).controlSize(.small).disabled(fileCount == 0).help("Copy the attached media, then paste it with Command V")
                     Button { sendHere() } label: { Label("Send here", systemImage: "scope") }
-                        .buttonStyle(.bordered).tint(Butter.coral).controlSize(.small).disabled(!canSend)
+                        .buttonStyle(.kdBordered).tint(Butter.coral).controlSize(.small).disabled(!canSend)
                         .keyboardShortcut(.return, modifiers: [.command, .option])
                         .help(Self.sendHereHelp)
                     if let target = quickTarget {
                         Button { send(to: target) } label: { Label("Send to \(target.name)", systemImage: "paperplane.fill") }
-                            .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(!canSend)
+                            .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small).disabled(!canSend)
                             .keyboardShortcut(.return, modifiers: .command)
                             .help("Opens \(target.name) in the side panel, pastes your prompt and files, and sends. Shortcut: Command Return.")
                     }
@@ -607,15 +607,15 @@ struct PromptBuilderView: View {
                     .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
             }
             Spacer(minLength: 8)
-            Button { copyPrompt() } label: { Label("Copy prompt", systemImage: "doc.on.doc") }.buttonStyle(.bordered).disabled(!hasPrompt)
-            Button { copyMedia() } label: { Label("Copy media", systemImage: "photo.on.rectangle") }.buttonStyle(.bordered).disabled(fileCount == 0)
+            Button { copyPrompt() } label: { Label("Copy prompt", systemImage: "doc.on.doc") }.buttonStyle(.kdBordered).disabled(!hasPrompt)
+            Button { copyMedia() } label: { Label("Copy media", systemImage: "photo.on.rectangle") }.buttonStyle(.kdBordered).disabled(fileCount == 0)
             Button { sendHere() } label: { Label("Send here", systemImage: "scope") }
-                .buttonStyle(.bordered).tint(Butter.coral).controlSize(.large).disabled(!canSend)
+                .buttonStyle(.kdBordered).tint(Butter.coral).controlSize(.large).disabled(!canSend)
                 .keyboardShortcut(.return, modifiers: [.command, .option])
                 .help(Self.sendHereHelp)
             if let target = quickTarget {
                 Button { send(to: target) } label: { Label("Send to \(target.name)", systemImage: "paperplane.fill") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.large).disabled(!canSend)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large).disabled(!canSend)
                     .keyboardShortcut(.return, modifiers: .command)
                     .help("Opens \(target.name) in the side panel, pastes your prompt and files, and sends. Shortcut: Command Return.")
             }
@@ -1445,12 +1445,12 @@ struct PromptBuilderView: View {
                     if editingSites {
                         HStack(spacing: 4) {
                             Button { PromptTargets.setFavorite(target.name, !PromptTargets.isFavorite(target.name)); targets = PromptTargets.load() } label: { Image(systemName: PromptTargets.isFavorite(target.name) ? "star.fill" : "star").foregroundStyle(Butter.coral) }
-                                .buttonStyle(.borderless).help(PromptTargets.isFavorite(target.name) ? "Favourite: shown on this page. Click to hide it (voice still works)." : "Click to show this site on this page.")
+                                .buttonStyle(.kdBorderless).help(PromptTargets.isFavorite(target.name) ? "Favourite: shown on this page. Click to hide it (voice still works)." : "Click to show this site on this page.")
                             Text(target.name).font(ZervaFonts.text(13.5, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
-                            Button { PromptTargets.move(target.name, by: -1); targets = PromptTargets.load() } label: { Image(systemName: "arrow.up") }.buttonStyle(.borderless).help("Move up (higher rank)")
-                            Button { PromptTargets.move(target.name, by: 1); targets = PromptTargets.load() } label: { Image(systemName: "arrow.down") }.buttonStyle(.borderless).help("Move down")
-                            Button { beginEdit(target) } label: { Image(systemName: "pencil") }.buttonStyle(.borderless).help("Edit \(target.name)")
-                            Button { PromptTargets.delete(target); targets = PromptTargets.load() } label: { Image(systemName: "trash") }.buttonStyle(.borderless).foregroundStyle(.red).help("Delete \(target.name)")
+                            Button { PromptTargets.move(target.name, by: -1); targets = PromptTargets.load() } label: { Image(systemName: "arrow.up") }.buttonStyle(.kdBorderless).help("Move up (higher rank)")
+                            Button { PromptTargets.move(target.name, by: 1); targets = PromptTargets.load() } label: { Image(systemName: "arrow.down") }.buttonStyle(.kdBorderless).help("Move down")
+                            Button { beginEdit(target) } label: { Image(systemName: "pencil") }.buttonStyle(.kdBorderless).help("Edit \(target.name)")
+                            Button { PromptTargets.delete(target); targets = PromptTargets.load() } label: { Image(systemName: "trash") }.buttonStyle(.kdBorderless).foregroundStyle(.red).help("Delete \(target.name)")
                         }
                         .padding(.horizontal, 12).padding(.vertical, 10)
                         .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Butter.honey.opacity(0.35)))
@@ -1467,7 +1467,7 @@ struct PromptBuilderView: View {
                 }
                 if editingSites, !PromptTargets.hidden().isEmpty {
                     Button { PromptTargets.restoreBuiltIns(); targets = PromptTargets.load() } label: { Label("Bring back removed sites", systemImage: "arrow.uturn.backward").frame(maxWidth: .infinity) }
-                        .buttonStyle(.bordered)
+                        .buttonStyle(.kdBordered)
                 }
             }
             if !editingSites, targets.count > PromptTargets.shown(targets).count {
@@ -1498,9 +1498,9 @@ struct PromptBuilderView: View {
         HStack(spacing: 8) {
             Image(systemName: "link.badge.plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.coral)
             TextField("Temporary link: paste a site address, used for this send only", text: $tempLink).textFieldStyle(.roundedBorder).controlSize(.small)
-            Button("Send to link") { sendToTempLink() }.buttonStyle(.borderedProminent).controlSize(.small).tint(Butter.coral)
+            Button("Send to link") { sendToTempLink() }.buttonStyle(.kdProminent).controlSize(.small).tint(Butter.coral)
                 .disabled(tempLink.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !canSend)
-            Button("Clear") { tempLink = ""; notice = "Temporary link cleared." }.buttonStyle(.bordered).controlSize(.small).disabled(tempLink.isEmpty)
+            Button("Clear") { tempLink = ""; notice = "Temporary link cleared." }.buttonStyle(.kdBordered).controlSize(.small).disabled(tempLink.isEmpty)
                 .help("Removes the link. You can also say “clear link”.")
         }
         .padding(8)
@@ -1585,7 +1585,7 @@ struct PromptBuilderView: View {
                     siteBeingEdited = nil
                     if !target.builtIn, let updated = targets.first(where: { $0.name == editSiteName.trimmingCharacters(in: .whitespacesAndNewlines) }), updated.url != oldURL, updated.learned == nil { learn(updated) }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.kdProminent)
                 .disabled(editSiteURL.trimmingCharacters(in: .whitespaces).isEmpty || editSiteName.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
@@ -1629,7 +1629,7 @@ struct PromptBuilderView: View {
                     newSiteError = ""
                     showAddSite = false
                 }
-                .buttonStyle(.borderedProminent).tint(Butter.coral)
+                .buttonStyle(.kdProminent).tint(Butter.coral)
                 .disabled(newSiteName.trimmingCharacters(in: .whitespaces).isEmpty || newSiteURL.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }

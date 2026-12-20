@@ -94,7 +94,7 @@ struct WishBackgroundFitSheet: View {
                 Spacer()
                 Button("Cancel") { dismiss() }
                 Button("Add as new background") { finish(replace: false) }
-                Button("Replace this background") { finish(replace: true) }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Replace this background") { finish(replace: true) }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
         }
         .padding(20)

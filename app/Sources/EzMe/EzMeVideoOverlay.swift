@@ -97,7 +97,7 @@ private enum OverlayLoader {
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
                     step("1. Your video") {
-                        Button { openVideo() } label: { Label(sourceURL == nil ? "Choose video" : "Change video", systemImage: "film") }.buttonStyle(.bordered)
+                        Button { openVideo() } label: { Label(sourceURL == nil ? "Choose video" : "Change video", systemImage: "film") }.buttonStyle(.kdBordered)
                         Text(sourceURL.map { $0.lastPathComponent + " \u{00B7} " + clock(duration) } ?? "No video yet").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     }
                     step("2. Watermark on the whole video") {
@@ -114,8 +114,8 @@ private enum OverlayLoader {
                     step("3. Pictures and animations for some seconds") {
                         ForEach($overlays) { $item in overlayRow($item) }
                         HStack {
-                            Button { addOverlay() } label: { Label("Add picture or GIF", systemImage: "plus") }.buttonStyle(.bordered)
-                            Button { pasteOverlay() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered).onKeyDoPasteMedia { _ in pasteOverlay(); return true }
+                            Button { addOverlay() } label: { Label("Add picture or GIF", systemImage: "plus") }.buttonStyle(.kdBordered)
+                            Button { pasteOverlay() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.kdBordered).onKeyDoPasteMedia { _ in pasteOverlay(); return true }
                         }
                         Text("Each one fades in and out so it blends into the film. A GIF keeps playing for its seconds.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     }
@@ -136,9 +136,9 @@ private enum OverlayLoader {
                 HStack(spacing: 8) {
                     TextField("Name", text: $name).textFieldStyle(.roundedBorder).frame(width: 180)
                     Button { Task { await export(toDesktop: false) } } label: { Label(busy ? "Making\u{2026}" : "Make video and save", systemImage: "wand.and.stars") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy || sourceURL == nil)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).disabled(busy || sourceURL == nil)
                     Button { Task { await export(toDesktop: true) } } label: { Label("Save to Desktop", systemImage: "desktopcomputer") }
-                        .buttonStyle(.bordered).disabled(busy || sourceURL == nil)
+                        .buttonStyle(.kdBordered).disabled(busy || sourceURL == nil)
                 }
                 if !message.isEmpty { Text(message).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.cocoa) }
             }
@@ -180,7 +180,7 @@ private enum OverlayLoader {
             HStack {
                 Text(item.wrappedValue.name + (item.wrappedValue.animated ? " \u{00B7} animated" : "")).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
                 Spacer()
-                Button { overlays.removeAll { $0.id == item.wrappedValue.id } } label: { Image(systemName: "xmark") }.buttonStyle(.borderless)
+                Button { overlays.removeAll { $0.id == item.wrappedValue.id } } label: { Image(systemName: "xmark") }.buttonStyle(.kdBorderless)
             }
             slider("Starts at", Binding(get: { item.wrappedValue.start }, set: { item.wrappedValue.start = $0 }), 0...max(0.5, duration))
             slider("Seconds", Binding(get: { item.wrappedValue.length }, set: { item.wrappedValue.length = $0 }), 0.5...max(1, duration))

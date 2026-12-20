@@ -219,7 +219,7 @@ struct FacePeopleButton: View {
                 if index.scanning {
                     Button { index.stop() } label: { Label("Stop", systemImage: "stop.fill") }
                 } else {
-                    Button { index.scan(folder: model.current) } label: { Label("Scan this folder", systemImage: "faceid") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                    Button { index.scan(folder: model.current) } label: { Label("Scan this folder", systemImage: "faceid") }.buttonStyle(.kdProminent).tint(Butter.coral)
                 }
                 if !model.facePerson.isEmpty { Button("Show all pictures") { model.clearFaceFilter() } }
             }
@@ -238,7 +238,7 @@ struct FacePeopleButton: View {
                 }
             }
             .frame(width: 380, height: 260)
-            Button(role: .destructive) { model.clearFaceFilter(); index.deleteAll() } label: { Label("Delete all face data", systemImage: "trash") }.buttonStyle(.borderless)
+            Button(role: .destructive) { model.clearFaceFilter(); index.deleteAll() } label: { Label("Delete all face data", systemImage: "trash") }.buttonStyle(.kdBorderless)
         }
         .padding(16)
         .background(Butter.cream)
@@ -256,7 +256,7 @@ struct FacePeopleButton: View {
                 .textFieldStyle(.plain).font(KeyDoType.body).foregroundStyle(Butter.cocoa)
                 .padding(.horizontal, 8).padding(.vertical, 5).background(Butter.surface, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
             Text("\(person.count)").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
-            Button("Show") { model.showFaces(of: person.id, name: person.name, paths: index.paths(for: person.id)) }.buttonStyle(.bordered)
+            Button("Show") { model.showFaces(of: person.id, name: person.name, paths: index.paths(for: person.id)) }.buttonStyle(.kdBordered)
             Menu("Merge") {
                 ForEach(index.people.filter { $0.id != person.id }) { other in
                     Button("Into " + other.name) { index.merge(person.id, into: other.id) }

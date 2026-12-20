@@ -83,9 +83,9 @@ struct TemplateLibraryView: View {
                               subtitle: "Upload any bill, invoice, challan or frame. Remove its text, then place text, picture and logo boxes on it.") {
                     HStack(spacing: 8) {
                         Button { startFromFile() } label: { Label("New from picture", systemImage: "square.and.arrow.up") }
-                            .buttonStyle(.borderedProminent).tint(Butter.coral)
+                            .buttonStyle(.kdProminent).tint(Butter.coral)
                         Button { startFromClipboard() } label: { Label("Paste picture", systemImage: "doc.on.clipboard") }
-                            .buttonStyle(.bordered)
+                            .buttonStyle(.kdBordered)
                         Menu {
                             Button("Invoice page (A4)") { startBlank("Invoice", 1654, 2339) }
                             Button("Square post") { startBlank("Square post", 1080, 1080) }
@@ -125,7 +125,7 @@ struct TemplateLibraryView: View {
             Text("No templates yet").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             Text("Upload a picture of a bill, invoice, challan, frame or poster to begin.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             Button { startFromFile() } label: { Label("Choose a picture", systemImage: "square.and.arrow.up") }
-                .buttonStyle(.borderedProminent).tint(Butter.coral)
+                .buttonStyle(.kdProminent).tint(Butter.coral)
         }
         .frame(maxWidth: .infinity).padding(.vertical, 50)
         .background(RoundedRectangle(cornerRadius: 16).fill(Butter.cream))
@@ -149,8 +149,8 @@ struct TemplateLibraryView: View {
             Text(template.name).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
             Text("\(template.slots.count) boxes \u{00B7} \(template.pixelWidth)\u{00D7}\(template.pixelHeight)").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             HStack(spacing: 6) {
-                Button("Edit") { editingID = template.id }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
-                Button("Use in apps") { usingID = template.id }.buttonStyle(.bordered).controlSize(.small)
+                Button("Edit") { editingID = template.id }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
+                Button("Use in apps") { usingID = template.id }.buttonStyle(.kdBordered).controlSize(.small)
                 Spacer()
                 Menu {
                     Button("Duplicate") { _ = store.duplicate(template.id) }
@@ -211,7 +211,7 @@ struct TemplateUseSheet: View {
                     Text("Boxes and variables: \(TemplateLinks.fieldKeys(for: templateID).joined(separator: ", "))").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(2)
                 }
                 Spacer()
-                Button("Done") { dismiss() }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Done") { dismiss() }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: 8) {
@@ -288,14 +288,14 @@ struct WishTemplatePicker: View {
                 }
                 .labelsHidden().frame(maxWidth: 320)
                 Button { showLibrary = true } label: { Label("Open AppDesigner", systemImage: "paintpalette.fill") }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.kdBordered)
             }
             HStack(spacing: 8) {
                 Button { WishNewRequest.ask() } label: { Label("New template", systemImage: "plus.rectangle.on.rectangle") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                 if selected.hasPrefix("design:") {
                     Button { redesignID = String(selected.dropFirst("design:".count)) } label: { Label("Redesign this template", systemImage: "paintbrush") }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .buttonStyle(.kdBordered).controlSize(.small)
                 }
             }
             if !selected.isEmpty, !TemplateLinks.pages(for: selected).isEmpty {
@@ -305,7 +305,7 @@ struct WishTemplatePicker: View {
                     .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
                 if !missing.isEmpty {
                     Button { onAddFields(missing) } label: { Label("Create \(missing.count) field\(missing.count == 1 ? "" : "s") from the boxes", systemImage: "plus.rectangle.on.rectangle") }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .buttonStyle(.kdBordered).controlSize(.small)
                 }
             } else {
                 Text("Upload a bill, invoice, challan or frame and the cards of this app are made on it.")
@@ -316,7 +316,7 @@ struct WishTemplatePicker: View {
         .onChange(of: selected) { _, value in TemplateStore.setWishTemplate(value, appID: appID) }
         .sheet(isPresented: $showLibrary) {
             VStack(spacing: 0) {
-                HStack { Spacer(); Button("Close") { showLibrary = false }.buttonStyle(.borderedProminent).tint(Butter.coral) }.padding(12)
+                HStack { Spacer(); Button("Close") { showLibrary = false }.buttonStyle(.kdProminent).tint(Butter.coral) }.padding(12)
                 AppDesignerView()
             }
             .frame(minWidth: 1100, minHeight: 760)
@@ -329,7 +329,7 @@ struct WishTemplatePicker: View {
         }
         .sheet(item: Binding(get: { redesignID.map { DesignSheetID(id: $0) } }, set: { redesignID = $0?.id })) { item in
             VStack(spacing: 0) {
-                HStack { Spacer(); Button("Done") { redesignID = nil }.buttonStyle(.borderedProminent).tint(Butter.coral) }.padding(12)
+                HStack { Spacer(); Button("Done") { redesignID = nil }.buttonStyle(.kdProminent).tint(Butter.coral) }.padding(12)
                 AppDesignerView(openID: item.id)
             }
             .frame(minWidth: 1100, minHeight: 760)
@@ -487,7 +487,7 @@ struct TemplateDesignerView: View {
 
     private var topBar: some View {
         HStack(spacing: 10) {
-            if !embedded { Button { finish() } label: { Label("Templates", systemImage: "chevron.left") }.buttonStyle(.bordered) }
+            if !embedded { Button { finish() } label: { Label("Templates", systemImage: "chevron.left") }.buttonStyle(.kdBordered) }
             TextField(designTitle == nil ? "Template name" : "Page name", text: $template.name).textFieldStyle(.roundedBorder).frame(maxWidth: 200)
             if let info = pageInfo {
                 HStack(spacing: 4) {
@@ -496,7 +496,7 @@ struct TemplateDesignerView: View {
                     Button { _ = go(to: info.index) } label: { Image(systemName: "chevron.right") }.disabled(info.index >= info.count)
                     Button { _ = perform(.addPage) } label: { Label("Page", systemImage: "plus") }
                 }
-                .buttonStyle(.bordered).controlSize(.small)
+                .buttonStyle(.kdBordered).controlSize(.small)
             }
             Picker("", selection: $mode) { ForEach([Mode.design, Mode.erase], id: \.self) { Text($0.rawValue).tag($0) } }
                 .pickerStyle(.segmented).labelsHidden().frame(width: 150)
@@ -504,11 +504,11 @@ struct TemplateDesignerView: View {
             else if !message.isEmpty { Text(message).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.8)).lineLimit(1) }
             Spacer()
             if onRelease != nil && !embedded {
-                Button { message = perform(.release) } label: { Label("Publish", systemImage: "paperplane.fill") }.buttonStyle(.borderedProminent).tint(Butter.leaf)
+                Button { message = perform(.release) } label: { Label("Publish", systemImage: "paperplane.fill") }.buttonStyle(.kdProminent).tint(Butter.leaf)
             }
             if !embedded {
                 Button { finish() } label: { Label("Save and close", systemImage: "checkmark") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral)
+                    .buttonStyle(.kdProminent).tint(Butter.coral)
             }
         }
         .padding(.horizontal, 14).padding(.vertical, 10)
@@ -741,9 +741,9 @@ struct TemplateDesignerView: View {
                     .buttonStyle(.kdPress).help(tool.rawValue)
                 }
                 if eraseTool == .polygon && erasePoints.count >= 3 {
-                    Button("Erase it") { finishErase(erasePoints, width: width, height: height) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                    Button("Erase it") { finishErase(erasePoints, width: width, height: height) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                 }
-                if !erasePoints.isEmpty { Button("Cancel") { erasePoints = [] }.buttonStyle(.bordered).controlSize(.small) }
+                if !erasePoints.isEmpty { Button("Cancel") { erasePoints = [] }.buttonStyle(.kdBordered).controlSize(.small) }
             }
             .padding(6).background(RoundedRectangle(cornerRadius: 9).fill(Color.black.opacity(0.35))).padding(8)
         }
@@ -871,9 +871,9 @@ struct TemplateDesignerView: View {
         let recolour = TemplateBackground.canRecolour(template)
         return VStack(alignment: .leading, spacing: 10) {
             Button { replacePicture() } label: { Label("Replace background", systemImage: "photo.badge.arrow.down").frame(maxWidth: .infinity) }
-                .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.large)
+                .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large)
             Button { showBackgroundIdeas = true } label: { Label("Get background pictures with ChatGPT", systemImage: "sparkles").frame(maxWidth: .infinity) }
-                .buttonStyle(.bordered).controlSize(.regular)
+                .buttonStyle(.kdBordered).controlSize(.regular)
             hint("Tip: upload a PNG with a transparent background. Then you can change the background colour here and by voice. A flat photo keeps its own colours.")
             Text("Background colour").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.cocoa)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 28), spacing: 6)], spacing: 6) {
@@ -912,7 +912,7 @@ struct TemplateDesignerView: View {
                     ForEach(suggestions, id: \.self) { word in
                         Button { commitAppName(); commandWord = onCommandChange?(word) ?? word } label: {
                             Text("\\" + word).font(.system(size: 12, weight: .semibold, design: .monospaced))
-                        }.buttonStyle(.bordered).controlSize(.small)
+                        }.buttonStyle(.kdBordered).controlSize(.small)
                     }
                 }
             }
@@ -936,7 +936,7 @@ struct TemplateDesignerView: View {
                     Button { startAgain() } label: { Label("Start again", systemImage: "arrow.counterclockwise") }
                 }
             }
-            .buttonStyle(.bordered).controlSize(.small)
+            .buttonStyle(.kdBordered).controlSize(.small)
         }
     }
 
@@ -961,7 +961,7 @@ struct TemplateDesignerView: View {
                 } label: { Label("Logo", systemImage: "seal") }
                     .menuStyle(.borderlessButton).fixedSize()
             }
-            .buttonStyle(.bordered).controlSize(.small)
+            .buttonStyle(.kdBordered).controlSize(.small)
             HStack(spacing: 6) {
                 Button { let name = newVariableName(); addElementBox("{{\(name)}}", name: name) } label: { Label("Variable", systemImage: "curlybraces") }
                 Menu {
@@ -983,7 +983,7 @@ struct TemplateDesignerView: View {
                 } label: { Label("Dropdown", systemImage: "list.bullet.rectangle") }
                     .menuStyle(.borderlessButton).fixedSize()
             }
-            .buttonStyle(.bordered).controlSize(.small)
+            .buttonStyle(.kdBordered).controlSize(.small)
             Text("Or say \u{201C}add variable company\u{201D}, \u{201C}add function date\u{201D}, \u{201C}add dropdown of Diwali wishes\u{201D}. A Picture box is chosen from shortcuts or files when the app runs.")
                 .font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
         }
@@ -1017,7 +1017,7 @@ struct TemplateDesignerView: View {
                 TextField("Box name, like name or amount", text: $template.slots[index].key).textFieldStyle(.roundedBorder)
                 hint("Apps fill this box when a field has this name.")
                 Button { makeFixed(index) } label: { Label(slot.kind == .image ? "Make this picture fixed" : "Turn variables here into fixed text", systemImage: "pin") }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.kdBordered)
                 hint("Fixed means the ready value is printed as is and the form stops asking for it.")
                 if slot.kind == .text {
                     let isFixed = !(slot.content ?? "").isEmpty && !(slot.content ?? "").contains("{{") && !(slot.content ?? "").contains("{=")
@@ -1061,14 +1061,14 @@ struct TemplateDesignerView: View {
                         Button("Add a corner") { addCorner(index) }
                         Button("Remove a corner") { removeCorner(index) }.disabled(slot.points.count <= 6)
                         Button("Reset") { template.slots[index].points = TemplateSlot.defaultPoints }
-                    }.buttonStyle(.bordered).controlSize(.small)
+                    }.buttonStyle(.kdBordered).controlSize(.small)
                     hint("Drag the yellow dots on the picture to shape it.")
                 }
                 HStack {
                     Text("Angle").font(ZervaFonts.text(12, .semibold))
                     Slider(value: $template.slots[index].angle, in: -180...180, step: 1)
                     Text("\(Int(slot.angle))\u{00B0}").font(.system(size: 12, design: .monospaced)).frame(width: 44, alignment: .trailing)
-                    Button("0\u{00B0}") { template.slots[index].angle = 0 }.buttonStyle(.bordered).controlSize(.small)
+                    Button("0\u{00B0}") { template.slots[index].angle = 0 }.buttonStyle(.kdBordered).controlSize(.small)
                 }
             }
             if slot.kind != .logo { contentEditor(index) }
@@ -1077,7 +1077,7 @@ struct TemplateDesignerView: View {
             HStack {
                 Button { duplicateSlot(index) } label: { Label("Duplicate box", systemImage: "plus.square.on.square") }
                 Button(role: .destructive) { deleteSlot(slot.id) } label: { Label("Delete box", systemImage: "trash") }
-            }.buttonStyle(.bordered).controlSize(.small)
+            }.buttonStyle(.kdBordered).controlSize(.small)
         }
     }
 
@@ -1139,7 +1139,7 @@ struct TemplateDesignerView: View {
             } label: { Label(slot.logo.hasPrefix("file:") ? "Your logo" : slot.logo, systemImage: "seal") }
                 .menuStyle(.borderlessButton).fixedSize()
             Button { uploadLogo(addToTemplate: false, into: index) } label: { Label("Upload your logo\u{2026}", systemImage: "square.and.arrow.up") }
-                .buttonStyle(.bordered).controlSize(.small)
+                .buttonStyle(.kdBordered).controlSize(.small)
             if !slot.logo.hasPrefix("file:") && slot.logo != "KeyDo" {
                 ColorPicker("Logo colour", selection: color($template.slots[index].colorHex), supportsOpacity: false).font(ZervaFonts.text(12))
             }
@@ -1169,14 +1169,14 @@ struct TemplateDesignerView: View {
                                 if testImages[slot.id] != nil {
                                     Button("Clear") { testImages[slot.id] = nil; testVersion += 1 }
                                 }
-                            }.buttonStyle(.bordered).controlSize(.small)
+                            }.buttonStyle(.kdBordered).controlSize(.small)
                         }
                     }
                 }
             }
             HStack {
-                Button { exportPNG() } label: { Label("Download PNG", systemImage: "square.and.arrow.down") }.buttonStyle(.borderedProminent).tint(Butter.coral)
-                Button { copyPNG() } label: { Label("Copy", systemImage: "doc.on.doc") }.buttonStyle(.bordered)
+                Button { exportPNG() } label: { Label("Download PNG", systemImage: "square.and.arrow.down") }.buttonStyle(.kdProminent).tint(Butter.coral)
+                Button { copyPNG() } label: { Label("Copy", systemImage: "doc.on.doc") }.buttonStyle(.kdBordered)
             }
             .controlSize(.small)
         }
@@ -1519,8 +1519,8 @@ extension TemplateDesignerView {
                 TextField("Say or type a change, like \u{201C}make the text pink\u{201D} or \u{201C}go to page 2\u{201D}", text: $commandText)
                     .textFieldStyle(.roundedBorder).focused($commandFocused)
                     .onSubmit { submitCommand() }
-                Button("Do it") { submitCommand() }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(commandText.trimmingCharacters(in: .whitespaces).isEmpty)
-                Button { undoLast() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(.bordered).disabled(undo.isEmpty).help("Undo")
+                Button("Do it") { submitCommand() }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(commandText.trimmingCharacters(in: .whitespaces).isEmpty)
+                Button { undoLast() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(.kdBordered).disabled(undo.isEmpty).help("Undo")
             }
             if !voice.errorMessage.isEmpty {
                 Text(voice.errorMessage).font(ZervaFonts.text(11)).foregroundStyle(.red)
@@ -1582,7 +1582,7 @@ extension TemplateDesignerView {
                     newVariable = ""
                 }.disabled(newVariable.trimmingCharacters(in: .whitespaces).isEmpty)
             }
-            .buttonStyle(.bordered).controlSize(.small)
+            .buttonStyle(.kdBordered).controlSize(.small)
         }
     }
 
@@ -2235,7 +2235,7 @@ extension TemplateDesignerView {
                     SearchablePick(title: "Name", options: ["name"] + fields, selection: $libField)
                 }
                 Button { addSubcategory(sub, fields: fields) } label: { Label("Add \(sub) to the page", systemImage: "plus.circle.fill") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(sub.isEmpty)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small).disabled(sub.isEmpty)
             }
         }
     }
@@ -2263,7 +2263,7 @@ extension TemplateDesignerView {
                             vars[name] = vars[name] ?? ""
                             onVariablesChange?(vars)
                             newVariable = ""
-                        }.buttonStyle(.bordered).controlSize(.small)
+                        }.buttonStyle(.kdBordered).controlSize(.small)
                     }
                 }
             }
@@ -2276,7 +2276,7 @@ extension TemplateDesignerView {
         }
         DisclosureGroup("Pictures and videos") {
             VStack(alignment: .leading, spacing: 6) {
-                Button { chooseNewMedia() } label: { Label("Add a picture or video\u{2026}", systemImage: "photo.badge.plus") }.buttonStyle(.bordered).controlSize(.small)
+                Button { chooseNewMedia() } label: { Label("Add a picture or video\u{2026}", systemImage: "photo.badge.plus") }.buttonStyle(.kdBordered).controlSize(.small)
                 hint("Or drag files from Finder onto the page. Collections of pictures are in the subcategory list above.")
             }
         }
@@ -2415,8 +2415,8 @@ extension TemplateDesignerView {
             .frame(maxHeight: 230)
             HStack {
                 Button { makeFile() } label: { Label("Make \(format.title)", systemImage: "square.and.arrow.down") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral)
-                Button { copyPNG() } label: { Label("Copy image", systemImage: "doc.on.doc") }.buttonStyle(.bordered)
+                    .buttonStyle(.kdProminent).tint(Butter.coral)
+                Button { copyPNG() } label: { Label("Copy image", systemImage: "doc.on.doc") }.buttonStyle(.kdBordered)
             }
             .controlSize(.small)
         }

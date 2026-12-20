@@ -66,7 +66,7 @@ struct AppLinkImportButton: View {
 
     var body: some View {
         Button { text = ""; result = ""; showing = true } label: { Label("Import links", systemImage: "square.and.arrow.down") }
-            .buttonStyle(.bordered)
+            .buttonStyle(.kdBordered)
             .help("Paste a list of links. Each heading becomes a folder.")
             .sheet(isPresented: $showing) { sheet }
     }
@@ -93,7 +93,7 @@ struct AppLinkImportButton: View {
                     let done = LinkImporter.add(preview, to: store)
                     result = "\(done.added) links added" + (done.skipped > 0 ? ", \(done.skipped) already saved." : ".")
                     text = ""
-                }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(preview.isEmpty)
+                }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(preview.isEmpty)
             }
         }
         .padding(20).frame(width: 560)

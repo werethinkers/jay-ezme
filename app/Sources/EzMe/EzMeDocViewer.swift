@@ -577,15 +577,15 @@ struct DocumentViewerView: View {
 
     private var toolbar: some View {
         HStack(spacing: 10) {
-            Button { onClose() } label: { Label("Back", systemImage: "chevron.left") }.buttonStyle(.bordered)
+            Button { onClose() } label: { Label("Back", systemImage: "chevron.left") }.buttonStyle(.kdBordered)
             Image(systemName: model.isPDF ? "doc.richtext.fill" : "doc.text.fill").foregroundStyle(Butter.coralInk)
             Text(model.url.lastPathComponent).font(ZervaFonts.text(14, .semibold)).lineLimit(1)
             Spacer(minLength: 8)
             TextField("Find in document", text: $model.query)
                 .textFieldStyle(.roundedBorder).frame(width: 190)
                 .onSubmit { model.search() }
-            Button { model.step(-1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.bordered).help("Previous match")
-            Button { model.step(1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.bordered).help("Next match")
+            Button { model.step(-1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.kdBordered).help("Previous match")
+            Button { model.step(1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.kdBordered).help("Next match")
             if model.matchCount > 0 { Text("\(model.matchIndex + 1)/\(model.matchCount)").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
             Divider().frame(height: 22)
             ForEach(DocColors.names, id: \.self) { name in
@@ -595,8 +595,8 @@ struct DocumentViewerView: View {
                 }
                 .buttonStyle(.kdPress).help("Highlight the selected text in \(name)")
             }
-            Button { model.copySelection() } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.bordered).help("Copy the selected text")
-            Button { NSWorkspace.shared.activateFileViewerSelecting([model.url]) } label: { Image(systemName: "folder") }.buttonStyle(.bordered).help("Show in Finder")
+            Button { model.copySelection() } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.kdBordered).help("Copy the selected text")
+            Button { NSWorkspace.shared.activateFileViewerSelecting([model.url]) } label: { Image(systemName: "folder") }.buttonStyle(.kdBordered).help("Show in Finder")
             VoiceDictationButton(onTranscript: { text in model.handleVoice(text) })
         }
         .padding(.horizontal, 14).padding(.vertical, 8)
@@ -643,7 +643,7 @@ struct DocumentViewerView: View {
             HStack {
                 TextField("Select text, then write a note", text: $model.noteDraft).textFieldStyle(.roundedBorder)
                     .onSubmit { model.addNote(model.noteDraft) }
-                Button("Add") { model.addNote(model.noteDraft) }.buttonStyle(.borderedProminent).tint(Butter.coralInk).disabled(model.noteDraft.isEmpty)
+                Button("Add") { model.addNote(model.noteDraft) }.buttonStyle(.kdProminent).tint(Butter.coralInk).disabled(model.noteDraft.isEmpty)
             }
             Divider()
             Text("Highlights and notes (\(model.side.marks.count))").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
@@ -673,7 +673,7 @@ struct DocumentViewerView: View {
             HStack {
                 TextField("Add tags, separated by commas", text: $model.tagDraft).textFieldStyle(.roundedBorder)
                     .onSubmit { model.addTags(model.tagDraft) }
-                Button("Add") { model.addTags(model.tagDraft) }.buttonStyle(.borderedProminent).tint(Butter.coralInk).disabled(model.tagDraft.isEmpty)
+                Button("Add") { model.addTags(model.tagDraft) }.buttonStyle(.kdProminent).tint(Butter.coralInk).disabled(model.tagDraft.isEmpty)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 5) {
@@ -703,8 +703,8 @@ struct DocumentViewerView: View {
             Text("Pictures and media kept with this document. They are seen in the KeyDo Document Viewer only; the original file is not changed.")
                 .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             HStack {
-                Button { model.pickMedia() } label: { Label("Add files", systemImage: "plus") }.buttonStyle(.bordered)
-                Button { model.pasteMedia() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered).onKeyDoPasteMedia { _ in model.pasteMedia(); return true }
+                Button { model.pickMedia() } label: { Label("Add files", systemImage: "plus") }.buttonStyle(.kdBordered)
+                Button { model.pasteMedia() } label: { Label("Paste", systemImage: "doc.on.clipboard") }.buttonStyle(.kdBordered).onKeyDoPasteMedia { _ in model.pasteMedia(); return true }
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 120), spacing: 10)], spacing: 10) {
                 ForEach(model.side.media) { item in
@@ -735,14 +735,14 @@ struct DocumentViewerView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 TextField("Find in this document", text: $model.query).textFieldStyle(.roundedBorder).onSubmit { model.search() }
-                Button("Find") { model.search() }.buttonStyle(.borderedProminent).tint(Butter.coralInk)
+                Button("Find") { model.search() }.buttonStyle(.kdProminent).tint(Butter.coralInk)
             }
             if model.matchCount > 0 {
                 HStack {
                     Text("Match \(model.matchIndex + 1) of \(model.matchCount)").font(ZervaFonts.text(13.5))
                     Spacer()
-                    Button { model.step(-1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.bordered)
-                    Button { model.step(1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.bordered)
+                    Button { model.step(-1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.kdBordered)
+                    Button { model.step(1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.kdBordered)
                 }
             }
             Text("To search across all your documents, notes and tags, use the Organizer tab.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)

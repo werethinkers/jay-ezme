@@ -209,8 +209,8 @@ struct SmartFindView: View {
                 if !hit.why.isEmpty { Text(hit.why).font(KeyDoType.small).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true) }
             }
             Spacer(minLength: 6)
-            if !hit.find.isEmpty { Button("Show on page") { model.show(hit) }.buttonStyle(.bordered) }
-            if !hit.url.isEmpty { Button("Open") { model.openTab(hit.url) }.buttonStyle(.borderedProminent).tint(Butter.coral) }
+            if !hit.find.isEmpty { Button("Show on page") { model.show(hit) }.buttonStyle(.kdBordered) }
+            if !hit.url.isEmpty { Button("Open") { model.openTab(hit.url) }.buttonStyle(.kdProminent).tint(Butter.coral) }
         }
         .padding(10).background(Butter.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
@@ -232,9 +232,9 @@ struct SmartFindView: View {
                 .onSubmit { model.searchSite() }
             HStack(spacing: 8) {
                 Button { model.searchSite() } label: { Label("Search the site", systemImage: "magnifyingglass") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.busy || model.query.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(model.busy || model.query.trimmingCharacters(in: .whitespaces).isEmpty)
                 Button { model.askPage() } label: { Label("Ask this page", systemImage: "doc.text.magnifyingglass") }
-                    .buttonStyle(.bordered).disabled(model.busy || model.query.trimmingCharacters(in: .whitespaces).isEmpty)
+                    .buttonStyle(.kdBordered).disabled(model.busy || model.query.trimmingCharacters(in: .whitespaces).isEmpty)
                 Toggle("Smart (AI)", isOn: $model.useAI).toggleStyle(.kdSwitch).controlSize(.small).disabled(!SmartFindEngine.hasKey)
                     .help(SmartFindEngine.hasKey ? "Uses your own AI key" : "Add an AI key in API configuration to turn this on")
                 Spacer()

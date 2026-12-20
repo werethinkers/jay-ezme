@@ -425,7 +425,7 @@ struct MyDatabaseView: View {
             }
             Spacer()
             Button("Open Recent Files") { tab = "Recent Files"; selection = []; search = ""; openTableID = nil; page = 0 }
-                .buttonStyle(.borderedProminent).tint(Butter.coralInk)
+                .buttonStyle(.kdProminent).tint(Butter.coralInk)
         }
         .padding(12)
         .background(Butter.coralInk.opacity(0.08), in: RoundedRectangle(cornerRadius: 12))
@@ -489,31 +489,31 @@ struct MyDatabaseView: View {
             }
             HStack(spacing: 8) {
                 Button { editing = DBRecord(kind: kind, title: "", value: "", collection: currentCollection) } label: { Label("Add", systemImage: "plus") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coralInk)
+                    .buttonStyle(.kdProminent).tint(Butter.coralInk)
                 if tab == "Contacts" {
-                    Button { importContacts() } label: { Label("Import VCF or CSV", systemImage: "square.and.arrow.down") }.buttonStyle(.bordered)
-                    Button { importMacContacts() } label: { Label("From Mac Contacts", systemImage: "person.crop.circle.badge.checkmark") }.buttonStyle(.bordered)
+                    Button { importContacts() } label: { Label("Import VCF or CSV", systemImage: "square.and.arrow.down") }.buttonStyle(.kdBordered)
+                    Button { importMacContacts() } label: { Label("From Mac Contacts", systemImage: "person.crop.circle.badge.checkmark") }.buttonStyle(.kdBordered)
                         .help("Reads the Contacts app on this Mac. Google contacts are included once your Google account is added in System Settings, Internet Accounts, with Contacts turned on.")
-                    Button { importContacts(linkedIn: true) } label: { Label("LinkedIn export", systemImage: "person.2.badge.plus") }.buttonStyle(.bordered)
+                    Button { importContacts(linkedIn: true) } label: { Label("LinkedIn export", systemImage: "person.2.badge.plus") }.buttonStyle(.kdBordered)
                         .help("Upload the ZIP or Connections.csv you get from LinkedIn (Settings, Data privacy, Get a copy of your data)")
                 }
                 if tab == "Links" {
-                    Button { pasteText = ""; showPasteLinks = true } label: { Label("Paste links", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered)
-                    Button { importLinksCSV() } label: { Label("Import CSV", systemImage: "square.and.arrow.down") }.buttonStyle(.bordered)
+                    Button { pasteText = ""; showPasteLinks = true } label: { Label("Paste links", systemImage: "doc.on.clipboard") }.buttonStyle(.kdBordered)
+                    Button { importLinksCSV() } label: { Label("Import CSV", systemImage: "square.and.arrow.down") }.buttonStyle(.kdBordered)
                 }
                 if tab == "Media" {
-                    Button { chooseFiles(media: true) } label: { Label("Add photos, videos, audio", systemImage: "photo.badge.plus") }.buttonStyle(.bordered)
-                    Button { checkFiles() } label: { Label("Check links", systemImage: "checkmark.seal") }.buttonStyle(.bordered)
+                    Button { chooseFiles(media: true) } label: { Label("Add photos, videos, audio", systemImage: "photo.badge.plus") }.buttonStyle(.kdBordered)
+                    Button { checkFiles() } label: { Label("Check links", systemImage: "checkmark.seal") }.buttonStyle(.kdBordered)
                 }
                 if tab == "Files" {
-                    Button { chooseFiles() } label: { Label("Add files", systemImage: "doc.badge.plus") }.buttonStyle(.bordered)
-                    Button { checkFiles() } label: { Label("Check links", systemImage: "checkmark.seal") }.buttonStyle(.bordered)
+                    Button { chooseFiles() } label: { Label("Add files", systemImage: "doc.badge.plus") }.buttonStyle(.kdBordered)
+                    Button { checkFiles() } label: { Label("Check links", systemImage: "checkmark.seal") }.buttonStyle(.kdBordered)
                 }
                 Button { makeSource = DBMakeSource(kind: kind, records: targetRecords) } label: { Label(selection.isEmpty ? "Make shortcuts (all \(visible.count))" : "Make shortcuts (\(targetRecords.count))", systemImage: "bolt.fill") }
-                    .buttonStyle(.bordered).disabled(targetRecords.isEmpty).help("Turn these rows into shortcuts in one click. Choose the collection name in the next step.")
+                    .buttonStyle(.kdBordered).disabled(targetRecords.isEmpty).help("Turn these rows into shortcuts in one click. Choose the collection name in the next step.")
                 Button { renameItems = targetRecords; showBulkRename = true } label: { Label("Bulk rename", systemImage: "textformat.abc") }
-                    .buttonStyle(.bordered).disabled(targetRecords.isEmpty).help("Add a prefix or suffix, or find and replace, in the names of the selected rows")
-                Button { exportCSV() } label: { Label("Export CSV", systemImage: "square.and.arrow.up") }.buttonStyle(.bordered).disabled(visible.isEmpty)
+                    .buttonStyle(.kdBordered).disabled(targetRecords.isEmpty).help("Add a prefix or suffix, or find and replace, in the names of the selected rows")
+                Button { exportCSV() } label: { Label("Export CSV", systemImage: "square.and.arrow.up") }.buttonStyle(.kdBordered).disabled(visible.isEmpty)
                 Spacer()
                 if !selection.isEmpty {
                     Text("\(selection.count) selected").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
@@ -650,7 +650,7 @@ struct MyDatabaseView: View {
 
     private func iconButton(_ symbol: String, _ help: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol).frame(width: 24, height: 24) }
-            .buttonStyle(.bordered).controlSize(.small).help(help)
+            .buttonStyle(.kdBordered).controlSize(.small).help(help)
     }
 
     private func copy(_ text: String) {
@@ -794,7 +794,7 @@ struct MyDatabaseView: View {
                     }
                     store.message = "Added \(store.addLinks(items, collection: currentCollection)) link(s)."
                     showPasteLinks = false
-                }.buttonStyle(.borderedProminent).tint(Butter.coralInk)
+                }.buttonStyle(.kdProminent).tint(Butter.coralInk)
             }
         }
         .padding(20)
@@ -808,15 +808,15 @@ struct MyDatabaseView: View {
                 tableEditor(table)
             } else {
                 HStack(spacing: 8) {
-                    Button { importTable() } label: { Label("Upload CSV", systemImage: "square.and.arrow.down") }.buttonStyle(.borderedProminent).tint(Butter.coralInk)
-                    Button { importTableFromPicture() } label: { Label("From picture or HTML", systemImage: "text.viewfinder") }.buttonStyle(.bordered)
+                    Button { importTable() } label: { Label("Upload CSV", systemImage: "square.and.arrow.down") }.buttonStyle(.kdProminent).tint(Butter.coralInk)
+                    Button { importTableFromPicture() } label: { Label("From picture or HTML", systemImage: "text.viewfinder") }.buttonStyle(.kdBordered)
                         .help("Upload a screenshot or photo of a table, or a saved web page (.html). KeyDo reads the text and builds the rows.")
-                    Button { pasteTable() } label: { Label("Paste table", systemImage: "doc.on.clipboard") }.buttonStyle(.bordered)
+                    Button { pasteTable() } label: { Label("Paste table", systemImage: "doc.on.clipboard") }.buttonStyle(.kdBordered)
                         .help("Paste a table copied from a web page or sheet, or a screenshot on the clipboard")
                     Button {
                         store.addTable(DBTable(name: "New table", headers: ["Name", "Details"], rows: [["", ""]]))
                         openTableID = store.tables.first?.id
-                    } label: { Label("New table", systemImage: "plus") }.buttonStyle(.bordered)
+                    } label: { Label("New table", systemImage: "plus") }.buttonStyle(.kdBordered)
                     Spacer()
                 }
                 if store.tables.isEmpty {
@@ -832,9 +832,9 @@ struct MyDatabaseView: View {
                                     .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                             }
                             Spacer()
-                            Button { makeSource = DBMakeSource(kind: "table", table: table) } label: { Label("Make shortcuts", systemImage: "bolt.fill") }.buttonStyle(.bordered)
-                            Button("Open") { openTableID = table.id; page = 0 }.buttonStyle(.bordered)
-                            Button(role: .destructive) { store.removeTable(table.id) } label: { Image(systemName: "trash") }.buttonStyle(.bordered)
+                            Button { makeSource = DBMakeSource(kind: "table", table: table) } label: { Label("Make shortcuts", systemImage: "bolt.fill") }.buttonStyle(.kdBordered)
+                            Button("Open") { openTableID = table.id; page = 0 }.buttonStyle(.kdBordered)
+                            Button(role: .destructive) { store.removeTable(table.id) } label: { Image(systemName: "trash") }.buttonStyle(.kdBordered)
                         }
                         .padding(12)
                         .background(Butter.surface.opacity(0.6), in: RoundedRectangle(cornerRadius: 12))
@@ -851,16 +851,16 @@ struct MyDatabaseView: View {
         let end = min(start + pageSize, table.rows.count)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Button { store.save(); openTableID = nil } label: { Label("All tables", systemImage: "chevron.left") }.buttonStyle(.bordered)
+                Button { store.save(); openTableID = nil } label: { Label("All tables", systemImage: "chevron.left") }.buttonStyle(.kdBordered)
                 TextField("Table name", text: Binding(get: { table.name }, set: { store.renameTable(table.id, to: $0) })).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
-                Button { store.addRow(table: table.id); page = max(0, (table.rows.count) / pageSize) } label: { Label("Add row", systemImage: "plus") }.buttonStyle(.bordered)
+                Button { store.addRow(table: table.id); page = max(0, (table.rows.count) / pageSize) } label: { Label("Add row", systemImage: "plus") }.buttonStyle(.kdBordered)
                 TextField("New column", text: $newColumnName).textFieldStyle(.roundedBorder).frame(width: 130)
                 Button {
                     let name = newColumnName.trimmingCharacters(in: .whitespaces)
                     if !name.isEmpty { store.addColumn(table: table.id, name: name); newColumnName = "" }
-                } label: { Label("Add column", systemImage: "plus.rectangle.on.rectangle") }.buttonStyle(.bordered)
-                Button { exportTable(table) } label: { Label("Export CSV", systemImage: "square.and.arrow.up") }.buttonStyle(.bordered)
-                Button { makeSource = DBMakeSource(kind: "table", table: table) } label: { Label("Make shortcuts", systemImage: "bolt.fill") }.buttonStyle(.bordered)
+                } label: { Label("Add column", systemImage: "plus.rectangle.on.rectangle") }.buttonStyle(.kdBordered)
+                Button { exportTable(table) } label: { Label("Export CSV", systemImage: "square.and.arrow.up") }.buttonStyle(.kdBordered)
+                Button { makeSource = DBMakeSource(kind: "table", table: table) } label: { Label("Make shortcuts", systemImage: "bolt.fill") }.buttonStyle(.kdBordered)
                 Spacer()
             }
             ScrollView([.horizontal, .vertical]) {
@@ -933,9 +933,9 @@ struct MyDatabaseView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 MerlinBar(text: $shortcutSearch, placeholder: "Search your shortcuts…", showsBadge: false)
-                Button { copyShortcutsToTable(clips) } label: { Label("Copy all to a table", systemImage: "tablecells.badge.ellipsis") }.buttonStyle(.bordered)
+                Button { copyShortcutsToTable(clips) } label: { Label("Copy all to a table", systemImage: "tablecells.badge.ellipsis") }.buttonStyle(.kdBordered)
                     .help("Makes an editable table with code, collection, text and search words")
-                Button { onOpenShortcuts("") } label: { Label("Open My shortcuts", systemImage: "arrow.up.forward.app") }.buttonStyle(.bordered)
+                Button { onOpenShortcuts("") } label: { Label("Open My shortcuts", systemImage: "arrow.up.forward.app") }.buttonStyle(.kdBordered)
             }
             Text("\(matches.count) of \(clips.count) shortcuts. Edit opens the shortcut where you rename, change text or move it. Nothing is changed from this list.")
                 .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
@@ -949,7 +949,7 @@ struct MyDatabaseView: View {
                         }
                         Spacer()
                         Button { onOpenShortcuts(clip.key) } label: { Image(systemName: "pencil").frame(width: 24, height: 24) }
-                            .buttonStyle(.bordered).controlSize(.small).help("Edit this shortcut")
+                            .buttonStyle(.kdBordered).controlSize(.small).help("Edit this shortcut")
                     }
                     .padding(.horizontal, 12).padding(.vertical, 8)
                     Divider()
@@ -1019,7 +1019,7 @@ struct DBRecordEditor: View {
                     saved.collection = saved.collection.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "General" : saved.collection.trimmingCharacters(in: .whitespacesAndNewlines)
                     onSave(saved)
                 }
-                .buttonStyle(.borderedProminent).tint(Butter.coralInk)
+                .buttonStyle(.kdProminent).tint(Butter.coralInk)
                 .disabled(record.title.trimmingCharacters(in: .whitespaces).isEmpty && record.value.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }
@@ -1204,7 +1204,7 @@ struct DBMakeShortcutsSheet: View {
                 Spacer()
                 Button("Cancel") { dismiss() }
                 Button("Create \(preview.count) shortcuts") { onCreate(preview, collection.trimmingCharacters(in: .whitespacesAndNewlines)); dismiss() }
-                    .buttonStyle(.borderedProminent).tint(Butter.coralInk)
+                    .buttonStyle(.kdProminent).tint(Butter.coralInk)
                     .disabled(preview.isEmpty || collection.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
         }
@@ -1282,7 +1282,7 @@ struct DBBulkRenameSheet: View {
                     onApply(names, renameOnDisk && hasFiles)
                     dismiss()
                 }
-                .buttonStyle(.borderedProminent).tint(Butter.coralInk)
+                .buttonStyle(.kdProminent).tint(Butter.coralInk)
                 .disabled(needsFind && find.isEmpty)
             }
         }

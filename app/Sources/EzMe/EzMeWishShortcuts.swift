@@ -138,7 +138,7 @@ struct WishShortcutRow: View {
                     .textFieldStyle(.roundedBorder).accessibilityLabel(title)
                     .onSubmit { if chosen == nil, let best = PickerRank.clips(text, in: collection, limit: 1).first { text = WishShortcutLayer.typedKey(best) } }
                 Button { open = true } label: { Label("Choose", systemImage: "list.bullet.rectangle") }
-                    .buttonStyle(.bordered).controlSize(.small)
+                    .buttonStyle(.kdBordered).controlSize(.small)
                     .popover(isPresented: $open, arrowEdge: .bottom) { Group {
                         WishListView(collection: collection) { clip in text = WishShortcutLayer.typedKey(clip); open = false }.frame(width: 380, height: 420)
                     }.environment(\.colorScheme, .light) }

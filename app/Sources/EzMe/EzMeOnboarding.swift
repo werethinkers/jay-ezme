@@ -353,7 +353,7 @@ struct KeyDoLaunchSettings: View {
             Text("\u{2318}Space is Spotlight's shortcut: turn Spotlight's off in System Settings, Keyboard, Keyboard Shortcuts, Spotlight, so KeyDo can use it.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             Button("Open Keyboard settings") { NSWorkspace.shared.open(KeyDoCommandK.spotlightSettings) }.buttonStyle(.link)
             Text("Every app is made in WishStudio's four steps: Prompt, Design, Activate, Use.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
-            Button("Show the welcome tour again", action: replayWelcome).buttonStyle(.bordered)
+            Button("Show the welcome tour again", action: replayWelcome).buttonStyle(.kdBordered)
         }
         .toggleStyle(.kdSwitch).tint(Butter.coral).padding(8)
     }

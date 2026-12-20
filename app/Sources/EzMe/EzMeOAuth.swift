@@ -313,11 +313,11 @@ struct ConnectorAPISetup: View {
             HStack(spacing: 8) {
                 if auth.isConnected(api) {
                     Label("Connected", systemImage: "checkmark.circle.fill").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Color(red: 0.25, green: 0.55, blue: 0.3))
-                    Button("Read contacts") { onReady() }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                    Button("Read contacts") { onReady() }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                     Button("Disconnect") { auth.disconnect(api); status = "" }.controlSize(.small)
                 } else {
                     Button(working ? "Waiting for sign-in…" : "Connect \(api.title)") { connect() }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).disabled(working || clientID.trimmingCharacters(in: .whitespaces).isEmpty)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small).disabled(working || clientID.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
                 if !status.isEmpty { Text(status).font(ZervaFonts.text(11)).foregroundStyle(Butter.coral).lineLimit(3) }
             }

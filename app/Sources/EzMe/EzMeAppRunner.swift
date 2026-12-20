@@ -132,7 +132,7 @@ struct DesignFieldRow: View {
                         .onSubmit { tidy() }
                         .overlay(RoundedRectangle(cornerRadius: 6).stroke(needsValue && text.trimmingCharacters(in: .whitespaces).isEmpty ? Color.red.opacity(0.55) : (field.dataType.check(text).ok ? Color.clear : Color.red.opacity(0.7)), lineWidth: 1))
                     if field.dataType == .date || field.dataType == .time { DesignDatePickButton(type: field.dataType, text: $text) }
-                    if field.dataType != .text { Button("Tidy") { tidy() }.buttonStyle(.bordered).controlSize(.small).help("Format it neatly") }
+                    if field.dataType != .text { Button("Tidy") { tidy() }.buttonStyle(.kdBordered).controlSize(.small).help("Format it neatly") }
                 }
                 if field.dataType == .text, field.label.lowercased().contains("colour") || field.label.lowercased().contains("color") { ColourOptions(text: $text) }
                 if field.dataType != .text { DesignTypeNote(type: field.dataType, text: text) }
@@ -155,13 +155,13 @@ struct DesignFieldRow: View {
                                 if celebrationMedia(text, clips: AppDesignContext.shared.clips) == nil, let found = MediaFinder.best(text, in: field.collection) { text = found.key }
                             }
                         if let collection = field.collection {
-                            Button { chooserOpen = true } label: { Label("Choose", systemImage: "photo.on.rectangle") }.buttonStyle(.bordered).controlSize(.small)
+                            Button { chooserOpen = true } label: { Label("Choose", systemImage: "photo.on.rectangle") }.buttonStyle(.kdBordered).controlSize(.small)
                                 .popover(isPresented: $chooserOpen, arrowEdge: .bottom) {
                                     MediaChooserList(collection: collection) { clip in text = clip.key; chooserOpen = false }.frame(width: 360, height: 440)
                                 }
                         }
-                        SourcePickerButton(title: "Shortcuts", symbol: "bolt", mediaOnly: true) { text = $0 }.buttonStyle(.bordered).controlSize(.small)
-                        Button { choose() } label: { Label("File", systemImage: "photo") }.buttonStyle(.bordered).controlSize(.small)
+                        SourcePickerButton(title: "Shortcuts", symbol: "bolt", mediaOnly: true) { text = $0 }.buttonStyle(.kdBordered).controlSize(.small)
+                        Button { choose() } label: { Label("File", systemImage: "photo") }.buttonStyle(.kdBordered).controlSize(.small)
                     }
                     MediaSuggestions(query: text, collection: field.collection) { clip in text = clip.key }
                 }
@@ -332,7 +332,7 @@ struct AppDesignRunView: View {
             }
             Spacer()
             CreditChip()
-            if let onClose { Button("Close") { onClose() }.buttonStyle(.bordered).tint(Butter.cocoa) }
+            if let onClose { Button("Close") { onClose() }.buttonStyle(.kdBordered).tint(Butter.cocoa) }
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
         .background(Color(red: 0.973, green: 0.937, blue: 0.882))
@@ -347,7 +347,7 @@ struct AppDesignRunView: View {
                     .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey, lineWidth: 1))
                 HStack {
                     Button { fillFromPrompt() } label: { Label(aiBusy ? "Reading\u{2026}" : "Fill the form from this", systemImage: "wand.and.stars") }
-                        .buttonStyle(.bordered).disabled(prompt.trimmingCharacters(in: .whitespaces).isEmpty || aiBusy)
+                        .buttonStyle(.kdBordered).disabled(prompt.trimmingCharacters(in: .whitespaces).isEmpty || aiBusy)
                 }
                 .controlSize(.small)
             }
@@ -382,7 +382,7 @@ struct AppDesignRunView: View {
 
             HStack {
                 Button { make() } label: { Label(busy ? "Making\u{2026}" : "Make \(format.title)", systemImage: "sparkle") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.large).disabled(busy)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large).disabled(busy)
                 VStack(alignment: .leading, spacing: 1) {
                     CreditChip(cost: pricing.cost)
                     Text(pricing.cost > credits.approvalLimit ? "Asks you first" : "\(credits.balance) left").font(ZervaFonts.text(9)).foregroundStyle(Butter.cocoa.opacity(0.6))
@@ -410,7 +410,7 @@ struct AppDesignRunView: View {
                         Button("Open") { NSWorkspace.shared.open(result) }
                         Button("Show") { NSWorkspace.shared.activateFileViewerSelecting([result]) }
                     }
-                    .buttonStyle(.bordered).controlSize(.small)
+                    .buttonStyle(.kdBordered).controlSize(.small)
                 }
             }
         }
@@ -533,7 +533,7 @@ struct PublishedAppsStrip: View {
             HStack {
                 Label("Your apps", systemImage: "paintpalette.fill").font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
                 Spacer()
-                Button { onOpenDesigner() } label: { Label("AppDesigner", systemImage: "wand.and.stars") }.buttonStyle(.bordered).controlSize(.small)
+                Button { onOpenDesigner() } label: { Label("AppDesigner", systemImage: "wand.and.stars") }.buttonStyle(.kdBordered).controlSize(.small)
             }
             LaunchBox()
             if published.isEmpty {

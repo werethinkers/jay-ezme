@@ -182,7 +182,7 @@ struct EzToolsBanner: View {
                         Button { EzToolPictures.clear(key); coverPath = "" } label: { Label("Reset", systemImage: "arrow.uturn.backward") }
                     }
                 }
-                .buttonStyle(.borderedProminent).tint(Color.black.opacity(0.45)).controlSize(.small)
+                .buttonStyle(.kdProminent).tint(Color.black.opacity(0.45)).controlSize(.small)
                 .opacity(hover || coverPath.isEmpty ? 1 : 0.0)
             }
             .padding(.horizontal, 24).padding(.vertical, 14)

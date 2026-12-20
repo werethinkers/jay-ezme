@@ -321,8 +321,8 @@ struct ClipboardHistoryView: View {
                         .font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
-                Button { store.paused.toggle() } label: { Label(store.paused ? "Resume" : "Pause", systemImage: store.paused ? "play.fill" : "pause.fill") }.buttonStyle(.bordered)
-                Button(role: .destructive) { confirmClear = true } label: { Label("Clear", systemImage: "trash") }.buttonStyle(.bordered).disabled(store.visibleEntries.isEmpty)
+                Button { store.paused.toggle() } label: { Label(store.paused ? "Resume" : "Pause", systemImage: store.paused ? "play.fill" : "pause.fill") }.buttonStyle(.kdBordered)
+                Button(role: .destructive) { confirmClear = true } label: { Label("Clear", systemImage: "trash") }.buttonStyle(.kdBordered).disabled(store.visibleEntries.isEmpty)
             }
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)

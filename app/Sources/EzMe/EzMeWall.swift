@@ -155,7 +155,7 @@ struct WallView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "wifi.slash").font(.largeTitle).foregroundStyle(Butter.inkMuted)
                     Text(err).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
-                    Button("Retry") { Task { await mgr.load() } }.buttonStyle(.bordered)
+                    Button("Retry") { Task { await mgr.load() } }.buttonStyle(.kdBordered)
                 }.frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 ScrollView {
@@ -178,7 +178,7 @@ struct WallView: View {
             }
             Spacer()
             Button { showCompose = true } label: { Label("Share your experience", systemImage: "plus") }
-                .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
         }
         .padding(16)
     }
@@ -283,7 +283,7 @@ struct ComposeWallPostView: View {
                         VStack(spacing: 12) {
                             Image(systemName: "checkmark.circle.fill").font(.largeTitle).foregroundStyle(Butter.leaf)
                             Text("Thanks! Your post will appear on the Wall once approved.").font(ZervaFonts.text(13.5)).multilineTextAlignment(.center)
-                            Button("Done") { dismiss() }.buttonStyle(.borderedProminent)
+                            Button("Done") { dismiss() }.buttonStyle(.kdProminent)
                         }
                         .frame(maxWidth: .infinity).padding(40)
                     } else {
@@ -314,7 +314,7 @@ struct ComposeWallPostView: View {
                     Button(submitting ? "Submitting…" : "Submit") {
                         Task { await submit() }
                     }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(content.isEmpty || displayName.isEmpty || submitting)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(content.isEmpty || displayName.isEmpty || submitting)
                 }
                 .padding(16)
             }

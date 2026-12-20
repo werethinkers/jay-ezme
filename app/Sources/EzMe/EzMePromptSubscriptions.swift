@@ -161,14 +161,14 @@ struct PromptSubscriptionCard: View {
             } else if model.connected {
                 HStack(spacing: 10) {
                     Button { model.ask(prompt) } label: { Label(model.busy ? "Asking\u{2026}" : "Ask \(model.engine.title)", systemImage: "paperplane.fill") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(!canAsk || model.busy)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).disabled(!canAsk || model.busy)
                     if model.busy { ProgressView().controlSize(.small) }
                     Text("Uses your \(model.engine.title) account. No API key. Attached files are not sent this way.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                 }
             } else {
                 HStack(spacing: 10) {
                     Button { model.connect() } label: { Label(model.connecting ? "Connecting\u{2026}" : "Connect \(model.engine.title)", systemImage: "link") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(model.connecting)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).disabled(model.connecting)
                     if model.connecting { ProgressView().controlSize(.small) }
                     Text(model.step.isEmpty ? "One tap. Your browser opens, you approve, and it works here with your subscription." : model.step)
                         .font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
@@ -180,8 +180,8 @@ struct PromptSubscriptionCard: View {
                     .frame(maxHeight: 280)
                     .background(Butter.surface.opacity(0.8), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 HStack(spacing: 8) {
-                    Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(model.answer, forType: .string) } label: { Label("Copy answer", systemImage: "doc.on.doc") }.buttonStyle(.bordered).controlSize(.small)
-                    Button { onUse(model.answer) } label: { Label("Use as prompt", systemImage: "arrow.uturn.left") }.buttonStyle(.bordered).controlSize(.small)
+                    Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(model.answer, forType: .string) } label: { Label("Copy answer", systemImage: "doc.on.doc") }.buttonStyle(.kdBordered).controlSize(.small)
+                    Button { onUse(model.answer) } label: { Label("Use as prompt", systemImage: "arrow.uturn.left") }.buttonStyle(.kdBordered).controlSize(.small)
                 }
             }
         }

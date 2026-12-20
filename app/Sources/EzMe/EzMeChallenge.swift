@@ -191,7 +191,7 @@ struct ChallengeView: View {
                 .tint(Butter.coral)
             if !mgr.hasStarted {
                 Button("Start the Challenge") { mgr.start() }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
             }
         }
         .padding(20)
@@ -226,7 +226,7 @@ struct DayCellView: View {
             Spacer()
             if !isDone {
                 Button("Done") { mgr.markComplete(day: day.id) }
-                    .buttonStyle(.bordered).controlSize(.small).disabled(!mgr.hasStarted && day.id != 1)
+                    .buttonStyle(.kdBordered).controlSize(.small).disabled(!mgr.hasStarted && day.id != 1)
             }
         }
         .padding(.horizontal, 20).padding(.vertical, 12)
@@ -268,7 +268,7 @@ struct BadgeView: View {
                 } label: {
                     Label("Copy badge card", systemImage: "doc.on.clipboard").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.borderedProminent).tint(Butter.coral)
+                .buttonStyle(.kdProminent).tint(Butter.coral)
 
                 Button {
                     let text = "I just completed the 7-Day @KeyDo Challenge on my Mac! 🏆 Save shortcuts, live values, wish cards, AppBuilder — all in 7 days. Try it free: https://ezme.ezyourlife.com #KeyDo #Productivity"
@@ -277,11 +277,11 @@ struct BadgeView: View {
                 } label: {
                     Label("Copy share text", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.kdBordered)
             }
 
             Spacer()
-            Button("Done") { dismiss() }.buttonStyle(.borderless)
+            Button("Done") { dismiss() }.buttonStyle(.kdBorderless)
         }
         .padding(32).frame(width: 380, height: 480)
     }

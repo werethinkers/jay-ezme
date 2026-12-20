@@ -48,7 +48,7 @@ struct ZervaShowcase: View {
                 Text("SHOWCASE").font(ZervaFonts.display(30)).tracking(0.5).foregroundStyle(WZ.text)
                 Spacer()
                 Button { createAll() } label: { Label("Create images for apps without one", systemImage: "wand.and.stars") }
-                    .buttonStyle(.bordered).controlSize(.small)
+                    .buttonStyle(.kdBordered).controlSize(.small)
                     .help("Draws a cover from each app's name. Free, on this Mac.")
             }
             Text("Real cards and covers from your apps. Tap one to open it; use the \u{22EF} menu to change its cover.").font(ZervaFonts.text(12, .medium)).foregroundStyle(WZ.muted)

@@ -201,7 +201,7 @@ struct ResearchCaptureButton: View {
                     if capture.active { Text("\(capture.saved) saved").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted) }
                 }
             }
-            .buttonStyle(.borderless)
+            .buttonStyle(.kdBorderless)
             .help(capture.active ? "Saving pictures you copy in the browser to the Research collection. Click to stop." : "Turn on for 10 minutes: pictures you copy in the browser are saved to the Research collection in Database Organizer. Videos are never saved.")
             if !capture.message.isEmpty {
                 Text(capture.message).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).lineLimit(1)

@@ -125,7 +125,7 @@ struct CollectionRecoverySheet: View {
                 .font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
             HStack {
                 TextField("Names to look for, separated by commas", text: $query).textFieldStyle(.roundedBorder).onSubmit { run() }
-                Button("Search") { run() }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Search") { run() }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
             Toggle("Keep it hidden if it was hidden before", isOn: $showInList).toggleStyle(.checkbox).font(ZervaFonts.text(12))
             if !message.isEmpty { Text(message).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa) }
@@ -157,7 +157,7 @@ struct CollectionRecoverySheet: View {
             if item.isCurrent {
                 if item.hiddenThere { Button("Unhide") { message = CollectionRecovery.restore(item, into: db, keepHidden: false); run(keep: message) }.controlSize(.small) }
             } else {
-                Button("Restore here") { message = CollectionRecovery.restore(item, into: db, keepHidden: showInList); run(keep: message) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                Button("Restore here") { message = CollectionRecovery.restore(item, into: db, keepHidden: showInList); run(keep: message) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
             }
         }
         .padding(10)

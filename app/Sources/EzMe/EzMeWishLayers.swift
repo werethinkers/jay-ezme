@@ -281,9 +281,9 @@ struct WishLayerProperties: View {
                         HStack(spacing: 6) {
                             Slider(value: Binding(get: { slot.angle }, set: { if let i = index { template.slots[i].angle = (($0 / 5).rounded() * 5) } }), in: -180...180)
                             Text("\(Int(slot.angle))\u{00B0}").font(.system(size: 12, design: .monospaced)).frame(width: 44, alignment: .trailing)
-                            Button("0\u{00B0}") { if let i = index { template.slots[i].angle = 0 } }.buttonStyle(.bordered).controlSize(.small)
-                            Button("\u{2212}15") { if let i = index { template.slots[i].angle = max(-180, slot.angle - 15) } }.buttonStyle(.bordered).controlSize(.small)
-                            Button("+15") { if let i = index { template.slots[i].angle = min(180, slot.angle + 15) } }.buttonStyle(.bordered).controlSize(.small)
+                            Button("0\u{00B0}") { if let i = index { template.slots[i].angle = 0 } }.buttonStyle(.kdBordered).controlSize(.small)
+                            Button("\u{2212}15") { if let i = index { template.slots[i].angle = max(-180, slot.angle - 15) } }.buttonStyle(.kdBordered).controlSize(.small)
+                            Button("+15") { if let i = index { template.slots[i].angle = min(180, slot.angle + 15) } }.buttonStyle(.kdBordered).controlSize(.small)
                         }
                     }
                     labelled("Colour") {

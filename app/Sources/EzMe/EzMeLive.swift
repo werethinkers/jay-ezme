@@ -601,9 +601,9 @@ struct KeyDoLiveCards: View {
                 Text(ask.title).font(ZervaFonts.display(17)).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true)
                 Text(ask.detail).font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
-                    Button("Cancel") { live.cancelTapped() }.buttonStyle(.bordered)
+                    Button("Cancel") { live.cancelTapped() }.buttonStyle(.kdBordered)
                     Spacer()
-                    Button(ask.yesLabel) { live.confirmTapped() }.buttonStyle(.borderedProminent).tint(Butter.coralInk)
+                    Button(ask.yesLabel) { live.confirmTapped() }.buttonStyle(.kdProminent).tint(Butter.coralInk)
                 }
             }
         }
@@ -615,8 +615,8 @@ struct KeyDoLiveCards: View {
                 HStack {
                     Text("Analysis").font(ZervaFonts.display(17)).foregroundStyle(Butter.cocoa)
                     Spacer()
-                    Button("Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }.buttonStyle(.bordered).controlSize(.small)
-                    Button { live.analysis = nil } label: { Image(systemName: "xmark") }.buttonStyle(.bordered).controlSize(.small)
+                    Button("Copy") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string) }.buttonStyle(.kdBordered).controlSize(.small)
+                    Button { live.analysis = nil } label: { Image(systemName: "xmark") }.buttonStyle(.kdBordered).controlSize(.small)
                 }
                 ScrollView { Text(text).font(ZervaFonts.text(14)).foregroundStyle(Butter.cocoa).frame(maxWidth: .infinity, alignment: .leading).textSelection(.enabled) }
                     .frame(maxHeight: 260)
@@ -630,7 +630,7 @@ struct KeyDoLiveCards: View {
                 HStack {
                     Text("What you can say").font(ZervaFonts.display(17)).foregroundStyle(Butter.cocoa)
                     Spacer()
-                    Button { live.showHelp = false } label: { Image(systemName: "xmark") }.buttonStyle(.bordered).controlSize(.small)
+                    Button { live.showHelp = false } label: { Image(systemName: "xmark") }.buttonStyle(.kdBordered).controlSize(.small)
                 }
                 group("My Files", ["rename invoice to invoice final", "delete report.pdf (asks twice, then the Trash)", "go to downloads", "new folder called Taxes", "find file passport"])
                 group("Clipboard", ["copy the previous clipboard item", "pin the latest clipboard item", "find invoice in clipboard", "clear my clipboard (asks twice)", "pause the clipboard"])

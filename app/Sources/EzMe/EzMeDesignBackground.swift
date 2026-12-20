@@ -139,8 +139,8 @@ struct BackgroundIdeasSheet: View {
             TextEditor(text: $prompt).font(ZervaFonts.text(12)).frame(minHeight: 170).padding(6)
                 .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10))
             HStack(spacing: 8) {
-                Button { send("ChatGPT") } label: { Label("Send to ChatGPT", systemImage: "paperplane.fill") }.buttonStyle(.borderedProminent).tint(Butter.coral)
-                Button { send("Gemini") } label: { Label("Send to Gemini", systemImage: "paperplane.fill") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button { send("ChatGPT") } label: { Label("Send to ChatGPT", systemImage: "paperplane.fill") }.buttonStyle(.kdProminent).tint(Butter.coral)
+                Button { send("Gemini") } label: { Label("Send to Gemini", systemImage: "paperplane.fill") }.buttonStyle(.kdProminent).tint(Butter.coral)
                 Button { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(prompt, forType: .string); status = "Prompt copied." } label: { Label("Copy", systemImage: "doc.on.doc") }
                 Spacer()
             }

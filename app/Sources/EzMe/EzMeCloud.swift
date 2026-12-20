@@ -847,7 +847,7 @@ struct EzMeCloudOTPView: View {
             Button(action: { cloud.verifyEmailOTP(code: code, onSignedIn: onSignedIn) }) {
                 Text("Verify").font(ZervaFonts.text(14, .semibold)).frame(width: 200, height: 26)
             }
-            .buttonStyle(.borderedProminent).controlSize(.large)
+            .buttonStyle(.kdProminent).controlSize(.large)
             .disabled(cloud.isWorking || code.count < 6)
             Button("Back to sign in") { cloud.cancelOTP() }.buttonStyle(.link).font(ZervaFonts.text(11.5))
             if cloud.isWorking {
@@ -921,7 +921,7 @@ struct EzMeCloudSignInView: View {
             Button(action: submit) {
                 Text(creating ? "Create account" : "Sign in").font(ZervaFonts.text(14, .semibold)).frame(width: 280, height: 26)
             }
-            .buttonStyle(.borderedProminent).controlSize(.large)
+            .buttonStyle(.kdProminent).controlSize(.large)
             .disabled(cloud.isWorking || email.isEmpty || password.isEmpty)
             if !creating {
                 Button("Forgot password?") { cloud.sendPasswordReset(email: email) }.buttonStyle(.link).font(ZervaFonts.text(11.5))
@@ -963,11 +963,11 @@ struct EzMeCloudAccountBox: View {
                 HStack {
                     Label(cloud.email, systemImage: "person.crop.circle.fill")
                     Spacer()
-                    Button("Sync now") { cloud.syncNow() }.buttonStyle(.bordered).disabled(cloud.isWorking)
+                    Button("Sync now") { cloud.syncNow() }.buttonStyle(.kdBordered).disabled(cloud.isWorking)
                     Button("Sign out") {
                         Task { if await cloud.signOut() { onSignedOut() } else { offerForce = true } }
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.kdBordered)
                     .disabled(cloud.isWorking)
                 }
                 Group {

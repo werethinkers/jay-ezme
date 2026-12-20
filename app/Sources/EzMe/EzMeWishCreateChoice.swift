@@ -20,7 +20,7 @@ struct WishCreateChoiceSheet: View {
             HStack {
                 Text("Create an app").font(KeyDoType.title)
                 Spacer()
-                Button("Close") { dismiss() }.buttonStyle(.bordered)
+                Button("Close") { dismiss() }.buttonStyle(.kdBordered)
             }
             Picker("", selection: $mode) {
                 Text("From a prompt").tag("prompt")
@@ -39,7 +39,7 @@ struct WishCreateChoiceSheet: View {
                     ForEach(bases) { item in Text(item.name).tag(item.id) }
                 }
                 Button { Task { await createFromPrompt() } } label: { Label(busy ? "Building\u{2026}" : "Build the app", systemImage: "wand.and.stars") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(busy || prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(busy || prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             case "copy":
                 Text("Make a copy of an app, with its fields, then change it.").font(ZervaFonts.text(13.5)).foregroundStyle(WishLightTheme.muted)
                 Picker("App to copy", selection: $copyID) {
@@ -47,14 +47,14 @@ struct WishCreateChoiceSheet: View {
                     ForEach(bases) { item in Text(item.name).tag(item.id) }
                 }
                 Button { duplicate() } label: { Label("Duplicate", systemImage: "doc.on.doc") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(copyID.isEmpty)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(copyID.isEmpty)
             default:
                 Text("Start an empty app and set it up in four simple steps: Prompt, Design, Activate, Use.")
                     .font(ZervaFonts.text(13.5)).foregroundStyle(WishLightTheme.muted)
                 TextField("App name, for example Happy Onam", text: $blankName).textFieldStyle(.roundedBorder)
                     .onSubmit { createBlank() }
                 Button { createBlank() } label: { Label("Create app", systemImage: "plus") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral)
+                    .buttonStyle(.kdProminent).tint(Butter.coral)
             }
             if !message.isEmpty { Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted) }
         }

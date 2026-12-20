@@ -197,7 +197,7 @@ struct KeyDoStoreView: View {
                 VStack(spacing: 12) {
                     Image(systemName: "wifi.slash").font(.largeTitle).foregroundStyle(Butter.inkMuted)
                     Text(err).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
-                    Button("Retry") { Task { await mgr.load() } }.buttonStyle(.bordered)
+                    Button("Retry") { Task { await mgr.load() } }.buttonStyle(.kdBordered)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
@@ -217,7 +217,7 @@ struct KeyDoStoreView: View {
             Spacer()
             TextField("Search packs…", text: $mgr.searchText).textFieldStyle(.roundedBorder).frame(width: 180)
             Button { showPublish = true } label: { Label("Publish a pack", systemImage: "plus") }
-                .buttonStyle(.bordered).controlSize(.small)
+                .buttonStyle(.kdBordered).controlSize(.small)
                 .disabled(!sub.canUse(.marketplace))
         }
         .padding(16)
@@ -292,7 +292,7 @@ struct PackCard: View {
                         installing = true
                         Task { await mgr.install(pack: pack); installing = false }
                     }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.mini).disabled(installing)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.mini).disabled(installing)
                 }
             }
         }
@@ -347,7 +347,7 @@ struct PublishPackView: View {
                     Button("Publish for free") {
                         Task { await publish() }
                     }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(title.isEmpty || publishing)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(title.isEmpty || publishing)
                 }
                 .padding(16)
             } else {

@@ -99,7 +99,7 @@ struct WishAddToTemplateSection: View {
         if let template = model.linkedTemplate {
             Text("Variables, collections, functions, text and picture boxes are added and placed by you on the background \u{201C}\(template.name)\u{201D}. Nothing is put on the card for you.")
                 .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
-            Button { model.designAll = false; model.designMode = true } label: { Label("Open Design: add boxes and place them", systemImage: "paintbrush.pointed") }.buttonStyle(.borderedProminent).controlSize(.small)
+            Button { model.designAll = false; model.designMode = true } label: { Label("Open Design: add boxes and place them", systemImage: "paintbrush.pointed") }.buttonStyle(.kdProminent).controlSize(.small)
         } else {
             Text("This app has no background template yet. Press New template above the card, pick a background, then come back here to add boxes.")
                 .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
@@ -155,7 +155,7 @@ struct WishCommandWordSection: View {
                 HStack(spacing: 6) {
                     Text("\\").font(.system(size: 15, weight: .bold, design: .monospaced))
                     TextField("hbd", text: $word).textFieldStyle(.roundedBorder).frame(width: 120).onSubmit { apply(target) }
-                    Button("Change") { apply(target) }.buttonStyle(.borderedProminent).controlSize(.small)
+                    Button("Change") { apply(target) }.buttonStyle(.kdProminent).controlSize(.small)
                 }
                 Text("Example: \\\(word.isEmpty ? "hbd" : word)-Rahul").font(.system(size: 11, design: .monospaced)).foregroundStyle(WishTheme.muted)
                 if !message.isEmpty { Text(message).font(ZervaFonts.text(11)).foregroundStyle(WishTheme.ink.opacity(0.8)) }
@@ -198,7 +198,7 @@ struct WishMoreLooksSection: View {
             Text("Send this card to ChatGPT or Gemini in the side browser and ask for more template looks. The same tool as in App Designer.")
                 .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
             Button { showSheet = true } label: { Label("Find more looks in the browser", systemImage: "globe") }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.kdProminent)
                 .sheet(isPresented: $showSheet) { Group { DesignMoreLooksSheet(designID: id) }.environment(\.colorScheme, .light) }
         } else {
             Text("More looks work on an App Designer design. Press Redesign above the card once to turn this card into a design, then come back.")

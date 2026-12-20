@@ -219,7 +219,7 @@ struct ContactCardView: View {
                     Text(record.collection).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 }
                 Spacer()
-                Button("Close") { onClose() }.buttonStyle(.bordered)
+                Button("Close") { onClose() }.buttonStyle(.kdBordered)
             }
             Divider()
             ScrollView {

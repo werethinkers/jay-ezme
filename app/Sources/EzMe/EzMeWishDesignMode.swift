@@ -191,10 +191,10 @@ struct WishChooseBackground: View {
                 }
                 HStack(spacing: 10) {
                     Button { pickPicture() } label: { Label("Pick a picture…", systemImage: "photo.on.rectangle") }
-                        .buttonStyle(.borderedProminent).tint(WishTheme.accent)
-                    Button { showIdeas = true } label: { Label("Get backgrounds with ChatGPT", systemImage: "sparkles") }.buttonStyle(.bordered)
-                    Button { make(blank: true, landscape: true) } label: { Label("Blank card (wide)", systemImage: "rectangle") }.buttonStyle(.bordered)
-                    Button { make(blank: true, landscape: false) } label: { Label("Blank card (tall)", systemImage: "rectangle.portrait") }.buttonStyle(.bordered)
+                        .buttonStyle(.kdProminent).tint(WishTheme.accent)
+                    Button { showIdeas = true } label: { Label("Get backgrounds with ChatGPT", systemImage: "sparkles") }.buttonStyle(.kdBordered)
+                    Button { make(blank: true, landscape: true) } label: { Label("Blank card (wide)", systemImage: "rectangle") }.buttonStyle(.kdBordered)
+                    Button { make(blank: true, landscape: false) } label: { Label("Blank card (tall)", systemImage: "rectangle.portrait") }.buttonStyle(.kdBordered)
                 }
                 if !templates.templates.isEmpty {
                     wishCaption("Or use a template background")

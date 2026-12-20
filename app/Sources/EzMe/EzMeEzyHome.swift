@@ -348,7 +348,7 @@ struct EzyVoiceBar: View {
                         Button("Done") { guide.stop() }
                         Text("Or say next, back, clear, done, or “box name is answer”.").font(ZervaFonts.text(10)).foregroundStyle(EzyColor.muted)
                     }
-                    .buttonStyle(.bordered).controlSize(.small)
+                    .buttonStyle(.kdBordered).controlSize(.small)
                 }
                 .padding(10)
                 .background(RoundedRectangle(cornerRadius: 10).fill(EzyColor.sand.opacity(0.6)))

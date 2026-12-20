@@ -158,7 +158,7 @@ struct AppPromptBar: View {
                     if let first = plan.primary, case .builder(let name) = first.kind, plan.complete, BuilderPhrases.runsByItself(name) { go(autoVoice: true) }
                 }, onPartial: { text = $0 })
                 Button { go() } label: { Label("Go", systemImage: "arrow.right.circle.fill") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral)
+                    .buttonStyle(.kdProminent).tint(Butter.coral)
                     .disabled(text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             }
             .padding(.horizontal, 14).padding(.vertical, 10)

@@ -44,7 +44,7 @@ struct RecentRenameSheet: View {
             HStack {
                 Text(single ? "Rename file" : "Rename \(files.count) files").font(KeyDoType.title)
                 Spacer()
-                Button("Cancel") { dismiss() }.buttonStyle(.bordered)
+                Button("Cancel") { dismiss() }.buttonStyle(.kdBordered)
             }
             if single { TextField("New name (leave empty to keep it)", text: $fullName).textFieldStyle(.roundedBorder) }
             HStack {
@@ -78,7 +78,7 @@ struct RecentRenameSheet: View {
             HStack {
                 Text("The files are renamed on this Mac.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
-                Button("Rename") { apply() }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Rename") { apply() }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
         }
         .padding(22).frame(width: 560)

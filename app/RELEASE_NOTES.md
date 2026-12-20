@@ -1,17 +1,18 @@
 # KeyDo 5.20
 
 **New: KeyDo feels alive. Buttons, switches, tabs, search and favourites now move the same way on every page**
-- **Every button squashes when you press it** and springs back (all plain icon, pill, row and card buttons, plus the Wish Studio, welcome-tour and voice buttons).
+- **Every button answers when you press it.** Plain icon, pill, row and card buttons squash and spring back. The grey, prominent and borderless system buttons (about 560 of them, on every page) sink under the pointer and a coral ripple answers the click, and the Wish Studio, welcome-tour and voice buttons squash too.
+- **Copy buttons confirm themselves.** If a click put something on the clipboard, a small green tick pops on the button for a moment. Nothing was changed in the individual Copy buttons.
 - **Switches squash.** The thumb stretches under your finger, then springs across. All the on/off switches in Settings, Clipboard and Advanced search use it.
 - **The top-bar tab pill glides.** The orange highlight slides from the old tab to the new one instead of jumping, and the tab menu opens by growing out of the tab. The My Database tabs have a gliding underline.
 - **Search bars grow.** Click into any search box and it swells slightly, glows coral and the magnifier tilts.
 - **Favourite hearts fill like liquid.** In My Files and the preview window the red fills up from the bottom, the heart pops and a ring ripples out.
 - **Loading shows placeholders, not a spinner.** While shortcuts are searched, grey rows shimmer and are replaced by the real results.
 - **Main buttons lean toward your pointer** (Wish Studio and welcome-tour primary buttons) when you hover.
-- Also added and ready to use on any page: Hold to confirm (a delete-type button that needs a one-second hold), Button to progress (the button fills as work runs) and a slider whose value bubble tilts with how fast you drag. They are not on a page yet.
+- Also added and ready to use on any page, but not on a page yet: Pay-then-Paid button (spinner, then green tick, or red cross if it failed), a Week/Month-style segmented choice whose highlight slides, numbers that roll to a new value, Hold to confirm (a delete-type button that needs a one-second hold), Button to progress (the button fills as work runs) and a slider whose value bubble tilts with how fast you drag.
 - Reduce motion: with System Settings, Accessibility, Display, Reduce motion turned on, nothing scales, glides or shimmers; controls only change state.
-- Limits: I could not compile or open the app from here, so none of this has been run on a Mac. Native bordered buttons (the grey and the blue-tinted system buttons) keep the system press effect, and drop-down pickers and the browser's own tab strip are not changed. Check the top-bar tabs and switches first.
-- Keyboard safety checked: only button, switch, tab, search-box and heart drawing changed. The key tap, popup key handling, voice and watchdog are untouched and nothing swallows keys.
+- Limits: I could not compile or open the app from here, so none of this has been run on a Mac. Drop-down pickers, link buttons and the browser's own tab strip are not changed. Check the top-bar tabs, the switches and a Save or Copy button first; if a button in a menu or a sheet's default (Return) button misbehaves, tell me which.
+- Keyboard safety checked: only button, switch, tab, search-box and heart drawing changed; the new code only watches the mouse button being lifted and the clipboard counter. The key tap, popup key handling, voice and watchdog are untouched and nothing swallows keys.
 
 **New: the companion cursor. Say "click Send" and KeyDo clicks it in the app you are using**
 - Speak while another app is in front: "click Send", "click the Search box", "type thanks for your time", "press enter", "scroll down", "where is Share" (the cursor only points), "switch to Mail". A coral cursor flies from your pointer to the control, says what it is doing, then presses it. From inside KeyDo, start with "on screen": "on screen click Reply".

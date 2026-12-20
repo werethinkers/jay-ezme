@@ -202,7 +202,7 @@ struct VideoLinkBar: View {
                     .onSubmit { fetch() }
                 if busy { ProgressView().controlSize(.small) }
                 Button { fetch() } label: { Text(busy ? "Fetching…" : "Open link") }
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(.kdProminent)
                     .disabled(!canFetch)
                     .help("Only cut videos you own or have permission to use")
             }

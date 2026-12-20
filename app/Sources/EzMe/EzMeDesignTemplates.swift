@@ -300,14 +300,14 @@ struct DesignTemplateBar: View {
                 Button {
                     if let made = DesignTemplates.add(to: designID, copying: current.id) { selected = made }
                 } label: { Label("Save as new", systemImage: "plus") }
-                    .buttonStyle(.bordered).controlSize(.small).help("Save a copy of this template to keep the old one as it is")
+                    .buttonStyle(.kdBordered).controlSize(.small).help("Save a copy of this template to keep the old one as it is")
                 Spacer()
                 Text("Name").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                 TextField("6 letters", text: $nameText).textFieldStyle(.roundedBorder).frame(width: 84)
                     .onSubmit { commitName(current) }
                     .onChange(of: nameText) { _, value in if value.count > DesignTemplates.maxNameLength { nameText = String(value.prefix(DesignTemplates.maxNameLength)) } }
                 if !current.isDefault {
-                    Button("Make default") { DesignTemplates.makeDefault(designID, itemID: current.id); selected = "main" }.buttonStyle(.bordered).controlSize(.small)
+                    Button("Make default") { DesignTemplates.makeDefault(designID, itemID: current.id); selected = "main" }.buttonStyle(.kdBordered).controlSize(.small)
                 }
                 if !current.isDefault && items.count > DesignTemplates.minimum {
                     Button { if DesignTemplates.remove(designID, itemID: current.id) { selected = "main" } } label: { Image(systemName: "trash") }

@@ -171,7 +171,7 @@ struct LifeWordsSheet: View {
                 if first { Button("Skip for now") { UserDefaults.standard.set(true, forKey: LifeWords.askedKey); done() } }
                 Spacer()
                 Button(first ? "Save my words" : "Done") { commit(); UserDefaults.standard.set(true, forKey: LifeWords.askedKey); done() }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral)
+                    .buttonStyle(.kdProminent).tint(Butter.coral)
             }
         }
         .padding(20).frame(width: 620)
@@ -305,7 +305,7 @@ struct ClipboardDashboardView: View {
                     Text(item.word).font(KeyDoType.body).foregroundStyle(Butter.cocoa)
                     Text("\(item.count) copies \u{00B7} \(item.category)").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                     Spacer()
-                    Button("Add to My words") { words.add(item.word, category: item.category) }.buttonStyle(.bordered)
+                    Button("Add to My words") { words.add(item.word, category: item.category) }.buttonStyle(.kdBordered)
                 }
             }
         }
@@ -326,7 +326,7 @@ struct ClipboardDashboardView: View {
             if !names.isEmpty {
                 Button("Shortcut") {
                     if let key = store.addShortcut(entry) { notice = "Shortcut \(key) saved." } else { notice = "Could not save the shortcut." }
-                }.buttonStyle(.bordered).help("Make a shortcut named from your word")
+                }.buttonStyle(.kdBordered).help("Make a shortcut named from your word")
             }
             Button { store.copy(entry) } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.kdPress).foregroundStyle(Butter.coral).help("Copy again")
         }
@@ -342,7 +342,7 @@ struct ClipboardDashboardView: View {
                 HStack {
                     Text("Clipboard dashboard").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                     Spacer()
-                    Button { showWords = true } label: { Label("My words", systemImage: "text.book.closed") }.buttonStyle(.bordered)
+                    Button { showWords = true } label: { Label("My words", systemImage: "text.book.closed") }.buttonStyle(.kdBordered)
                 }
                 Text("What you copy, where, when and with which of your words. Use the filters to see a pattern.").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
                 HStack(spacing: 10) {

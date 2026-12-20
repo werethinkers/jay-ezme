@@ -211,10 +211,10 @@ struct DatabaseOrganizerView: View {
 
     private var actions: some View {
         HStack(spacing: 10) {
-            Button { addFiles(folders: false) } label: { Label("Add files", systemImage: "doc.badge.plus") }.buttonStyle(.borderedProminent).tint(Butter.coralInk)
-            Button { addFiles(folders: true) } label: { Label("Add a folder", systemImage: "folder.badge.plus") }.buttonStyle(.bordered)
-            Button { openAnyDocument() } label: { Label("Open a PDF or Word file", systemImage: "doc.richtext") }.buttonStyle(.bordered)
-            Button { Task { await rescan() } } label: { Label("Check again", systemImage: "arrow.clockwise") }.buttonStyle(.bordered)
+            Button { addFiles(folders: false) } label: { Label("Add files", systemImage: "doc.badge.plus") }.buttonStyle(.kdProminent).tint(Butter.coralInk)
+            Button { addFiles(folders: true) } label: { Label("Add a folder", systemImage: "folder.badge.plus") }.buttonStyle(.kdBordered)
+            Button { openAnyDocument() } label: { Label("Open a PDF or Word file", systemImage: "doc.richtext") }.buttonStyle(.kdBordered)
+            Button { Task { await rescan() } } label: { Label("Check again", systemImage: "arrow.clockwise") }.buttonStyle(.kdBordered)
             if scanning { ProgressView().controlSize(.small) }
             Spacer()
         }
@@ -286,7 +286,7 @@ struct DatabaseOrganizerView: View {
             Image(systemName: "lightbulb.fill").foregroundStyle(Butter.coralInk)
             Text(text).font(ZervaFonts.text(13.5))
             Spacer(minLength: 8)
-            Button(button, action: action).buttonStyle(.bordered).controlSize(.small)
+            Button(button, action: action).buttonStyle(.kdBordered).controlSize(.small)
         }
     }
 
@@ -343,7 +343,7 @@ struct DatabaseOrganizerView: View {
                 ForEach(list.prefix(shown)) { file in row(file) }
             }
             if list.count > shown {
-                Button("Show more (\(list.count - shown) left)") { shown += 150 }.buttonStyle(.bordered)
+                Button("Show more (\(list.count - shown) left)") { shown += 150 }.buttonStyle(.kdBordered)
                     .onAppear { shown += 150 }
                     .id(shown)
             }
@@ -401,7 +401,7 @@ struct DatabaseOrganizerView: View {
     }
 
     private func iconButton(_ symbol: String, _ help: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) { Image(systemName: symbol).frame(width: 26, height: 24) }.buttonStyle(.bordered).controlSize(.small).help(help)
+        Button(action: action) { Image(systemName: symbol).frame(width: 26, height: 24) }.buttonStyle(.kdBordered).controlSize(.small).help(help)
     }
 
     private func icon(_ ext: String) -> String {

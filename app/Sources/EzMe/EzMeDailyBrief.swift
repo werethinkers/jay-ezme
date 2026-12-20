@@ -142,10 +142,10 @@ struct DailyBriefView: View {
             }
             Spacer()
             if model.needsAccess {
-                Button { FullDiskAccess.openSettings() } label: { Image(systemName: "lock.open.fill") }.buttonStyle(.bordered).help("Allow KeyDo to read Mail, calls and WhatsApp: System Settings, Privacy & Security, Full Disk Access, switch KeyDo on, then press refresh")
+                Button { FullDiskAccess.openSettings() } label: { Image(systemName: "lock.open.fill") }.buttonStyle(.kdBordered).help("Allow KeyDo to read Mail, calls and WhatsApp: System Settings, Privacy & Security, Full Disk Access, switch KeyDo on, then press refresh")
             }
             Button { model.refresh() } label: { if model.loading { ProgressView().controlSize(.small) } else { Image(systemName: "arrow.clockwise") } }
-                .buttonStyle(.bordered).help("Read again")
+                .buttonStyle(.kdBordered).help("Read again")
         }
     }
 
@@ -237,7 +237,7 @@ struct DailyBriefView: View {
                     let added = WhatsAppBook.importGroups(model.groups.items)
                     message = added == 0 ? "All groups were already saved as wa- chats." : "\(added) groups saved as wa- chats. Use them in the Prompt Builder."
                 } label: { Label("Add all as wa- chats", systemImage: "plus.circle.fill") }
-                    .buttonStyle(.bordered).disabled(model.groups.items.isEmpty).help("Save every group with a short code, so wa-code sends to it")
+                    .buttonStyle(.kdBordered).disabled(model.groups.items.isEmpty).help("Save every group with a short code, so wa-code sends to it")
             }
             if model.groups.items.isEmpty { Text(model.groups.note.isEmpty ? "No groups yet." : model.groups.note).font(KeyDoType.small).foregroundStyle(Butter.inkMuted) }
             else {
@@ -276,7 +276,7 @@ struct DailyBriefView: View {
             Label("Know more", systemImage: "globe").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             HStack(spacing: 8) {
                 TextField("Paste a website link to read it", text: $siteField).textFieldStyle(.roundedBorder).onSubmit { readSite() }
-                Button { readSite() } label: { if reading { ProgressView().controlSize(.small) } else { Label("Read", systemImage: "doc.text.magnifyingglass") } }.buttonStyle(.bordered).help("Read the page's title, summary and main text")
+                Button { readSite() } label: { if reading { ProgressView().controlSize(.small) } else { Label("Read", systemImage: "doc.text.magnifyingglass") } }.buttonStyle(.kdBordered).help("Read the page's title, summary and main text")
             }
             if let site {
                 VStack(alignment: .leading, spacing: 6) {
@@ -294,7 +294,7 @@ struct DailyBriefView: View {
                 Text(linkedIn.people.isEmpty ? "LinkedIn: not imported" : "LinkedIn: \(linkedIn.people.count) connections" + (linkedIn.mine.headline.isEmpty ? "" : ", you: " + linkedIn.mine.headline))
                     .font(KeyDoType.small).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer()
-                Button { importLinkedIn() } label: { Label("Import export file", systemImage: "square.and.arrow.down") }.buttonStyle(.bordered)
+                Button { importLinkedIn() } label: { Label("Import export file", systemImage: "square.and.arrow.down") }.buttonStyle(.kdBordered)
                     .help("In LinkedIn: Settings, Data privacy, Get a copy of your data. Pick Connections and Profile, then choose Connections.csv or Profile.csv here. KeyDo uses it to recognise people in your mail and links.")
                 if !linkedIn.people.isEmpty { iconButton("trash", "Forget the imported LinkedIn data") { linkedIn.forget() } }
             }

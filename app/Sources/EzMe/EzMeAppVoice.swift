@@ -101,12 +101,12 @@ struct AppVoiceCommandBox: View {
             }
             HStack(spacing: 6) {
                 TextField("For example: bill maker", text: $phrase).textFieldStyle(.roundedBorder).controlSize(.small).onSubmit { commit() }
-                Button("Save") { commit() }.controlSize(.small).buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Save") { commit() }.controlSize(.small).buttonStyle(.kdProminent).tint(Butter.coral)
                 Button { toggleRecord() } label: { Image(systemName: recorder.recording ? "stop.circle.fill" : "mic.circle.fill") }
-                    .buttonStyle(.bordered).controlSize(.small).tint(recorder.recording ? .red : Butter.coral).help(recorder.recording ? "Stop recording" : "Record yourself saying it (up to 8 seconds)")
+                    .buttonStyle(.kdBordered).controlSize(.small).tint(recorder.recording ? .red : Butter.coral).help(recorder.recording ? "Stop recording" : "Record yourself saying it (up to 8 seconds)")
                 if let url = sampleURL {
-                    Button { recorder.play(url) } label: { Image(systemName: recorder.playing ? "speaker.wave.2.fill" : "play.circle") }.buttonStyle(.bordered).controlSize(.small).help("Play your recording")
-                    Button { remove() } label: { Image(systemName: "trash") }.buttonStyle(.bordered).controlSize(.small).help("Delete the recording")
+                    Button { recorder.play(url) } label: { Image(systemName: recorder.playing ? "speaker.wave.2.fill" : "play.circle") }.buttonStyle(.kdBordered).controlSize(.small).help("Play your recording")
+                    Button { remove() } label: { Image(systemName: "trash") }.buttonStyle(.kdBordered).controlSize(.small).help("Delete the recording")
                 }
             }
             if !error.isEmpty { Text(error).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }

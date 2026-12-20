@@ -385,10 +385,10 @@ struct PhotoAppShell<Controls: View>: View {
                     if !message.isEmpty { Text(message).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.cocoa).multilineTextAlignment(.center) }
                     HStack(spacing: 10) {
                         Button { makeIt() } label: { Label("Make picture · \(price) credits", systemImage: "wand.and.stars") }
-                            .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(!ready)
+                            .buttonStyle(.kdProminent).tint(Butter.coral).disabled(!ready)
                         if let result {
-                            Button { save(result) } label: { Label("Save PNG", systemImage: "square.and.arrow.down") }.buttonStyle(.bordered)
-                            Button { copy(result) } label: { Label("Copy", systemImage: "doc.on.doc") }.buttonStyle(.bordered)
+                            Button { save(result) } label: { Label("Save PNG", systemImage: "square.and.arrow.down") }.buttonStyle(.kdBordered)
+                            Button { copy(result) } label: { Label("Copy", systemImage: "doc.on.doc") }.buttonStyle(.kdBordered)
                             Menu {
                                 ForEach(PhotoApps.names, id: \.self) { app in Button(app) { send(result, to: app) } }
                                 Button("Wish Studio backgrounds (library)") { send(result, to: "Wish Studio") }
@@ -396,7 +396,7 @@ struct PhotoAppShell<Controls: View>: View {
                                 ForEach(WishAppIndex.read(), id: \.id) { entry in Button("Wish app: " + entry.name) { sendToWish(result, entry) } }
                             } label: { Label("Send to app as template", systemImage: "square.and.arrow.up.on.square") }
                                 .menuStyle(.borderlessButton).fixedSize()
-                            Button { self.result = nil; message = "" } label: { Text("Back to preview") }.buttonStyle(.borderless)
+                            Button { self.result = nil; message = "" } label: { Text("Back to preview") }.buttonStyle(.kdBorderless)
                         }
                     }
                 }
@@ -457,11 +457,11 @@ struct PhotoChooser: View {
             HStack(spacing: 8) {
                 Button { if let picked = PhotoCanvas.choose(title) { pick(picked.image, picked.name) } } label: {
                     Label(name.isEmpty ? "From this Mac" : "Change", systemImage: "photo.badge.plus")
-                }.buttonStyle(.bordered)
-                Button { showLibrary = true } label: { Label("Library", systemImage: "photo.stack") }.buttonStyle(.bordered)
+                }.buttonStyle(.kdBordered)
+                Button { showLibrary = true } label: { Label("Library", systemImage: "photo.stack") }.buttonStyle(.kdBordered)
                 Button { if let image = PhotoCanvas.pasted() { pick(image, "Pasted picture") } else { notice = "There is no picture on the clipboard. Copy one first." } } label: {
                     Label("Paste", systemImage: "doc.on.clipboard")
-                }.buttonStyle(.bordered).help("Use the picture you copied")
+                }.buttonStyle(.kdBordered).help("Use the picture you copied")
             }
             if !notice.isEmpty { Text(notice).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }
             Text(name.isEmpty ? "No picture yet" : name).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)

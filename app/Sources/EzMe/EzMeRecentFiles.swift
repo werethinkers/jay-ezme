@@ -278,8 +278,8 @@ struct RecentFilesView: View {
                 TextField("Search by name, tag, purpose or place", text: $search).textFieldStyle(.roundedBorder)
                 Picker("", selection: $days) { Text("1 day").tag(1); Text("3 days").tag(3); Text("7 days").tag(7); Text("30 days").tag(30) }.frame(width: 100).labelsHidden()
                 Button { store.scanMac(days: days) } label: { Label(store.scanning ? "Looking\u{2026}" : "Find files from this Mac", systemImage: "arrow.clockwise") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coralInk).disabled(store.scanning)
-                Button { store.autoTag() } label: { Label("Auto-tag", systemImage: "tag") }.buttonStyle(.bordered)
+                    .buttonStyle(.kdProminent).tint(Butter.coralInk).disabled(store.scanning)
+                Button { store.autoTag() } label: { Label("Auto-tag", systemImage: "tag") }.buttonStyle(.kdBordered)
             }
             HStack(spacing: 6) {
                 ForEach(["All", "Untagged"] + store.recentTags(limit: 10), id: \.self) { tag in
@@ -290,7 +290,7 @@ struct RecentFilesView: View {
                 }
                 if store.allTags.count > 10 {
                     Button { showMoreTags = true } label: { Text("More (\(store.allTags.count - 10))").font(ZervaFonts.text(12, .semibold)).fixedSize() }
-                        .buttonStyle(.bordered).controlSize(.small)
+                        .buttonStyle(.kdBordered).controlSize(.small)
                         .popover(isPresented: $showMoreTags, arrowEdge: .bottom) {
                             ScrollView {
                                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 90), spacing: 6)], spacing: 6) {
@@ -305,19 +305,19 @@ struct RecentFilesView: View {
                         }
                 }
                 Spacer(minLength: 0)
-                Button { showManager = true } label: { Label("Manage tags", systemImage: "tag.circle") }.buttonStyle(.bordered).controlSize(.small)
+                Button { showManager = true } label: { Label("Manage tags", systemImage: "tag.circle") }.buttonStyle(.kdBordered).controlSize(.small)
             }
             if !selection.isEmpty {
                 HStack(spacing: 8) {
                     Text("\(selection.count) selected").font(ZervaFonts.text(12, .semibold))
                     Button { renameTarget = shown.filter { selection.contains($0.id) && $0.kind == "mac" }; if !renameTarget.isEmpty { showRename = true } } label: { Label("Rename", systemImage: "pencil") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coralInk).controlSize(.small)
+                        .buttonStyle(.kdProminent).tint(Butter.coralInk).controlSize(.small)
                     Menu {
                         ForEach(Array(Set(store.recentTags(limit: 10) + KeyDoTags.known)).sorted(), id: \.self) { tag in
                             Button(tag) { for id in selection { if let file = store.items.first(where: { $0.id == id }), !file.tags.contains(tag) { store.setTags(id, file.tags + [tag]) } } }
                         }
                     } label: { Label("Add tag", systemImage: "tag") }.menuStyle(.borderlessButton).fixedSize()
-                    Button("Clear") { selection = [] }.buttonStyle(.bordered).controlSize(.small)
+                    Button("Clear") { selection = [] }.buttonStyle(.kdBordered).controlSize(.small)
                 }
             } else if !shown.isEmpty {
                 Button("Select all \(shown.count) shown") { selection = Set(shown.map { $0.id }) }.buttonStyle(.link).font(ZervaFonts.text(12))
@@ -350,7 +350,7 @@ struct RecentFilesView: View {
                 Text("Today's task: organize your files").font(ZervaFonts.text(16, .semibold))
                 Spacer()
                 if done { Text("Marked done for today").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
-                else { Button("Mark today done") { reviewedDay = Self.dayKey.string(from: Date()) }.buttonStyle(.bordered) }
+                else { Button("Mark today done") { reviewedDay = Self.dayKey.string(from: Date()) }.buttonStyle(.kdBordered) }
             }
             if today.isEmpty {
                 Text("No files opened today yet. Find files from this Mac, or open a Google Sheet or Doc in the browser.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
@@ -375,10 +375,10 @@ struct RecentFilesView: View {
                     Text(file.kind == "web" ? file.source : (file.location as NSString).abbreviatingWithTildeInPath).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
                 }
                 Spacer()
-                Button("Open") { open(file) }.buttonStyle(.bordered).controlSize(.small)
-                if file.kind == "mac" { Button { renameTarget = [file]; showRename = true } label: { Image(systemName: "pencil") }.buttonStyle(.bordered).controlSize(.small).help("Rename this file") }
-                Button { editing = editing == file.id ? nil : file.id } label: { Image(systemName: "tag") }.buttonStyle(.bordered).controlSize(.small)
-                Button { store.remove(file.id) } label: { Image(systemName: "xmark") }.buttonStyle(.bordered).controlSize(.small).help("Remove from this list")
+                Button("Open") { open(file) }.buttonStyle(.kdBordered).controlSize(.small)
+                if file.kind == "mac" { Button { renameTarget = [file]; showRename = true } label: { Image(systemName: "pencil") }.buttonStyle(.kdBordered).controlSize(.small).help("Rename this file") }
+                Button { editing = editing == file.id ? nil : file.id } label: { Image(systemName: "tag") }.buttonStyle(.kdBordered).controlSize(.small)
+                Button { store.remove(file.id) } label: { Image(systemName: "xmark") }.buttonStyle(.kdBordered).controlSize(.small).help("Remove from this list")
             }
             if !file.tags.isEmpty || !file.purpose.isEmpty {
                 HStack(spacing: 5) {

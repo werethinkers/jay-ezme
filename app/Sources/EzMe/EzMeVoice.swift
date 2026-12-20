@@ -1153,7 +1153,7 @@ struct VoiceSearchAssistant: View {
                         Label("Open System Settings", systemImage: "gear")
                             .font(ZervaFonts.text(11.5, .medium))
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.kdBordered)
                     .controlSize(.small)
                 }
                 if showSettings { ScrollView { VoiceSettingsPanel(voice: voice) }.frame(maxHeight: 260) }
@@ -1169,7 +1169,7 @@ struct VoiceSearchAssistant: View {
                         onOpen("collection:\(collection)")
                         model.reset()
                         withAnimation { expanded = false }
-                    }.font(ZervaFonts.text(11.5)).buttonStyle(.bordered)
+                    }.font(ZervaFonts.text(11.5)).buttonStyle(.kdBordered)
                 }
                 Button {
                     withAnimation { expanded = false }

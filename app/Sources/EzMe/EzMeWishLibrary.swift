@@ -139,7 +139,7 @@ struct WishLibrarySheet: View {
             HStack {
                 Text("Background library").font(KeyDoType.title)
                 Spacer()
-                Button("Close") { dismiss() }.buttonStyle(.bordered)
+                Button("Close") { dismiss() }.buttonStyle(.kdBordered)
             }
             Text("Keep your transparent PNG backgrounds here. Import a library someone shared, or download yours as a zip to publish or send.")
                 .font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
@@ -197,9 +197,9 @@ struct WishLibrarySheet: View {
             HStack {
                 Text(message).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
-                if !chosen.isEmpty { Button("Remove selected", role: .destructive) { chosen.forEach { remove($0) } }.buttonStyle(.bordered) }
+                if !chosen.isEmpty { Button("Remove selected", role: .destructive) { chosen.forEach { remove($0) } }.buttonStyle(.kdBordered) }
                 Button { useChosen() } label: { Label("Use \(chosen.count) in this app", systemImage: "checkmark") }
-                    .buttonStyle(.borderedProminent).tint(Butter.coral).disabled(chosen.isEmpty)
+                    .buttonStyle(.kdProminent).tint(Butter.coral).disabled(chosen.isEmpty)
             }
         }
         .padding(22).frame(width: 680)

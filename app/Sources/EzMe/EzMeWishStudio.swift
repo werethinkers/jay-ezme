@@ -1370,7 +1370,7 @@ struct WishHeader: View {
             // Inside an app the other apps are not shown: only a way back, so the four steps get the room.
             HStack {
                 Button { model.goHome() } label: { Label("WishStudio", systemImage: "chevron.left").font(ZervaFonts.text(13, .semibold)) }
-                    .buttonStyle(.bordered).tint(Butter.coral)
+                    .buttonStyle(.kdBordered).tint(Butter.coral)
                 Spacer()
                 WishThemeToggle()
             }
@@ -1401,7 +1401,7 @@ struct WishHeader: View {
             } label: {
                 Label("Create an app", systemImage: "wand.and.stars")
             }
-            .buttonStyle(.borderedProminent)
+            .buttonStyle(.kdProminent)
             .tint(Butter.coral)
         }
         .padding(18)
@@ -1416,7 +1416,7 @@ struct WishHeader: View {
                     .font(ZervaFonts.text(13, .semibold))
                     .frame(width: 100, height: 40)
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.kdBordered)
             .tint(Butter.coral)
             Divider().frame(height: 38)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1787,7 +1787,7 @@ struct WishStudioView: View {
         }.environment(\.colorScheme, .light) }
         .sheet(item: Binding(get: { redesignID.map { DesignSheetID(id: $0) } }, set: { redesignID = $0?.id })) { item in Group {
             VStack(spacing: 0) {
-                HStack { Spacer(); Button("Done") { redesignID = nil; model.objectWillChange.send() }.buttonStyle(.borderedProminent).tint(Butter.coral) }.padding(12)
+                HStack { Spacer(); Button("Done") { redesignID = nil; model.objectWillChange.send() }.buttonStyle(.kdProminent).tint(Butter.coral) }.padding(12)
                 AppDesignerView(openID: item.id.isEmpty ? nil : item.id)
             }
             .frame(minWidth: 1100, minHeight: 760)
@@ -1821,7 +1821,7 @@ struct WishStudioView: View {
                 .menuStyle(.borderlessButton)
                 .fixedSize()
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.kdBordered)
             .controlSize(.small)
 
             Group {
@@ -2409,7 +2409,7 @@ struct WishTemplatesTab: View {
                 } label: {
                     Label("Save as template", systemImage: "square.and.arrow.down")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.kdProminent)
                 .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
             }
 
@@ -2447,7 +2447,7 @@ struct WishTemplatesTab: View {
                 } label: {
                     Label("Make the current look the default", systemImage: "checkmark.seal")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.kdBordered)
             }
 
             if let builderApp {
@@ -2500,14 +2500,14 @@ struct WishCommandBar: View {
                             .disabled(model.redoStack.isEmpty)
                     }
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.kdBordered)
                 .controlSize(.small)
                 HStack(spacing: 8) {
                     TextField(model.commandPlaceholder, text: fieldText)
                         .textFieldStyle(.roundedBorder)
                         .onSubmit { model.handleTranscript(model.commandText) }
                     Button("Apply") { model.handleTranscript(model.commandText) }
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.kdProminent)
                         .disabled(model.commandText.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
                 HStack(spacing: 8) {

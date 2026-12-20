@@ -162,7 +162,7 @@ struct WishBuilderView: View {
                 } label: {
                     Label("New app", systemImage: "plus")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.kdProminent)
                 if let item = current, store.apps.count > 1 {
                     Button(role: .destructive) {
                         deleteCandidate = item
@@ -183,7 +183,7 @@ struct WishBuilderView: View {
                 } label: {
                     Label("Open in Studio", systemImage: "wand.and.stars").frame(maxWidth: .infinity)
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.kdBordered)
             }
         }
         .padding(14)
@@ -400,7 +400,7 @@ struct WishInformationStep: View {
                 } label: {
                     Label("Suggest from prompt", systemImage: "text.badge.plus")
                 }
-                .buttonStyle(.bordered)
+                .buttonStyle(.kdBordered)
                 .confirmationDialog("Replace the current fields?", isPresented: $confirmReplace) {
                     Button("Replace with suggestions", role: .destructive) {
                         app.fields = WishBuilderTools.suggestFields(from: app.prompt, kind: app.kind)
@@ -413,7 +413,7 @@ struct WishInformationStep: View {
                 } label: {
                     Label("Add field", systemImage: "plus")
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.kdProminent)
                 Spacer()
             }
             Text("Tip: drag a function chip from the Function step onto a starting text box to make it a formula like =Date+1.")
@@ -684,7 +684,7 @@ struct WishFunctionStep: View {
                     newName = ""
                     newExpression = ""
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.kdProminent)
                 .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty || newExpression.trimmingCharacters(in: .whitespaces).isEmpty || nameProblem != nil)
             }
             if let problem = nameProblem {
@@ -799,7 +799,7 @@ struct WishLiveStep: View {
                     TextField("make it pink and bigger", text: $sentence)
                         .textFieldStyle(.roundedBorder)
                         .onSubmit { test() }
-                    Button("Test") { test() }.buttonStyle(.borderedProminent)
+                    Button("Test") { test() }.buttonStyle(.kdProminent)
                 }
                 if dryRun.isEmpty {
                     Text("Press Test to see what the mic would do with that sentence.").font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)

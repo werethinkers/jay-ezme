@@ -101,7 +101,7 @@ struct ConnectorsView: View {
                 Text("Bring your other tools into KeyDo.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             }
             Spacer()
-            Button { showAdd = true } label: { Label("Add connector", systemImage: "plus") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+            Button { showAdd = true } label: { Label("Add connector", systemImage: "plus") }.buttonStyle(.kdProminent).tint(Butter.coral)
         }
     }
 
@@ -136,7 +136,7 @@ struct ConnectorsView: View {
                 Text(tool.detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
             }
             Spacer(minLength: 4)
-            if Self.contactTools.contains(tool.id) { Button("Connect") { connecting = tool } .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small) }
+            if Self.contactTools.contains(tool.id) { Button("Connect") { connecting = tool } .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small) }
             Button("Open") { open(tool.url) }.controlSize(.small)
             Button(on ? "Added" : "Add") { toggle(tool.id) }.controlSize(.small).tint(on ? Butter.leaf : Butter.coral)
         }
@@ -184,7 +184,7 @@ struct ConnectorsView: View {
             HStack {
                 Spacer()
                 Button("Cancel") { showAdd = false }
-                Button("Add") { addCustom() }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Add") { addCustom() }.buttonStyle(.kdProminent).tint(Butter.coral)
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty || newURL.trimmingCharacters(in: .whitespaces).isEmpty)
             }
         }

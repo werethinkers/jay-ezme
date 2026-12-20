@@ -379,7 +379,7 @@ struct CreditsView: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 6) {
-                Button { } label: { Label("Buy credits", systemImage: "cart") }.buttonStyle(.bordered).disabled(true)
+                Button { } label: { Label("Buy credits", systemImage: "cart") }.buttonStyle(.kdBordered).disabled(true)
                 Text("Buying credits is coming soon.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             }
         }
@@ -414,7 +414,7 @@ struct CreditsView: View {
             HStack {
                 Text("Prices").font(ZervaFonts.text(14, .semibold))
                 Spacer()
-                Button("Reset prices") { credits.resetCosts() }.buttonStyle(.borderless).font(ZervaFonts.text(11.5))
+                Button("Reset prices") { credits.resetCosts() }.buttonStyle(.kdBorderless).font(ZervaFonts.text(11.5))
             }
             Text("Each service has a price between 5 and 30 credits, set by how much work it does. You can change a price here.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             ForEach(CreditService.allCases) { service in
@@ -453,7 +453,7 @@ struct CreditsView: View {
                 Spacer()
                 Picker("", selection: $filter) { Text("All").tag("All"); Text("Used").tag("Used"); Text("Added").tag("Added") }
                     .pickerStyle(.segmented).labelsHidden().frame(width: 190)
-                Button("Export CSV") { export() }.buttonStyle(.bordered).controlSize(.small)
+                Button("Export CSV") { export() }.buttonStyle(.kdBordered).controlSize(.small)
             }
             if shown.isEmpty { Text("No entries yet.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted) }
             ForEach(shown) { entry in
@@ -475,7 +475,7 @@ struct CreditsView: View {
                 Divider()
             }
             if !showAll && credits.entries.count > 30 {
-                Button("Show everything (\(credits.entries.count))") { showAll = true }.buttonStyle(.borderless)
+                Button("Show everything (\(credits.entries.count))") { showAll = true }.buttonStyle(.kdBorderless)
             }
         }
         .padding(16).background(.background, in: RoundedRectangle(cornerRadius: 14)).overlay(RoundedRectangle(cornerRadius: 14).stroke(Color.secondary.opacity(0.15)))

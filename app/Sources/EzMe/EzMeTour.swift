@@ -103,9 +103,9 @@ struct ButterTourButton: View {
                 Spacer()
                 Button("Back") { goTo(step - 1) }.disabled(step == 0)
                 if step + 1 < steps.count {
-                    Button("Next") { goTo(step + 1) }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                    Button("Next") { goTo(step + 1) }.buttonStyle(.kdProminent).tint(Butter.coral)
                 } else {
-                    Button("Done") { touring = false }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                    Button("Done") { touring = false }.buttonStyle(.kdProminent).tint(Butter.coral)
                 }
             }
         }
@@ -130,7 +130,7 @@ struct ButterTourButton: View {
             HStack {
                 Button("Skip") { seen = KeyDoTour.versionKey; showNew = false }
                 Spacer()
-                Button("Take the tour") { seen = KeyDoTour.versionKey; startTour() }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Take the tour") { seen = KeyDoTour.versionKey; startTour() }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
         }
         .padding(24).frame(width: 640)

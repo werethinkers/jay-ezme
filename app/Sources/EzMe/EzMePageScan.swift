@@ -242,7 +242,7 @@ struct PageScanPanel: View {
             HStack {
                 Button { run() } label: {
                     Label(scanning ? "Scanning…" : "Scan page for a name and shortcut", systemImage: "sparkle.magnifyingglass")
-                }.buttonStyle(.bordered).disabled(scanning)
+                }.buttonStyle(.kdBordered).disabled(scanning)
                 if let scan, !scan.summary.isEmpty {
                     Text(scan.summary).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                 }
@@ -252,14 +252,14 @@ struct PageScanPanel: View {
             }
             if !names.isEmpty {
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack { ForEach(names, id: \.self) { item in Button(item) { title = item }.buttonStyle(.bordered).controlSize(.small) } }
+                    HStack { ForEach(names, id: \.self) { item in Button(item) { title = item }.buttonStyle(.kdBordered).controlSize(.small) } }
                 }
             }
             if let collection, let suggestion = kind.collection {
                 HStack(spacing: 8) {
                     Text("This looks like a \(kind.label.lowercased()).").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     Button(collection.wrappedValue == suggestion ? "Saved under \(suggestion)" : "Save under \(suggestion)") { collection.wrappedValue = suggestion }
-                        .buttonStyle(.bordered).controlSize(.small).disabled(collection.wrappedValue == suggestion)
+                        .buttonStyle(.kdBordered).controlSize(.small).disabled(collection.wrappedValue == suggestion)
                 }
             }
             Toggle(isOn: $makeShortcut) {
@@ -273,7 +273,7 @@ struct PageScanPanel: View {
                 }
                 if !keys.isEmpty {
                     ScrollView(.horizontal, showsIndicators: false) {
-                        HStack { ForEach(keys, id: \.self) { item in Button(item) { shortcut = item }.buttonStyle(.bordered).controlSize(.small) } }
+                        HStack { ForEach(keys, id: \.self) { item in Button(item) { shortcut = item }.buttonStyle(.kdBordered).controlSize(.small) } }
                     }
                 }
             }

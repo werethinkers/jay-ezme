@@ -239,7 +239,7 @@ struct DesignVoiceBar: View {
                         Button("Done") { guide.stop() }
                         Text("Or say next, back, clear, \u{201C}make it\u{201D}, or several boxes at once.").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                     }
-                    .buttonStyle(.bordered).controlSize(.small)
+                    .buttonStyle(.kdBordered).controlSize(.small)
                 }
                 .padding(10).background(RoundedRectangle(cornerRadius: 10).fill(Butter.cream))
             }

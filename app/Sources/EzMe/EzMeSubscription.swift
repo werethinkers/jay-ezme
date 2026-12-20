@@ -347,7 +347,7 @@ struct SubscriptionUpgradeView: View {
                 Text("Upgrade to \(targetTier.displayName)")
                     .font(ZervaFonts.text(14, .semibold)).frame(maxWidth: .infinity).padding(.vertical, 10)
             }
-            .buttonStyle(.borderedProminent).tint(targetTier.badgeColor)
+            .buttonStyle(.kdProminent).tint(targetTier.badgeColor)
             Text("Opens our website · secure payment by Stripe").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
         }
     }
@@ -383,7 +383,7 @@ struct ProLockOverlay: View {
                     Text(feature.displayName + " is available from " + feature.requiredTier.displayName + ".")
                         .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center)
                     Button("Upgrade") { sub.showUpgrade = true; sub.pendingFeature = feature }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                 }
                 .padding(24)
             }
@@ -411,11 +411,11 @@ struct SubscriptionStatusView: View {
                 Spacer()
                 if sub.tier == .free {
                     Button("Upgrade to Pro") { sub.showUpgrade = true; sub.pendingFeature = nil }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                 } else {
                     Button { Task { refreshing = true; await sub.refreshFromServer(); refreshing = false } }
                     label: { Label(refreshing ? "Checking…" : "Refresh", systemImage: "arrow.clockwise") }
-                        .buttonStyle(.bordered).controlSize(.small).disabled(refreshing)
+                        .buttonStyle(.kdBordered).controlSize(.small).disabled(refreshing)
                 }
             }
             .padding(16)

@@ -207,7 +207,7 @@ struct CollectionLiveUpdatesBox: View {
                         DatePicker("To", selection: $seasonEnd, displayedComponents: .date).labelsHidden().controlSize(.small)
                     }
                     Spacer()
-                    Button { addSource() } label: { Label("Add live collection", systemImage: "plus.circle.fill") }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                    Button { addSource() } label: { Label("Add live collection", systemImage: "plus.circle.fill") }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                 }
                 if !error.isEmpty { Text(error).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }
                 Text("Ready-made ones use Google News search feeds: they bring headlines and links about the topic, not price or score tables. Check the address in a browser if a collection stays empty, or paste any other RSS or Atom address.")

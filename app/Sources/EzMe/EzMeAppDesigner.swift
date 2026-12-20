@@ -828,7 +828,7 @@ struct AppDesignerView: View {
                 BuilderHeader(symbol: "paintpalette.fill", title: "AppDesigner",
                               subtitle: "Design apps by voice. Start from a picture, a bill, or an NDA or agreement, then put variables, shortcuts, collections, functions and media in its boxes.") {
                     Button { WishNewRequest.ask() } label: { Label("New app", systemImage: "wand.and.stars") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral)
+                        .buttonStyle(.kdProminent).tint(Butter.coral)
                         .help("Make an app in Wish Studio: four simple steps.")
                 }
                 if !message.isEmpty { Text(message).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
@@ -892,7 +892,7 @@ struct AppDesignerView: View {
             if renamingID == design.id {
                 HStack(spacing: 6) {
                     TextField("App name", text: $renameText).textFieldStyle(.roundedBorder).onSubmit { saveRename(design) }
-                    Button("Save") { saveRename(design) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                    Button("Save") { saveRename(design) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                     Button { renamingID = nil } label: { Image(systemName: "xmark") }.buttonStyle(.kdPress)
                 }
             } else {
@@ -904,8 +904,8 @@ struct AppDesignerView: View {
                 .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             // One main action and a quiet menu, so every card reads the same and nothing competes for attention.
             HStack(spacing: 8) {
-                Button("Open") { open(design) }.buttonStyle(.borderedProminent).tint(Butter.coralInk).controlSize(.regular)
-                if design.version > 0 { Button("Run") { runningID = design.id }.buttonStyle(.bordered).controlSize(.regular) }
+                Button("Open") { open(design) }.buttonStyle(.kdProminent).tint(Butter.coralInk).controlSize(.regular)
+                if design.version > 0 { Button("Run") { runningID = design.id }.buttonStyle(.kdBordered).controlSize(.regular) }
                 Spacer()
                 Menu {
                     Button("Use in apps", systemImage: "square.on.square") { usingID = "design:" + design.id }
@@ -1017,7 +1017,7 @@ struct AppDesignEditor: View {
             DesignTemplateBar(designID: designID, selected: $templateID)
                 .overlay(alignment: .trailing) {
                     Button { showPrompt = true } label: { Label("More looks with ChatGPT", systemImage: "sparkles.rectangle.stack") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small).padding(.trailing, 12)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small).padding(.trailing, 12)
                         .help("A ready prompt with your template pictures (sample words removed) to get 2 to 5 more looks")
                 }
             Divider()

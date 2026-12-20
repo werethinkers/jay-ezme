@@ -649,7 +649,7 @@ struct EzMeUpdateSheet: View {
                 if case .available = updater.phase {
                     Button("Update now") { updater.install() }
                         .keyboardShortcut(.defaultAction)
-                        .buttonStyle(.borderedProminent)
+                        .buttonStyle(.kdProminent)
                 } else if case .failed = updater.phase {
                     Button("Try again") { Task { await updater.check(userInitiated: true) } }
                 }

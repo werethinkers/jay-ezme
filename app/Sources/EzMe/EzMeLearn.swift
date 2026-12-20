@@ -105,7 +105,7 @@ struct LearnView: View {
                     }
                     HStack(spacing: 8) {
                         if let target = lesson.target {
-                            Button(lesson.targetTitle) { open(target) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                            Button(lesson.targetTitle) { open(target) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                         }
                         Button(isDone ? "Mark as not done" : "Mark as done") { toggle(lesson.id) }.controlSize(.small)
                     }.padding(.top, 4)

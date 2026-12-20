@@ -336,7 +336,7 @@ struct WhatsAppManagerSheet: View {
             HStack {
                 Label("WhatsApp chats and groups", systemImage: "message.fill").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                 Spacer()
-                Button("Done") { done() }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button("Done") { done() }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
             Text("Give each person or group a short code. Then type wa-code in the Prompt Builder, or say \u{201C}send to WhatsApp\u{201D} and the code.")
                 .font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
@@ -360,9 +360,9 @@ struct WhatsAppManagerSheet: View {
             }
             .frame(minHeight: 120, maxHeight: 260)
             HStack(spacing: 8) {
-                Button { importGroups() } label: { Label("Import all my WhatsApp groups", systemImage: "person.3.sequence.fill") }.buttonStyle(.bordered)
+                Button { importGroups() } label: { Label("Import all my WhatsApp groups", systemImage: "person.3.sequence.fill") }.buttonStyle(.kdBordered)
                     .help("Reads the group names and members from WhatsApp Desktop on this Mac (needs Full Disk Access) and saves each group with a short code")
-                if needsAccess { Button { FullDiskAccess.openSettings() } label: { Label("Allow access", systemImage: "lock.open") }.buttonStyle(.bordered) }
+                if needsAccess { Button { FullDiskAccess.openSettings() } label: { Label("Allow access", systemImage: "lock.open") }.buttonStyle(.kdBordered) }
             }
             Divider()
             Text("Add a person or a group").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
@@ -373,7 +373,7 @@ struct WhatsAppManagerSheet: View {
             }
             HStack(spacing: 8) {
                 field("Or a group invite link, https://chat.whatsapp.com/\u{2026}", $link, 420)
-                Button { add() } label: { Label("Save", systemImage: "plus") }.buttonStyle(.borderedProminent).tint(Butter.coral)
+                Button { add() } label: { Label("Save", systemImage: "plus") }.buttonStyle(.kdProminent).tint(Butter.coral)
                     .disabled(WhatsAppBook.normal(code).isEmpty || (WhatsAppBook.digits(number).count < 8 && link.trimmingCharacters(in: .whitespaces).isEmpty))
             }
             if !message.isEmpty { Text(message).font(KeyDoType.small).foregroundStyle(Butter.coral) }
@@ -419,7 +419,7 @@ struct WhatsAppManagerSheet: View {
             }.labelsHidden().pickerStyle(.menu).frame(width: 190)
             if quiet > 0 {
                 Button(role: .destructive) { removeShown() } label: { Label("Remove \(shown.count) from KeyDo", systemImage: "trash") }
-                    .buttonStyle(.bordered).disabled(shown.isEmpty)
+                    .buttonStyle(.kdBordered).disabled(shown.isEmpty)
             }
         }
     }

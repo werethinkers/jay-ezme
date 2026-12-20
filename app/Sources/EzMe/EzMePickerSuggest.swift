@@ -156,7 +156,7 @@ struct RecordChooserRow: View {
                 TextField(field.label + " (type a few letters)", text: $text).textFieldStyle(.roundedBorder)
                     .accessibilityLabel(field.label).help(field.label)
                     .onSubmit { if current == nil, let best = PickerRank.records(text, in: collection, limit: 1).first { text = best.alias.isEmpty ? best.name : best.alias } }
-                Button { open = true } label: { Label("Choose", systemImage: "list.bullet") }.buttonStyle(.bordered).controlSize(.small)
+                Button { open = true } label: { Label("Choose", systemImage: "list.bullet") }.buttonStyle(.kdBordered).controlSize(.small)
                     .popover(isPresented: $open, arrowEdge: .bottom) {
                         RecordListView(collection: collection) { record in text = record.alias.isEmpty ? record.name : record.alias; open = false }.frame(width: 320, height: 360)
                     }

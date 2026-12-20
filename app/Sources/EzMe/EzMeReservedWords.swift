@@ -78,13 +78,13 @@ struct ReservedWordsSettings: View {
                 .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             HStack {
                 TextField("Add words, separated by commas or spaces", text: $newWords).textFieldStyle(.roundedBorder).onSubmit { add() }
-                Button("Add") { add() }.buttonStyle(.borderedProminent).tint(Butter.coral).disabled(newWords.trimmingCharacters(in: .whitespaces).isEmpty)
+                Button("Add") { add() }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(newWords.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             HStack {
                 TextField("Search the list", text: $filter).textFieldStyle(.roundedBorder).frame(maxWidth: 220)
                 Text("\(words.count) words").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
-                Button("Reset to the standard list") { ReservedShortcutWords.reset(); words = ReservedShortcutWords.list() }.buttonStyle(.bordered)
+                Button("Reset to the standard list") { ReservedShortcutWords.reset(); words = ReservedShortcutWords.list() }.buttonStyle(.kdBordered)
             }
             ScrollView {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 6)], alignment: .leading, spacing: 6) {

@@ -809,15 +809,15 @@ struct LibraryMediaViewer: View {
                 if renaming, !items.isEmpty {
                     TextField("File name", text: $newName).textFieldStyle(.roundedBorder).frame(maxWidth: 320).onSubmit { commitRename() }
                     Text("." + URL(fileURLWithPath: items[index].path).pathExtension).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
-                    Button("Save") { commitRename() }.buttonStyle(.borderedProminent)
+                    Button("Save") { commitRename() }.buttonStyle(.kdProminent)
                     Button("Cancel") { renaming = false; renameError = "" }
                 } else {
                     PreviewBarButton(symbol: "chevron.left", help: "Previous", enabled: hasPrevious) { go(-1) }
                     PreviewBarButton(symbol: "chevron.right", help: "Next", enabled: hasNext) { go(1) }
                     Text(items.isEmpty ? "" : URL(fileURLWithPath: items[index].path).lastPathComponent).font(ZervaFonts.text(14, .semibold)).lineLimit(1).truncationMode(.middle)
-                    Button { startRename() } label: { Image(systemName: "pencil") }.buttonStyle(.borderless).help("Rename this file. The saved file is renamed too.").disabled(items.isEmpty)
+                    Button { startRename() } label: { Image(systemName: "pencil") }.buttonStyle(.kdBorderless).help("Rename this file. The saved file is renamed too.").disabled(items.isEmpty)
                     KDHeartButton(isOn: !items.isEmpty && items[index].favorite) { toggleFavourite() }.help("Favourite").disabled(items.isEmpty)
-                    Button { showInfo.toggle() } label: { Image(systemName: "info.circle") }.buttonStyle(.borderless).help("Where this file is saved")
+                    Button { showInfo.toggle() } label: { Image(systemName: "info.circle") }.buttonStyle(.kdBorderless).help("Where this file is saved")
                         .popover(isPresented: $showInfo) { infoView }
                 }
                 if !renameError.isEmpty { Text(renameError).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt).lineLimit(2) }
@@ -1028,7 +1028,7 @@ struct LibraryMediaViewer: View {
                     Button { applyShortcut(option.key) } label: {
                         Text("\(option.label): \(displayTrigger(option.key))").font(.system(size: 11, design: .monospaced)).lineLimit(1)
                     }
-                    .buttonStyle(.bordered).controlSize(.small).disabled(option.key.caseInsensitiveCompare(current) == .orderedSame)
+                    .buttonStyle(.kdBordered).controlSize(.small).disabled(option.key.caseInsensitiveCompare(current) == .orderedSame)
                 }
                 TextField("or type one", text: $shortcutText).textFieldStyle(.roundedBorder).frame(width: 130).font(ZervaFonts.text(11.5))
                     .onSubmit { let base = ShortcutNaming.slug(shortcutText); if !base.isEmpty { applyShortcut(ShortcutNaming.build(base, pattern: pattern, taken: shortcutTaken())); shortcutText = "" } }

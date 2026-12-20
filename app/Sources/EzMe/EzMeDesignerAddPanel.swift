@@ -15,7 +15,7 @@ struct DesignerAddPanel: View {
             HStack {
                 TextField("Say or type: two variables string and date, one picture", text: $spoken)
                     .textFieldStyle(.roundedBorder).onSubmit { addSpoken(spoken) }
-                Button("Add") { addSpoken(spoken) }.buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                Button("Add") { addSpoken(spoken) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                 VoiceDictationButton(onTranscript: { said in addSpoken(said) })
             }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 96), spacing: 6)], spacing: 6) {
@@ -23,7 +23,7 @@ struct DesignerAddPanel: View {
                     Button { start(kind) } label: {
                         Label(kind.title, systemImage: kind.symbol).font(ZervaFonts.text(12, .semibold)).frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered).controlSize(.small)
+                    .buttonStyle(.kdBordered).controlSize(.small)
                     .tint(draft?.kind == kind ? Butter.coral : nil)
                 }
             }
@@ -36,9 +36,9 @@ struct DesignerAddPanel: View {
                 }
                 HStack {
                     Button { place() } label: { Label("Add to page", systemImage: "plus.circle.fill") }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral).controlSize(.small)
+                        .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                         .disabled(draft.map { $0.needsChoice } ?? true)
-                    Button("Cancel") { draft = nil }.buttonStyle(.bordered).controlSize(.small)
+                    Button("Cancel") { draft = nil }.buttonStyle(.kdBordered).controlSize(.small)
                 }
                 if draft?.needsChoice == true {
                     Text("Choose the collection subcategory or the function first.").font(ZervaFonts.text(10)).foregroundStyle(Color(red: 0.74, green: 0.18, blue: 0.1))

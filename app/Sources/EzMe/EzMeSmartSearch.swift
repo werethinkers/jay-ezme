@@ -296,7 +296,7 @@ struct EzMeFindAnythingCard: View {
                     Text("Nothing saved for “\(query)” yet.").foregroundStyle(Butter.inkMuted)
                     Spacer()
                     Button("Create \\\(EzMeWords.suggestedTrigger(for: query, existing: Set(clips.map(\.key))).dropFirst())") { onCreate(query) }
-                        .buttonStyle(.borderedProminent).tint(Butter.coral)
+                        .buttonStyle(.kdProminent).tint(Butter.coral)
                 }
             }
         }
