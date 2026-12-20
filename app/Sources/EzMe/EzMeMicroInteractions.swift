@@ -44,21 +44,6 @@ extension View {
     func kdSquash(_ pressed: Bool, scale: CGFloat = 0.96) -> some View { modifier(KDSquash(pressed: pressed, scale: scale)) }
 }
 
-/// The plain button of the whole app: no chrome of its own, but it squashes when pressed and springs back.
-/// It replaces `.buttonStyle(.plain)` everywhere, so every icon, pill, row and card button feels the same.
-struct KDPressStyle: ButtonStyle {
-    var scale: CGFloat = 0.96
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .opacity(configuration.isPressed ? 0.88 : 1)
-            .kdSquash(configuration.isPressed, scale: scale)
-    }
-}
-
-extension ButtonStyle where Self == KDPressStyle {
-    static var kdPress: KDPressStyle { KDPressStyle() }
-}
-
 // MARK: - 3. Magnetic button
 
 /// The view drifts a little toward the pointer while it hovers over it, then settles back.
@@ -487,99 +472,143 @@ struct KDTiltSlider: View {
     }
 }
 
-// MARK: - Every native button answers back
+// MARK: - Every button answers back
 
-enum KDButtonKind { case bordered, prominent, borderless }
+enum KDButtonChrome { case none, bordered, prominent }
 
-/// Wraps the system bordered, prominent and borderless buttons so that every one of them reacts when pressed:
-/// it sinks and squashes under the pointer, a coral ripple answers the click, and if the click put something on the
-/// clipboard (every Copy button) a green tick pops on the button. The system button inside is unchanged, so default
-/// buttons, keyboard shortcuts, tints, sizes and the disabled look all keep working.
-struct KDActionButtonStyle: PrimitiveButtonStyle {
-    var kind: KDButtonKind
+/// One look and one feel for every button in KeyDo. These are real ButtonStyles that draw the button themselves
+/// (the system's bordered buttons handle the mouse on their own, so a gesture around them never sees the press).
+/// While the mouse is down the button sinks and squashes, on release it springs back with a bounce and a coral ripple
+/// runs round it (bordered and prominent ones), the trackpad gives a small tap, and if the click put something on the
+/// clipboard a green tick pops on the button. Reduce motion turns the movement off.
+///   .kdPress      icon, pill, row and card buttons with a look of their own (was .plain)
+///   .kdBorderless small icon-style buttons (was .borderless)
+///   .kdBordered   cream button with a thin outline (was .bordered)
+///   .kdProminent  filled with the tint colour (was .borderedProminent)
+struct KDButtonStyle: ButtonStyle {
+    var chrome: KDButtonChrome
+    var scale: CGFloat = 0.94
     func makeBody(configuration: Configuration) -> some View {
-        KDActionButtonBody(configuration: configuration, kind: kind)
+        KDButtonBody(configuration: configuration, chrome: chrome, scale: scale)
     }
 }
 
-extension PrimitiveButtonStyle where Self == KDActionButtonStyle {
-    static var kdBordered: KDActionButtonStyle { KDActionButtonStyle(kind: .bordered) }
-    static var kdProminent: KDActionButtonStyle { KDActionButtonStyle(kind: .prominent) }
-    static var kdBorderless: KDActionButtonStyle { KDActionButtonStyle(kind: .borderless) }
+extension ButtonStyle where Self == KDButtonStyle {
+    static var kdPress: KDButtonStyle { KDButtonStyle(chrome: .none, scale: 0.92) }
+    static var kdBorderless: KDButtonStyle { KDButtonStyle(chrome: .none, scale: 0.84) }
+    static var kdBordered: KDButtonStyle { KDButtonStyle(chrome: .bordered) }
+    static var kdProminent: KDButtonStyle { KDButtonStyle(chrome: .prominent) }
 }
 
-private struct KDActionButtonBody: View {
-    let configuration: PrimitiveButtonStyleConfiguration
-    let kind: KDButtonKind
-    @GestureState private var pressed = false
-    @State private var size = CGSize.zero
+private struct KDButtonBody: View {
+    let configuration: ButtonStyleConfiguration
+    let chrome: KDButtonChrome
+    let scale: CGFloat
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.controlSize) private var controlSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var rippleOn = false
     @State private var rippleGrown = false
     @State private var copied = false
-    @Environment(\.isEnabled) private var enabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var pasteCount = 0
 
-    @ViewBuilder private var inner: some View {
-        switch kind {
-        case .bordered: Button(configuration).buttonStyle(.bordered)
-        case .prominent: Button(configuration).buttonStyle(.borderedProminent)
-        case .borderless: Button(configuration).buttonStyle(.borderless)
+    /// Text size, side padding, top padding and corner radius for the control size in force.
+    private var metrics: (font: CGFloat, h: CGFloat, v: CGFloat, r: CGFloat) {
+        switch controlSize {
+        case .mini: return (10.5, 8, 3, 6)
+        case .small: return (12, 10, 4, 7)
+        case .large: return (15, 18, 9, 10)
+        default: return (13, 14, 6, 8)
         }
     }
 
     var body: some View {
-        inner
-            .background(
-                GeometryReader { proxy in
-                    Color.clear
-                        .onAppear { size = proxy.size }
-                        .onChange(of: proxy.size) { _, new in size = new }
-                }
-            )
-            .offset(y: pressed && !reduceMotion ? 1 : 0)
-            .kdSquash(pressed, scale: kind == .borderless ? 0.88 : 0.95)
-            .overlay {
-                if rippleOn {
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .stroke(Butter.coral, lineWidth: 2)
-                        .scaleEffect(rippleGrown ? 1.18 : 1)
-                        .opacity(rippleGrown ? 0 : 0.7)
-                        .allowsHitTesting(false)
-                }
+        let pressed = configuration.isPressed
+        let down = pressed && !reduceMotion
+        styledLabel
+            .scaleEffect(down ? scale : 1)
+            .offset(y: down && chrome != .none ? 1 : 0)
+            .brightness(down && chrome == .prominent ? -0.1 : 0)
+            .opacity(enabled ? (pressed && chrome == .none ? 0.78 : 1) : 0.45)
+            .animation(reduceMotion ? nil : Animation.spring(response: 0.3, dampingFraction: 0.45), value: pressed)
+            .overlay { ripple }
+            .overlay(alignment: .topTrailing) { tick }
+            .onChange(of: pressed) { old, new in
+                if new { pressDown() } else if old { released() }
             }
-            .overlay(alignment: .topTrailing) {
-                if copied {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Butter.leaf)
-                        .background(Circle().fill(Color.white).padding(2))
-                        .offset(x: 6, y: -6)
-                        .transition(.scale.combined(with: .opacity))
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .updating($pressed) { _, state, _ in state = true }
-                    .onEnded { value in released(at: value.location) }
-            )
     }
 
-    /// Runs when the pointer is lifted. Looks only at the pointer position and the clipboard counter: nothing slow, and no keys.
-    private func released(at point: CGPoint) {
-        guard enabled, !reduceMotion else { return }
-        guard point.x >= 0, point.y >= 0, point.x <= size.width, point.y <= size.height else { return }
-        let before = NSPasteboard.general.changeCount
-        rippleOn = true
-        rippleGrown = false
-        DispatchQueue.main.async { withAnimation(.easeOut(duration: 0.45)) { rippleGrown = true } }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { rippleOn = false }
+    @ViewBuilder private var styledLabel: some View {
+        let m = metrics
+        let destructive = configuration.role == .destructive
+        switch chrome {
+        case .none:
+            configuration.label
+        case .bordered:
+            configuration.label
+                .font(ZervaFonts.text(m.font, .semibold))
+                .foregroundStyle(destructive ? Color.red : Butter.cocoa)
+                .padding(.horizontal, m.h).padding(.vertical, m.v)
+                .background(RoundedRectangle(cornerRadius: m.r, style: .continuous).fill(Butter.surface))
+                .overlay(RoundedRectangle(cornerRadius: m.r, style: .continuous).stroke(Butter.cocoa.opacity(0.2), lineWidth: 1))
+                .shadow(color: Color.black.opacity(configuration.isPressed ? 0 : 0.1), radius: 1.5, y: 1)
+        case .prominent:
+            configuration.label
+                .font(ZervaFonts.text(m.font, .semibold))
+                .foregroundStyle(Color.white)
+                .padding(.horizontal, m.h).padding(.vertical, m.v)
+                .background(RoundedRectangle(cornerRadius: m.r, style: .continuous).fill(destructive ? AnyShapeStyle(Color.red) : AnyShapeStyle(TintShapeStyle())))
+                .shadow(color: Color.black.opacity(configuration.isPressed ? 0 : 0.18), radius: 2, y: 1)
+        }
+    }
+
+    @ViewBuilder private var ripple: some View {
+        if rippleOn && chrome != .none {
+            RoundedRectangle(cornerRadius: metrics.r, style: .continuous)
+                .stroke(Butter.coral, lineWidth: 2.5)
+                .scaleEffect(rippleGrown ? 1.25 : 1)
+                .opacity(rippleGrown ? 0 : 0.9)
+                .allowsHitTesting(false)
+        }
+    }
+
+    @ViewBuilder private var tick: some View {
+        if copied {
+            Image(systemName: "checkmark.circle.fill")
+                .font(.system(size: 16))
+                .foregroundStyle(Butter.leaf)
+                .background(Circle().fill(Color.white).padding(2))
+                .offset(x: 7, y: -7)
+                .transition(.scale.combined(with: .opacity))
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
+    }
+
+    /// Runs when the mouse goes down: remembers the clipboard counter and taps the trackpad. Nothing slow, no keys.
+    private func pressDown() {
+        guard enabled else { return }
+        pasteCount = NSPasteboard.general.changeCount
+        if chrome != .none && !reduceMotion {
+            NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
+        }
+    }
+
+    /// Runs when the mouse is lifted: ripple, and a green tick if the click copied something.
+    private func released() {
+        guard enabled else { return }
+        if chrome != .none && !reduceMotion {
+            rippleOn = true
+            rippleGrown = false
+            DispatchQueue.main.async { withAnimation(.easeOut(duration: 0.5)) { rippleGrown = true } }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { rippleOn = false }
+        }
+        let before = pasteCount
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             guard NSPasteboard.general.changeCount != before else { return }
             withAnimation(KDMotion.pop) { copied = true }
             AccessibilityNotification.Announcement("Copied").post()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) { withAnimation(.easeOut(duration: 0.25)) { copied = false } }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { withAnimation(.easeOut(duration: 0.25)) { copied = false } }
         }
     }
 }

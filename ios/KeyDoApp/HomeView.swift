@@ -31,9 +31,7 @@ struct HomeView: View {
                                 UIApplication.shared.open(url)
                             }
                         }
-                        .buttonStyle(.borderedProminent)
-                        .foregroundColor(Brand.charcoal)
-                        .tint(Brand.coral)
+                        .buttonStyle(KDProminentStyle())
                     }
 
                     VStack(alignment: .leading, spacing: 8) {

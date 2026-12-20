@@ -47,7 +47,7 @@ private struct TopBar: View {
                     .foregroundColor(Brand.charcoal)
                     .frame(width: 40, height: 34)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(KDPressStyle(scale: 0.9, haptic: false))
         }
         .padding(.horizontal, 8)
         .padding(.top, 6)
@@ -68,7 +68,7 @@ private struct TopBar: View {
             .background(model.mode == mode ? Brand.coral : Brand.keyAlt)
             .cornerRadius(8)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KDPressStyle(scale: 0.9, haptic: false))
     }
 }
 
@@ -150,7 +150,7 @@ private struct SuggestionStrip: View {
                                 .background(Brand.key)
                                 .cornerRadius(8)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(KDPressStyle(scale: 0.9, haptic: false))
                     }
                 }
             }
@@ -174,7 +174,7 @@ private struct KeyCap<Content: View>: View {
                 .cornerRadius(6)
                 .shadow(color: Color.black.opacity(0.25), radius: 0, x: 0, y: 1)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KDPressStyle(scale: 0.9, haptic: false))
     }
 }
 
@@ -249,7 +249,7 @@ private struct ShortcutsPanel: View {
                             .background(Brand.key)
                             .cornerRadius(8)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(KDPressStyle(scale: 0.9, haptic: false))
                     }
                 }
                 .padding(.horizontal, 8)
@@ -310,7 +310,7 @@ private struct FeatureTile: View {
             .background(Brand.key)
             .cornerRadius(10)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(KDPressStyle(scale: 0.9, haptic: false))
     }
 }
 

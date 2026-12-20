@@ -1,5 +1,15 @@
 # KeyDo 5.20
 
+**Fix: the button animations were not showing. KeyDo now draws every button itself**
+- The last build wrapped the grey and filled system buttons, but macOS handles the mouse for those buttons itself, so the press never reached the animation and most buttons looked unchanged. All 560 or so of them (bordered, filled and icon buttons on every page) are now drawn by KeyDo: they sink and squash while the mouse is down, spring back with a bounce, and a coral ripple runs round the bordered and filled ones.
+- Stronger movement on the plain icon, pill and card buttons too (they shrink to about 92% and dim while pressed), so the press is easy to see.
+- The trackpad gives a small tap when you press a bordered or filled button (Mac trackpads only).
+- A click that copies something still pops a green tick on the button.
+- Bordered buttons are cream with a thin outline and filled buttons use the page's accent colour; text sizes follow the small and large button sizes. Delete-type buttons are red.
+- **iPhone app and keyboard:** the mic, "Use this text", "Open Settings" and the keyboard keys now squash and spring back, with a light tap in the app (not in the keyboard).
+- Limits: I could not open KeyDo or an iPhone from here, so this is checked by building only. Drop-down pickers, link buttons, list rows and the browser's own tab strip are unchanged. If a button inside a menu or a Return default button misbehaves, tell me which.
+- Keyboard safety checked: only button drawing changed. The new code reads the mouse press and the clipboard counter, never keys, and the key tap, popup, voice and watchdog are untouched. The iPhone keyboard keys keep their own feedback (no extra tap).
+
 **New: KeyDo feels alive. Buttons, switches, tabs, search and favourites now move the same way on every page**
 - **Every button answers when you press it.** Plain icon, pill, row and card buttons squash and spring back. The grey, prominent and borderless system buttons (about 560 of them, on every page) sink under the pointer and a coral ripple answers the click, and the Wish Studio, welcome-tour and voice buttons squash too.
 - **Copy buttons confirm themselves.** If a click put something on the clipboard, a small green tick pops on the button for a moment. Nothing was changed in the individual Copy buttons.

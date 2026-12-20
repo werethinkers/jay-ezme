@@ -115,6 +115,7 @@ struct DictationView: View {
                         .background(Brand.coral)
                         .clipShape(Circle())
                 }
+                .buttonStyle(KDPressStyle(scale: 0.88))
                 .accessibilityLabel(dictator.isRecording ? "Stop" : "Start dictating")
 
                 if saved {
@@ -127,9 +128,7 @@ struct DictationView: View {
                     SharedStore.savePendingDictation(dictator.transcript)
                     saved = true
                 }
-                .buttonStyle(.borderedProminent)
-                .tint(Brand.coral)
-                .foregroundColor(Brand.charcoal)
+                .buttonStyle(KDProminentStyle())
                 .disabled(dictator.transcript.isEmpty)
             }
             .padding()
