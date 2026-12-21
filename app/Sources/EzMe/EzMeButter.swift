@@ -67,6 +67,7 @@ enum ButterNav {
         let clipboard = EzMeNavigation.Item(id: "Clipboard", title: "Clipboard", hint: "Everything you copied, searchable, to copy again.")
         let clipboardDashboard = EzMeNavigation.Item(id: "Clipboard Dashboard", title: "Clipboard Dashboard", hint: "Counts and patterns of what you copy, with filters by type, app, time and your words.")
         let dailyBrief = EzMeNavigation.Item(id: "Daily Brief", title: "Daily Brief", hint: "What matters today from your mail, calls and WhatsApp, and your WhatsApp groups.")
+        let cloudShare = EzMeNavigation.Item(id: "Cloud Share", title: "Cloud Share", hint: "Share files through your cloud. Other devices remind you to save them, with #tags and a shortcut.")
         let ezTools = EzMeNavigation.Item(id: "Ez Studio", title: "Ez Tools", hint: "Draw and fix pictures, resize media, edit video and more.")
         let appItems = items(3).filter { $0.id != "Browser" }
         let browser = items(3).filter { $0.id == "Browser" }
@@ -75,7 +76,7 @@ enum ButterNav {
         return [
             ButterArea(id: "Home", title: "Home", icon: "house", items: items(0)),
             ButterArea(id: "Create", title: "Create", icon: "wand.and.stars", items: items(2).filter { $0.id != "Ez Studio" } + [collectionBuilder]),
-            ButterArea(id: "Manage", title: "Manage", icon: "books.vertical", items: items(1) + [myFiles, clipboard, clipboardDashboard, dailyBrief, collectionBuilder, ezTools] + appItems),
+            ButterArea(id: "Manage", title: "Manage", icon: "books.vertical", items: items(1) + [myFiles, cloudShare, clipboard, clipboardDashboard, dailyBrief, collectionBuilder, ezTools] + appItems),
             ButterArea(id: "Browse", title: "Browse", icon: "globe", items: browser),
             ButterArea(id: "Setup", title: "Setup", icon: "gearshape", items: items(4), iconOnly: true),
         ]
@@ -155,6 +156,7 @@ struct ButterTopBar: View {
         case "WishStudio": return "party.popper.fill"
         case "Ez Studio": return "wrench.and.screwdriver.fill"
         case "My Files": return "folder.fill"
+        case "Cloud Share": return "icloud.and.arrow.down.fill"
         case "Clipboard": return "doc.on.clipboard.fill"
         case "Daily Brief": return "sun.max.fill"
         case "Clipboard Dashboard": return "chart.bar.xaxis"

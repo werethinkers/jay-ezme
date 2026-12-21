@@ -1,5 +1,13 @@
 # KeyDo 5.20
 
+**New: Cloud Share. Put a file in your cloud once and your other devices remind you to save it**
+- Open **Manage > Cloud Share**, press **Add a file** (or drop a file on the page), and give it a name, **#hashtags** (for example `#motivation #woman #osho`) and, if you like, a **shortcut** (for example `Osho_Stri.audio`).
+- The file goes to your private KeyDo cloud with the sync you already have, so nothing new to set up. Every other Mac where you are signed in shows a notification, a number on the Dock icon and a banner in Cloud Share until you save it. It repeats every 30 minutes; "Remind me later" quiets one file.
+- **Save to Downloads** or **Save as...** copies the file to that computer (it never overwrites an existing file). If the item has a shortcut, saving also creates the KeyDo shortcut there, with the same tags, so typing it pastes the file anywhere.
+- Search the list by name, #tag or shortcut. Tags can be edited later.
+- Limits: it shares between your own devices (same account), not with other people yet. Files up to 500 MB. A phone or iPad cannot add files yet; this version is for the Mac. I could not open the app or run the build from here, so it is not compile-checked until the GitHub build runs.
+- Keyboard safety checked: nothing in the key tap, popup, voice or watchdog was touched. The feature only reads and writes files and posts notifications.
+
 **New: 20 more free shortcut collections in the Marketplace, including Latest Songs and Latest News**
 - Open Marketplace, then "More shortcut apps". One click adds a collection to your own collections as normal shortcuts.
 - Emoji and symbols (8): Emoji Faces Plus, Animals, Food & Drink, Hands & Gestures, Hearts & Symbols, Travel & Weather, Text Faces (kaomoji) and Special Symbols.
