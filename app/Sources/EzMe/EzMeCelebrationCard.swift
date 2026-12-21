@@ -7,7 +7,12 @@
 import AppKit
 
 enum CelebrationCard {
-    enum Kind { case birthday, anniversary }
+    /// A card design by id: "birthday", "anniversary", or any card made in WishStudio, Card designs.
+    struct Kind: Hashable {
+        let id: String
+        static let birthday = Kind(id: "birthday")
+        static let anniversary = Kind(id: "anniversary")
+    }
 
     struct Spec {
         let kind: Kind
@@ -16,7 +21,10 @@ enum CelebrationCard {
 
     /// Which card an AppBuilder app makes, or nil for a normal app.
     static func spec(forApp app: String) -> Spec? {
-        switch UserDefaults.standard.string(forKey: "ezmeBuilderEngine." + app) ?? "" {
+        let engine = UserDefaults.standard.string(forKey: "ezmeBuilderEngine." + app) ?? ""
+        if engine.hasPrefix("card-web-t:") { return Spec(kind: Kind(id: String(engine.dropFirst(11))), web: true) }
+        if engine.hasPrefix("card-t:") { return Spec(kind: Kind(id: String(engine.dropFirst(7))), web: false) }
+        switch engine {
         case "card-birthday": return Spec(kind: .birthday, web: false)
         case "card-anniversary": return Spec(kind: .anniversary, web: false)
         case "card-web-birthday": return Spec(kind: .birthday, web: true)
@@ -28,17 +36,16 @@ enum CelebrationCard {
     // MARK: - Words
 
     static func eyebrow(_ kind: Kind) -> String {
-        kind == .birthday ? "TODAY IS ALL ABOUT YOU" : "THANK YOU FOR BEING PART OF THE TEAM"
+        CardTemplateStore.current(kind.id).eyebrow
     }
 
     static func titleLines(_ kind: Kind) -> (String, String) {
-        kind == .birthday ? ("Happy", "Birthday") : ("Happy Work", "Anniversary")
+        let t = CardTemplateStore.current(kind.id)
+        return (t.line1, t.line2)
     }
 
     static func message(_ kind: Kind) -> String {
-        kind == .birthday
-            ? "May your day be filled with little joys, big dreams, and all the magic you bring to the world."
-            : "Thank you for your dedication, your ideas and your energy. Here is to many more years of great work together."
+        CardTemplateStore.current(kind.id).message
     }
 
     /// The sender's first name, taken from this Mac's account. Empty when it is not known.
@@ -55,18 +62,29 @@ enum CelebrationCard {
 
     private static let width: CGFloat = 1080
     private static let height: CGFloat = 1350
-    private static let accent = NSColor(srgbRed: 0.44, green: 0.24, blue: 0.58, alpha: 1)
-    private static let softAccent = NSColor(srgbRed: 0.69, green: 0.53, blue: 0.82, alpha: 1)
-    private static let paper = NSColor(srgbRed: 0.941, green: 0.882, blue: 0.961, alpha: 1)
+    private static var accent = NSColor(srgbRed: 0.44, green: 0.24, blue: 0.58, alpha: 1)
+    private static var softAccent = NSColor(srgbRed: 0.69, green: 0.53, blue: 0.82, alpha: 1)
+    private static var paper = NSColor(srgbRed: 0.941, green: 0.882, blue: 0.961, alpha: 1)
     private static let gold = NSColor(srgbRed: 0.95, green: 0.76, blue: 0.31, alpha: 1)
 
+    private static let paletteLock = NSLock()
+
+    /// The file name start for a saved card, such as "HBD" or "THANKS".
+    static func stemPrefix(_ kind: Kind) -> String { CardTemplateStore.current(kind.id).prefix.uppercased() }
+
     static func pngData(kind: Kind, name: String, sender: String, photo: String?) -> Data? {
+        let template = CardTemplateStore.current(kind.id)
+        paletteLock.lock()
+        defer { paletteLock.unlock() }
+        accent = NSColor(cardHex: template.accentHex)
+        paper = NSColor(cardHex: template.paperHex)
+        softAccent = accent.blended(withFraction: 0.45, of: .white) ?? accent
         guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width), pixelsHigh: Int(height), bitsPerSample: 8, samplesPerPixel: 4,
                                          hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
               let context = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = context
-        draw(kind: kind, name: name, sender: sender, photo: photo)
+        draw(kind: kind, template: template, name: name, sender: sender, photo: photo)
         NSGraphicsContext.restoreGraphicsState()
         return rep.representation(using: .png, properties: [:])
     }
@@ -76,7 +94,7 @@ enum CelebrationCard {
         NSRect(x: centerX - w / 2, y: height - top - h, width: w, height: h)
     }
 
-    private static func draw(kind: Kind, name: String, sender: String, photo: String?) {
+    private static func draw(kind: Kind, template: CardTemplate, name: String, sender: String, photo: String?) {
         let midX = width / 2
         paper.setFill()
         NSBezierPath(rect: NSRect(x: 0, y: 0, width: width, height: height)).fill()
@@ -101,24 +119,31 @@ enum CelebrationCard {
         // Picture, or a cake / trophy
         if let photo, let image = NSImage(contentsOfFile: photo), image.size.width > 0, image.size.height > 0 {
             drawPhoto(image, centerX: midX, centerTop: 330, diameter: 340)
-        } else if kind == .birthday {
-            drawCake(centerX: midX, top: 190)
         } else {
-            drawTrophy(centerX: midX, top: 190)
+            switch template.art {
+            case "cake": drawCake(centerX: midX, top: 190)
+            case "trophy": drawTrophy(centerX: midX, top: 190)
+            case "star": drawStar(centerX: midX, top: 190)
+            case "heart": drawHeart(centerX: midX, top: 190)
+            case "gift": drawGift(centerX: midX, top: 190)
+            default: break
+            }
         }
 
         // Title
         let lines = titleLines(kind)
-        let titleSize: CGFloat = kind == .birthday ? 128 : 104
+        let twoLines = !lines.1.trimmingCharacters(in: .whitespaces).isEmpty
+        let titleSize = min(fitted(lines.0, fontName: "Georgia-Bold", start: 128, maxWidth: 900).pointSize, fitted(lines.1, fontName: "Georgia-Bold", start: 128, maxWidth: 900).pointSize)
         let titleFont = NSFont(name: "Georgia-Bold", size: titleSize) ?? NSFont.boldSystemFont(ofSize: titleSize)
-        text(lines.0, font: titleFont, color: accent, kern: 0, centerX: midX, top: 560, maxWidth: 900, boxHeight: titleSize + 30)
-        text(lines.1, font: titleFont, color: accent, kern: 0, centerX: midX, top: 560 + titleSize + 6, maxWidth: 900, boxHeight: titleSize + 30)
+        let titleTop: CGFloat = twoLines ? 560 : 560 + titleSize / 2
+        text(lines.0, font: titleFont, color: accent, kern: 0, centerX: midX, top: titleTop, maxWidth: 900, boxHeight: titleSize + 30)
+        if twoLines { text(lines.1, font: titleFont, color: accent, kern: 0, centerX: midX, top: 560 + titleSize + 6, maxWidth: 900, boxHeight: titleSize + 30) }
 
         // Name
         let who = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if !who.isEmpty {
             let nameFont = fitted(who, fontName: "Georgia-BoldItalic", start: 84, maxWidth: 820)
-            text(who, font: nameFont, color: accent, kern: 0, centerX: midX, top: 560 + 2 * titleSize + 50, maxWidth: 880, boxHeight: 120)
+            text(who, font: nameFont, color: accent, kern: 0, centerX: midX, top: (twoLines ? 560 + 2 * titleSize + 50 : 560 + titleSize / 2 + titleSize + 44), maxWidth: 880, boxHeight: 120)
         }
 
         // Message and sender
@@ -212,6 +237,39 @@ enum CelebrationCard {
         }
     }
 
+    private static func drawStar(centerX: CGFloat, top: CGFloat) {
+        sparkle(CGPoint(x: centerX, y: height - (top + 120)), 130, color: gold, alpha: 1)
+        sparkle(CGPoint(x: centerX - 150, y: height - (top + 70)), 30, color: softAccent, alpha: 0.9)
+        sparkle(CGPoint(x: centerX + 150, y: height - (top + 150)), 38, color: softAccent, alpha: 0.9)
+    }
+
+    private static func drawHeart(centerX: CGFloat, top: CGFloat) {
+        let c = CGPoint(x: centerX, y: height - (top + 120))
+        let heart = NSBezierPath()
+        heart.move(to: CGPoint(x: c.x, y: c.y - 95))
+        heart.curve(to: CGPoint(x: c.x - 105, y: c.y + 30), controlPoint1: CGPoint(x: c.x - 60, y: c.y - 50), controlPoint2: CGPoint(x: c.x - 115, y: c.y - 10))
+        heart.curve(to: CGPoint(x: c.x, y: c.y + 20), controlPoint1: CGPoint(x: c.x - 95, y: c.y + 90), controlPoint2: CGPoint(x: c.x - 20, y: c.y + 80))
+        heart.curve(to: CGPoint(x: c.x + 105, y: c.y + 30), controlPoint1: CGPoint(x: c.x + 20, y: c.y + 80), controlPoint2: CGPoint(x: c.x + 95, y: c.y + 90))
+        heart.curve(to: CGPoint(x: c.x, y: c.y - 95), controlPoint1: CGPoint(x: c.x + 115, y: c.y - 10), controlPoint2: CGPoint(x: c.x + 60, y: c.y - 50))
+        heart.close()
+        softAccent.setFill(); heart.fill()
+        accent.setStroke(); heart.lineWidth = 5; heart.stroke()
+        sparkle(CGPoint(x: c.x + 150, y: c.y + 60), 24, color: gold, alpha: 1)
+    }
+
+    private static func drawGift(centerX: CGFloat, top: CGFloat) {
+        let base = NSBezierPath(roundedRect: box(centerX, top + 118, 220, 120), xRadius: 8, yRadius: 8)
+        softAccent.setFill(); base.fill(); accent.setStroke(); base.lineWidth = 4; base.stroke()
+        let lid = NSBezierPath(roundedRect: box(centerX, top + 78, 250, 44), xRadius: 8, yRadius: 8)
+        paper.blended(withFraction: 0.35, of: .white)?.setFill(); lid.fill(); accent.setStroke(); lid.lineWidth = 4; lid.stroke()
+        let ribbon = NSBezierPath(rect: box(centerX, top + 78, 34, 160))
+        gold.setFill(); ribbon.fill()
+        for side in [-1, 1] as [CGFloat] {
+            let bow = NSBezierPath(ovalIn: box(centerX + side * 32, top + 40, 56, 40))
+            gold.setFill(); bow.fill(); accent.setStroke(); bow.lineWidth = 3; bow.stroke()
+        }
+    }
+
     private static func drawTrophy(centerX: CGFloat, top: CGFloat) {
         accent.setStroke()
         // Handles
@@ -250,12 +308,15 @@ enum CelebrationCard {
         if let photo, let uri = dataURI(photo) {
             picture = "<img class=\"photo\" src=\"\(uri)\" alt=\"\">"
         } else {
-            picture = kind == .birthday ? cakeSVG : trophySVG
+            picture = artSVG(CardTemplateStore.current(kind.id).art)
         }
         let nameBlock = who.isEmpty ? "" : "<p class=\"name\">\(who)</p>"
         let fromBlock = from.isEmpty ? "" : "<p class=\"from\">\(from)</p>"
         let title = who.isEmpty ? "\(lines.0) \(lines.1)" : "\(lines.0) \(lines.1) · \(who)"
-        return """
+        let template = CardTemplateStore.current(kind.id)
+        let accentColor = NSColor(cardHex: template.accentHex)
+        let paperColor = NSColor(cardHex: template.paperHex)
+        let page = """
         <!doctype html>
         <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
         <title>\(title)</title>
@@ -287,6 +348,27 @@ enum CelebrationCard {
         \(fromBlock)
         </main></body></html>
         """
+        let soft = accentColor.blended(withFraction: 0.45, of: .white) ?? accentColor
+        let edge = accentColor.blended(withFraction: 0.72, of: .white) ?? accentColor
+        let backdrop = paperColor.blended(withFraction: 0.55, of: .white) ?? paperColor
+        return page
+            .replacingOccurrences(of: "#703d94", with: "#" + accentColor.cardHex.lowercased())
+            .replacingOccurrences(of: "#f0e1f5", with: "#" + paperColor.cardHex.lowercased())
+            .replacingOccurrences(of: "#b087d1", with: "#" + soft.cardHex.lowercased())
+            .replacingOccurrences(of: "#d9bfe6", with: "#" + edge.cardHex.lowercased())
+            .replacingOccurrences(of: "#f9f6fc", with: "#" + backdrop.cardHex.lowercased())
+    }
+
+    private static func artSVG(_ art: String) -> String {
+        let head = "<svg viewBox=\"0 0 260 220\" xmlns=\"http://www.w3.org/2000/svg\">"
+        switch art {
+        case "cake": return cakeSVG
+        case "trophy": return trophySVG
+        case "star": return head + "<path d=\"M130 10 L156 80 L230 84 L172 130 L192 204 L130 162 L68 204 L88 130 L30 84 L104 80 Z\" fill=\"#f2c14e\" stroke=\"#703d94\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>"
+        case "heart": return head + "<path d=\"M130 200 C40 140 20 80 62 50 C92 30 120 48 130 72 C140 48 168 30 198 50 C240 80 220 140 130 200 Z\" fill=\"#b087d1\" stroke=\"#703d94\" stroke-width=\"4\" stroke-linejoin=\"round\"/></svg>"
+        case "gift": return head + "<g stroke=\"#703d94\" stroke-width=\"4\" stroke-linejoin=\"round\"><rect x=\"50\" y=\"96\" width=\"160\" height=\"104\" rx=\"8\" fill=\"#b087d1\"/><rect x=\"40\" y=\"70\" width=\"180\" height=\"36\" rx=\"8\" fill=\"#f0e1f5\"/><rect x=\"114\" y=\"70\" width=\"32\" height=\"130\" fill=\"#f2c14e\"/><ellipse cx=\"98\" cy=\"54\" rx=\"28\" ry=\"18\" fill=\"#f2c14e\"/><ellipse cx=\"162\" cy=\"54\" rx=\"28\" ry=\"18\" fill=\"#f2c14e\"/></g></svg>"
+        default: return ""
+        }
     }
 
     private static let cakeSVG = "<svg viewBox=\"0 0 260 220\" xmlns=\"http://www.w3.org/2000/svg\"><g stroke=\"#703d94\" stroke-width=\"3\" stroke-linejoin=\"round\"><path d=\"M130 18c6 8 6 16 0 22-6-6-6-14 0-22z\" fill=\"#f2c250\" stroke=\"none\"/><path d=\"M84 30c6 8 6 16 0 22-6-6-6-14 0-22z\" fill=\"#f2c250\" stroke=\"none\"/><path d=\"M176 30c6 8 6 16 0 22-6-6-6-14 0-22z\" fill=\"#f2c250\" stroke=\"none\"/><path d=\"M130 44v36M84 56v24M176 56v24\" stroke-width=\"6\"/><rect x=\"62\" y=\"80\" width=\"136\" height=\"46\" rx=\"8\" fill=\"#f8eefb\"/><rect x=\"36\" y=\"126\" width=\"188\" height=\"58\" rx=\"8\" fill=\"#b087d1\"/><path d=\"M20 190h220\"/></g></svg>"

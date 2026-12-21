@@ -75,6 +75,7 @@ enum CelebrationApps {
         }
         defaults.set(String(decoding: (try? JSONEncoder().encode(installed)) ?? Data("[]".utf8), as: UTF8.self), forKey: "ezmeCustomBuilderAppsJSON")
         defaults.set(true, forKey: "ezmeCelebrationApps.v2")
+        collections += CardTemplateStore.ensureApps()
         return collections
     }
 

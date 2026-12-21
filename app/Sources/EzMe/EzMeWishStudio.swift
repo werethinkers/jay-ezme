@@ -1357,6 +1357,7 @@ struct WishFramingControls: View {
 struct WishHeader: View {
     @ObservedObject var model: WishStudioModel
     @ObservedObject var store: WishStore
+    @State private var showCards = false
 
     var body: some View {
         if model.page == .home {
@@ -1391,6 +1392,8 @@ struct WishHeader: View {
             }
             Spacer()
             WishThemeToggle()
+            Button { showCards = true } label: { Label("Card designs", systemImage: "paintpalette") }
+                .buttonStyle(.kdBordered).tint(Butter.coral)
             Button {
                 model.showCreateChoice = true
             } label: {
@@ -1400,6 +1403,7 @@ struct WishHeader: View {
             .tint(Butter.coral)
         }
         .padding(18)
+        .sheet(isPresented: $showCards) { CardStudioView() }
     }
 
     private var tabs: some View {

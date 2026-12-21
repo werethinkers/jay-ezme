@@ -1,5 +1,18 @@
 # KeyDo 5.20
 
+**New: Card designs. The HBD and other cards are now editable, and you can add your own**
+- In WishStudio, press "Card designs". Pick a card, then change its top line, title, message, picture on top (cake, trophy, star, heart, gift or none) and its colours. A live preview shows the result. "Reset to the original" brings a built-in card back.
+- Four new cards are ready: Thank You (thanks), Congratulations (congrats), Welcome (welcome) and Get Well Soon (getwell). The Birthday (hbd) and Work Anniversary (hwa) cards use the same editor, so your edits apply to hbd-Name and hwa-Name too.
+- "New card" makes your own card with its own shortcut word, for example mycard1-Meera. Every card becomes an AppBuilder app, so you can call it by typing, by voice, or from the shortcut popup. Cards are saved in a "Cards" collection.
+- Long titles shrink to fit, and a card with one title line is centred.
+
+**New: an interactive Home page flow**
+- The top of Home now explains KeyDo in one picture: Connect to your data, Create & run apps, Custom design outputs, then One shortcut, called by Voice or Keyboard, then Magic happens. Tap a part to see what it does, what you have (your apps and their words, your card designs), phrases to try, and a button to build it.
+- It can be hidden with the arrow at its top right.
+
+- Limits: I could not open the app, so none of this has been seen on screen. Gestures are shown but switched off, because KeyDo has no gesture control yet. Connecting your data to make shortcuts automatically is not built: today, Shortcut ideas suggests shortcuts from the ones you already have, and Connectors imports data. Cards from the older AI image apps are not changed.
+- Keyboard safety checked: no change to the key tap, popup or watchdog.
+
 **New: Cloud Share. Put a file in your cloud once and your other devices remind you to save it**
 - Open **Manage > Cloud Share**, press **Add a file** (or drop a file on the page), and give it a name, **#hashtags** (for example `#motivation #woman #osho`) and, if you like, a **shortcut** (for example `Osho_Stri.audio`).
 - The file goes to your private KeyDo cloud with the sync you already have, so nothing new to set up. Every other Mac where you are signed in shows a notification, a number on the Dock icon and a banner in Cloud Share until you save it. It repeats every 30 minutes; "Remind me later" quiets one file.
