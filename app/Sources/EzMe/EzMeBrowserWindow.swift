@@ -15,15 +15,30 @@ struct BrowserWindowView: View {
     @State private var showControls = true
     @AppStorage(BrowserOpenMode.key) private var opens = "window"
 
-    /// The same cream bar as the KeyDo window, so the browser reads as one part of the app.
+    private static let pillGradient = LinearGradient(colors: [Color(red: 0.98, green: 0.45, blue: 0.35), Color(red: 0.92, green: 0.30, blue: 0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
+
+    private func goToKeyDo() {
+        NSApp.activate(ignoringOtherApps: true)
+        (NSApp.windows.first { $0.title != "KeyDo Browser" && $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
+    }
+
+    /// Same bar as the KeyDo window: the same logo, the same round pills, the same mic and the same cream surface.
     private var header: some View {
-        HStack(spacing: 10) {
-            if let icon = keyDoIconImage() {
-                Image(nsImage: icon).resizable().scaledToFit().padding(4).frame(width: 30, height: 30)
-                    .background(Butter.cream, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
+        HStack(spacing: 12) {
+            if let logo = ezMeBrandImage() {
+                Image(nsImage: logo).resizable().scaledToFit().frame(width: 136, height: 39).help("KeyDo")
+            } else {
+                KeyDoBrandMark(height: 30)
             }
-            Text("Browse").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
+            Button { goToKeyDo() } label: {
+                Label("Home", systemImage: "house.fill").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
+                    .padding(.horizontal, 16).frame(height: 38)
+                    .background(Butter.cream, in: Capsule()).overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
+            }
+            .buttonStyle(.plain).help("Go to KeyDo")
+            Label("Browse", systemImage: "globe").font(ZervaFonts.text(14, .semibold)).foregroundStyle(.white)
+                .padding(.horizontal, 16).frame(height: 38)
+                .background(Self.pillGradient, in: Capsule())
             Spacer()
             KeyDoMicButton(yielding: false)
             Menu {
@@ -33,19 +48,15 @@ struct BrowserWindowView: View {
                     Text("Side panel").tag("panel")
                 }
                 Divider()
-                Button("Go to KeyDo") { NSApp.activate(ignoringOtherApps: true); (NSApp.windows.first { $0.title != "KeyDo Browser" && $0.canBecomeMain })?.makeKeyAndOrderFront(nil) }
+                Button("Go to KeyDo") { goToKeyDo() }
             } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "slider.horizontal.3")
-                    Text("Options")
-                }
-                .font(ZervaFonts.text(12, .semibold)).foregroundColor(Butter.cocoa)
-                .padding(.horizontal, 10).padding(.vertical, 5)
-                .background(Butter.cocoa.opacity(0.07), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Label("Options", systemImage: "slider.horizontal.3").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
+                    .padding(.horizontal, 16).frame(height: 38)
+                    .background(Butter.cream, in: Capsule()).overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
         }
-        .padding(.horizontal, 14).padding(.vertical, 8)
+        .padding(.horizontal, 16).padding(.vertical, 9)
         .background(Butter.cream)
         .environment(\.colorScheme, .light)
         .overlay(alignment: .bottom) { Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5) }

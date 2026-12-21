@@ -1,5 +1,17 @@
 # KeyDo 5.20
 
+**New: 20 more free shortcut collections in the Marketplace, including Latest Songs and Latest News**
+- Open Marketplace, then "More shortcut apps". One click adds a collection to your own collections as normal shortcuts.
+- Emoji and symbols (8): Emoji Faces Plus, Animals, Food & Drink, Hands & Gestures, Hearts & Symbols, Travel & Weather, Text Faces (kaomoji) and Special Symbols.
+- Messages (10): Festival Wishes (Diwali, Holi, Eid, Christmas and more), Birthday & Anniversary, Email Openers & Closers, Meeting & Follow-up, WhatsApp Quick Replies, Customer Support, Sales Outreach, Job Search, Good Morning & Good Night, Motivation Lines.
+- Live (2): Latest Songs (most played songs in your country; type \songs, or \song1 to \song10) and Latest News (top headlines with links; type \headlines, or \news1 to \news10). They fill when you add them, update when you press Refresh, and update by themselves when you open the Marketplace and they are over six hours old.
+- Filter by the new Emoji, Messages and Live categories, or search by any shortcut name.
+
+**Browser window now looks like the main KeyDo window**
+- The browser window top bar now has the same KeyDo logo, round Home and Browse pills, mic and Options pill, at the same height and spacing as the main bar.
+
+- Limits: I could not open the app or reach the song and news feeds from here, so the live collections are untested and show "Could not reach the feed" if a feed is down. Songs come from Apple's public charts and news from Google News. The other 18 collections are fixed text. I did not change other screens for symmetry, because I cannot see them; send a screenshot of any screen that looks uneven.
+
 **Fix: Collections pages did not stay in Grid view**
 - The List / Grid choice in Collections is now remembered. Before, it went back to List when you moved to another collection or page.
 - Grid now rebuilds when you change page or collection, so the tiles on the new page show at once and the list starts at the top.
