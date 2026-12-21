@@ -138,7 +138,7 @@ struct KeyDoFlowHero: View {
                 Text(detailTitle).font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
                 Text(detailText).font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true)
                 Text("Try saying").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted).padding(.top, 2)
-                FlowChips(items: examples) { phrase in run(phrase) }
+                HomeFlowPhrases(items: examples) { phrase in run(phrase) }
             }
             .frame(maxWidth: .infinity, alignment: .topLeading)
             Divider()
@@ -287,7 +287,7 @@ struct KeyDoFlowHero: View {
 }
 
 /// Phrases laid out left to right, wrapping to the next line. Each one runs when tapped.
-struct FlowChips: View {
+struct HomeFlowPhrases: View {
     var items: [String]
     var tap: (String) -> Void
 
