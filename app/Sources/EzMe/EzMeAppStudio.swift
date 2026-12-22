@@ -53,6 +53,7 @@ extension CardTemplateStore {
 }
 
 struct AppStudioView: View {
+    var onClose: (() -> Void)? = nil
     @ObservedObject private var store = CardTemplateStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var selected = "birthday"
@@ -117,7 +118,7 @@ struct AppStudioView: View {
         .sheet(isPresented: $showVoiceList) { VoiceCommandListView() }
         .alert("Two apps answer the same words", isPresented: $showClashAlert) {
             Button("Show the list") { showVoiceList = true }
-            Button("Close anyway", role: .cancel) { dismiss() }
+            Button("Close anyway", role: .cancel) { dismiss(); onClose?() }
         } message: { Text("Change one phrase of each pair so the right app runs. The list shows them in red.") }
     }
 
@@ -126,7 +127,7 @@ struct AppStudioView: View {
         CardTemplateStore.ensureApps()
         CardTemplateStore.applyVoicePhrases()
         if close {
-            if AppStudioVoice.clashes().isEmpty { dismiss() } else { showClashAlert = true }
+            if AppStudioVoice.clashes().isEmpty { dismiss(); onClose?() } else { showClashAlert = true }
         }
     }
 
@@ -284,7 +285,7 @@ struct AppStudioView: View {
                 Label("Also used by \(others.joined(separator: ", ")). Change this phrase, or the other one in Voice commands.", systemImage: "exclamationmark.triangle.fill")
                     .font(ZervaFonts.text(12, .semibold)).foregroundStyle(Color(red: 0.70, green: 0.15, blue: 0.12))
             }
-            Toggle("Press Fn + Space to start or stop listening", isOn: $fnSpace).font(ZervaFonts.text(12.5)).foregroundStyle(Butter.cocoa).tint(Butter.coral)
+            Toggle("Fn + Space opens the quick panel and listens, in any app", isOn: $fnSpace).font(ZervaFonts.text(12.5)).foregroundStyle(Butter.cocoa).tint(Butter.coral)
             HStack(spacing: 8) {
                 Text("Then say").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 chip("a name"); chip("design one to four (optional)")

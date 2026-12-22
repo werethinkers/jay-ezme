@@ -204,6 +204,12 @@ struct VoiceCommandListView: View {
     static func toggle() {
         guard enabled else { return }
         let voice = KeyDoVoice.shared
-        if voice.phase == .off || voice.wakeOnly { voice.start(.app, yielding: true) } else { voice.stop() }
+        if KeyDoQuickPanel.shared.isShowing {
+            KeyDoQuickPanel.shared.hide()
+            voice.stop()
+        } else {
+            KeyDoQuickPanel.shared.show()
+            if voice.phase == .off || voice.wakeOnly { voice.start(.app, yielding: true) }
+        }
     }
 }

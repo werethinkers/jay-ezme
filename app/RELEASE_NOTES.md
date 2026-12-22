@@ -1,5 +1,12 @@
 # KeyDo 5.20
 
+**Fn + Space quick panel, in any app**
+- Press Fn + Space anywhere: a small panel opens at the top of the screen and KeyDo starts listening. Press it again (or tap the cross) to stop. It does not take the keyboard from the app you are typing in.
+- Three tabs, few words: **Data** (Connectors, My Files, Clipboard and your collections), **Apps** (your apps) and **Templates** (your cards, such as Birthday). Tap a Data or Apps item to run it, the same as saying "open ..." or typing it. Tap a template to see what to say, for example "Happy birthday ... " then a name. "Set up" opens App Studio in its own window.
+- The microphone button in the top bar stays.
+- Limits: I could not open the app, so none of this has been seen on screen. Fn + Space only watches the keys, so in other apps a space may still be typed. Tapping an item brings KeyDo to the front. The slash popup was not changed. Gestures are not built.
+- Keyboard safety checked: the Fn + Space watcher does not swallow keys outside KeyDo, and the key tap, popup and watchdog were not changed.
+
 **App Studio: unique names, Fn + Space, voice list, output formats**
 - Every app now has its own shortcut word and name. If a word is taken, App Studio says which app has it and offers the next free one (hbd2, hbd3 ...); new and duplicated apps are numbered automatically, and any clash left at Done is renumbered.
 - **Fn + Space** starts or stops listening in any app (it can be turned off in App Studio, Voice command). It only watches the keys, so in other apps a space may also be typed.

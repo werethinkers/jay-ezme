@@ -435,6 +435,7 @@ struct MainView:View {
    .confirmationDialog("Delete selected shortcuts?",isPresented:$showDeleteSelected,titleVisibility:.visible){Button("Delete \(selectedShortcutIDs.count) shortcuts",role:.destructive){let doomed=selectedShortcutIDs;db.clips.removeAll{doomed.contains($0.id)};selectedShortcutIDs.removeAll();selectingShortcuts=false}}
    .onReceive(NotificationCenter.default.publisher(for:.ezmeTapFailed)){_ in showPermissionSetup=true;notice="KeyDo needs keyboard access to open the shortcut picker."}
    .onReceive(NotificationCenter.default.publisher(for:.ezmeOpenAPIConfiguration),perform:handleAPIOrBrowserURL)
+   .onReceive(NotificationCenter.default.publisher(for:.keydoQuickRun)){note in if let phrase=note.userInfo?["phrase"] as? String{openVoiceDestination(phrase)}}
    .onReceive(NotificationCenter.default.publisher(for:.miniJOpenPicker)){note in handleOpenPickerNote(note)}
    .onReceive(NotificationCenter.default.publisher(for:.miniJAutoExpand)){note in let trigger=note.userInfo?["trigger"] as? String ?? "";let suffix=note.userInfo?["suffix"] as? String ?? "";let length=note.userInfo?["length"] as? Int ?? trigger.count;autoExpand(trigger,suffix:suffix,length:length)}
    .onReceive(NotificationCenter.default.publisher(for:.miniJPickerQuery)){note in floatingPanel?.setQuery(note.userInfo?["query"] as? String ?? "")}
