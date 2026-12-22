@@ -670,7 +670,7 @@ struct MainView:View {
     if card.web {
      let html=CelebrationCard.htmlPage(kind:card.kind,name:who,sender:CelebrationCard.senderFirstName(),photo:found?.paths.first);let file=directory.appendingPathComponent(stem+".html");try Data(html.utf8).write(to:file,options:.atomic);media=[file.path];output=file.absoluteString
     } else {
-     guard let png=CelebrationCard.pngData(kind:card.kind,name:who,sender:CelebrationCard.senderFirstName(),photo:found?.paths.first,design:Int(command.cardTemplate) ?? 1)else{NotificationCenter.default.post(name:.ezmeBuilderGenerationFinished,object:nil,userInfo:["status":"The card picture could not be made.","key":command.key]);return};let file=directory.appendingPathComponent(stem+".png");try png.write(to:file,options:.atomic);media=[file.path];output=file.path
+     guard let png=CelebrationCard.pngData(kind:card.kind,name:who,sender:CelebrationCard.senderFirstName(),photo:found?.paths.first,design:Int(command.cardTemplate) ?? 1)else{NotificationCenter.default.post(name:.ezmeBuilderGenerationFinished,object:nil,userInfo:["status":"The card picture could not be made.","key":command.key]);return};let encoded=CelebrationCard.encode(png,format:command.cardFormat);let file=directory.appendingPathComponent(stem+"."+encoded.ext);try encoded.data.write(to:file,options:.atomic);media=[file.path];output=file.path
     }
     statusOverride=CelebrationCard.readyText(name:who)
    } else if let occ=WishOccasions.occasion(forApp:command.app) {
@@ -3129,7 +3129,7 @@ struct CollectionManagerSheet:View{
  func suffix(_ name:String)->String{switch name.lowercased(){case "applications":".app";case "ai engines":".ai";case "websites & urls":".web";case "media files":".media";default:""}}
  func icon(_ name:String)->String{switch name{case "Applications":"app.dashed";case "AI Engines":"sparkles";case "Websites & URLs":"globe";case "Media files":"paperclip";default:"folder"}}
 }
-struct CustomBuilderCommand{var cardTemplate:String="";var app:String;var prefix:String;var fields:[String];var values:[String];var collections:[String];var collectionValues:[String];var slotKinds:[String];var slotNames:[String];var slotValues:[String];var outputCollections:[String];var prompt:String;var richTextData:Data?;var details:String;var assetPath:String;var template:String;var format:String;var fontSize:Double;var bold:Bool;var italic:Bool;var underline:Bool;var fontColor:String;var key:String;var designTemplate:String="";var isComplete:Bool{slotValues.count==slotKinds.count && slotValues.allSatisfy{!$0.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty}}
+struct CustomBuilderCommand{var cardFormat:String="";var cardTemplate:String="";var app:String;var prefix:String;var fields:[String];var values:[String];var collections:[String];var collectionValues:[String];var slotKinds:[String];var slotNames:[String];var slotValues:[String];var outputCollections:[String];var prompt:String;var richTextData:Data?;var details:String;var assetPath:String;var template:String;var format:String;var fontSize:Double;var bold:Bool;var italic:Bool;var underline:Bool;var fontColor:String;var key:String;var designTemplate:String="";var isComplete:Bool{slotValues.count==slotKinds.count && slotValues.allSatisfy{!$0.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty}}
 }
 func quoteBuilderValue(_ value:String)->String{value.contains("-") || value.contains(" ") ? "\""+value.replacingOccurrences(of:"\"",with:"\\\"")+"\"":value}
 func splitBuilderCommand(_ value:String)->[String]{var parts=[String](),current="",quoted=false,escaped=false;for char in value{if escaped{current.append(char);escaped=false;continue};if char=="\\" && quoted{escaped=true;continue};if char=="\""{quoted.toggle();continue};if char=="-" && !quoted{parts.append(current);current=""}else{current.append(char)}};parts.append(current);return parts}
@@ -3239,6 +3239,7 @@ func customBuilderCommand(_ raw:String,clips:[Clip]=[],records:[CollectionRecord
   var designTemplate="";let designApp=MainActor.assumeIsolated{DesignCommands.isDesignApp(app)}
   func takeTemplate(){if designApp,let last=parts.last,MainActor.assumeIsolated({DesignCommands.isTemplateToken(last,app:app)}){designTemplate=last;parts.removeLast()}}
   takeTemplate()
+  var cardFormat="";if (UserDefaults.standard.string(forKey:"ezmeBuilderEngine."+app) ?? "").hasPrefix("card-"),parts.count>kinds.count,let lastPart=parts.last,["png","jpg","jpeg","pdf"].contains(lastPart.lowercased()){cardFormat=lastPart.lowercased();parts.removeLast()}
   var cardTemplate="";if parts.count>kinds.count,(((UserDefaults.standard.string(forKey:"ezmeBuilderEngine."+app) ?? "").hasPrefix("wish-occ-")) || ((UserDefaults.standard.string(forKey:"ezmeBuilderEngine."+app) ?? "").hasPrefix("card-"))),let extra=parts.last{cardTemplate=extra;parts.removeLast()}
   if parts.count>kinds.count,let requested=parts.last.flatMap(builderOutputFormat){format=requested;parts.removeLast()}
   if designTemplate.isEmpty{takeTemplate()}
@@ -3273,7 +3274,7 @@ func customBuilderCommand(_ raw:String,clips:[Clip]=[],records:[CollectionRecord
   let underline=UserDefaults.standard.object(forKey:"ezmeBuilderDefaultUnderline."+app) as? Bool ?? UserDefaults.standard.bool(forKey:"ezmeBuilderUnderline."+app)
   let fontColor=UserDefaults.standard.string(forKey:"ezmeBuilderDefaultFontColor."+app) ?? UserDefaults.standard.string(forKey:"ezmeBuilderFontColor."+app) ?? "Ink"
   let outputCollections=(UserDefaults.standard.string(forKey:"ezmeBuilderOutputCollections."+app) ?? app).split(separator:",").map{$0.trimmingCharacters(in:.whitespacesAndNewlines)}
-  var made=CustomBuilderCommand(app:app,prefix:prefix,fields:fields,values:values,collections:groups,collectionValues:colValues,slotKinds:kinds,slotNames:slotNames,slotValues:slots,outputCollections:outputCollections,prompt:prompt,richTextData:UserDefaults.standard.data(forKey:"ezmeBuilderDefaultRTF."+app) ?? UserDefaults.standard.data(forKey:"ezmeBuilderTemplateRTF."+app),details:details,assetPath:assetPath,template:template,format:format,fontSize:fontSize==0 ? 11:fontSize,bold:bold,italic:italic,underline:underline,fontColor:fontColor,key:canonical);made.cardTemplate=cardTemplate;made.designTemplate=designTemplate;return made
+  var made=CustomBuilderCommand(app:app,prefix:prefix,fields:fields,values:values,collections:groups,collectionValues:colValues,slotKinds:kinds,slotNames:slotNames,slotValues:slots,outputCollections:outputCollections,prompt:prompt,richTextData:UserDefaults.standard.data(forKey:"ezmeBuilderDefaultRTF."+app) ?? UserDefaults.standard.data(forKey:"ezmeBuilderTemplateRTF."+app),details:details,assetPath:assetPath,template:template,format:format,fontSize:fontSize==0 ? 11:fontSize,bold:bold,italic:italic,underline:underline,fontColor:fontColor,key:canonical);made.cardTemplate=cardTemplate;made.cardFormat=cardFormat;made.designTemplate=designTemplate;return made
  }
  return nil
 }

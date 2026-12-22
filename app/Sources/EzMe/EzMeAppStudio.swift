@@ -61,6 +61,10 @@ struct AppStudioView: View {
     @State private var tab = "Message"
     @State private var preview: NSImage?
     @State private var thumbs: [Int: NSImage] = [:]
+    @State private var showVoiceList = false
+    @State private var showClashAlert = false
+    @State private var renumbered: [String] = []
+    @AppStorage(KeyDoVoiceHotkey.enabledKey) private var fnSpace = true
 
     private static let tabs = ["Message", "Font", "Colours", "Add logo", "Watermark", "Sign-off"]
     private static let palettes: [(String, String, String)] = [("Lavender", "703D94", "F0E1F5"), ("Forest", "2A5E4F", "E4F1E8"), ("Coral", "B5532A", "FBE9D9"), ("Ocean", "1F5F8B", "E1EFF8"), ("Rose", "A23B5A", "FBE4EA"), ("Gold", "7A5A12", "FBF1D4"), ("Night", "F2E9FF", "2B2250")]
@@ -92,6 +96,7 @@ struct AppStudioView: View {
                 Text("App Studio").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                 Text("Pick a keyboard command, a voice command and a design.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
                 Spacer()
+                Button { showVoiceList = true } label: { Label("Voice commands", systemImage: "list.bullet") }.buttonStyle(.kdBordered)
                 Button("Done") { finish() }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
             .padding(16)
@@ -109,12 +114,20 @@ struct AppStudioView: View {
         .environment(\.colorScheme, .light)
         .onDisappear { finish(close: false) }
         .task(id: renderKey) { await render() }
+        .sheet(isPresented: $showVoiceList) { VoiceCommandListView() }
+        .alert("Two apps answer the same words", isPresented: $showClashAlert) {
+            Button("Show the list") { showVoiceList = true }
+            Button("Close anyway", role: .cancel) { dismiss() }
+        } message: { Text("Change one phrase of each pair so the right app runs. The list shows them in red.") }
     }
 
     private func finish(close: Bool = true) {
+        renumbered = AppStudioNames.fixClashes()
         CardTemplateStore.ensureApps()
         CardTemplateStore.applyVoicePhrases()
-        if close { dismiss() }
+        if close {
+            if AppStudioVoice.clashes().isEmpty { dismiss() } else { showClashAlert = true }
+        }
     }
 
     private func render() async {
@@ -216,7 +229,7 @@ struct AppStudioView: View {
                     }
                     .frame(width: 120, alignment: .leading)
                 } else {
-                    field("App shortcut", bind(\.prefix)).frame(width: 140)
+                    field("App shortcut", wordBinding(card)).frame(width: 140)
                 }
                 field("Recipient name", $previewName).frame(width: 150)
                 VStack(alignment: .leading, spacing: 4) {
@@ -225,8 +238,34 @@ struct AppStudioView: View {
                         .labelsHidden().frame(width: 70, height: 34)
                 }
             }
-            Text("Pattern: \\\(card.prefix)-{Name}-{Template}. The template number is optional: without it, design 1 is used.")
+            wordWarning(card)
+            Text("Pattern: \\\(card.prefix)-{Name}-{Template}-{Format}. Template (1 to 4) and format (png, jpg or pdf) are optional: the card is a PNG, design 1.")
                 .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
+        }
+    }
+
+    /// The shortcut word: letters and digits only, and never one another app already has.
+    private func wordBinding(_ card: CardTemplate) -> Binding<String> {
+        Binding(get: { card.prefix }, set: { value in
+            if let i = index { store.templates[i].prefix = value.lowercased().filter { $0.isLetter || $0.isNumber } }
+        })
+    }
+
+    private func wordWarning(_ card: CardTemplate) -> some View {
+        let owner = AppStudioNames.owner(of: card.prefix, excluding: card.id)
+        return Group {
+            if let owner {
+                HStack(spacing: 8) {
+                    Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Color(red: 0.80, green: 0.20, blue: 0.15))
+                    Text("\u{201C}\(card.prefix)\u{201D} is already used by \(owner).").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Color(red: 0.70, green: 0.15, blue: 0.12))
+                    Button("Use \(AppStudioNames.uniquePrefix(card.prefix, excluding: card.id))") {
+                        if let i = index { store.templates[i].prefix = AppStudioNames.uniquePrefix(card.prefix, excluding: card.id) }
+                    }
+                    .buttonStyle(.kdBordered)
+                }
+            } else if !renumbered.isEmpty {
+                Text("Renumbered to keep every word unique: \(renumbered.joined(separator: ", ")).").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
+            }
         }
     }
 
@@ -240,6 +279,12 @@ struct AppStudioView: View {
                 .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.honey, lineWidth: 1))
             field("When you say", Binding(get: { phrase }, set: { value in if let i = index { store.templates[i].voice = value } }))
+            let others = AppStudioVoice.otherApps(using: phrase, excluding: app)
+            if !others.isEmpty {
+                Label("Also used by \(others.joined(separator: ", ")). Change this phrase, or the other one in Voice commands.", systemImage: "exclamationmark.triangle.fill")
+                    .font(ZervaFonts.text(12, .semibold)).foregroundStyle(Color(red: 0.70, green: 0.15, blue: 0.12))
+            }
+            Toggle("Press Fn + Space to start or stop listening", isOn: $fnSpace).font(ZervaFonts.text(12.5)).foregroundStyle(Butter.cocoa).tint(Butter.coral)
             HStack(spacing: 8) {
                 Text("Then say").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 chip("a name"); chip("design one to four (optional)")

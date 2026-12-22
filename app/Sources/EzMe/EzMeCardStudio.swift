@@ -89,7 +89,7 @@ final class CardTemplateStore: ObservableObject {
 
     @discardableResult func add() -> String {
         var number = 1
-        while templates.contains(where: { $0.prefix == "mycard\(number)" }) { number += 1 }
+        while AppStudioNames.owner(of: "mycard\(number)", excluding: "") != nil { number += 1 }
         var card = Self.defaults[0]
         card.id = "c-" + String(UUID().uuidString.prefix(6)).lowercased()
         card.name = "My Card \(number)"
@@ -106,11 +106,10 @@ final class CardTemplateStore: ObservableObject {
 
     func duplicate(_ id: String) -> String? {
         guard var card = templates.first(where: { $0.id == id }) else { return nil }
-        var number = 2
-        while templates.contains(where: { $0.prefix == card.prefix + "\(number)" }) { number += 1 }
+        let base = card.prefix
+        card.prefix = AppStudioNames.uniquePrefix(base, excluding: "")
         card.id = "c-" + String(UUID().uuidString.prefix(6)).lowercased()
-        card.name += " copy"
-        card.prefix += "\(number)"
+        card.name = AppStudioNames.uniqueCardName(card.name + " copy")
         card.builtIn = false
         templates.append(card)
         return card.id
@@ -129,7 +128,7 @@ final class CardTemplateStore: ObservableObject {
         var any = false
         for template in load() where template.id != "birthday" && template.id != "anniversary" {
             let nameKey = "keydoCardAppName." + template.id
-            let appName = defaults.string(forKey: nameKey) ?? (template.name + " Card")
+            let appName = defaults.string(forKey: nameKey) ?? AppStudioNames.uniqueAppName(template.name + " Card")
             defaults.set(appName, forKey: nameKey)
             if AppDeletion.isDeleted(appName) { continue }
             let word = template.prefix.lowercased().filter { $0.isLetter || $0.isNumber }

@@ -17,7 +17,7 @@ import WebKit
 final class KeyDoLive: ObservableObject {
     static let shared = KeyDoLive()
 
-    init() { KeyDoCompanion.shared.install() }
+    init() { KeyDoCompanion.shared.install(); KeyDoVoiceHotkey.install() }
 
     struct Ask: Equatable {
         var title: String

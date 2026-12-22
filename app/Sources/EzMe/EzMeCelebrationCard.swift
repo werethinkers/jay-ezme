@@ -5,6 +5,7 @@
 // sender's first name. hbd / hwa save it as a PNG picture; hbdweb / hwaweb save it as one self-contained
 // web page (the picture is embedded, so the file can be moved or sent on its own).
 import AppKit
+import PDFKit
 
 enum CelebrationCard {
     /// A card design by id: "birthday", "anniversary", or any card made in WishStudio, Card designs.
@@ -49,6 +50,22 @@ enum CelebrationCard {
     }
 
     /// The sender's first name, taken from this Mac's account. Empty when it is not known.
+    /// The card as the format asked for: PNG (the default), JPG or PDF.
+    static func encode(_ png: Data, format: String) -> (data: Data, ext: String) {
+        switch format.lowercased() {
+        case "jpg", "jpeg":
+            if let rep = NSBitmapImageRep(data: png), let jpg = rep.representation(using: .jpeg, properties: [.compressionFactor: 0.92]) { return (jpg, "jpg") }
+        case "pdf":
+            if let image = NSImage(data: png), let page = PDFPage(image: image) {
+                let document = PDFDocument()
+                document.insert(page, at: 0)
+                if let data = document.dataRepresentation() { return (data, "pdf") }
+            }
+        default: break
+        }
+        return (png, "png")
+    }
+
     static func senderFirstName() -> String {
         NSFullUserName().split(separator: " ").first.map(String.init) ?? ""
     }

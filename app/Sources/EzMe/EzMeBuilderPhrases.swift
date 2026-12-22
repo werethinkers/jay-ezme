@@ -22,8 +22,8 @@ enum BuilderPhrases {
     /// The phrases KeyDo suggests for an app until the person edits them.
     static func suggested(for app: String) -> [String] {
         let code = prefix(app).lowercased()
-        if code == "hbd" { return ["send birthday wishes to", "wish happy birthday to", "make a birthday card for"] }
-        if code == "hwa" { return ["send work anniversary wishes to", "wish happy work anniversary to", "make a work anniversary card for"] }
+        if code == "hbd" { return ["send birthday wishes to", "wish happy birthday to", "make a birthday card for", "send happy birthday card to", "send a greeting card to"] }
+        if code == "hwa" { return ["send work anniversary wishes to", "wish happy work anniversary to", "make a work anniversary card for", "send work anniversary card to"] }
         if let name = spoken[code] {
             if code == "thanks" { return ["send thank you to", "send a thank you card to", "say thank you to"] }
             if code == "wed" { return ["send wedding anniversary wishes to", "wish happy anniversary to", "make an anniversary card for"] }

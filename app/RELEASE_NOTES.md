@@ -1,5 +1,13 @@
 # KeyDo 5.20
 
+**App Studio: unique names, Fn + Space, voice list, output formats**
+- Every app now has its own shortcut word and name. If a word is taken, App Studio says which app has it and offers the next free one (hbd2, hbd3 ...); new and duplicated apps are numbered automatically, and any clash left at Done is renumbered.
+- **Fn + Space** starts or stops listening in any app (it can be turned off in App Studio, Voice command). It only watches the keys, so in other apps a space may also be typed.
+- **Voice commands** button in App Studio: a plain list of every app and its phrases. A phrase two apps share is red, with a box to change it. Closing App Studio with a clash asks you to review it.
+- New phrases: "send happy birthday card to ...", "send a greeting card to ...", "send work anniversary card to ...". The card is a PNG by default; add png, jpg or pdf at the end of a typed command (`\hbd-Rohit-3-pdf`).
+- Not built yet: creating shortcuts automatically from clipboard, files, Gmail, contacts, maps and links. The voice list covers apps, not every shortcut.
+- Keyboard safety checked: the Fn + Space watcher is separate from the key tap and does not swallow keys outside KeyDo; the key tap, popup and watchdog were not changed.
+
 **New: App Studio. Make a small app, call it by keyboard or voice, and design the result**
 - WishStudio's "Card designs" button is now "App Studio" (also on Home). The same apps are there: Birthday, Work Anniversary, Thank You, Congratulations, Welcome, Get Well, and "New app" for your own.
 - **Keyboard command:** `\hbd-Rohit-3` is the app word, then any name, then the design number (1 to 4). The number is optional; without it design 1 is used.
