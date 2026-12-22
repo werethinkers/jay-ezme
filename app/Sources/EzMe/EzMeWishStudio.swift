@@ -1392,7 +1392,7 @@ struct WishHeader: View {
             }
             Spacer()
             WishThemeToggle()
-            Button { showCards = true } label: { Label("Card designs", systemImage: "paintpalette") }
+            Button { showCards = true } label: { Label("App Studio", systemImage: "paintpalette") }
                 .buttonStyle(.kdBordered).tint(Butter.coral)
             Button {
                 model.showCreateChoice = true
@@ -1403,7 +1403,7 @@ struct WishHeader: View {
             .tint(Butter.coral)
         }
         .padding(18)
-        .sheet(isPresented: $showCards) { CardStudioView() }
+        .sheet(isPresented: $showCards) { AppStudioView() }
     }
 
     private var tabs: some View {

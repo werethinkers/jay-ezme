@@ -68,23 +68,44 @@ enum CelebrationCard {
     private static let gold = NSColor(srgbRed: 0.95, green: 0.76, blue: 0.31, alpha: 1)
 
     private static let paletteLock = NSLock()
+    private static var ornate = false
+    private static var fBold = "Georgia-Bold"
+    private static var fItalic = "Georgia-BoldItalic"
+    private static var fBody = "Georgia"
+
+    /// The four looks a card can have: `\hbd-Rohit-3` makes design 3. Design 1 is the card exactly as edited.
+    static let designs: [(name: String, accent: String?, paper: String?, ornate: Bool)] = [
+        ("Classic", nil, nil, false), ("Blush", "A23B5A", "FBE4EA", false), ("Gold", "7A5A12", "FBF1D4", true), ("Sage", "2A5E4F", "E4F1E8", false)
+    ]
+
+    static let fonts: [(id: String, name: String, bold: String, italic: String, body: String)] = [
+        ("serif", "Serif", "Georgia-Bold", "Georgia-BoldItalic", "Georgia"),
+        ("sans", "Clean", "HelveticaNeue-Bold", "HelveticaNeue-BoldItalic", "HelveticaNeue"),
+        ("script", "Script", "SnellRoundhand-Bold", "SnellRoundhand-Black", "SnellRoundhand")
+    ]
 
     /// The file name start for a saved card, such as "HBD" or "THANKS".
     static func stemPrefix(_ kind: Kind) -> String { CardTemplateStore.current(kind.id).prefix.uppercased() }
 
-    static func pngData(kind: Kind, name: String, sender: String, photo: String?) -> Data? {
+    static func pngData(kind: Kind, name: String, sender: String, photo: String?, design: Int = 1) -> Data? {
         let template = CardTemplateStore.current(kind.id)
         paletteLock.lock()
         defer { paletteLock.unlock() }
-        accent = NSColor(cardHex: template.accentHex)
-        paper = NSColor(cardHex: template.paperHex)
+        let look = designs[(design >= 1 && design <= designs.count) ? design - 1 : 0]
+        accent = NSColor(cardHex: look.accent ?? template.accentHex)
+        paper = NSColor(cardHex: look.paper ?? template.paperHex)
+        let family = fonts.first { $0.id == template.font } ?? fonts[0]
+        fBold = family.bold; fItalic = family.italic; fBody = family.body
+        let signed = (template.signOff ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        let from = signed.isEmpty ? sender : signed
+        ornate = look.ornate
         softAccent = accent.blended(withFraction: 0.45, of: .white) ?? accent
         guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(width), pixelsHigh: Int(height), bitsPerSample: 8, samplesPerPixel: 4,
                                          hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0),
               let context = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = context
-        draw(kind: kind, template: template, name: name, sender: sender, photo: photo)
+        draw(kind: kind, template: template, name: name, sender: from, photo: photo)
         NSGraphicsContext.restoreGraphicsState()
         return rep.representation(using: .png, properties: [:])
     }
@@ -108,12 +129,22 @@ enum CelebrationCard {
         inner.lineWidth = 1.5
         inner.stroke()
 
+        if ornate {
+            accent.withAlphaComponent(0.55).setStroke()
+            let gold = NSBezierPath(rect: NSRect(x: 64, y: 64, width: width - 128, height: height - 128))
+            gold.lineWidth = 5
+            gold.stroke()
+        }
+        if let mark = template.watermark?.trimmingCharacters(in: .whitespacesAndNewlines), !mark.isEmpty {
+            drawWatermark(mark, opacity: template.watermarkOpacity ?? 0.2)
+        }
+
         // Sparkles
         let spots: [(CGFloat, CGFloat, CGFloat)] = [(130, 250, 22), (940, 190, 18), (880, 470, 26), (170, 520, 16), (960, 760, 14), (120, 1010, 20), (900, 1130, 18), (560, 1110, 14)]
         for spot in spots { sparkle(CGPoint(x: spot.0, y: height - spot.1), spot.2, color: softAccent, alpha: 0.55) }
 
         // Top line
-        let eyebrowFont = NSFont(name: "Georgia-Bold", size: 25) ?? NSFont.boldSystemFont(ofSize: 25)
+        let eyebrowFont = NSFont(name: fBold, size: 25) ?? NSFont.boldSystemFont(ofSize: 25)
         text(eyebrow(kind), font: eyebrowFont, color: accent, kern: 4, centerX: midX, top: 96, maxWidth: 820, boxHeight: 70)
 
         // Picture, or a cake / trophy
@@ -133,8 +164,8 @@ enum CelebrationCard {
         // Title
         let lines = titleLines(kind)
         let twoLines = !lines.1.trimmingCharacters(in: .whitespaces).isEmpty
-        let titleSize = min(fitted(lines.0, fontName: "Georgia-Bold", start: 128, maxWidth: 900).pointSize, fitted(lines.1, fontName: "Georgia-Bold", start: 128, maxWidth: 900).pointSize)
-        let titleFont = NSFont(name: "Georgia-Bold", size: titleSize) ?? NSFont.boldSystemFont(ofSize: titleSize)
+        let titleSize = min(fitted(lines.0, fontName: fBold, start: 128, maxWidth: 900).pointSize, fitted(lines.1, fontName: fBold, start: 128, maxWidth: 900).pointSize)
+        let titleFont = NSFont(name: fBold, size: titleSize) ?? NSFont.boldSystemFont(ofSize: titleSize)
         let titleTop: CGFloat = twoLines ? 560 : 560 + titleSize / 2
         text(lines.0, font: titleFont, color: accent, kern: 0, centerX: midX, top: titleTop, maxWidth: 900, boxHeight: titleSize + 30)
         if twoLines { text(lines.1, font: titleFont, color: accent, kern: 0, centerX: midX, top: 560 + titleSize + 6, maxWidth: 900, boxHeight: titleSize + 30) }
@@ -142,19 +173,40 @@ enum CelebrationCard {
         // Name
         let who = name.trimmingCharacters(in: .whitespacesAndNewlines)
         if !who.isEmpty {
-            let nameFont = fitted(who, fontName: "Georgia-BoldItalic", start: 84, maxWidth: 820)
+            let nameFont = fitted(who, fontName: fItalic, start: 84, maxWidth: 820)
             text(who, font: nameFont, color: accent, kern: 0, centerX: midX, top: (twoLines ? 560 + 2 * titleSize + 50 : 560 + titleSize / 2 + titleSize + 44), maxWidth: 880, boxHeight: 120)
         }
 
         // Message and sender
-        let messageFont = NSFont(name: "Georgia", size: 36) ?? NSFont.systemFont(ofSize: 36)
+        let messageFont = NSFont(name: fBody, size: 36) ?? NSFont.systemFont(ofSize: 36)
         text(message(kind), font: messageFont, color: accent.withAlphaComponent(0.85), kern: 0, centerX: midX, top: 1010, maxWidth: 780, boxHeight: 170)
         sparkle(CGPoint(x: midX, y: height - 1205), 18, color: softAccent, alpha: 0.9)
         let from = sender.trimmingCharacters(in: .whitespacesAndNewlines)
         if !from.isEmpty {
-            let fromFont = NSFont(name: "Georgia-Bold", size: 32) ?? NSFont.boldSystemFont(ofSize: 32)
+            let fromFont = NSFont(name: fBold, size: 32) ?? NSFont.boldSystemFont(ofSize: 32)
             text(from, font: fromFont, color: accent, kern: 0, centerX: midX, top: 1235, maxWidth: 600, boxHeight: 50)
         }
+        if let path = template.logoPath, !path.isEmpty, let logo = NSImage(contentsOfFile: path), logo.size.width > 0, logo.size.height > 0 {
+            let limit: CGFloat = 120
+            let scale = min(limit / logo.size.width, limit / logo.size.height)
+            let size = NSSize(width: logo.size.width * scale, height: logo.size.height * scale)
+            logo.draw(in: NSRect(x: width - 84 - size.width, y: 84, width: size.width, height: size.height), from: .zero, operation: .sourceOver, fraction: 1)
+        }
+    }
+
+    private static func drawWatermark(_ mark: String, opacity: Double) {
+        let font = NSFont(name: fBold, size: 150) ?? NSFont.boldSystemFont(ofSize: 150)
+        let attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: accent.withAlphaComponent(CGFloat(min(max(opacity, 0.03), 0.6)))]
+        let size = (mark as NSString).size(withAttributes: attributes)
+        let scale = min(1, 860 / max(size.width, 1))
+        NSGraphicsContext.saveGraphicsState()
+        let move = NSAffineTransform()
+        move.translateX(by: width / 2, yBy: height / 2)
+        move.rotate(byDegrees: 28)
+        move.scale(by: scale)
+        move.concat()
+        (mark as NSString).draw(at: NSPoint(x: -size.width / 2, y: -size.height / 2), withAttributes: attributes)
+        NSGraphicsContext.restoreGraphicsState()
     }
 
     private static func text(_ string: String, font: NSFont, color: NSColor, kern: CGFloat, centerX: CGFloat, top: CGFloat, maxWidth: CGFloat, boxHeight: CGFloat) {

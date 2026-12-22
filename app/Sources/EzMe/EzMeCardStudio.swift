@@ -17,6 +17,14 @@ struct CardTemplate: Codable, Identifiable, Equatable {
     var paperHex: String
     var art: String
     var builtIn: Bool = false
+    // App Studio additions. All optional, so cards saved by earlier versions still load.
+    var voice: String?
+    var font: String?
+    var logoPath: String?
+    var watermark: String?
+    var watermarkOpacity: Double?
+    var signOff: String?
+    var scope: String?
 }
 
 extension NSColor {

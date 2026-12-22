@@ -56,7 +56,7 @@ struct KeyDoFlowHero: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LinearGradient(colors: [Butter.cream, Butter.butter], startPoint: .topLeading, endPoint: .bottomTrailing), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Butter.honey, lineWidth: 1))
-        .sheet(isPresented: $showCards) { CardStudioView() }
+        .sheet(isPresented: $showCards) { AppStudioView() }
     }
 
     private var header: some View {
@@ -228,7 +228,7 @@ struct KeyDoFlowHero: View {
             pill("Create an app", "wand.and.stars", primary: true) { go("AppBuilder") }
             pill("WishStudio", "party.popper.fill", primary: false) { go("WishStudio") }
         default:
-            pill("Edit card designs", "paintpalette", primary: true) { showCards = true }
+            pill("Open App Studio", "paintpalette", primary: true) { showCards = true }
             pill("AppDesigner", "paintpalette.fill", primary: false) { go("AppDesigner") }
         }
     }

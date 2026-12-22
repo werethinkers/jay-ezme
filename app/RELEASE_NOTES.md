@@ -1,5 +1,14 @@
 # KeyDo 5.20
 
+**New: App Studio. Make a small app, call it by keyboard or voice, and design the result**
+- WishStudio's "Card designs" button is now "App Studio" (also on Home). The same apps are there: Birthday, Work Anniversary, Thank You, Congratulations, Welcome, Get Well, and "New app" for your own.
+- **Keyboard command:** `\hbd-Rohit-3` is the app word, then any name, then the design number (1 to 4). The number is optional; without it design 1 is used.
+- **Voice command:** choose what you say, for example "Happy birthday", then say a name and, if you like, "design three": "Happy birthday Rohit, design three".
+- **Result design:** four designs to pick from (shown as small pictures), then Message, Font, Colours, Add logo, Watermark and Sign-off. The logo sits in the bottom right corner. The watermark is text across the card, with its own opacity. Sign-off replaces your first name at the bottom. A live result is shown on the right.
+- **Where it works:** an app can be limited to one shortcut category. Then only names that are shortcuts in that category are accepted, and any other name is turned down with a message.
+- Limits: the design number, font, logo, watermark and sign-off apply to the card picture (PNG). The web page version (hbdweb) uses the words and colours only. I could not open the app, so none of this has been seen on screen. Voice phrases follow the existing app phrases; the spoken "design three" is understood for card apps only.
+- Keyboard safety checked: no change to the key tap, popup or watchdog.
+
 **New: Card designs. The HBD and other cards are now editable, and you can add your own**
 - In WishStudio, press "Card designs". Pick a card, then change its top line, title, message, picture on top (cake, trophy, star, heart, gift or none) and its colours. A live preview shows the result. "Reset to the original" brings a built-in card back.
 - Four new cards are ready: Thank You (thanks), Congratulations (congrats), Welcome (welcome) and Get Well Soon (getwell). The Birthday (hbd) and Work Anniversary (hwa) cards use the same editor, so your edits apply to hbd-Name and hwa-Name too.

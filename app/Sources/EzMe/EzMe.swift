@@ -664,13 +664,13 @@ struct MainView:View {
     let chargeID=try CreditsCenter.shared.chargeOrThrow(priced.service,cost:priced.cost,detail:command.app)
     let file:URL;do{file=try DesignFill.renderFile(link:link,values:inputMap,clips:db.clips,directory:directory,stem:stem)}catch{CreditsCenter.shared.refund(chargeID,reason:"Could not make it");throw error};output=file.path;media=[file.path];statusOverride="Ready from \(TemplateLinks.title(for:link))"
    } else if let card=CelebrationCard.spec(forApp:command.app) {
-    let typed=command.slotValues.first ?? "";let found=celebrationMedia(typed,clips:db.clips);let who=found?.name ?? typed
+    let typed=command.slotValues.first ?? "";let studioScope=CardTemplateStore.current(card.kind.id).scope ?? "";if !studioScope.isEmpty && !AppStudioScope.allows(typed,category:studioScope,clips:db.clips){NotificationCenter.default.post(name:.ezmeBuilderGenerationFinished,object:nil,userInfo:["status":"This app only works with shortcuts from \(studioScope). \(typed) is not one of them.","key":command.key]);return};let found=celebrationMedia(typed,clips:db.clips);let who=found?.name ?? typed
     let directory=db.dir.appendingPathComponent("Attachments",isDirectory:true);try FileManager.default.createDirectory(at:directory,withIntermediateDirectories:true)
     let safe=who.components(separatedBy:CharacterSet.alphanumerics.inverted).filter{!$0.isEmpty}.joined(separator:"-");let stem=CelebrationCard.stemPrefix(card.kind)+(safe.isEmpty ? "":"_"+safe)+"-"+String(UUID().uuidString.prefix(4))
     if card.web {
      let html=CelebrationCard.htmlPage(kind:card.kind,name:who,sender:CelebrationCard.senderFirstName(),photo:found?.paths.first);let file=directory.appendingPathComponent(stem+".html");try Data(html.utf8).write(to:file,options:.atomic);media=[file.path];output=file.absoluteString
     } else {
-     guard let png=CelebrationCard.pngData(kind:card.kind,name:who,sender:CelebrationCard.senderFirstName(),photo:found?.paths.first)else{NotificationCenter.default.post(name:.ezmeBuilderGenerationFinished,object:nil,userInfo:["status":"The card picture could not be made.","key":command.key]);return};let file=directory.appendingPathComponent(stem+".png");try png.write(to:file,options:.atomic);media=[file.path];output=file.path
+     guard let png=CelebrationCard.pngData(kind:card.kind,name:who,sender:CelebrationCard.senderFirstName(),photo:found?.paths.first,design:Int(command.cardTemplate) ?? 1)else{NotificationCenter.default.post(name:.ezmeBuilderGenerationFinished,object:nil,userInfo:["status":"The card picture could not be made.","key":command.key]);return};let file=directory.appendingPathComponent(stem+".png");try png.write(to:file,options:.atomic);media=[file.path];output=file.path
     }
     statusOverride=CelebrationCard.readyText(name:who)
    } else if let occ=WishOccasions.occasion(forApp:command.app) {
@@ -3239,7 +3239,7 @@ func customBuilderCommand(_ raw:String,clips:[Clip]=[],records:[CollectionRecord
   var designTemplate="";let designApp=MainActor.assumeIsolated{DesignCommands.isDesignApp(app)}
   func takeTemplate(){if designApp,let last=parts.last,MainActor.assumeIsolated({DesignCommands.isTemplateToken(last,app:app)}){designTemplate=last;parts.removeLast()}}
   takeTemplate()
-  var cardTemplate="";if parts.count>kinds.count,(UserDefaults.standard.string(forKey:"ezmeBuilderEngine."+app) ?? "").hasPrefix("wish-occ-"),let extra=parts.last{cardTemplate=extra;parts.removeLast()}
+  var cardTemplate="";if parts.count>kinds.count,(((UserDefaults.standard.string(forKey:"ezmeBuilderEngine."+app) ?? "").hasPrefix("wish-occ-")) || ((UserDefaults.standard.string(forKey:"ezmeBuilderEngine."+app) ?? "").hasPrefix("card-"))),let extra=parts.last{cardTemplate=extra;parts.removeLast()}
   if parts.count>kinds.count,let requested=parts.last.flatMap(builderOutputFormat){format=requested;parts.removeLast()}
   if designTemplate.isEmpty{takeTemplate()}
   var slots=Array(repeating:"",count:kinds.count)

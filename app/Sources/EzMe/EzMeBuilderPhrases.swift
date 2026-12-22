@@ -126,6 +126,14 @@ enum BuilderPhrases {
         guard !code.isEmpty else { return nil }
         if rest.isEmpty { return code }
         let slots = (UserDefaults.standard.string(forKey: "ezmeBuilderVariables." + app) ?? "").split(separator: ",").filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }.count
+        var rest = rest
+        var design = ""
+        if (UserDefaults.standard.string(forKey: "ezmeBuilderEngine." + app) ?? "").hasPrefix("card-") {
+            let split = AppStudioScope.splitDesign(rest)
+            rest = split.name
+            design = split.design
+        }
+        if rest.isEmpty { return code }
         var parts = [rest]
         if slots > 1 {
             let separated = rest.replacingOccurrences(of: " and ", with: ",", options: .caseInsensitive).split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
@@ -133,7 +141,7 @@ enum BuilderPhrases {
                 parts = Array(separated.prefix(slots - 1)) + [separated.dropFirst(slots - 1).joined(separator: " ")]
             } else if !separated.isEmpty { parts = separated }
         }
-        return code + parts.map { "-" + quoteBuilderValue($0) }.joined()
+        return code + parts.map { "-" + quoteBuilderValue($0) }.joined() + (design.isEmpty ? "" : "-" + design)
     }
 
     /// Whether a spoken command runs by itself (makes the result and pastes it) once the person stops talking.
