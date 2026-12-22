@@ -163,3 +163,14 @@ struct QuickPanelView: View {
         window?.makeKeyAndOrderFront(nil)
     }
 }
+
+/// Sits invisibly in the main window and runs phrases sent from the quick panel.
+struct QuickRunListener: View {
+    var run: (String) -> Void
+    var body: some View {
+        Color.clear.frame(width: 0, height: 0)
+            .onReceive(NotificationCenter.default.publisher(for: .keydoQuickRun)) { note in
+                if let phrase = note.userInfo?["phrase"] as? String { run(phrase) }
+            }
+    }
+}
