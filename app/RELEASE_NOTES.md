@@ -1,3 +1,22 @@
+# KeyDo 5.21
+
+**New: the Dynamic Island. One black pill at the top of your screen**
+- **Tap `\` and type.** The pill grows out of the notch and shows the best match. Return pastes it. You no longer need the exact name: `\inv` and Return pastes "Invoice follow-up".
+- **Hold `\` and talk.** Your words appear in the pill as you speak. Let go and they are typed where your cursor is. Say "insert address" to paste that shortcut instead.
+- **Down arrow** shows a few more matches. Escape closes the pill and leaves what you typed.
+- A small tick beside the notch says "Pasted" or "Opened", then the pill is gone. On a Mac without a notch the pill grows out of the top edge.
+- Cards, the image studio, the prompt composer and voice commands still open the full popup, because they need the room.
+- Turn it off in the top bar menu, or in Voice settings, to get the big popup back.
+
+**Fixed**
+- Return on a name that is not exact now uses the highlighted match. Before, nothing was pasted.
+- The arrow keys move the selection while you type after `\`. Before, they were added to the name.
+- "Pasted into ..." at the bottom of the window goes away by itself.
+- The same shortcut is no longer listed twice in search results.
+- Dark look: titles, numbers, the plan card and the New shortcut form are readable, also when the Mac itself uses the other look.
+- Limits: holding `\` needs the Microphone and Speech Recognition permissions. Speech is recognised on this Mac when macOS supports the language offline, and by Apple otherwise.
+- Keyboard safety checked: the key tap gained two rules. It holds back repeats of a held `\`, and Up and Down, only while the pill or popup is really on screen. The watchdog and the 60 second release are unchanged.
+
 # KeyDo 5.20
 
 **Fn + Space quick panel, in any app**

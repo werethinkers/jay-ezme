@@ -11,7 +11,11 @@ permissions:
 
 jobs:
   island:
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-15, macos-26]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -37,6 +41,6 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: KeyDo-Island-demo
+          name: KeyDo-Island-demo-${{ matrix.mac }}
           path: ${{ runner.temp }}/out/*.zip
           retention-days: 7
