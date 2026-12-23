@@ -49,6 +49,7 @@ enum BusinessReply {
         Style: \(style.guidance)
 
         Rules:
+        - If the message is a short comment or review on a post, product or video, reply the way a thoughtful person would to a comment: one to three short lines, natural words, thank them where it fits, answer any question in it, and no formal letter format, greeting line or sign-off.
         - Answer every question and request in the message.
         - Use only facts that appear in the message. Do not invent prices, dates, names, policies or promises. Where a needed detail is missing, put a short placeholder in square brackets, such as [delivery date].
         - Reply in the same language as the message.

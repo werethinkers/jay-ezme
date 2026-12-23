@@ -1,5 +1,13 @@
 # KeyDo 5.20
 
+**Fixes: one popup at a time, Reply on the economical OpenAI model, 20-second clipboard**
+- Opening the Fn + Space panel now closes the slash popup, and opening the slash popup closes the panel, so only one popup is on screen. The slash popup was staying open because the live voice text kept restarting its close timer.
+- **Reply always uses OpenAI's economical model (GPT-4.1 mini)** with your OpenAI key, whatever model is chosen elsewhere. Without an OpenAI key it says so.
+- **Clipboard window is now 20 seconds** (typed `\reply` and the voice Reply). It always uses the latest copy: a copy made a moment ago counts at once.
+- Replies to comments and reviews are now short and natural (one to three lines, no letter format).
+- Limits: I could not open the app, so this has not been seen on screen. The voice strip inside the KeyDo window is a separate, third element that I did not change.
+- Keyboard safety checked: no change to the key tap, popup key handling or watchdog.
+
 **Fn + Space: smaller panel, fresh commands, Reply with tones**
 - The panel is now one small card: KeyDo's icon, what it hears, a "+" and a close button, then the Data / Apps / Templates tabs. Press Fn + Space again and it stops; press it again and it listens again.
 - **Fresh commands:** every sentence is its own command. After two seconds of quiet it is run, and what you say next starts a new one. (While the panel is open this replaces the old keep-listening behaviour.)

@@ -3,7 +3,7 @@
 //   - KeyDo's icon, what it hears, a "+" to set things up, and a close button.
 //   - Tabs Data, Apps and Templates. A tap runs the same thing as saying or typing it.
 //   - Every sentence is a fresh command: two seconds of quiet ends it, and the next words start a new one.
-//   - "Reply" answers the text copied in the last five seconds, in a tone you say ("reply friendly").
+//   - "Reply" answers the text copied in the last twenty seconds, in a tone you say ("reply friendly").
 // It never takes the keyboard from the app you are typing in.
 import SwiftUI
 import AppKit
@@ -11,6 +11,8 @@ import AppKit
 extension Notification.Name {
     /// A phrase to run as if it had been spoken. The main window listens.
     static let keydoQuickRun = Notification.Name("KeyDoQuickRun")
+    /// The Fn + Space panel opened: the slash popup closes so only one popup is on screen.
+    static let keydoQuickPanelOpened = Notification.Name("KeyDoQuickPanelOpened")
 }
 
 /// When the clipboard last changed, so a reply never uses something copied long ago.
@@ -18,7 +20,7 @@ extension Notification.Name {
     private static var lastCount = NSPasteboard.general.changeCount
     private static var changedAt = Date.distantPast
     private static var timer: Timer?
-    static let limit: TimeInterval = 5
+    static let limit: TimeInterval = 20
 
     static func start() {
         guard timer == nil else { return }
@@ -31,7 +33,12 @@ extension Notification.Name {
         }
     }
 
-    static var seconds: TimeInterval { Date().timeIntervalSince(changedAt) }
+    static var seconds: TimeInterval {
+        // A copy made a moment ago counts at once, without waiting for the timer.
+        let count = NSPasteboard.general.changeCount
+        if count != lastCount { lastCount = count; changedAt = Date() }
+        return Date().timeIntervalSince(changedAt)
+    }
 
     static var label: String {
         let age = seconds
@@ -85,10 +92,10 @@ enum QuickReply {
             model.hint = "Copied \(Int(ClipboardAge.seconds))s ago. Copy it again, then say reply"
             return
         }
-        let id = UserDefaults.standard.string(forKey: "ezmeSelectedAIModelProfile") ?? UserDefaults.standard.string(forKey: "ezmeCollectionSelectedProfile") ?? CollectionAIModelProfile.starter.id
-        let profiles = AIModelProfileStore.load()
-        guard let profile = profiles.first(where: { $0.id == id }) ?? profiles.first, let apiKey = KeyStore.load(account: profile.keyAccount), !apiKey.isEmpty else {
-            model.hint = "Add an API key to write replies"
+        // Replies always use OpenAI's economical model (GPT-4.1 mini), whatever model is chosen elsewhere.
+        let profile = CollectionAIModelProfile.starter
+        guard let apiKey = KeyStore.load(account: profile.keyAccount), !apiKey.isEmpty else {
+            model.hint = "Add your OpenAI key to write replies"
             return
         }
         model.working = true
@@ -158,6 +165,7 @@ enum QuickReply {
         if !isShowing { savedSink = voice.sentenceSink; savedPause = voice.sentencePause }
         voice.sentencePause = 2.0
         voice.sentenceSink = { text in Task { @MainActor in KeyDoQuickPanel.shared.heard(text) } }
+        NotificationCenter.default.post(name: .keydoQuickPanelOpened, object: nil)
         panel.orderFrontRegardless()
     }
 
@@ -364,9 +372,11 @@ struct QuickPanelView: View {
 
 /// Sits invisibly in the main window and runs phrases sent from the quick panel.
 struct QuickRunListener: View {
+    var hidePopup: () -> Void = {}
     var run: (String) -> Void
     var body: some View {
         Color.clear.frame(width: 0, height: 0)
+            .onReceive(NotificationCenter.default.publisher(for: .keydoQuickPanelOpened)) { _ in hidePopup() }
             .onReceive(NotificationCenter.default.publisher(for: .keydoQuickRun)) { note in
                 if let phrase = note.userInfo?["phrase"] as? String { run(phrase) }
             }
