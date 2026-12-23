@@ -906,6 +906,7 @@ struct VoiceSettingsPanel: View {
     @AppStorage(VoiceKeys.doubleBackslash) private var doubleBackslash = true
     @AppStorage(VoiceKeys.sounds) private var sounds = true
     @AppStorage(VoiceKeys.locale) private var locale = ""
+    @AppStorage(PillLook.key) private var pill = true
 
     private let languages: [(String, String)] = [("", "Same as this Mac"), ("en-IN", "English (India)"), ("en-US", "English (US)"), ("en-GB", "English (UK)"), ("hi-IN", "Hindi")]
     private let commands: [(String, String)] = [
@@ -921,6 +922,7 @@ struct VoiceSettingsPanel: View {
                 Text("Voice settings").font(ZervaFonts.text(13, .semibold))
                 Spacer()
             }
+            toggle("Dynamic Island", "One slim black pill at the top of the screen. Tap \\ and type, or hold \\ and talk. Turn it off to use the big popup.", $pill)
             toggle("Keep listening after a shortcut is pasted", "The microphone stays on in the background. Say “open popup” to bring the popup back.", $continuous)
             toggle("Press \\ twice to start voice", "A quick double backslash starts listening. Turn this off if you type \\\\ in code or file paths.", $doubleBackslash)
             toggle("Sound cues", "A short sound when listening starts, pauses, stops or when you say enter.", $sounds)

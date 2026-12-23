@@ -53,7 +53,11 @@ struct SpotlightResults: View {
     /// Apps run something when chosen, so they are shown in blue instead of the usual brown, with an APP tag.
     static let appColor = Color(red: 0.20, green: 0.36, blue: 0.86)
     static func isApp(_ entry: SpotlightEntry) -> Bool { ["AppBuilder cards", "Ezyourlife apps", "Mac apps"].contains(entry.group) }
-    private func items(_ group: String) -> [SpotlightEntry] { entries.filter { $0.group == group } }
+    private func items(_ group: String) -> [SpotlightEntry] {
+        if group == "Best matches" { return entries.filter { $0.group == group } }
+        // A result that is already under Best matches is not repeated below.
+        return entries.filter { entry in entry.group == group && !entries.contains(where: { $0.id == "rec-" + entry.id }) }
+    }
     private var navigable: [SpotlightEntry] { Self.groups.flatMap { g in closed.contains(g.title) ? [] : items(g.title) } }
     private var current: SpotlightEntry? { navigable.first(where: { $0.id == selected }) ?? navigable.first }
 

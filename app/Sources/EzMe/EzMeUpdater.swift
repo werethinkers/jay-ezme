@@ -58,6 +58,7 @@ final class EzMeUpdater: ObservableObject {
     /// Quiet check at launch, at most every six hours. Shows the sheet only when a new build exists
     /// and the person has not chosen to skip that build.
     func checkOnLaunch() {
+        if keydoIslandDemo { return }
         let last = UserDefaults.standard.double(forKey: lastCheckKey)
         guard Self.testFeedURL != nil || Date().timeIntervalSince1970 - last > 6 * 3600 else { return }
         Task { await check(userInitiated: false) }

@@ -401,7 +401,7 @@ struct SubscriptionStatusView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Your plan").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                     HStack(spacing: 8) {
-                        Text(sub.tier.displayName).font(ZervaFonts.text(14, .semibold))
+                        Text(sub.tier.displayName).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
                         TierBadge(tier: sub.tier)
                     }
                 }
@@ -416,7 +416,7 @@ struct SubscriptionStatusView: View {
                 }
             }
             .padding(16)
-            .background(Color(.controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.secondary.opacity(0.15)))
 
             if sub.tier == .free {
@@ -427,7 +427,7 @@ struct SubscriptionStatusView: View {
                                  .aiRewrite, .marketplace], id: \.self) { f in
                             HStack(spacing: 6) {
                                 Image(systemName: f.symbol).foregroundStyle(Butter.coral).frame(width: 18)
-                                Text(f.displayName).font(ZervaFonts.text(11.5))
+                                Text(f.displayName).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa)
                                 Spacer()
                             }
                         }

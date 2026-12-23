@@ -36,6 +36,12 @@ mkdir -p "$APP/Contents/Resources/en.lproj"
 printf '"CFBundleDisplayName" = "KeyDo";\n"CFBundleName" = "KeyDo";\n' > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Info.plist > "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
+# ISLAND_DEMO=1 makes "KeyDo Island", a separate app for trying the Dynamic Island. It has its own data and never updates itself.
+if [ -n "${ISLAND_DEMO:-}" ]; then
+  PB=/usr/libexec/PlistBuddy; PL="$APP/Contents/Info.plist"
+  $PB -c "Set :CFBundleIdentifier com.ezme.mac.island" -c "Set :CFBundleName KeyDo Island" -c "Set :CFBundleDisplayName KeyDo Island" -c "Add :KeyDoIslandDemo bool true" -c "Delete :CFBundleURLTypes" "$PL"
+  printf '"CFBundleDisplayName" = "KeyDo Island";\n"CFBundleName" = "KeyDo Island";\n' > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
+fi
 plutil -lint "$APP/Contents/Info.plist"
 
 if [ -n "${SIGN_IDENTITY:-}" ]; then

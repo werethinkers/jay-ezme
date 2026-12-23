@@ -1,0 +1,36 @@
+name: Try the Dynamic Island on a Mac
+
+# Only for the test branch: builds "KeyDo Island" (a separate app, never published) and uses it like a person would.
+on:
+  push:
+    branches: ["keydo-pill"]
+    paths: ["app/**", ".github/workflows/island-preview.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  island:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: ISLAND_DEMO=1 SWIFT_OPT="${{ contains(github.event.head_commit.message, '[full]') && '-O' || '-Onone' }}" BUILD_NUMBER=1 OUT_DIR="$RUNNER_TEMP/out" ./app/build.sh 2>&1 | grep -v "warning:" | tail -120; test "${PIPESTATUS[0]}" = 0
+        shell: bash
+      - name: Use it
+        run: ./app/tests/island-test.sh "$RUNNER_TEMP/out/EzMe.app" "$RUNNER_TEMP/results"
+      - name: Print pictures
+        if: always()
+        run: |
+          for f in "$RUNNER_TEMP"/results/*.png; do
+            [ -f "$f" ] || continue
+            W=$(sips -g pixelWidth "$f" | awk '/pixelWidth/{print $2}')
+            case "$(basename "$f")" in home*) sips -Z 1100 -s format jpeg -s formatOptions 55 "$f" --out "$f.jpg" >/dev/null;; *) sips --cropToHeightWidth 330 1000 --cropOffset 1 $(( (W-1000)/2 )) -s format jpeg -s formatOptions 80 "$f" --out "$f.jpg" >/dev/null;; esac
+            echo "=== SCREENSHOT $(basename "$f") ==="; base64 -b 0 -i "$f.jpg"; echo; echo "=== END SCREENSHOT ==="
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KeyDo-Island-demo
+          path: ${{ runner.temp }}/out/*.zip
+          retention-days: 7

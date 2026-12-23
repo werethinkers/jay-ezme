@@ -107,6 +107,7 @@ struct ButterTopBar: View {
     /// The row of sub-menus and the tip row under the top bar can each be hidden to give the page more room. Remembered across launches.
     @AppStorage("keydoHideTipRow") private var hideTipRow = false
     /// The tip (suggestion) row slides in when you open a tab and slides away by itself after 3 seconds.
+    @AppStorage(PillLook.key) private var dynamicIsland = true
     @AppStorage("keydoTipsAutoHide") private var tipsAutoHide = true
     @State private var tipFlash = true
     @State private var tipWork: DispatchWorkItem?
@@ -339,6 +340,8 @@ struct ButterTopBar: View {
                 Spacer(minLength: 0)
                 Menu {
                     Button("Show the tip for this page") { flashTip() }
+                    Toggle("Dynamic Island (the pill at the top of the screen)", isOn: $dynamicIsland)
+                    Divider()
                     Toggle("Hide tips after 3 seconds", isOn: $tipsAutoHide)
                     Divider()
                     Button(hideTipRow ? "Show tip row" : "Hide tip row") { hideTipRow.toggle() }
