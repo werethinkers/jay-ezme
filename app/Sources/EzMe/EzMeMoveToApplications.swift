@@ -13,6 +13,7 @@ enum MoveToApplications {
     }
 
     @MainActor static func offerIfNeeded() {
+        if keydoIslandDemo { return }   // the test app must never take the place of the real KeyDo
         if UserDefaults.standard.string(forKey: "EzMeUpdateFeed") != nil { return }
         let current = Bundle.main.bundleURL
         guard runsFromTemporaryPlace(current) else { return }

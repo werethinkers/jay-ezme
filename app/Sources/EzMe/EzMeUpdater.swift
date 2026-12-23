@@ -70,6 +70,7 @@ final class EzMeUpdater: ObservableObject {
     }
 
     func check(userInitiated: Bool) async {
+        if keydoIslandDemo { phase = .upToDate; return }
         if case .downloading = phase { return }
         if phase == .installing { return }
         phase = .checking

@@ -31,7 +31,7 @@ jobs:
       - name: Use it
         if: matrix.mac != 'macos-15-intel'   # an Intel Mac can build the app but not run it
         timeout-minutes: 7
-        run: ./app/tests/island-test.sh "$RUNNER_TEMP/out/EzMe.app" "$RUNNER_TEMP/results"
+        run: ./app/tests/island-test.sh "$RUNNER_TEMP/out/KeyDo Island.app" "$RUNNER_TEMP/results"
       - name: Print pictures
         if: always()
         run: |

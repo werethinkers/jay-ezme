@@ -11,6 +11,25 @@ VERSION="$(tr -d '[:space:]' < VERSION)"
 BUILD="${BUILD_NUMBER:-169}"
 OUT="${OUT_DIR:-build}"
 APP="$OUT/EzMe.app"
+SRC="Sources/EzMe"
+# ISLAND_DEMO=1 makes "KeyDo Island", a separate app for trying the Dynamic Island: own name, own folder, own keychain entry, no updates.
+# The sources are changed in a temporary copy only, so the real app is built exactly as written.
+if [ -n "${ISLAND_DEMO:-}" ]; then
+  APP="$OUT/KeyDo Island.app"
+  SRC="$(mktemp -d)/EzMe"; cp -R Sources/EzMe "$SRC"
+  perl -pi -e 's/(?:FileManager\.default|\bfm)\.urls\(for: ?\.applicationSupportDirectory, ?in: ?\.userDomainMask\)/KeyDoIslandFolders.support/g; s/"com\.minij\.mac"/"com.minij.mac.island"/g' "$SRC"/*.swift
+  if grep -n "applicationSupportDirectory\|\"com\.minij\.mac\"" "$SRC"/*.swift; then echo "ERROR: the test app would share data with the real KeyDo"; exit 1; fi
+  cat > "$SRC/IslandFolders.swift" <<'SWIFT'
+import Foundation
+enum KeyDoIslandFolders {
+    static let support: [URL] = {
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("KeyDo Island", isDirectory: true)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return [folder]
+    }()
+}
+SWIFT
+fi
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -19,7 +38,7 @@ echo "Compiling KeyDo $VERSION ($BUILD)..."
 xcrun swiftc "${SWIFT_OPT:--O}" -wmo -num-threads "$(sysctl -n hw.ncpu)" -parse-as-library -swift-version 5 \
   -target arm64-apple-macos14.0 \
   -sdk "$(xcrun --show-sdk-path --sdk macosx)" \
-  Sources/EzMe/*.swift \
+  "$SRC"/*.swift \
   -o "$APP/Contents/MacOS/EzMe"
 
 cp Sources/EzMe/Resources/*.png Sources/EzMe/Resources/AppIcon.icns "$APP/Contents/Resources/"
@@ -36,7 +55,6 @@ mkdir -p "$APP/Contents/Resources/en.lproj"
 printf '"CFBundleDisplayName" = "KeyDo";\n"CFBundleName" = "KeyDo";\n' > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Info.plist > "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
-# ISLAND_DEMO=1 makes "KeyDo Island", a separate app for trying the Dynamic Island. It has its own data and never updates itself.
 if [ -n "${ISLAND_DEMO:-}" ]; then
   PB=/usr/libexec/PlistBuddy; PL="$APP/Contents/Info.plist"
   $PB -c "Set :CFBundleIdentifier com.ezme.mac.island" -c "Set :CFBundleName KeyDo Island" -c "Set :CFBundleDisplayName KeyDo Island" -c "Add :KeyDoIslandDemo bool true" -c "Delete :CFBundleURLTypes" "$PL"
@@ -82,6 +100,7 @@ else
 fi
 
 ZIP="$OUT/EzMe-$VERSION-macOS.zip"
+[ -z "${ISLAND_DEMO:-}" ] || ZIP="$OUT/KeyDo Island.zip"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 echo "Built $ZIP"

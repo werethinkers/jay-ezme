@@ -50,6 +50,10 @@ case "$G" in *\\*) fail "hold left a backslash: [$G]";; *) pass "hold leaves not
 sleep 3; key 'keystroke "after"'; sleep 0.5; case "$(text)" in *after*) pass "typing works after hold";; *) fail "typing after hold: [$(text)]";; esac; wipe
 running && pass "still running at the end" || fail "app quit"
 if ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -qi ezme; then fail "crash report"; head -80 ~/Library/Logs/DiagnosticReports/EzMe*; fi
+S="$HOME/Library/Application Support"
+[ -d "$S/KeyDo Island" ] && pass "the test app keeps its own folder" || fail "no folder of its own"
+for d in MiniJ KeyDo EzMe; do [ -e "$S/$d" ] && fail "the test app wrote into the real KeyDo's folder: $d"; done
+[ -e /Applications/EzMe.app ] && fail "the test app put itself where the real KeyDo lives" || pass "the real KeyDo's place is untouched"
 pkill -x EzMe
 [ $FAIL = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
 exit 0
