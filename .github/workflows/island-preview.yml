@@ -29,6 +29,7 @@ jobs:
           exit $CODE
         shell: bash
       - name: Use it
+        timeout-minutes: 7
         run: ./app/tests/island-test.sh "$RUNNER_TEMP/out/EzMe.app" "$RUNNER_TEMP/results"
       - name: Print pictures
         if: always()

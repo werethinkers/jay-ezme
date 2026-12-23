@@ -468,13 +468,14 @@ struct PillView: View {
     private var results: some View {
         VStack(spacing: 0) {
             if pill.capturing { ownText }
-            ForEach(Array((pill.listOpen ? pill.rows : Array(pill.rows.dropFirst(pill.selected).prefix(1))).enumerated()), id: \.element.id) { index, row in
+            ForEach(Array((pill.listOpen ? pill.rows : Array(pill.rows.dropFirst(pill.selected).prefix(1))).enumerated()), id: \.offset) { index, row in
                 line(row, big: !pill.listOpen || index == 0, chosen: !pill.listOpen || index == pill.selected)
             }
         }
         .padding(.top, 4)
     }
 
+    /// Lines keep their place while you type and only their words change, so one name never shows through another.
     private func line(_ row: PillRow, big: Bool, chosen: Bool) -> some View {
         Button(action: row.run) {
             HStack(spacing: 12) {
@@ -494,6 +495,7 @@ struct PillView: View {
             .background(pill.listOpen && chosen ? Color.white.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 15))
             .padding(.horizontal, 6)
             .contentShape(Rectangle())
+            .transaction { if !pill.listOpen { $0.animation = nil } }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(row.title). \(row.text)")

@@ -11,6 +11,7 @@
 **Fixed**
 - Return on a name that is not exact now uses the highlighted match. Before, nothing was pasted.
 - The arrow keys move the selection while you type after `\`. Before, they were added to the name.
+- "My words" no longer opens by itself after a fresh start. The book button in the top bar opens it.
 - "Pasted into ..." at the bottom of the window goes away by itself.
 - The same shortcut is no longer listed twice in search results.
 - Dark look: titles, numbers, the plan card and the New shortcut form are readable, also when the Mac itself uses the other look.

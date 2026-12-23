@@ -192,16 +192,6 @@ struct LifeWordsButton: View {
         .buttonStyle(.kdPress)
         .help("My words: names and things KeyDo watches for in what you copy")
         .sheet(isPresented: $showing) { LifeWordsSheet(first: first, done: { showing = false }) }
-        .onAppear { schedule(attempt: 0) }
-    }
-
-    private func schedule(attempt: Int) {
-        if UserDefaults.standard.bool(forKey: LifeWords.askedKey) { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 5 : 10)) {
-            if UserDefaults.standard.bool(forKey: LifeWords.askedKey) || showing { return }
-            let whatsNewDone = UserDefaults.standard.bool(forKey: KeyDoTour.skipKey) || UserDefaults.standard.string(forKey: KeyDoTour.seenKey) == KeyDoTour.versionKey || KeyDoTour.notes.isEmpty
-            if whatsNewDone || attempt >= 4 { first = true; showing = true } else { schedule(attempt: attempt + 1) }
-        }
     }
 }
 
