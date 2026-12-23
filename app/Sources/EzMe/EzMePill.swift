@@ -321,7 +321,7 @@ struct PillRow: Identifiable {
             case "type": stage = .typing
             case "list": listOpen = true; selected = 1; stage = .typing
             case "sum": rows = [PillRow(id: "s", title: "62", text: "186/3", key: "", symbol: "equal", run: {})]; typed = "186/3"; stage = .typing
-            case "talk": words = "Merry Christmas everyone, I’m back on the fourth of January"; level = 0.7; stage = .listening
+            case "talk": words = "Thanks everyone, let’s meet on Monday at ten"; level = 0.7; stage = .listening
             case "done": stage = .done("Pasted")
             case "note": stage = .note("I didn’t hear anything. Hold \\ and talk.")
             default: stage = .rest
@@ -719,7 +719,7 @@ let keydoIslandDemo = Bundle.main.object(forInfoDictionaryKey: "KeyDoIslandDemo"
 @MainActor enum PillDemo {
     static let shortcuts: [Clip] = [
         Clip(key: "/invoice", name: "Invoice follow-up", text: "Hi, a quick note on the invoice I sent last week. Could you let me know when to expect the payment? Happy to resend it if that helps. Thank you.", group: "Work"),
-        Clip(key: "/christmas", name: "Out of office", text: "Merry Christmas! I’m away until 4 January and will reply to every message when I’m back.", group: "Work"),
+        Clip(key: "/away", name: "Out of office", text: "Thanks for your message. I’m away until Monday and will reply to everyone when I’m back.", group: "Work"),
         Clip(key: "/late", name: "Running late", text: "Sorry, I’m running ten minutes late. Please start without me, I’ll catch up.", group: "Work"),
         Clip(key: "/thanks", name: "Thank you", text: "Thank you so much for this. It made my day.", group: "Personal"),
         Clip(key: "/meet", name: "Meeting times", text: "I’m free on Tuesday at 11 or Wednesday at 3. Which suits you better?", group: "Work"),

@@ -108,6 +108,7 @@ struct ButterTopBar: View {
     @AppStorage("keydoHideTipRow") private var hideTipRow = false
     /// The tip (suggestion) row slides in when you open a tab and slides away by itself after 3 seconds.
     @AppStorage(PillLook.key) private var dynamicIsland = true
+    @AppStorage(KeyDoSimple.key) private var simpleHome = true
     @AppStorage("keydoTipsAutoHide") private var tipsAutoHide = true
     @State private var tipFlash = true
     @State private var tipWork: DispatchWorkItem?
@@ -340,6 +341,7 @@ struct ButterTopBar: View {
                 Spacer(minLength: 0)
                 Menu {
                     Button("Show the tip for this page") { flashTip() }
+                    Toggle("Simple home", isOn: $simpleHome)
                     Toggle("Dynamic Island (the pill at the top of the screen)", isOn: $dynamicIsland)
                     Divider()
                     Toggle("Hide tips after 3 seconds", isOn: $tipsAutoHide)

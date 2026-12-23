@@ -48,6 +48,19 @@ case "$(text)" in *ok*) pass "typing works after no match -> [$(text)]";; *) fai
 key 'key down "\\"'; sleep 1.1; shot real-hold; sleep 0.9; key 'key up "\\"'; sleep 1.8; shot real-hold-after; G="$(text)"
 case "$G" in *\\*) fail "hold left a backslash: [$G]";; *) pass "hold leaves nothing behind";; esac
 sleep 3; key 'keystroke "after"'; sleep 0.5; case "$(text)" in *after*) pass "typing works after hold";; *) fail "typing after hold: [$(text)]";; esac; wipe
+# the simple window: type in its own try-it card, save a shortcut by finishing the sentence, then use it in TextEdit
+se 'set frontmost of process "EzMe" to true' >/dev/null; sleep 1; shot home-front
+W="$(se 'tell process "EzMe" to get {position, size} of window 1')"; echo "INFO: window $W"
+grab(){ se "tell process \"EzMe\" to get value of (first text area of entire contents of window 1)"; }
+se 'tell process "EzMe" to set focused of (first UI element of (entire contents of window 1) whose role is "AXTextArea") to true'; sleep 0.5
+key 'keystroke "\\thanks"'; sleep 0.8; shot home-try; key 'key code 36'; sleep 1.5; shot home-tried
+T="$(se 'tell process "EzMe" to get value of (first UI element of (entire contents of window 1) whose role is "AXTextArea")')"
+case "$T" in *"made my day"*) pass "the try-it card works inside KeyDo -> [$T]";; *) fail "try-it card: [$T]";; esac
+key 'key code 48'; sleep 0.4; key 'keystroke "gate"'; sleep 0.2; key 'key code 36'; sleep 0.3; key 'keystroke "The gate code is 4821"'; sleep 0.5; shot home-sentence; key 'key code 36'; sleep 1.2; shot home-saved
+front; wipe; t saved '\\gate' 'The gate code is 4821'
+pkill -x EzMe; sleep 2
+for P in keydo.shortcuts keydo.everything Dashboard Settings; do open -n "$A" --env KEYDO_SECTION=$P; sleep 9; se 'set frontmost of process "EzMe" to true' >/dev/null; sleep 1.2; shot "home-page-$P"; pkill -x EzMe; sleep 2; done
+defaults write $ID keydoDarkLook -bool true; open -n "$A"; sleep 9; se 'set frontmost of process "EzMe" to true' >/dev/null; sleep 1.2; shot home-dark
 running && pass "still running at the end" || fail "app quit"
 if ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -qi ezme; then fail "crash report"; head -80 ~/Library/Logs/DiagnosticReports/EzMe*; fi
 S="$HOME/Library/Application Support"
