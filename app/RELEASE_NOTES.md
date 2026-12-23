@@ -1,5 +1,13 @@
 # KeyDo 5.20
 
+**Fn + Space: smaller panel, fresh commands, Reply with tones**
+- The panel is now one small card: KeyDo's icon, what it hears, a "+" and a close button, then the Data / Apps / Templates tabs. Press Fn + Space again and it stops; press it again and it listens again.
+- **Fresh commands:** every sentence is its own command. After two seconds of quiet it is run, and what you say next starts a new one. (While the panel is open this replaces the old keep-listening behaviour.)
+- **Set it up:** say "set it up" or tap "+" for New shortcut, New app and New design (App Studio).
+- **Reply:** the panel shows how long ago the clipboard was copied. Say "reply" or "reply friendly", "reply personal", "reply strict professional" (also warm, short, firm, polite, casual, formal) and the reply is written from the text copied in the last 5 seconds and pasted where you are typing. Older text is refused with a message. The typed `\reply` has the same 5-second rule and the new tones (`\reply-friendly`, `\reply-strict`).
+- Limits: I could not open the app, so none of this has been seen on screen. The reply is pasted with Cmd+V, which needs the Accessibility permission KeyDo already uses. The punit.add / punit.home.add naming and the four importance and frequency groups (IF) are not built yet. `\r` as a short form of `\reply` is not added, to avoid taking over a shortcut named r.
+- Keyboard safety checked: the Fn + Space watcher does not swallow keys outside KeyDo, and the key tap, popup and watchdog were not changed. The pasted Cmd+V carries KeyDo's marker, so the key tap lets it through.
+
 **Fn + Space quick panel, in any app**
 - Press Fn + Space anywhere: a small panel opens at the top of the screen and KeyDo starts listening. Press it again (or tap the cross) to stop. It does not take the keyboard from the app you are typing in.
 - Three tabs, few words: **Data** (Connectors, My Files, Clipboard and your collections), **Apps** (your apps) and **Templates** (your cards, such as Birthday). Tap a Data or Apps item to run it, the same as saying "open ..." or typing it. Tap a template to see what to say, for example "Happy birthday ... " then a name. "Set up" opens App Studio in its own window.

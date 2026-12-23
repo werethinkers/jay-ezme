@@ -25,6 +25,12 @@ enum BusinessReply {
         "no": Style(label: "Polite decline", guidance: "Politely decline. Give a brief reason if the message allows, keep the relationship warm, and offer an alternative if one is natural."),
         "decline": Style(label: "Polite decline", guidance: "Politely decline. Give a brief reason if the message allows, keep the relationship warm, and offer an alternative if one is natural."),
         "followup": Style(label: "Follow-up", guidance: "A courteous follow-up that refers to the earlier message, asks for the pending item, and suggests a time."),
+        "friendly": Style(label: "Friendly", guidance: "Friendly and easy, like writing to someone you get on with. Natural words, light warmth, no stiff phrases."),
+        "personal": Style(label: "Personal", guidance: "Personal and sincere, as one person to another. Use first names where the message gives them, short sentences, no corporate wording."),
+        "strict": Style(label: "Strict professional", guidance: "Strictly professional, formal and exact. No small talk, no emoticons. State the position, the facts and the next step plainly."),
+        "formal": Style(label: "Formal", guidance: "Formal and respectful, complete sentences, a proper greeting and closing."),
+        "casual": Style(label: "Casual", guidance: "Casual and relaxed, short and natural, like a quick chat message."),
+        "polite": Style(label: "Polite", guidance: "Courteous and considerate, gentle wording, thanks where it fits."),
         "thanks": Style(label: "Thanks", guidance: "A gracious thank-you reply that confirms what was received or done and the next step, if any."),
     ]
 

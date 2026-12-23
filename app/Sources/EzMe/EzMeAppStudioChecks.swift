@@ -190,6 +190,7 @@ struct VoiceCommandListView: View {
     static func install() {
         guard !installed else { return }
         installed = true
+        ClipboardAge.start()
         NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { event in
             guard matches(event) else { return }
             Task { @MainActor in toggle() }
