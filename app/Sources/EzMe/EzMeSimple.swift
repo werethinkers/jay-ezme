@@ -20,6 +20,11 @@ enum KeyDoSimple {
         let q = words.trimmingCharacters(in: CharacterSet(charactersIn: "\\/ ")).lowercased()
         return q.isEmpty ? clips : clips.filter { $0.key.lowercased().contains(q) || $0.name.lowercased().contains(q) || $0.text.lowercased().contains(q) }
     }
+    /// True when the person has their own shortcut with exactly this name. Their own words win over a tool with the same name.
+    static func exact(_ raw: String, in clips: [Clip]) -> Bool {
+        let name = raw.trimmingCharacters(in: .whitespacesAndNewlines).drop(while: { $0 == "\\" || $0 == "/" }).lowercased()
+        return !name.isEmpty && clips.contains { $0.key.lowercased() == "/" + name && !$0.text.isEmpty && $0.appBundleIdentifier == nil && $0.appPath == nil && $0.webURL == nil }
+    }
     static func preview(_ clip: Clip) -> String {
         let line = clip.text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces)
         if !line.isEmpty { return line }
@@ -53,7 +58,7 @@ struct KeyDoSimpleView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 30) { page }
                     .frame(maxWidth: 780, alignment: .leading)
-                    .padding(.horizontal, 48).padding(.top, 40).padding(.bottom, 60)
+                    .padding(.horizontal, 44).padding(.top, 40).padding(.bottom, 60)
                     .frame(maxWidth: .infinity)
             }
             .id(section)
@@ -175,23 +180,24 @@ struct IslandLesson: View {
     var example: String
     @State private var tried = ""
     var body: some View {
-        HStack(alignment: .center, spacing: 28) {
+        HStack(alignment: .center, spacing: 24) {
             VStack(alignment: .leading, spacing: 11) {
-                Text("One key, in every app").font(ZervaFonts.text(25, .bold)).tracking(-0.6).padding(.bottom, 4)
-                line("\\", "and a name writes your shortcut")
-                line("hold \\", "and talk, KeyDo types it")
+                Text("One key, in every app").font(ZervaFonts.text(25, .bold)).tracking(-0.6).fixedSize().padding(.bottom, 4)
+                line("\\", "a name, and it writes")
+                line("hold \\", "talk, and it types")
                 line("\\ 12*4", "does the sum")
             }
+            .layoutPriority(1)
             Spacer(minLength: 0)
             ZStack(alignment: .bottomLeading) {
                 TextEditor(text: $tried).font(ZervaFonts.text(16)).scrollContentBackground(.hidden).scrollIndicators(.never)
                     .padding(.horizontal, 12).padding(.top, 13).padding(.bottom, 34)
                     .accessibilityLabel("Try KeyDo here")
-                Text("Try it here: type \(displayTrigger(example)), then Return").font(ZervaFonts.text(13)).foregroundStyle(Color(red: 0.29, green: 0.37, blue: 0.345))
+                Text("Type \(displayTrigger(example)), then Return").font(ZervaFonts.text(13)).foregroundStyle(Color(red: 0.29, green: 0.37, blue: 0.345))
                     .padding(.leading, 17).padding(.bottom, 12).allowsHitTesting(false)
             }
             .foregroundStyle(Color(red: 0.106, green: 0.227, blue: 0.208))
-            .frame(width: 316, height: 140)
+            .frame(minWidth: 200, maxWidth: 340).frame(height: 140)
             .background(Color(red: 1, green: 0.98, blue: 0.945), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .environment(\.colorScheme, .light)
         }
@@ -204,7 +210,7 @@ struct IslandLesson: View {
         HStack(spacing: 12) {
             Text(keys).font(ZervaFonts.text(14, .semibold)).padding(.horizontal, 11).frame(minWidth: 34, minHeight: 30)
                 .background(Color(white: 0.17), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-            Text(does).font(ZervaFonts.text(15)).foregroundStyle(.white.opacity(0.88)).fixedSize(horizontal: false, vertical: true)
+            Text(does).font(ZervaFonts.text(15)).foregroundStyle(.white.opacity(0.88)).fixedSize()
         }
     }
 }
@@ -274,14 +280,18 @@ struct ShortcutLine: View {
                 Text(displayTrigger(clip.key)).font(.system(size: 15, weight: .semibold, design: .monospaced)).foregroundStyle(Butter.burnt)
                     .lineLimit(1).truncationMode(.tail).frame(width: 150, alignment: .leading)
                 Text(KeyDoSimple.preview(clip)).font(ZervaFonts.text(15)).lineLimit(1).truncationMode(.tail).frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .frame(height: 52)
+            .overlay(alignment: .trailing) {
                 HStack(spacing: 2) {
-                    act("Copy", "doc.on.doc", copy).opacity(clip.text.isEmpty ? 0 : 1)
+                    if !clip.text.isEmpty { act("Copy", "doc.on.doc", copy) }
                     act("Change", "pencil", edit)
                     act("Delete", "trash", remove)
                 }
-                .opacity(hover ? 1 : 0).accessibilityHidden(false)
+                .padding(.leading, 34)
+                .background(LinearGradient(stops: [.init(color: Butter.cream.opacity(0), location: 0), .init(color: Butter.cream, location: 0.22)], startPoint: .leading, endPoint: .trailing))
+                .opacity(hover ? 1 : 0)
             }
-            .frame(height: 52)
         }
         .contentShape(Rectangle())
         .onHover { hover = $0 }

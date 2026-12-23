@@ -1,5 +1,13 @@
 # KeyDo 5.21
 
+**New: a simple KeyDo. One calm window**
+- KeyDo now opens on a clean Home: a black card that shows what the `\` key does (with a place to try it), one sentence to make a shortcut, and your shortcuts.
+- **Make a shortcut by finishing a sentence:** "When I type `\addr` write 221 Harbour Street". Press Save and it works in every app. Leave the word empty and KeyDo names it for you.
+- **Shortcuts** lists all of yours, with search. Point at one to copy, change or delete it.
+- **Everything** holds every other tool in plain words, with search. Nothing was removed. The Home tab brings you back.
+- Your own shortcut now wins when a card tool has the same name.
+- Prefer the old home? Open any tool, then turn off "Simple home" in the small arrow menu at the top right.
+
 **New: the Dynamic Island. One black pill at the top of your screen**
 - **Tap `\` and type.** The pill grows out of the notch and shows the best match. Return pastes it. You no longer need the exact name: `\inv` and Return pastes "Invoice template".
 - **Hold `\` and talk.** Your words appear in the pill as you speak. Let go and they are typed where your cursor is. Say "insert address" to paste that shortcut instead.

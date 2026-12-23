@@ -48,16 +48,15 @@ case "$(text)" in *ok*) pass "typing works after no match -> [$(text)]";; *) fai
 key 'key down "\\"'; sleep 1.1; shot real-hold; sleep 0.9; key 'key up "\\"'; sleep 1.8; shot real-hold-after; G="$(text)"
 case "$G" in *\\*) fail "hold left a backslash: [$G]";; *) pass "hold leaves nothing behind";; esac
 sleep 3; key 'keystroke "after"'; sleep 0.5; case "$(text)" in *after*) pass "typing works after hold";; *) fail "typing after hold: [$(text)]";; esac; wipe
-# the simple window: type in its own try-it card, save a shortcut by finishing the sentence, then use it in TextEdit
-se 'set frontmost of process "EzMe" to true' >/dev/null; sleep 1; shot home-front
-W="$(se 'tell process "EzMe" to get {position, size} of window 1')"; echo "INFO: window $W"
-grab(){ se "tell process \"EzMe\" to get value of (first text area of entire contents of window 1)"; }
-se 'tell process "EzMe" to set focused of (first UI element of (entire contents of window 1) whose role is "AXTextArea") to true'; sleep 0.5
-key 'keystroke "\\thanks"'; sleep 0.8; shot home-try; key 'key code 36'; sleep 1.5; shot home-tried
-T="$(se 'tell process "EzMe" to get value of (first UI element of (entire contents of window 1) whose role is "AXTextArea")')"
-case "$T" in *"made my day"*) pass "the try-it card works inside KeyDo -> [$T]";; *) fail "try-it card: [$T]";; esac
-key 'key code 48'; sleep 0.4; key 'keystroke "gate"'; sleep 0.2; key 'key code 36'; sleep 0.3; key 'keystroke "The gate code is 4821"'; sleep 0.5; shot home-sentence; key 'key code 36'; sleep 1.2; shot home-saved
+# the simple window: use the try-it card inside KeyDo, then make a shortcut by finishing the sentence and use it in TextEdit
+kd(){ se 'set frontmost of process "EzMe" to true' >/dev/null; sleep 0.8; }
+kd; shot home-front; key 'keystroke "\\thanks"'; sleep 0.8; shot home-try; key 'key code 36'; sleep 1.6; shot home-tried
+key 'keystroke "a" using command down'; sleep 0.2; key 'keystroke "c" using command down'; sleep 0.4; T="$(pbpaste)"
+case "$T" in *\\*) fail "try-it card left a backslash: [$T]";; *"made my day"*) pass "the try-it card works inside KeyDo -> [$T]";; *) fail "try-it card: [$T]";; esac
+pkill -x EzMe; sleep 2; open -n "$A" --env KEYDO_SECTION=keydo.shortcuts; sleep 9; kd
+key 'keystroke "gate"'; sleep 0.3; key 'key code 36'; sleep 0.4; key 'keystroke "The gate code is 4821"'; sleep 0.5; shot home-sentence; key 'key code 36'; sleep 1.2; shot home-saved
 front; wipe; t saved '\\gate' 'The gate code is 4821'
+kd; key 'keystroke "pizza"'; key 'key code 36'; sleep 0.3; key 'keystroke "invoice"'; sleep 0.2; shot home-second
 pkill -x EzMe; sleep 2
 for P in keydo.shortcuts keydo.everything Dashboard Settings; do open -n "$A" --env KEYDO_SECTION=$P; sleep 9; se 'set frontmost of process "EzMe" to true' >/dev/null; sleep 1.2; shot "home-page-$P"; pkill -x EzMe; sleep 2; done
 defaults write $ID keydoDarkLook -bool true; open -n "$A"; sleep 9; se 'set frontmost of process "EzMe" to true' >/dev/null; sleep 1.2; shot home-dark
