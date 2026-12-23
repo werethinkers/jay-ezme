@@ -16,7 +16,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build
-        run: ISLAND_DEMO=1 SWIFT_OPT="${{ contains(github.event.head_commit.message, '[full]') && '-O' || '-Onone' }}" BUILD_NUMBER=1 OUT_DIR="$RUNNER_TEMP/out" ./app/build.sh 2>&1 | grep -v "warning:" | tail -120; test "${PIPESTATUS[0]}" = 0
+        run: |
+          set +e
+          ISLAND_DEMO=1 SWIFT_OPT="${{ contains(github.event.head_commit.message, '[full]') && '-O' || '-Onone' }}" BUILD_NUMBER=1 OUT_DIR="$RUNNER_TEMP/out" ./app/build.sh > build.log 2>&1
+          CODE=$?
+          grep -A7 "error:" build.log | cut -c1-400 | head -200
+          tail -4 build.log | cut -c1-300
+          exit $CODE
         shell: bash
       - name: Use it
         run: ./app/tests/island-test.sh "$RUNNER_TEMP/out/EzMe.app" "$RUNNER_TEMP/results"

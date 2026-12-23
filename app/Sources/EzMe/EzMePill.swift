@@ -649,6 +649,26 @@ struct PillWaves: View {
     private func fail(_ message: String) { cancel(); onFail(message) }
 }
 
+// MARK: The two things the main screen does for the pill
+
+/// Spoken words arrive here, and a message at the bottom of the window goes away by itself after four seconds.
+struct PillGlue: ViewModifier {
+    @Binding var notice: String
+    let spoken: (String) -> Void
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: .keydoPillSpoken)) { note in
+                spoken(note.userInfo?["text"] as? String ?? "")
+            }
+            .task(id: notice) {
+                guard !notice.isEmpty else { return }
+                let shown = notice
+                try? await Task.sleep(nanoseconds: 4_000_000_000)
+                if !Task.isCancelled, notice == shown { notice = "" }
+            }
+    }
+}
+
 // MARK: One look for every window
 
 /// Sheets and extra windows used to follow the Mac's own light or dark setting, so text could vanish when KeyDo's look was the other one.

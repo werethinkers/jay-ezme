@@ -438,7 +438,6 @@ struct MainView:View {
    .onReceive(NotificationCenter.default.publisher(for:.miniJOpenPicker)){note in handleOpenPickerNote(note)}
    .onReceive(NotificationCenter.default.publisher(for:.miniJAutoExpand)){note in let trigger=note.userInfo?["trigger"] as? String ?? "";let suffix=note.userInfo?["suffix"] as? String ?? "";let length=note.userInfo?["length"] as? Int ?? trigger.count;autoExpand(trigger,suffix:suffix,length:length)}
    .onReceive(NotificationCenter.default.publisher(for:.miniJPickerQuery)){note in floatingPanel?.setQuery(note.userInfo?["query"] as? String ?? "")}
-   .onReceive(NotificationCenter.default.publisher(for:.keydoPillSpoken)){note in pillSpoken(note.userInfo?["text"] as? String ?? "")}
    .modifier(PopupModeHooks(db:db,chooseFirst:popupChooseFirst,pickApp:{pickPopupApp($0)},screenshot:{takeFullScreenshot(removeCount:MiniJAppDelegate.current?.triggerBuffer.utf16.count ?? 0)}))
    .onReceive(NotificationCenter.default.publisher(for:.ezmeBuilderGenerateShortcut)){note in let trigger=note.userInfo?["trigger"] as? String ?? "";let pasteRemove=note.userInfo?["removeCount"] as? Int;Task{await generateBuilderShortcut(trigger,pasteRemoveCount:pasteRemove)}}
    .onReceive(NotificationCenter.default.publisher(for:.miniJClosePicker)){note in MiniJAppDelegate.current?.pickerActive=false;floatingPanel?.hide();handlePopupQuickAdd(note.userInfo?["action"] as? String ?? "")}
@@ -452,7 +451,7 @@ struct MainView:View {
    .onChange(of:db.hiddenCollections){_ in refreshVisibleClips()}
    .onReceive(db.$clips.debounce(for:.milliseconds(140),scheduler:RunLoop.main)){_ in refreshVisibleClips()}
    .onReceive(Timer.publish(every:4,on:.main,in:.common).autoconnect()){_ in refreshAccess()}
-   .onChange(of:notice){shown in guard !shown.isEmpty else{return};Task{@MainActor in try? await Task.sleep(nanoseconds:4_000_000_000);if notice==shown{notice=""}}}
+   .modifier(PillGlue(notice:$notice,spoken:pillSpoken))
    .overlay(alignment:.bottom){if !notice.isEmpty{Text(notice).padding(12).background(.black.opacity(0.85),in:Capsule()).foregroundStyle(.white).padding(.bottom,84)}}
    .overlay(alignment:.bottomTrailing){floatingControls}
    .preferredColorScheme(darkLook ? .dark : .light)
@@ -3710,7 +3709,7 @@ private let keydoCompactPopupSize=CGSize(width:460,height:62)
         p.backgroundColor = .clear
         p.hasShadow = true
         p.delegate=self
-        p.contentView = NSHostingView(rootView: IdleCountdownHost(search: search){ FloatingPickerView(db: db, search: search, select: onSelect, manage: onManage, edit:onEdit, delete:onDelete, close: { self.hide() },backToShortcuts:{self.search.imageMode=false;self.search.rewriteMode=false;self.search.promptMode=false;self.search.imageReferencePaths=[];self.search.promptReferencePaths=[];self.search.value="";self.imageCommandWasActivated=false;self.resizeForImageMode(false)},resetPosition:{self.resetPosition()},focusImagePrompt:{self.focusImagePrompt()},pasteRewrite:{text,count in self.rewritePasteHandler?(text,count)},pastePrompt:{text,count,paths in self.promptPasteHandler?(text,count,paths)},copyPrompt:{text,paths in onPromptCopy(text,paths)},copyPromptMedia:{paths in self.promptMediaCopyHandler?(paths)},resizePopup:{_ in self.resizeForImageMode(self.search.imageMode)}) })
+        p.contentView = NSHostingView(rootView: IdleCountdownHost(search: self.search){ FloatingPickerView(db: db, search: self.search, select: onSelect, manage: onManage, edit:onEdit, delete:onDelete, close: { self.hide() },backToShortcuts:{self.search.imageMode=false;self.search.rewriteMode=false;self.search.promptMode=false;self.search.imageReferencePaths=[];self.search.promptReferencePaths=[];self.search.value="";self.imageCommandWasActivated=false;self.resizeForImageMode(false)},resetPosition:{self.resetPosition()},focusImagePrompt:{self.focusImagePrompt()},pasteRewrite:{text,count in self.rewritePasteHandler?(text,count)},pastePrompt:{text,count,paths in self.promptPasteHandler?(text,count,paths)},copyPrompt:{text,paths in onPromptCopy(text,paths)},copyPromptMedia:{paths in self.promptMediaCopyHandler?(paths)},resizePopup:{_ in self.resizeForImageMode(self.search.imageMode)}) })
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1000, height: 800)
