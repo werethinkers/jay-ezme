@@ -726,7 +726,7 @@ func expandTokens(_ source:String,clipboardValue:String?=nil)->String{LiveValues
   if !UserDefaults.standard.bool(forKey:"ezmeLiveExamplesSeeded.v1"){for example in LiveValues.exampleShortcuts{let trigger="/"+example.key;if updated.contains(where:{$0.key.caseInsensitiveCompare(trigger) == .orderedSame}){continue};updated.append(Clip(key:trigger,name:example.name,text:example.text,group:"Live & dynamic"))};if !db.collections.contains(where:{$0.caseInsensitiveCompare("Live & dynamic") == .orderedSame}){db.collections.append("Live & dynamic")};UserDefaults.standard.set(true,forKey:"ezmeLiveExamplesSeeded.v1")}
   for name in CelebrationApps.ensureInstalled() where !db.collections.contains(where:{$0.caseInsensitiveCompare(name) == .orderedSame}){db.collections.append(name)}
   if !UserDefaults.standard.bool(forKey:StarterPackIntl.flagKey){for clip in StarterPackIntl.allClips{if updated.contains(where:{$0.key.caseInsensitiveCompare(clip.key) == .orderedSame}){continue};updated.insert(clip,at:0)};if !db.collections.contains(where:{$0.caseInsensitiveCompare(StarterPackIntl.collectionName) == .orderedSame}){db.collections.append(StarterPackIntl.collectionName)};UserDefaults.standard.set(true,forKey:StarterPackIntl.flagKey)}
-  if keydoIslandDemo{for clip in PillDemo.shortcuts where !updated.contains(where:{$0.key.caseInsensitiveCompare(clip.key) == .orderedSame}){updated.insert(clip,at:0)}}
+  if keydoIslandDemo{for clip in PillDemo.shortcuts{updated.removeAll{$0.key.caseInsensitiveCompare(clip.key) == .orderedSame};updated.insert(clip,at:0)}}
   db.clips=updated
   for clip in db.clips.filter({$0.defaultMediaArticle != nil && $0.files.isEmpty}){downloadDefaultMedia(clip)}
  }

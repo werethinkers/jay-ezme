@@ -207,11 +207,14 @@ struct PillRow: Identifiable {
         if next.isEmpty && search.isLoading { return }
         if !search.isLoading { rowsQuery = search.value }
         capturing = search.phraseMode || MiniJAppDelegate.current?.pickerActive == true
-        withAnimation(PillLook.morph) {
+        // One line to one line: only the words change, at once. Everything else moves the shape, so that is animated.
+        let sameShape = !listOpen && !search.phraseMode && rows.isEmpty == next.isEmpty
+        let change = { [self] in
             rows = next
             selected = min(selected, max(0, next.count - 1))
             if search.phraseMode { listOpen = next.count > 1 }
         }
+        if sameShape { change() } else { withAnimation(PillLook.morph) { change() } }
     }
 
     private func pick(_ clip: Clip, _ media: Bool) {
@@ -226,7 +229,7 @@ struct PillRow: Identifiable {
         let picture = clip.files.first(where: { images.contains(URL(fileURLWithPath: $0).pathExtension.lowercased()) })
         let math = clip.isMathResult == true
         var text = clip.webURL.map { "Opens \($0)" } ?? (clip.appBundleIdentifier != nil ? "Opens this app" : (clip.text.isEmpty ? "\(clip.files.count) file\(clip.files.count == 1 ? "" : "s")" : clip.text))
-        if text.contains("{{") { text = LiveValues.expand(text, clipboard: "") }
+        if text.contains("{{") || text.contains("{=") { text = LiveValues.expand(text, clipboard: "") }
         text = text.replacingOccurrences(of: "\n", with: " ")
         let symbol = math ? "equal" : clip.webURL != nil ? "globe" : clip.appBundleIdentifier != nil ? "app.dashed" : clip.files.isEmpty ? "text.alignleft" : "photo"
         let media = clip.text.isEmpty || (clip.directMediaPaste == true && !clip.files.isEmpty) || (!clip.files.isEmpty && clip.allGroups.contains(where: { ["sound & media", "media files"].contains($0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()) }))
@@ -475,7 +478,7 @@ struct PillView: View {
         .padding(.top, 4)
     }
 
-    /// Lines keep their place while you type and only their words change, so one name never shows through another.
+    /// Lines are counted, not named, so one name never shows through another while you type.
     private func line(_ row: PillRow, big: Bool, chosen: Bool) -> some View {
         Button(action: row.run) {
             HStack(spacing: 12) {
@@ -495,7 +498,6 @@ struct PillView: View {
             .background(pill.listOpen && chosen ? Color.white.opacity(0.10) : .clear, in: RoundedRectangle(cornerRadius: 15))
             .padding(.horizontal, 6)
             .contentShape(Rectangle())
-            .transaction { if !pill.listOpen { $0.animation = nil } }
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(row.title). \(row.text)")

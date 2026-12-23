@@ -1,7 +1,7 @@
 # KeyDo 5.21
 
 **New: the Dynamic Island. One black pill at the top of your screen**
-- **Tap `\` and type.** The pill grows out of the notch and shows the best match. Return pastes it. You no longer need the exact name: `\inv` and Return pastes "Invoice follow-up".
+- **Tap `\` and type.** The pill grows out of the notch and shows the best match. Return pastes it. You no longer need the exact name: `\inv` and Return pastes "Invoice template".
 - **Hold `\` and talk.** Your words appear in the pill as you speak. Let go and they are typed where your cursor is. Say "insert address" to paste that shortcut instead.
 - **Down arrow** shows a few more matches. Escape closes the pill and leaves what you typed.
 - A small tick beside the notch says "Pasted" or "Opened", then the pill is gone. On a Mac without a notch the pill grows out of the top edge.
