@@ -238,13 +238,13 @@ struct SentenceAdder: View {
                 Text("When I type").foregroundStyle(Butter.inkMuted).fixedSize()
                 HStack(spacing: 0) {
                     Text("\\").foregroundStyle(Butter.burnt)
-                    TextField("", text: $word, prompt: Text(empty ? "addr" : suggested).foregroundColor(Butter.inkMuted.opacity(0.75)))
+                    TextField("", text: $word, prompt: Text(empty ? "addr" : suggested).foregroundColor(Butter.inkMuted))
                         .textFieldStyle(.plain).foregroundStyle(Butter.burnt).frame(width: 96).focused($at, equals: .word).onSubmit { at = .text }
                         .accessibilityLabel("The short word")
                 }
                 .font(ZervaFonts.text(18, .bold))
                 Text("write").foregroundStyle(Butter.inkMuted).fixedSize()
-                TextField("", text: $text, prompt: Text("anything you type often").foregroundColor(Butter.inkMuted.opacity(0.75)))
+                TextField("", text: $text, prompt: Text("anything you type often").foregroundColor(Butter.inkMuted))
                     .textFieldStyle(.plain).focused($at, equals: .text).onSubmit(keep).accessibilityLabel("What it writes")
                 Button("Save", action: keep).buttonStyle(SimpleMain()).disabled(empty || taken).opacity(empty || taken ? 0.45 : 1)
             }
