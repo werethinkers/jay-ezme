@@ -1,5 +1,11 @@
 # KeyDo 5.20
 
+**Reply: you now see it working, right at the text cursor**
+- The moment you say "reply", a small note with KeyDo's icon appears at your text cursor: "Writing a friendly reply...", with a spinner. When the reply is pasted it changes to "Pasted" and fades. If KeyDo cannot paste (no Accessibility permission, or KeyDo itself is in front) it says "Reply copied. Press Cmd+V to paste" and keeps it on screen for 5 seconds, so you are never left guessing.
+- Pasting now waits a moment after the copy and sends a full Cmd+V key press, which is more reliable.
+- Limits: I could not open the app, so this has not been seen on screen. Where an app does not tell KeyDo where its cursor is, the note appears at the mouse pointer instead. The typed `\reply` keeps its existing message in the popup.
+- Keyboard safety checked: the note ignores the mouse and keyboard, and the key tap, popup key handling and watchdog were not changed.
+
 **Fixes: one popup at a time, Reply on the economical OpenAI model, 20-second clipboard**
 - Opening the Fn + Space panel now closes the slash popup, and opening the slash popup closes the panel, so only one popup is on screen. The slash popup was staying open because the live voice text kept restarting its close timer.
 - **Reply always uses OpenAI's economical model (GPT-4.1 mini)** with your OpenAI key, whatever model is chosen elsewhere. Without an OpenAI key it says so.

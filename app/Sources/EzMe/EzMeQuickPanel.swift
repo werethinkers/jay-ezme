@@ -100,31 +100,43 @@ enum QuickReply {
         }
         model.working = true
         model.hint = "Writing a \(style.label.lowercased()) reply\u{2026}"
+        CursorBubble.show("Writing a \(style.label.lowercased()) reply\u{2026}", working: true)
         Task { @MainActor in
             defer { model.working = false }
             do {
                 let result = try await SharedAIClient.generate(profile: profile, key: apiKey, prompt: BusinessReply.prompt(context: String(source.prefix(12000)), style: style), maxTokens: 1200)
                     .trimmingCharacters(in: .whitespacesAndNewlines)
-                guard !result.isEmpty else { model.hint = "The reply came back empty"; return }
+                guard !result.isEmpty else { model.hint = "The reply came back empty"; CursorBubble.show("The reply came back empty", working: false, hideAfter: 3); return }
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(result, forType: .string)
-                paste()
-                model.hint = "Reply pasted \u{00B7} \(style.label)"
+                if await paste() {
+                    model.hint = "Reply pasted \u{00B7} \(style.label)"
+                    CursorBubble.show("Pasted \u{2713}", working: false, hideAfter: 1.6)
+                } else {
+                    model.hint = "Reply copied. Press \u{2318}V"
+                    CursorBubble.show("Reply copied. Press \u{2318}V to paste", working: false, hideAfter: 5)
+                }
             } catch {
                 model.hint = "Reply failed"
+                CursorBubble.show("Reply failed. Try again", working: false, hideAfter: 3)
             }
         }
     }
 
-    @MainActor private static func paste() {
-        guard AXIsProcessTrusted() else { return }
+    /// Cmd+V into the app you are typing in. False when it could not be done (no permission, or KeyDo itself is in front).
+    @MainActor private static func paste() async -> Bool {
+        guard AXIsProcessTrusted() else { return false }
+        if NSWorkspace.shared.frontmostApplication?.bundleIdentifier == Bundle.main.bundleIdentifier { return false }
+        try? await Task.sleep(nanoseconds: 150_000_000)
         let source = CGEventSource(stateID: .combinedSessionState)
-        for down in [true, false] {
-            let event = CGEvent(keyboardEventSource: source, virtualKey: 9, keyDown: down)
-            event?.flags = .maskCommand
+        let steps: [(CGKeyCode, Bool)] = [(55, true), (9, true), (9, false), (55, false)]
+        for step in steps {
+            let event = CGEvent(keyboardEventSource: source, virtualKey: step.0, keyDown: step.1)
+            event?.flags = step.1 || step.0 == 9 ? .maskCommand : []
             event?.setIntegerValueField(.eventSourceUserData, value: KeyDoCompanion.marker)
             event?.post(tap: .cghidEventTap)
         }
+        return true
     }
 }
 
@@ -380,5 +392,108 @@ struct QuickRunListener: View {
             .onReceive(NotificationCenter.default.publisher(for: .keydoQuickRun)) { note in
                 if let phrase = note.userInfo?["phrase"] as? String { run(phrase) }
             }
+    }
+}
+
+/// A small note that appears right at the text cursor, so you see KeyDo working and where the text will go.
+@MainActor enum CursorBubble {
+    private static var panel: NSPanel?
+    private static let model = BubbleModel()
+    private static var hideTask: DispatchWorkItem?
+
+    final class BubbleModel: ObservableObject {
+        @Published var text = ""
+        @Published var working = true
+    }
+
+    static func show(_ text: String, working: Bool, hideAfter: Double? = nil) {
+        model.text = text
+        model.working = working
+        if panel == nil {
+            let host = NSHostingView(rootView: BubbleView(model: model))
+            let made = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 300, height: 40), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            made.contentView = host
+            made.isOpaque = false
+            made.backgroundColor = .clear
+            made.hasShadow = true
+            made.level = .statusBar
+            made.ignoresMouseEvents = true
+            made.hidesOnDeactivate = false
+            made.isReleasedWhenClosed = false
+            made.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary, .transient]
+            panel = made
+        }
+        guard let panel else { return }
+        let fitted = NSHostingView(rootView: BubbleView(model: model)).fittingSize
+        panel.setContentSize(NSSize(width: max(140, fitted.width), height: 40))
+        if !panel.isVisible || hideAfter == nil { position(panel) }
+        panel.alphaValue = 1
+        panel.orderFrontRegardless()
+        hideTask?.cancel()
+        if let hideAfter {
+            let task = DispatchWorkItem {
+                NSAnimationContext.runAnimationGroup({ context in context.duration = 0.25; panel.animator().alphaValue = 0 }, completionHandler: { panel.orderOut(nil) })
+            }
+            hideTask = task
+            DispatchQueue.main.asyncAfter(deadline: .now() + hideAfter, execute: task)
+        }
+    }
+
+    private static func position(_ panel: NSPanel) {
+        let point = caretPoint() ?? NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { $0.frame.contains(point) } ?? NSScreen.main
+        var origin = NSPoint(x: point.x - 8, y: point.y - panel.frame.height - 8)
+        if let visible = screen?.visibleFrame {
+            origin.x = min(max(origin.x, visible.minX + 8), visible.maxX - panel.frame.width - 8)
+            origin.y = min(max(origin.y, visible.minY + 8), visible.maxY - panel.frame.height - 8)
+        }
+        panel.setFrameOrigin(origin)
+    }
+
+    /// Where the text cursor is, in screen coordinates (bottom left origin), or nil when the app does not say.
+    private static func caretPoint() -> NSPoint? {
+        guard AXIsProcessTrusted() else { return nil }
+        let system = AXUIElementCreateSystemWide()
+        var focused: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(system, kAXFocusedUIElementAttribute as CFString, &focused) == .success, let focused else { return nil }
+        let element = focused as! AXUIElement
+        let primaryHeight = NSScreen.screens.first?.frame.height ?? 0
+        var range: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXSelectedTextRangeAttribute as CFString, &range) == .success, let range {
+            var bounds: CFTypeRef?
+            if AXUIElementCopyParameterizedAttributeValue(element, kAXBoundsForRangeParameterizedAttribute as CFString, range, &bounds) == .success, let bounds {
+                var rect = CGRect.zero
+                if AXValueGetValue(bounds as! AXValue, .cgRect, &rect), rect.height > 0, rect.origin.x.isFinite {
+                    return NSPoint(x: rect.minX, y: primaryHeight - rect.maxY)
+                }
+            }
+        }
+        var position: CFTypeRef?
+        var size: CFTypeRef?
+        if AXUIElementCopyAttributeValue(element, kAXPositionAttribute as CFString, &position) == .success,
+           AXUIElementCopyAttributeValue(element, kAXSizeAttribute as CFString, &size) == .success, let position, let size {
+            var origin = CGPoint.zero
+            var box = CGSize.zero
+            if AXValueGetValue(position as! AXValue, .cgPoint, &origin), AXValueGetValue(size as! AXValue, .cgSize, &box) {
+                return NSPoint(x: origin.x + 12, y: primaryHeight - (origin.y + min(box.height, 60)))
+            }
+        }
+        return nil
+    }
+
+    struct BubbleView: View {
+        @ObservedObject var model: BubbleModel
+        var body: some View {
+            HStack(spacing: 8) {
+                Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 20, height: 20)
+                if model.working { ProgressView().controlSize(.small) }
+                Text(model.text).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+            }
+            .padding(.horizontal, 12).frame(height: 34)
+            .background(Butter.cream, in: Capsule())
+            .overlay(Capsule().stroke(Butter.coral, lineWidth: 1.5))
+            .environment(\.colorScheme, .light)
+            .fixedSize()
+        }
     }
 }
