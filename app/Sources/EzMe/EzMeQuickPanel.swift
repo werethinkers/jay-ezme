@@ -49,7 +49,7 @@ extension Notification.Name {
 
 @MainActor final class QuickModel: ObservableObject {
     static let shared = QuickModel()
-    @Published var tab = "Data"
+    @Published var tab = "Shortcuts"
     @Published var hint = ""
     @Published var showSetup = false
     @Published var working = false
@@ -140,6 +140,11 @@ enum QuickReply {
     }
 }
 
+/// A panel that never takes over the app you are in, but can take typing when you set something up.
+final class QuickKeyPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+}
+
 @MainActor final class KeyDoQuickPanel {
     static let shared = KeyDoQuickPanel()
     private var panel: NSPanel?
@@ -148,11 +153,14 @@ enum QuickReply {
 
     var isShowing: Bool { panel?.isVisible == true }
 
+    /// Lets the set-up fields take typing without switching to KeyDo.
+    func takeKeys() { panel?.makeKey() }
+
     func show() {
         if panel == nil {
             let host = NSHostingView(rootView: QuickPanelView(close: { [weak self] in self?.hide() }))
-            host.frame = NSRect(x: 0, y: 0, width: 360, height: 270)
-            let made = NSPanel(contentRect: host.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+            host.frame = NSRect(x: 0, y: 0, width: 360, height: 226)
+            let made = QuickKeyPanel(contentRect: host.frame, styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             made.contentView = host
             made.isOpaque = false
             made.backgroundColor = .clear
@@ -200,6 +208,13 @@ enum QuickReply {
             model.hint = "What would you like to add?"
             return
         }
+        if low.hasPrefix("create shortcut") || low.hasPrefix("save shortcut") || low.hasPrefix("new shortcut") || low.hasPrefix("save this as") {
+            var rest = low
+            for lead in ["create shortcut", "save shortcut", "new shortcut", "save this as"] where rest.hasPrefix(lead) { rest = String(rest.dropFirst(lead.count)) }
+            for filler in [" called ", " named ", " as "] where rest.hasPrefix(filler) { rest = String(rest.dropFirst(filler.count)) }
+            model.hint = QuickSetup.saveShortcut(name: rest.trimmingCharacters(in: .whitespaces))
+            return
+        }
         if low.hasPrefix("reply") || low.hasPrefix("write a reply") || low.hasPrefix("answer this") {
             let tone = QuickReply.tone(in: low, fallback: model.tone)
             model.tone = tone
@@ -216,6 +231,9 @@ struct QuickPanelView: View {
     var close: () -> Void
     @ObservedObject private var voice = KeyDoVoice.shared
     @ObservedObject private var model = QuickModel.shared
+    @State private var name = ""
+    @State private var word = ""
+    @State private var design = ""
 
     private struct Item: Identifiable { let id = UUID(); let title: String; let symbol: String; let phrase: String; let say: String }
 
@@ -223,69 +241,67 @@ struct QuickPanelView: View {
 
     private var items: [Item] {
         switch model.tab {
-        case "Data":
-            var list = [Item(title: "Connectors", symbol: "link", phrase: "open connectors", say: ""),
-                        Item(title: "My Files", symbol: "folder.fill", phrase: "open my files", say: ""),
+        case "Shortcuts":
+            var list = [Item(title: "My shortcuts", symbol: "text.badge.star", phrase: "open my shortcuts", say: ""),
                         Item(title: "Clipboard", symbol: "doc.on.clipboard", phrase: "open clipboard", say: "")]
-            for name in (UserDefaults.standard.stringArray(forKey: "ezmeShortcutCollections") ?? []).prefix(3) {
-                list.append(Item(title: name, symbol: "tray.full.fill", phrase: "open " + name, say: ""))
+            if let db = AppDesignContext.shared.db {
+                for clip in db.clips.suffix(10).reversed() {
+                    let isMedia = !clip.files.isEmpty
+                    list.append(Item(title: clip.name, symbol: isMedia ? "photo" : "text.alignleft", phrase: "", say: clip.name))
+                }
             }
             return list
         case "Apps":
-            let apps = AppStudioVoice.entries().reduce(into: [String: AppStudioVoice.Entry]()) { if $0[$1.app] == nil { $0[$1.app] = $1 } }
+            let cards = CardTemplateStore.load().map { Item(title: $0.name, symbol: "bolt.fill", phrase: "", say: "\\" + $0.prefix + "-Name") }
             let cardApps = Set(CardTemplateStore.load().map { CardTemplateStore.appName(for: $0) })
-            return apps.values.filter { !cardApps.contains($0.app) }.sorted { $0.app < $1.app }.prefix(6)
+            let others = AppStudioVoice.entries().reduce(into: [String: AppStudioVoice.Entry]()) { if $0[$1.app] == nil { $0[$1.app] = $1 } }
+                .values.filter { !cardApps.contains($0.app) }.sorted { $0.app < $1.app }
                 .map { Item(title: $0.app, symbol: "bolt.fill", phrase: "open " + $0.app, say: "") }
+            return cards + others
         default:
-            return CardTemplateStore.load().prefix(6).map { card in
-                let phrase = BuilderPhrases.phrases(for: CardTemplateStore.appName(for: card)).first ?? card.prefix
-                return Item(title: card.name, symbol: "paintpalette.fill", phrase: "", say: phrase + " \u{2026}")
-            }
+            return CardTemplateStore.load().map { Item(title: $0.name, symbol: "paintpalette.fill", phrase: "design", say: "") }
         }
     }
 
     var body: some View {
-        VStack(spacing: 10) {
+        VStack(spacing: 8) {
             header
             if model.showSetup { setup } else { tabs; grid; clipboard }
             Spacer(minLength: 0)
         }
-        .padding(14)
-        .frame(width: 360, height: 270)
-        .background(Butter.butter, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(Butter.honey, lineWidth: 1))
+        .padding(12)
+        .frame(width: 360, height: 226)
+        .background(Butter.butter, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Butter.honey, lineWidth: 1))
         .environment(\.colorScheme, .light)
         .onChange(of: voice.phase) { _, phase in
             if phase == .off { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { if KeyDoVoice.shared.phase == .off { close() } } }
         }
+        .onChange(of: model.showSetup) { _, on in if on { name = ""; word = ""; design = CardTemplateStore.load().first?.id ?? ""; DispatchQueue.main.async { KeyDoQuickPanel.shared.takeKeys() } } }
     }
 
     private var header: some View {
         HStack(spacing: 10) {
-            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 26, height: 26)
+            Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 24, height: 24)
             Circle().fill(listening ? Butter.coral : Butter.inkMuted.opacity(0.5)).frame(width: 9, height: 9)
             Text(voice.partial.isEmpty ? (model.hint.isEmpty ? (listening ? "Listening" : "Paused") : model.hint) : voice.partial)
-                .font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                .font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
             Spacer(minLength: 4)
-            Menu {
-                Button("New shortcut") { open("open my shortcuts") }
-                Button("New app") { open("open app builder") }
-                Button("New design") { AppStudioWindow.show(); close() }
-            } label: {
-                Image(systemName: "plus").font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.cocoa).frame(width: 26, height: 26).background(Butter.cream, in: Circle())
+            Button { model.showSetup.toggle(); model.hint = model.showSetup ? "Set up \(model.tab.lowercased())" : "" } label: {
+                Image(systemName: model.showSetup ? "chevron.left" : "plus").font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.cocoa).frame(width: 24, height: 24).background(Butter.cream, in: Circle())
             }
-            .menuStyle(.borderlessButton).menuIndicator(.hidden).frame(width: 26).help("Set it up")
-            Button(action: close) { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.cocoa).frame(width: 26, height: 26).background(Butter.cream, in: Circle()) }
+            .buttonStyle(.plain).help("Set it up")
+            Button(action: close) { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.cocoa).frame(width: 24, height: 24).background(Butter.cream, in: Circle()) }
                 .buttonStyle(.plain)
         }
     }
 
     private var tabs: some View {
         HStack(spacing: 4) {
-            ForEach(["Data", "Apps", "Templates"], id: \.self) { name in
-                Button { model.tab = name; model.hint = "" } label: {
-                    Text(name).font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(model.tab == name ? Color(white: 0.1) : Butter.cocoa)
-                        .frame(maxWidth: .infinity, minHeight: 28).background(model.tab == name ? Butter.coral : Color.clear, in: Capsule())
+            ForEach(["Shortcuts", "Apps", "Templates"], id: \.self) { tab in
+                Button { model.tab = tab; model.hint = "" } label: {
+                    Text(tab).font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(model.tab == tab ? Color(white: 0.1) : Butter.cocoa)
+                        .frame(maxWidth: .infinity, minHeight: 26).background(model.tab == tab ? Butter.coral : Color.clear, in: Capsule())
                 }
                 .buttonStyle(.plain)
             }
@@ -293,30 +309,81 @@ struct QuickPanelView: View {
         .padding(3).background(Butter.cream, in: Capsule()).overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
     }
 
-    @ViewBuilder private var grid: some View {
-        let list = items
-        if list.isEmpty {
-            Text("Nothing here yet. Say \u{201C}set it up\u{201D}").font(ZervaFonts.text(12.5)).foregroundStyle(Butter.inkMuted).frame(maxWidth: .infinity, minHeight: 90)
-        } else {
+    /// Two rows show at once; the rest scroll.
+    private var grid: some View {
+        ScrollView(.vertical, showsIndicators: true) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible(), spacing: 8)], spacing: 8) {
-                ForEach(list) { item in chip(item) }
+                newChip
+                ForEach(items) { item in chip(item) }
             }
+            .padding(.vertical, 1)
         }
+        .frame(height: 82)
     }
 
-    private var setup: some View {
-        VStack(spacing: 8) {
-            setupButton("New shortcut", "text.badge.plus") { open("open my shortcuts") }
-            setupButton("New app", "bolt.badge.plus") { open("open app builder") }
-            setupButton("New design", "paintpalette") { AppStudioWindow.show(); close() }
-            Button("Back") { model.showSetup = false; model.hint = "" }.buttonStyle(.plain).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
+    private var newChip: some View {
+        Button { model.showSetup = true; model.hint = "Set up \(model.tab.lowercased())" } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "plus").font(.system(size: 12, weight: .bold)).foregroundStyle(Color(white: 0.1)).frame(width: 24, height: 24)
+                    .background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                Text(model.tab == "Shortcuts" ? "New shortcut" : (model.tab == "Apps" ? "New app" : "New design")).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 8).frame(height: 36)
+            .background(Butter.cream, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 11, style: .continuous).stroke(Butter.coral, style: StrokeStyle(lineWidth: 1.2, dash: [4, 3])))
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func field(_ placeholder: String, text: Binding<String>) -> some View {
+        TextField(placeholder, text: text).textFieldStyle(.plain).font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa)
+            .padding(.horizontal, 10).frame(height: 32)
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.honey, lineWidth: 1))
+    }
+
+    @ViewBuilder private var setup: some View {
+        switch model.tab {
+        case "Shortcuts":
+            VStack(spacing: 8) {
+                HStack(spacing: 6) {
+                    Image(systemName: "doc.on.clipboard").font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.coralInk)
+                    Text("Copy a text, image or file, then save it").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
+                    Spacer(minLength: 0)
+                }
+                Text(QuickSetup.clipboardSummary()).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+                field("Name (optional)", text: $name)
+                setupButton("Save shortcut and voice command", "text.badge.plus") {
+                    model.hint = QuickSetup.saveShortcut(name: name); model.showSetup = false
+                }
+            }
+        case "Apps":
+            VStack(spacing: 8) {
+                HStack(spacing: 8) {
+                    Picker("", selection: $design) {
+                        ForEach(CardTemplateStore.load()) { Text($0.name).tag($0.id) }
+                    }
+                    .labelsHidden().frame(maxWidth: .infinity)
+                    field("Command, e.g. vcard", text: $word)
+                }
+                Text("Uses a design you already have. Then type \\vcard-Arinjay").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).frame(maxWidth: .infinity, alignment: .leading)
+                setupButton("Create app", "bolt.badge.plus") {
+                    model.hint = QuickSetup.makeApp(design: design, word: word); model.showSetup = false
+                }
+            }
+        default:
+            VStack(spacing: 8) {
+                Text("A template is a card design. Make one, then every app can use it.").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).frame(maxWidth: .infinity, alignment: .leading)
+                setupButton("New design", "paintpalette") { AppStudioWindow.show(); close() }
+            }
         }
     }
 
     private func setupButton(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: symbol).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Color.white)
-                .frame(maxWidth: .infinity, minHeight: 40).background(Butter.coralInk, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            Label(title, systemImage: symbol).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Color.white)
+                .frame(maxWidth: .infinity, minHeight: 36).background(Butter.coralInk, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
     }
@@ -348,7 +415,7 @@ struct QuickPanelView: View {
 
     private func chip(_ item: Item) -> some View {
         Button {
-            if item.phrase.isEmpty { model.hint = "Say: " + item.say } else { open(item.phrase) }
+            if item.phrase == "design" { AppStudioWindow.show(); close() } else if item.phrase.isEmpty { model.hint = "Say or type: " + item.say } else { open(item.phrase) }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: item.symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.coralInk).frame(width: 24, height: 24)

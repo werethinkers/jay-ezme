@@ -1,5 +1,13 @@
 # KeyDo 5.20
 
+**Fn+Space panel: shorter, three tabs, simple set-up**
+- The panel is now much shorter. It shows two rows at a time and the rest scrolls.
+- Three tabs: **Shortcuts** (text, images, files, prompts), **Apps** (hbd, hwa, vcard and more: type `\vcard-Arinjay`) and **Templates** (card designs).
+- Every tab starts with a **+ New** tile. Shortcuts: copy a text, image or file, press Save, and it becomes a shortcut whose name is its voice command (or say "create shortcut birthday wish"). Apps: pick a design you already have, type a command word, press Create. Templates: opens the design maker.
+- The set-up fields take typing without switching away from the app you are in.
+- Limits: I could not open the app, so this has not been seen on screen.
+- Keyboard safety checked: the key tap, popup key handling and watchdog were not changed; the panel only listens for typing in its own text fields.
+
 **Reply: you now see it working, right at the text cursor**
 - The moment you say "reply", a small note with KeyDo's icon appears at your text cursor: "Writing a friendly reply...", with a spinner. When the reply is pasted it changes to "Pasted" and fades. If KeyDo cannot paste (no Accessibility permission, or KeyDo itself is in front) it says "Reply copied. Press Cmd+V to paste" and keeps it on screen for 5 seconds, so you are never left guessing.
 - Pasting now waits a moment after the copy and sends a full Cmd+V key press, which is more reliable.
