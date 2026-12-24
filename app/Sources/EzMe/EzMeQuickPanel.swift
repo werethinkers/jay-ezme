@@ -49,7 +49,7 @@ extension Notification.Name {
 
 @MainActor final class QuickModel: ObservableObject {
     static let shared = QuickModel()
-    @Published var tab = "Shortcuts"
+    @Published var tab = "Data"
     @Published var hint = ""
     @Published var showSetup = false
     @Published var working = false
@@ -208,6 +208,11 @@ final class QuickKeyPanel: NSPanel {
             model.hint = "What would you like to add?"
             return
         }
+        if low.contains("marketplace") || low.hasSuffix("market") || low.hasPrefix("open market") {
+            MarketsWindow.show(tab: low.contains("template") ? "Templates" : (low.contains("app") ? "Apps" : "Connectors"))
+            hide()
+            return
+        }
         if low.hasPrefix("create shortcut") || low.hasPrefix("save shortcut") || low.hasPrefix("new shortcut") || low.hasPrefix("save this as") {
             var rest = low
             for lead in ["create shortcut", "save shortcut", "new shortcut", "save this as"] where rest.hasPrefix(lead) { rest = String(rest.dropFirst(lead.count)) }
@@ -241,15 +246,10 @@ struct QuickPanelView: View {
 
     private var items: [Item] {
         switch model.tab {
-        case "Shortcuts":
-            var list = [Item(title: "My shortcuts", symbol: "text.badge.star", phrase: "open my shortcuts", say: ""),
-                        Item(title: "Clipboard", symbol: "doc.on.clipboard", phrase: "open clipboard", say: "")]
-            if let db = AppDesignContext.shared.db {
-                for clip in db.clips.suffix(10).reversed() {
-                    let isMedia = !clip.files.isEmpty
-                    list.append(Item(title: clip.name, symbol: isMedia ? "photo" : "text.alignleft", phrase: "", say: clip.name))
-                }
-            }
+        case "Data":
+            var list = MarketStore.shared.bouquets.map { Item(title: $0.group, symbol: "storefront.fill", phrase: "open " + $0.group, say: "") }
+            list.append(Item(title: "My shortcuts", symbol: "text.badge.star", phrase: "open my shortcuts", say: ""))
+            list.append(Item(title: "Marketplace", symbol: "link", phrase: "market:Connectors", say: ""))
             return list
         case "Apps":
             let cards = CardTemplateStore.load().map { Item(title: $0.name, symbol: "bolt.fill", phrase: "", say: "\\" + $0.prefix + "-Name") }
@@ -257,9 +257,9 @@ struct QuickPanelView: View {
             let others = AppStudioVoice.entries().reduce(into: [String: AppStudioVoice.Entry]()) { if $0[$1.app] == nil { $0[$1.app] = $1 } }
                 .values.filter { !cardApps.contains($0.app) }.sorted { $0.app < $1.app }
                 .map { Item(title: $0.app, symbol: "bolt.fill", phrase: "open " + $0.app, say: "") }
-            return cards + others
+            return cards + others + [Item(title: "Marketplace", symbol: "link", phrase: "market:Apps", say: "")]
         default:
-            return CardTemplateStore.load().map { Item(title: $0.name, symbol: "paintpalette.fill", phrase: "design", say: "") }
+            return CardTemplateStore.load().map { Item(title: $0.name, symbol: "paintpalette.fill", phrase: "market:Templates", say: "") } + [Item(title: "Marketplace", symbol: "link", phrase: "market:Templates", say: "")]
         }
     }
 
@@ -298,7 +298,7 @@ struct QuickPanelView: View {
 
     private var tabs: some View {
         HStack(spacing: 4) {
-            ForEach(["Shortcuts", "Apps", "Templates"], id: \.self) { tab in
+            ForEach(["Data", "Apps", "Templates"], id: \.self) { tab in
                 Button { model.tab = tab; model.hint = "" } label: {
                     Text(tab).font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(model.tab == tab ? Color(white: 0.1) : Butter.cocoa)
                         .frame(maxWidth: .infinity, minHeight: 26).background(model.tab == tab ? Butter.coral : Color.clear, in: Capsule())
@@ -326,7 +326,7 @@ struct QuickPanelView: View {
             HStack(spacing: 8) {
                 Image(systemName: "plus").font(.system(size: 12, weight: .bold)).foregroundStyle(Color(white: 0.1)).frame(width: 24, height: 24)
                     .background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                Text(model.tab == "Shortcuts" ? "New shortcut" : (model.tab == "Apps" ? "New app" : "New design")).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                Text(model.tab == "Data" ? "New connector" : (model.tab == "Apps" ? "New app" : "New template")).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 8).frame(height: 36)
@@ -345,7 +345,7 @@ struct QuickPanelView: View {
 
     @ViewBuilder private var setup: some View {
         switch model.tab {
-        case "Shortcuts":
+        case "Data":
             VStack(spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "doc.on.clipboard").font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.coralInk)
@@ -354,9 +354,11 @@ struct QuickPanelView: View {
                 }
                 Text(QuickSetup.clipboardSummary()).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                 field("Name (optional)", text: $name)
-                setupButton("Save shortcut and voice command", "text.badge.plus") {
+                setupButton("Save as shortcut and voice command", "text.badge.plus") {
                     model.hint = QuickSetup.saveShortcut(name: name); model.showSetup = false
                 }
+                Button("Or get a connector: contacts, Gmail, Zoho, Drive") { MarketsWindow.show(tab: "Connectors"); close() }
+                    .buttonStyle(.plain).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coralInk)
             }
         case "Apps":
             VStack(spacing: 8) {
@@ -371,11 +373,15 @@ struct QuickPanelView: View {
                 setupButton("Create app", "bolt.badge.plus") {
                     model.hint = QuickSetup.makeApp(design: design, word: word); model.showSetup = false
                 }
+                Button("Or open the app marketplace") { MarketsWindow.show(tab: "Apps"); close() }
+                    .buttonStyle(.plain).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coralInk)
             }
         default:
             VStack(spacing: 8) {
                 Text("A template is a card design. Make one, then every app can use it.").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).frame(maxWidth: .infinity, alignment: .leading)
                 setupButton("New design", "paintpalette") { AppStudioWindow.show(); close() }
+                Button("Or open the template marketplace") { MarketsWindow.show(tab: "Templates"); close() }
+                    .buttonStyle(.plain).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coralInk)
             }
         }
     }
@@ -415,7 +421,7 @@ struct QuickPanelView: View {
 
     private func chip(_ item: Item) -> some View {
         Button {
-            if item.phrase == "design" { AppStudioWindow.show(); close() } else if item.phrase.isEmpty { model.hint = "Say or type: " + item.say } else { open(item.phrase) }
+            if item.phrase.hasPrefix("market:") { MarketsWindow.show(tab: String(item.phrase.dropFirst(7))); close() } else if item.phrase.isEmpty { model.hint = "Say or type: " + item.say } else { open(item.phrase) }
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: item.symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.coralInk).frame(width: 24, height: 24)

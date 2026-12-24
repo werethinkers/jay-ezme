@@ -23,6 +23,7 @@ enum CreditService: String, CaseIterable, Codable, Identifiable {
     case aiVideo = "ai.video"
     case wishCard = "wish.card"
     case photoApp = "app.photo"
+    case connector = "market.connector"
 
     var id: String { rawValue }
 
@@ -36,6 +37,7 @@ enum CreditService: String, CaseIterable, Codable, Identifiable {
         case .aiVideo: return "Video with AI"
         case .wishCard: return "Wish Studio card"
         case .photoApp: return "Photo apps"
+        case .connector: return "Connectors"
         }
     }
 
@@ -49,6 +51,7 @@ enum CreditService: String, CaseIterable, Codable, Identifiable {
         case .aiVideo: return "A short video made by an AI model."
         case .wishCard: return "Each card made from a Wish Studio app: download, copy, share or web page."
         case .photoApp: return "Each picture made by Photo Collage, Logo on Background or Bollywood 80s."
+        case .connector: return "Each connector bought in the Marketplace. It sets up your shortcuts for you."
         }
     }
 
@@ -62,6 +65,7 @@ enum CreditService: String, CaseIterable, Codable, Identifiable {
         case .aiVideo: return "video.badge.plus"
         case .wishCard: return "sparkles"
         case .photoApp: return "photo.on.rectangle.angled"
+        case .connector: return "link"
         }
     }
 
@@ -76,6 +80,7 @@ enum CreditService: String, CaseIterable, Codable, Identifiable {
         case .aiVideo: return 30
         case .wishCard: return 10
         case .photoApp: return 10
+        case .connector: return 20
         }
     }
 }

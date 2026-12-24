@@ -1,5 +1,15 @@
 # KeyDo 5.20
 
+**Marketplace: Connectors, Apps and Templates**
+- One new window, **KeyDo Marketplace**, with three tabs. Open it from Fn + Space (the Marketplace tile or "+ New"), or say "open marketplace".
+- **Connectors** cost credits: Contacts 20, Gmail contacts 30, Zoho CRM 50, Drive and My Files 100. Choose the file first (cancel costs nothing), then it pays and makes the shortcuts for you, in a collection named after the connector. If nothing could be made the credits come back. Live sign-in for Zoho, Gmail and Drive is not built yet; for now you export a file from them.
+- **Your shortcut shops** (free): every connector you got is listed with its shortcut count and an "Open and edit" button, so you edit them there and not only in the big shortcut list.
+- **Apps**: every app shows its one command word and its voice phrase. Change the word and Save; a word already used by another app is refused, so each command is unique and works the same by keyboard and voice. You can also make a new app from a design you already have.
+- **Templates**: the card design library. New design opens the design maker. Made one with ChatGPT? Press Copy ChatGPT instructions, paste them there, copy its answer and press Paste template. Copy shares one of yours.
+- **Fn + Space** goes back to Data, Apps and Templates. Each tab lists what you already have, a tile to open the marketplace, and a set-up tile.
+- Credits use your existing balance (Credits section). Limits: no real payment is taken, and I could not open the app, so none of this has been seen on screen.
+- Keyboard safety checked: the key tap, popup key handling and watchdog were not changed.
+
 **Fn+Space panel: shorter, three tabs, simple set-up**
 - The panel is now much shorter. It shows two rows at a time and the rest scrolls.
 - Three tabs: **Shortcuts** (text, images, files, prompts), **Apps** (hbd, hwa, vcard and more: type `\vcard-Arinjay`) and **Templates** (card designs).
