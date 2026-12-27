@@ -125,7 +125,7 @@ enum AppBlueprintMaker {
     /// The sample image is copied next to the app's data so it still works if the original moves.
     private static func keepCopy(of path: String) -> String? {
         guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else { return nil }
-        let folder = base.appendingPathComponent("KeyDo/AppSamples", isDirectory: true)
+        let folder = base.appendingPathComponent("KeyDoDev/AppSamples", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let source = URL(fileURLWithPath: path)
         let target = folder.appendingPathComponent(UUID().uuidString + "." + (source.pathExtension.isEmpty ? "png" : source.pathExtension.lowercased()))

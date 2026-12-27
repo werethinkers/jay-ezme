@@ -6,7 +6,7 @@ import UniformTypeIdentifiers
 @MainActor enum WishBackgroundLibrary {
     static var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
-        let url = base.appendingPathComponent("KeyDo/BackgroundLibrary", isDirectory: true)
+        let url = base.appendingPathComponent("KeyDoDev/BackgroundLibrary", isDirectory: true)
         try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }

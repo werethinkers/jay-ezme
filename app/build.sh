@@ -10,7 +10,7 @@ cd "$(dirname "$0")"
 VERSION="$(tr -d '[:space:]' < VERSION)"
 BUILD="${BUILD_NUMBER:-169}"
 OUT="${OUT_DIR:-build}"
-APP="$OUT/EzMe.app"
+APP="$OUT/KeyDoDev.app"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -33,7 +33,7 @@ mkdir -p "$APP/Contents/Resources/Gifting"
 cp Sources/EzMe/Resources/Gifting/*.jpg "$APP/Contents/Resources/Gifting/"
 # The installed file stays EzMe.app so existing installs update in place; Finder and the menu bar show KeyDo.
 mkdir -p "$APP/Contents/Resources/en.lproj"
-printf '"CFBundleDisplayName" = "KeyDo";\n"CFBundleName" = "KeyDo";\n' > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
+printf '"CFBundleDisplayName" = "KeyDo Dev";\n"CFBundleName" = "KeyDo Dev";\n' > "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
 sed -e "s/__VERSION__/$VERSION/" -e "s/__BUILD__/$BUILD/" Info.plist > "$APP/Contents/Info.plist"
 printf 'APPL????' > "$APP/Contents/PkgInfo"
 plutil -lint "$APP/Contents/Info.plist"
@@ -49,7 +49,7 @@ codesign --verify --strict --verbose=2 "$APP"
 
 # Notarize and staple when a keychain profile is available (required for Gatekeeper on downloaded apps).
 # One-time setup: xcrun notarytool store-credentials "KeyDoNotarization" --apple-id <email> --team-id PY9D2VJ6VQ --password <app-specific-password>
-NOTARIZATION_PROFILE="${NOTARIZATION_PROFILE:-KeyDoNotarization}"
+NOTARIZATION_PROFILE="${NOTARIZATION_PROFILE:-KeyDoDevNotarization}"
 if xcrun notarytool history --keychain-profile "$NOTARIZATION_PROFILE" &>/dev/null; then
   echo "Notarizing $APP..."
   NOTARIZE_ZIP="$OUT/EzMe-notarize-tmp.zip"
@@ -75,7 +75,7 @@ else
   echo "  Run: xcrun notarytool store-credentials \"$NOTARIZATION_PROFILE\" --apple-id <email> --team-id PY9D2VJ6VQ --password <app-specific-password>"
 fi
 
-ZIP="$OUT/EzMe-$VERSION-macOS.zip"
+ZIP="$OUT/KeyDoDev-$VERSION-macOS.zip"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
 echo "Built $ZIP"

@@ -324,7 +324,7 @@ enum EzyLink {
     // Catalogue (public, cached on disk so the picker can rank it without waiting)
 
     private var cacheURL: URL {
-        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("KeyDo", isDirectory: true)
+        let base = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("KeyDoDev", isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base.appendingPathComponent("ezyourlife-apps.json")
     }

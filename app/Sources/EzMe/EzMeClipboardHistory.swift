@@ -91,14 +91,14 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
 
     private var file: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
-        let dir = base.appendingPathComponent("KeyDo/Clipboard", isDirectory: true)
+        let dir = base.appendingPathComponent("KeyDoDev/Clipboard", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("history.json")
     }
 
     static var imageFolder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
-        let dir = base.appendingPathComponent("KeyDo/Clipboard/Images", isDirectory: true)
+        let dir = base.appendingPathComponent("KeyDoDev/Clipboard/Images", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }
@@ -259,7 +259,7 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
             // A copy of the picture, so the shortcut keeps working after the history forgets the original.
             let source = KeyDoClipboard.imageFolder.appendingPathComponent(entry.imageFile)
             let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
-            let dir = base.appendingPathComponent("KeyDo/ClipboardShortcutImages", isDirectory: true)
+            let dir = base.appendingPathComponent("KeyDoDev/ClipboardShortcutImages", isDirectory: true)
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             let target = dir.appendingPathComponent(String(UUID().uuidString.prefix(8)) + "-" + entry.imageFile)
             if (try? FileManager.default.copyItem(at: source, to: target)) != nil { files = [target.path] } else { return nil }

@@ -144,7 +144,7 @@ struct LinkedInMine: Codable, Equatable {
 
     private var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
-        let dir = base.appendingPathComponent("KeyDo/LinkedIn", isDirectory: true)
+        let dir = base.appendingPathComponent("KeyDoDev/LinkedIn", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }

@@ -244,7 +244,7 @@ struct KeyDoTask: Identifiable, Codable, Equatable {
 
     private var file: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
-        let dir = base.appendingPathComponent("KeyDo", isDirectory: true)
+        let dir = base.appendingPathComponent("KeyDoDev", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir.appendingPathComponent("tasks.json")
     }

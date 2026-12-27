@@ -454,7 +454,7 @@ struct AppStudioView: View {
         panel.allowedContentTypes = [.png, .jpeg, .heic, .tiff]
         panel.allowsMultipleSelection = false
         guard panel.runModal() == .OK, let source = panel.url else { return }
-        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("KeyDo/CardLogos", isDirectory: true)
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("KeyDoDev/CardLogos", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let target = folder.appendingPathComponent(String(UUID().uuidString.prefix(6)) + "-" + source.lastPathComponent)
         do { try FileManager.default.copyItem(at: source, to: target); store.templates[i].logoPath = target.path } catch { store.templates[i].logoPath = source.path }

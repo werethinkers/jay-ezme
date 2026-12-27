@@ -19,7 +19,7 @@ struct RecoveredCollection: Identifiable {
 
 enum CollectionRecovery {
     private static var root: URL {
-        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("MiniJ", isDirectory: true)
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("MiniJDev", isDirectory: true)
     }
 
     private static func read<T: Decodable>(_ type: T.Type, _ url: URL) -> T? {

@@ -106,7 +106,7 @@ enum EzToolPictures {
 
     private static var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("KeyDo", isDirectory: true).appendingPathComponent("Covers", isDirectory: true)
+            .appendingPathComponent("KeyDoDev", isDirectory: true).appendingPathComponent("Covers", isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }

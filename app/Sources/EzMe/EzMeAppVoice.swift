@@ -46,7 +46,7 @@ enum AppVoiceStore {
 
     static var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
-        let dir = base.appendingPathComponent("KeyDo/VoiceSamples", isDirectory: true)
+        let dir = base.appendingPathComponent("KeyDoDev/VoiceSamples", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir
     }

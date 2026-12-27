@@ -24,7 +24,7 @@ enum KeyDoPaste {
         if let urls = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty { return urls }
         guard let image = NSImage(pasteboard: board), let tiff = image.tiffRepresentation,
               let png = NSBitmapImageRep(data: tiff)?.representation(using: .png, properties: [:]) else { return [] }
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("KeyDoAttachments", isDirectory: true)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("KeyDoAttachmentsDev", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let file = folder.appendingPathComponent("Pasted picture \(Int(Date().timeIntervalSince1970)).png")
         return (try? png.write(to: file)) != nil ? [file] : []

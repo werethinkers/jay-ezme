@@ -22,11 +22,11 @@ struct EzMeUpdateManifest: Codable, Equatable {
 @MainActor
 final class EzMeUpdater: ObservableObject {
     static let shared = EzMeUpdater()
-    nonisolated static let feedURL = URL(string: "https://ezme.ezyourlife.com/update/latest.json")!
+    nonisolated static let feedURL = URL(string: "https://updates.invalid/latest.json")! // dev branch: never update from production
     // Lovable Cloud (Supabase) project "EzMe Marketing Backend". The publishable key is public by design:
     // it can only read app_releases and add rows to app_events (row level security).
-    nonisolated static let supabaseURL = "https://cmwnjexfpcfpoeyemxhb.supabase.co"
-    nonisolated static let supabaseKey = "sb_publishable_0d1Osr0mqhLIlJHUW-nJqQ_g65tRdbr"
+    nonisolated static let supabaseURL = "https://YOUR-DEV-PROJECT.supabase.co"
+    nonisolated static let supabaseKey = "YOUR_DEV_PUBLISHABLE_KEY"
 
     enum Phase: Equatable {
         case idle

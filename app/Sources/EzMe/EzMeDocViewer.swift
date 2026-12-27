@@ -64,7 +64,7 @@ enum DocColors {
 enum DocStore {
     static var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("KeyDo", isDirectory: true).appendingPathComponent("DocumentNotes", isDirectory: true)
+            .appendingPathComponent("KeyDoDev", isDirectory: true).appendingPathComponent("DocumentNotes", isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }

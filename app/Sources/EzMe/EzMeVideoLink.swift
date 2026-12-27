@@ -59,7 +59,7 @@ enum VideoLinkFetcher {
 
     private static var managedHelper: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("KeyDo", isDirectory: true).appendingPathComponent("Helpers", isDirectory: true).appendingPathComponent("yt-dlp")
+        return base.appendingPathComponent("KeyDoDev", isDirectory: true).appendingPathComponent("Helpers", isDirectory: true).appendingPathComponent("yt-dlp")
     }
 
     /// A yt-dlp the person already has, or the copy KeyDo keeps for itself (downloaded on first use).

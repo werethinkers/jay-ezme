@@ -80,7 +80,7 @@ final class EzMeCloud: ObservableObject {
 
     static func profileDirectory(identity: String) -> URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("MiniJ", isDirectory: true)
+            .appendingPathComponent("MiniJDev", isDirectory: true)
             .appendingPathComponent("Profiles", isDirectory: true)
             .appendingPathComponent(ezmeProfileSlug(identity), isDirectory: true)
     }
@@ -195,10 +195,10 @@ final class EzMeCloud: ObservableObject {
         var comps = URLComponents(string: Self.supabaseURL + "/auth/v1/authorize")!
         comps.queryItems = [
             URLQueryItem(name: "provider", value: "google"),
-            URLQueryItem(name: "redirect_to", value: "keydo://auth/callback")
+            URLQueryItem(name: "redirect_to", value: "keydodev://auth/callback")
         ]
         guard let authURL = comps.url else { fail("Could not build sign-in URL."); return }
-        let session = ASWebAuthenticationSession(url: authURL, callbackURLScheme: "keydo") { [weak self] callbackURL, error in
+        let session = ASWebAuthenticationSession(url: authURL, callbackURLScheme: "keydodev") { [weak self] callbackURL, error in
             Task { @MainActor in
                 guard let self else { return }
                 self.googleAuthSession = nil

@@ -1,3 +1,10 @@
+# STOP: this is the `arinjay-dev` branch
+
+Read `DEV-BRANCH.md` first. It overrides everything below: never push to or merge into `main`,
+never release, and never touch the production databases (Lovable or Supabase) described below.
+
+---
+
 # KeyDo (formerly EzMe): how changes ship
 
 Repo `werethinkers/jay-ezme` is the single source of truth. Work on `main` only.

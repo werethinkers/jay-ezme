@@ -23,7 +23,7 @@ struct RecentFile: Codable, Identifiable, Equatable {
 
     private var fileURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first ?? FileManager.default.temporaryDirectory
-        let folder = base.appendingPathComponent("KeyDo", isDirectory: true)
+        let folder = base.appendingPathComponent("KeyDoDev", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder.appendingPathComponent("RecentFiles.json")
     }

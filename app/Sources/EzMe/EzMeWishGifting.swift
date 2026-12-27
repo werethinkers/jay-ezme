@@ -301,7 +301,7 @@ final class GiftingState: ObservableObject {
 
     private var ordersDirectory: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return base.appendingPathComponent("KeyDo/GiftOrders", isDirectory: true)
+        return base.appendingPathComponent("KeyDoDev/GiftOrders", isDirectory: true)
     }
 
     func orderSummary(id: String) -> String {

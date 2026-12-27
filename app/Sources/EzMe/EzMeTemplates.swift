@@ -285,7 +285,7 @@ enum TemplateLogos {
 
     init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        directory = base.appendingPathComponent("EzMe/Templates", isDirectory: true)
+        directory = base.appendingPathComponent("EzMeDev/Templates", isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(at: logoDirectory, withIntermediateDirectories: true)
         load()

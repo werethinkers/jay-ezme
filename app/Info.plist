@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>en</string>
 	<key>CFBundleDisplayName</key>
-	<string>KeyDo</string>
+	<string>KeyDo Dev</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleLocalizations</key>
@@ -15,9 +15,9 @@
 	<key>CFBundleExecutable</key>
 	<string>EzMe</string>
 	<key>CFBundleIdentifier</key>
-	<string>com.ezme.mac</string>
+	<string>com.ezme.mac.arinjay</string>
 	<key>CFBundleName</key>
-	<string>KeyDo</string>
+	<string>KeyDo Dev</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -52,10 +52,10 @@
 	<array>
 		<dict>
 			<key>CFBundleURLName</key>
-			<string>com.ezme.mac.auth</string>
+			<string>com.ezme.mac.arinjay.auth</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>keydo</string>
+				<string>keydodev</string>
 			</array>
 		</dict>
 	</array>

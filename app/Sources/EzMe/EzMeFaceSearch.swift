@@ -36,7 +36,7 @@ final class FaceIndex: ObservableObject {
     private var task: Task<Void, Never>?
 
     private static var storeURL: URL {
-        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("KeyDo", isDirectory: true)
+        let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("KeyDoDev", isDirectory: true)
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         return folder.appendingPathComponent("FaceIndex.json")
     }

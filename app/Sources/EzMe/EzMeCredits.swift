@@ -129,7 +129,7 @@ protocol CreditsBackend {
 struct LocalCreditsBackend: CreditsBackend {
     private func url(_ identity: String) -> URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("KeyDo", isDirectory: true).appendingPathComponent("Credits", isDirectory: true)
+            .appendingPathComponent("KeyDoDev", isDirectory: true).appendingPathComponent("Credits", isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base.appendingPathComponent(ezmeProfileSlug(identity) + ".json")
     }

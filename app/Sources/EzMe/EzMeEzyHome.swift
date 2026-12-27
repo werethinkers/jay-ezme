@@ -24,7 +24,7 @@ import Speech
 
     private var folder: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("MiniJ/EzyCovers", isDirectory: true)
+            .appendingPathComponent("MiniJDev/EzyCovers", isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base
     }

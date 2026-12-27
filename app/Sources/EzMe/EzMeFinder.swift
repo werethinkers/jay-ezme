@@ -424,7 +424,7 @@ final class FinderModel: ObservableObject {
     // The passcode opens the vault inside KeyDo. The files are not encrypted.
     static var vaultRoot: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("KeyDo", isDirectory: true).appendingPathComponent("Vault", isDirectory: true)
+            .appendingPathComponent("KeyDoDev", isDirectory: true).appendingPathComponent("Vault", isDirectory: true)
     }
     private static var manifestURL: URL { vaultRoot.deletingLastPathComponent().appendingPathComponent("vault-origins.json") }
 

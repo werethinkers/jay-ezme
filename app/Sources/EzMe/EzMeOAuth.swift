@@ -59,7 +59,7 @@ private final class ConnectorAnchor: NSObject, ASWebAuthenticationPresentationCo
     func redirectURI(_ api: ConnectorAPI) -> String {
         switch api {
         case .google: return "\(googleScheme(clientID(api))):/oauth2redirect"
-        case .zoho: return "keydo://zoho/callback"
+        case .zoho: return "keydodev://zoho/callback"
         }
     }
 
@@ -294,7 +294,7 @@ struct ConnectorAPISetup: View {
         case .google:
             return "1. In Google Cloud Console make a project and turn on the People API.\n2. Create an OAuth client of type iOS (it needs no secret). Use the bundle ID com.ezme.mac.\n3. Paste the Client ID here and press Connect."
         case .zoho:
-            return "1. In the Zoho API Console add a Mobile based client.\n2. Add this return address: keydo://zoho/callback\n3. Paste the Client ID here, choose your Zoho region and press Connect."
+            return "1. In the Zoho API Console add a Mobile based client.\n2. Add this return address: keydodev://zoho/callback\n3. Paste the Client ID here, choose your Zoho region and press Connect."
         }
     }
 

@@ -162,10 +162,10 @@ import CryptoKit
         seen.insert(digest)
         // A real file in Pictures > KeyDo Research, so it can be seen and used like any downloaded picture (also in My Files > Finder).
         let fm = FileManager.default
-        var base = fm.urls(for: .picturesDirectory, in: .userDomainMask)[0].appendingPathComponent("KeyDo Research", isDirectory: true)
+        var base = fm.urls(for: .picturesDirectory, in: .userDomainMask)[0].appendingPathComponent("KeyDo ResearchDev", isDirectory: true)
         if (try? fm.createDirectory(at: base, withIntermediateDirectories: true)) == nil {
             base = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("MiniJ", isDirectory: true).appendingPathComponent("MyDatabase", isDirectory: true)
+                .appendingPathComponent("MiniJDev", isDirectory: true).appendingPathComponent("MyDatabase", isDirectory: true)
                 .appendingPathComponent(Self.collection, isDirectory: true)
             try? fm.createDirectory(at: base, withIntermediateDirectories: true)
         }

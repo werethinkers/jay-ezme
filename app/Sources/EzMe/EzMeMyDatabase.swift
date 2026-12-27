@@ -46,7 +46,7 @@ struct DBTable: Identifiable, Codable, Hashable {
 
     private var fileURL: URL {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("MiniJ", isDirectory: true).appendingPathComponent("MyDatabase", isDirectory: true)
+            .appendingPathComponent("MiniJDev", isDirectory: true).appendingPathComponent("MyDatabase", isDirectory: true)
         try? FileManager.default.createDirectory(at: base, withIntermediateDirectories: true)
         return base.appendingPathComponent("mydatabase.json")
     }
@@ -663,7 +663,7 @@ struct MyDatabaseView: View {
         Task { @MainActor in
             do {
                 let contacts = try await MacContacts.fetch()
-                let folder = attachmentDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("EzMe/Attachments", isDirectory: true)
+                let folder = attachmentDirectory ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("EzMeDev/Attachments", isDirectory: true)
                 let added = store.addContactsDetailed(contacts, collection: currentCollection, photoDirectory: folder)
                 // A shortcut for each picture: yogesh.pic, then yogeshs.pic if that is taken, then a number.
                 var taken = Set(clips.map { $0.key.lowercased() })
