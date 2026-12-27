@@ -1,5 +1,12 @@
 # KeyDo 5.20
 
+**Video Editor: add music or replace the sound**
+- In **Cut** and in **Join clips** there is now a **Sound** choice: Keep original, Add music (the original sound stays, the music plays under it), Replace sound (original removed) or No sound.
+- Choose any audio file (a video file works too). Set the music volume. Music shorter than the video repeats; longer music stops where the video ends.
+- It is applied to the finished video, so the shortcut or Desktop file you save already has the new sound.
+- Limits: I could not open the app, so this has not been tried on screen. The sound step re-encodes the video, so long videos take a little longer to save.
+- Keyboard safety checked: the key tap, popup key handling and watchdog were not changed.
+
 **Marketplace: Connectors, Apps and Templates**
 - One new window, **KeyDo Marketplace**, with three tabs. Open it from Fn + Space (the Marketplace tile or "+ New"), or say "open marketplace".
 - **Connectors** cost credits: Contacts 20, Gmail contacts 30, Zoho CRM 50, Drive and My Files 100. Choose the file first (cancel costs nothing), then it pays and makes the shortcuts for you, in a collection named after the connector. If nothing could be made the credits come back. Live sign-in for Zoho, Gmail and Drive is not built yet; for now you export a file from them.

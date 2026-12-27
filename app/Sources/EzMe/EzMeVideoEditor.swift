@@ -165,6 +165,9 @@ private enum JoinStills {
     @State private var saveTo = "Save as shortcut"
     @State private var busy = false
     @State private var message = ""
+    @State private var soundMode = VideoSoundMode.keep
+    @State private var soundURL: URL?
+    @State private var soundVolume = 0.8
 
     private static let sizes: [(String, CGSize?)] = [
         ("Match first video", nil), ("1920 \u{00D7} 1080 landscape", CGSize(width: 1920, height: 1080)),
@@ -220,6 +223,7 @@ private enum JoinStills {
                 Text("Video size").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                 Picker("", selection: $outputSize) { ForEach(Self.sizes, id: \.0) { Text($0.0).tag($0.0) } }.labelsHidden()
                 KDSegmentedPicker(selection: $saveTo, options: [KDSegmentOption(value: "Save as shortcut", title: "Shortcut", icon: nil), KDSegmentOption(value: "Save to Desktop", title: "Desktop file", icon: nil)], label: "Save as")
+                VideoSoundChoice(mode: $soundMode, music: $soundURL, volume: $soundVolume)
                 Button { Task { await join() } } label: { Label(busy ? "Joining\u{2026}" : "Join and save", systemImage: "link") }
                     .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large).disabled(busy || items.count < 2)
                 if busy { ProgressView().controlSize(.small) }
@@ -392,6 +396,10 @@ private enum JoinStills {
             let stem = name.lowercased().replacingOccurrences(of: "[^a-z0-9_-]+", with: "-", options: .regularExpression).trimmingCharacters(in: CharacterSet(charactersIn: "-"))
             let output = attachmentDirectory.appendingPathComponent("\(stem.isEmpty ? "joined-video" : stem)-\(UUID().uuidString.prefix(6)).mp4")
             try await editorExport(session, to: output)
+            if soundMode != .keep {
+                message = "Changing the sound\u{2026}"
+                try await VideoSound.apply(to: output, mode: soundMode, music: soundURL, volume: soundVolume)
+            }
 
             let key = editorFreeKey(code, fallback: "joined", in: clips)
             let title = name.trimmingCharacters(in: .whitespacesAndNewlines)
