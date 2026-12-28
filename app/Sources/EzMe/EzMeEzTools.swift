@@ -21,7 +21,7 @@ enum EzTools {
         "Video Editor": ("Video", "Cut, join and trim video clips and save them as shortcuts or files."),
         "Photo Collage": ("Photo tool", "Put many photos into one neat picture."),
         "Logo on Background": ("Photo tool", "Place your logo on a scene or a plain colour in one step."),
-        "Bollywood 80s": ("Photo tool", "Turn a photo into a retro Bollywood film poster."),
+        "Bollywood 80s": ("Photo tool", "Turn a photo into a retro 80s film poster."),
         "Font Creator": ("Fonts", "Make a whole alphabet from one letter and use it in WishStudio.")
     ]
     static let all: [EzToolDef] = [
@@ -37,7 +37,7 @@ enum EzTools {
                   colors: [Color(red: 0.99, green: 0.78, blue: 0.25), Color(red: 0.96, green: 0.40, blue: 0.55)]),
         EzToolDef(id: "Logo on Background", title: "Logo on Background", hint: "Put your logo on a scene", symbol: "photo.on.rectangle.angled",
                   colors: [Color(red: 0.40, green: 0.75, blue: 0.90), Color(red: 0.35, green: 0.40, blue: 0.85)]),
-        EzToolDef(id: "Bollywood 80s", title: "Bollywood 80s", hint: "Retro film poster look", symbol: "star.fill",
+        EzToolDef(id: "Bollywood 80s", title: "Retro Poster", hint: "Retro film poster look", symbol: "star.fill",
                   colors: [Color(red: 0.95, green: 0.40, blue: 0.35), Color(red: 0.70, green: 0.25, blue: 0.55)]),
         EzToolDef(id: "Font Creator", title: "Font Creator", hint: "Make your own letters", symbol: "textformat",
                   colors: [Color(red: 0.55, green: 0.50, blue: 0.95), Color(red: 0.30, green: 0.30, blue: 0.75)])
