@@ -151,7 +151,8 @@ struct CardStudioView: View {
     @ObservedObject private var store = CardTemplateStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var selected = "birthday"
-    @State private var previewName = "Rahul"
+    @State private var previewName = "Emma"
+    @AppStorage(CardQuickPickSettings.skipKey) private var pasteRightAway = false
 
     private static let palettes: [(String, String, String)] = [("Lavender", "703D94", "F0E1F5"), ("Forest", "2A5E4F", "E4F1E8"), ("Coral", "B5532A", "FBE9D9"), ("Ocean", "1F5F8B", "E1EFF8"), ("Rose", "A23B5A", "FBE4EA"), ("Gold", "7A5A12", "FBF1D4"), ("Night", "F2E9FF", "2B2250")]
 
@@ -172,6 +173,11 @@ struct CardStudioView: View {
                 Text("Card designs").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                 Text("Change the words and colours of any card, or make your own.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
                 Spacer()
+                Toggle(isOn: Binding(get: { !pasteRightAway }, set: { pasteRightAway = !$0 })) {
+                    Text("Show the card picker when I type a card").font(ZervaFonts.text(12.5, .medium)).foregroundStyle(Butter.cocoa)
+                }
+                .toggleStyle(.switch).controlSize(.small)
+                .help("On: typing hbd-Name in any app opens a small panel to change the look, font, picture and message before it pastes. Off: the card pastes right away.")
                 Button("Done") { CardTemplateStore.ensureApps(); dismiss() }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
             .padding(16)

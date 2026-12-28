@@ -104,8 +104,10 @@ enum CelebrationCard {
     /// The file name start for a saved card, such as "HBD" or "THANKS".
     static func stemPrefix(_ kind: Kind) -> String { CardTemplateStore.current(kind.id).prefix.uppercased() }
 
-    static func pngData(kind: Kind, name: String, sender: String, photo: String?, design: Int = 1) -> Data? {
-        let template = CardTemplateStore.current(kind.id)
+    /// `override` draws the card with changed words, picture or font for this one card only (the quick card picker uses it),
+    /// without touching the saved design.
+    static func pngData(kind: Kind, name: String, sender: String, photo: String?, design: Int = 1, override: CardTemplate? = nil) -> Data? {
+        let template = override ?? CardTemplateStore.current(kind.id)
         paletteLock.lock()
         defer { paletteLock.unlock() }
         let look = designs[(design >= 1 && design <= designs.count) ? design - 1 : 0]
@@ -162,7 +164,7 @@ enum CelebrationCard {
 
         // Top line
         let eyebrowFont = NSFont(name: fBold, size: 25) ?? NSFont.boldSystemFont(ofSize: 25)
-        text(eyebrow(kind), font: eyebrowFont, color: accent, kern: 4, centerX: midX, top: 96, maxWidth: 820, boxHeight: 70)
+        text(template.eyebrow, font: eyebrowFont, color: accent, kern: 4, centerX: midX, top: 96, maxWidth: 820, boxHeight: 70)
 
         // Picture, or a cake / trophy
         if let photo, let image = NSImage(contentsOfFile: photo), image.size.width > 0, image.size.height > 0 {
@@ -179,7 +181,7 @@ enum CelebrationCard {
         }
 
         // Title
-        let lines = titleLines(kind)
+        let lines = (template.line1, template.line2)
         let twoLines = !lines.1.trimmingCharacters(in: .whitespaces).isEmpty
         let titleSize = min(fitted(lines.0, fontName: fBold, start: 128, maxWidth: 900).pointSize, fitted(lines.1, fontName: fBold, start: 128, maxWidth: 900).pointSize)
         let titleFont = NSFont(name: fBold, size: titleSize) ?? NSFont.boldSystemFont(ofSize: titleSize)
@@ -196,7 +198,7 @@ enum CelebrationCard {
 
         // Message and sender
         let messageFont = NSFont(name: fBody, size: 36) ?? NSFont.systemFont(ofSize: 36)
-        text(message(kind), font: messageFont, color: accent.withAlphaComponent(0.85), kern: 0, centerX: midX, top: 1010, maxWidth: 780, boxHeight: 170)
+        text(template.message, font: messageFont, color: accent.withAlphaComponent(0.85), kern: 0, centerX: midX, top: 1010, maxWidth: 780, boxHeight: 170)
         sparkle(CGPoint(x: midX, y: height - 1205), 18, color: softAccent, alpha: 0.9)
         let from = sender.trimmingCharacters(in: .whitespacesAndNewlines)
         if !from.isEmpty {
