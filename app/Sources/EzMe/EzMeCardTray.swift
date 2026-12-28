@@ -13,11 +13,19 @@ import WebKit
 @MainActor enum KDKeys {
     private static func press(_ key: Int, _ flags: CGEventFlags = []) {
         let source = CGEventSource(stateID: .hidSystemState)
-        for down in [true, false] {
-            let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(key), keyDown: down)
-            event?.flags = flags
-            event?.post(tap: .cghidEventTap)
-        }
+        // Chat apps such as WhatsApp Desktop can miss a Command-V that only carries the flag, so a real Command key goes around it.
+        let withCommand = flags.contains(.maskCommand)
+        if withCommand { post(source, 55, true, .maskCommand) }
+        for down in [true, false] { post(source, key, down, flags) }
+        if withCommand { post(source, 55, false, []) }
+    }
+
+    /// Every key KeyDo sends is marked, so KeyDo's own key watcher lets it straight through.
+    private static func post(_ source: CGEventSource?, _ key: Int, _ down: Bool, _ flags: CGEventFlags) {
+        let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(key), keyDown: down)
+        event?.flags = flags
+        event?.setIntegerValueField(.eventSourceUserData, value: KeyDoCompanion.marker)
+        event?.post(tap: .cghidEventTap)
     }
 
     private static func delete(_ count: Int) async {

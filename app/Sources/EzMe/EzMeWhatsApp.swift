@@ -65,11 +65,29 @@ enum WhatsAppBook {
         return added
     }
 
+    /// Calling codes for the regions people most often set on their Mac. A number typed without its country code gets the
+    /// code of the Mac's region, so a US user's 10-digit number goes to +1 and an Indian user's to +91.
+    private static let callingCodes: [String: String] = [
+        "IN": "91", "US": "1", "CA": "1", "GB": "44", "AU": "61", "NZ": "64", "AE": "971", "SA": "966", "QA": "974", "SG": "65",
+        "MY": "60", "DE": "49", "FR": "33", "NL": "31", "ES": "34", "IT": "39", "IE": "353", "ZA": "27", "NG": "234", "KE": "254",
+        "BR": "55", "MX": "52", "PK": "92", "BD": "880", "LK": "94", "NP": "977", "PH": "63", "ID": "62", "JP": "81", "KR": "82"
+    ]
+
+    static var localCallingCode: String? {
+        guard let region = Locale.current.region?.identifier else { return nil }
+        return callingCodes[region.uppercased()]
+    }
+
     static func digits(_ raw: String) -> String {
+        let trimmed = raw.trimmingCharacters(in: .whitespaces)
         var text = raw.filter { $0.isNumber }
-        if text.hasPrefix("00") { text = String(text.dropFirst(2)) }
-        // Exactly 10 digits is an Indian number: wa.me/91 + the number. Any other length is used as typed, so wa.me/ + digits.
-        if text.count == 10 { text = "91" + text }
+        if text.hasPrefix("00") { return String(text.dropFirst(2)) }
+        // A number written with + already has its country code.
+        if trimmed.hasPrefix("+") { return text }
+        // A national number (10 digits, or 11 with a leading 0) gets the Mac's country code. Other lengths are used as typed.
+        let code = localCallingCode ?? "91"
+        if text.count == 11, text.hasPrefix("0") { text = String(text.dropFirst()) }
+        if text.count == 10 { text = code + text }
         return text
     }
 }
@@ -79,7 +97,14 @@ enum WhatsAppLauncher {
         text.addingPercentEncoding(withAllowedCharacters: CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~")) ?? ""
     }
 
-    static var installed: Bool { NSWorkspace.shared.urlForApplication(withBundleIdentifier: "net.whatsapp.WhatsApp") != nil }
+    /// The Mac App Store WhatsApp and the older WhatsApp Desktop from whatsapp.com use different bundle ids.
+    static let bundleIDs = ["net.whatsapp.WhatsApp", "desktop.WhatsApp"]
+
+    static var installed: Bool { bundleIDs.contains { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil } }
+
+    static var appURL: URL? { bundleIDs.lazy.compactMap { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) }.first }
+
+    static var running: NSRunningApplication? { bundleIDs.lazy.compactMap { NSRunningApplication.runningApplications(withBundleIdentifier: $0).first }.first }
 
     /// Copies the message, opens WhatsApp on the chat and puts the text in its message box. Returns a line for the person to read.
     @discardableResult static func open(contact: WAContact?, number: String = "", message: String) -> String {
@@ -112,13 +137,26 @@ enum WhatsAppLauncher {
 
 /// Presses keys in the front app. Only used after checking that WhatsApp is the front app.
 @MainActor enum WAKeys {
-    static var whatsAppIsFront: Bool { NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "net.whatsapp.WhatsApp" }
+    static var whatsAppIsFront: Bool { WhatsAppLauncher.bundleIDs.contains(NSWorkspace.shared.frontmostApplication?.bundleIdentifier ?? "") }
 
     static func press(_ key: Int, command: Bool = false) {
         let source = CGEventSource(stateID: .hidSystemState)
         for down in [true, false] {
             let event = CGEvent(keyboardEventSource: source, virtualKey: UInt16(key), keyDown: down)
             if command { event?.flags = .maskCommand }
+            event?.setIntegerValueField(.eventSourceUserData, value: KeyDoCompanion.marker)
+            event?.post(tap: .cghidEventTap)
+        }
+    }
+
+    /// Command-V with a real Command key press around it: WhatsApp Desktop sometimes ignores a V that only carries the flag.
+    static func paste() {
+        let source = CGEventSource(stateID: .hidSystemState)
+        let steps: [(Int, Bool, CGEventFlags)] = [(kVK_Command, true, .maskCommand), (kVK_ANSI_V, true, .maskCommand), (kVK_ANSI_V, false, .maskCommand), (kVK_Command, false, [])]
+        for step in steps {
+            let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(step.0), keyDown: step.1)
+            event?.flags = step.2
+            event?.setIntegerValueField(.eventSourceUserData, value: KeyDoCompanion.marker)
             event?.post(tap: .cghidEventTap)
         }
     }
@@ -130,6 +168,7 @@ enum WhatsAppLauncher {
             for down in [true, false] {
                 let event = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: down)
                 event?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
+                event?.setIntegerValueField(.eventSourceUserData, value: KeyDoCompanion.marker)
                 event?.post(tap: .cghidEventTap)
             }
         }
@@ -157,10 +196,12 @@ extension WhatsAppLauncher {
         // 1. Open the chat. With files, the text goes in later as the caption, so it is not put in the link.
         if !phone.isEmpty { _ = open(contact: contact, number: number, message: "") }
         else if !link.isEmpty { _ = open(contact: contact, number: number, message: "") }
-        else if let app = NSRunningApplication.runningApplications(withBundleIdentifier: "net.whatsapp.WhatsApp").first { app.activate(options: []) }
-        else if let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "net.whatsapp.WhatsApp") { NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil) }
+        else if let app = running { app.activate(options: []) }
+        else if let url = appURL { NSWorkspace.shared.openApplication(at: url, configuration: NSWorkspace.OpenConfiguration(), completionHandler: nil) }
         else { progress("WhatsApp Desktop was not found on this Mac."); return }
-        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        // Wait until WhatsApp is really in front (it can take a few seconds to open), then a moment for the chat to load.
+        for _ in 0..<40 where !WAKeys.whatsAppIsFront { try? await Task.sleep(nanoseconds: 150_000_000) }
+        try? await Task.sleep(nanoseconds: 900_000_000)
         guard WAKeys.whatsAppIsFront else { progress("WhatsApp did not come to the front, so nothing was pasted. The message is copied."); if !text.isEmpty { board.clearContents(); board.setString(text, forType: .string) }; return }
         // 2. A group with no invite link: find it by searching for its name.
         if byName, let name = contact?.groupName {
@@ -185,14 +226,15 @@ extension WhatsAppLauncher {
         if !files.isEmpty {
             board.clearContents()
             board.writeObjects(files.map { $0 as NSURL })
-            WAKeys.press(kVK_ANSI_V, command: true)
+            WAKeys.paste()
             try? await Task.sleep(nanoseconds: 1_800_000_000)
         }
         if !text.isEmpty {
             guard WAKeys.whatsAppIsFront else { progress("WhatsApp lost focus before the text was pasted. The text is copied."); board.clearContents(); board.setString(text, forType: .string); return }
             board.clearContents()
             board.setString(text, forType: .string)
-            WAKeys.press(kVK_ANSI_V, command: true)
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            WAKeys.paste()
         }
         let who = contact.map { $0.name.isEmpty ? "wa-" + $0.code : $0.name } ?? "WhatsApp"
         let what = files.isEmpty ? "the message" : (files.count == 1 ? "1 file" : "\(files.count) files") + (text.isEmpty ? "" : " and the message")
@@ -204,7 +246,7 @@ extension WhatsAppLauncher {
 /// a text field called Search is skipped, and of the rest the one lowest on the screen wins (the message box is at the bottom).
 enum WAAX {
     nonisolated static func focusCompose() -> Bool {
-        guard let app = NSRunningApplication.runningApplications(withBundleIdentifier: "net.whatsapp.WhatsApp").first else { return false }
+        guard let app = WhatsAppLauncher.running else { return false }
         let root = AXUIElementCreateApplication(app.processIdentifier)
         AXUIElementSetMessagingTimeout(root, 0.4)
         var best: AXUIElement?
