@@ -11,7 +11,7 @@
 import AppKit
 import Carbon.HIToolbox
 
-@MainActor enum FrontAppKeys {
+enum FrontAppKeys {
     /// Apps that need slow, separate key presses. Matched by bundle id (or the start of one).
     private static let slowBundles: [String] = [
         "net.whatsapp.WhatsApp", "desktop.WhatsApp", "WhatsApp",
