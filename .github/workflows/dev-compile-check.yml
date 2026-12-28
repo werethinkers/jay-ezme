@@ -1,0 +1,30 @@
+name: KeyDo Dev compile check
+
+# Compile check only, for the keydo-launch-polish branch made from arinjay-dev.
+# No signing, no secrets, no release, no database: it only checks that the Swift code compiles on a Mac.
+on:
+  push:
+    branches: [keydo-launch-polish]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dev-compile-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Type-check the Mac app
+        working-directory: app
+        run: |
+          xcrun swiftc -typecheck -parse-as-library -swift-version 5 \
+            -target arm64-apple-macos14.0 \
+            -sdk "$(xcrun --show-sdk-path --sdk macosx)" \
+            Sources/EzMe/*.swift 2>&1 | tee typecheck.log
+          if grep -q "error:" typecheck.log; then grep "error:" typecheck.log | head -60; exit 1; fi
