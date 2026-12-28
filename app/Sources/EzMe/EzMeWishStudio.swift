@@ -881,7 +881,7 @@ final class WishStudioModel: ObservableObject {
         case .builder:
             return builder.hints
         case .gifting:
-            return ["black leather box", "trio", "jar 2 octagon crystal with chocolates", "golden beads filling", "gold flowers", "show unboxing", "card to Priya from Rahul", "place order"]
+            return ["black leather box", "trio", "jar 2 octagon crystal with chocolates", "golden beads filling", "gold flowers", "show unboxing", "card to Emma from Liam", "place order"]
         case .imagePrompt:
             return imagePrompt.hints
         case .app:

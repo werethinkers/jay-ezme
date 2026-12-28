@@ -18,8 +18,8 @@ final class LifeWords: ObservableObject {
     static let storeKey = "keydoLifeWords"
     static let categories = ["People and family", "Drivers and vendors", "Places", "Activities", "Websites and apps", "Reels and creators", "Other"]
     static let examples: [String: String] = [
-        "People and family": "Rahul, Priya, Mummy, Sharma ji",
-        "Drivers and vendors": "Raju driver, Anand electrician, Gupta sweets",
+        "People and family": "Liam, Emma, Mom, Mr. Brooks",
+        "Drivers and vendors": "Sam the driver, Alex the electrician, Corner Bakery",
         "Places": "Indore, office, Vijay Nagar",
         "Activities": "yoga, cricket, invoice, meeting",
         "Websites and apps": "ezyourlife.com, Zoho, Amazon",

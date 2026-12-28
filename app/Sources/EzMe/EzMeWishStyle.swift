@@ -19,7 +19,7 @@ struct WishPromptStyle: Identifiable, Hashable {
     let brief: String
 
     static let all: [WishPromptStyle] = [
-        WishPromptStyle(id: "greeting", name: "Greeting card", noun: "greeting card", cardTitle: "Your greeting", sampleHeading: "Happy Birthday", valueLabel: "Name", sampleValue: "Rohit", signPrefix: "From ", sampleSign: "Jay Jain & Family", showSign: true,
+        WishPromptStyle(id: "greeting", name: "Greeting card", noun: "greeting card", cardTitle: "Your greeting", sampleHeading: "Happy Birthday", valueLabel: "Name", sampleValue: "Noah", signPrefix: "From ", sampleSign: "Jay Jain & Family", showSign: true,
                         brief: "Elegant artwork with celebratory details around the edges. Leave the centre clear for the recipient's name."),
         WishPromptStyle(id: "business", name: "Business card", noun: "business card", cardTitle: "Your business card", sampleHeading: "Company name", valueLabel: "Name", sampleValue: "Your Name", signPrefix: "", sampleSign: "Title \u{00B7} Phone \u{00B7} Email", showSign: true,
                         brief: "Clean, professional card background with a subtle pattern or a colour band along one side. Leave generous clear space for the name, title, phone and email."),
@@ -27,7 +27,7 @@ struct WishPromptStyle: Identifiable, Hashable {
                         brief: "Calm, elegant background with a soft texture and gentle colour. Keep the centre wide and clear for the quote and the bottom for the author."),
         WishPromptStyle(id: "sootra", name: "Sootra / Shloka", noun: "devotional verse card", cardTitle: "Your sootra", sampleHeading: "Sootra", valueLabel: "Verse", sampleValue: "Write the verse here", signPrefix: "", sampleSign: "Source or meaning", showSign: true,
                         brief: "Traditional Indian devotional style with fine ornamental borders, lotus or mandala details in the corners, warm saffron and gold tones. Keep the centre clear for the verse."),
-        WishPromptStyle(id: "morning", name: "Morning message", noun: "good morning message card", cardTitle: "Your message", sampleHeading: "Good Morning", valueLabel: "Name", sampleValue: "Rohit", signPrefix: "From ", sampleSign: "Jay Jain & Family", showSign: true,
+        WishPromptStyle(id: "morning", name: "Morning message", noun: "good morning message card", cardTitle: "Your message", sampleHeading: "Good Morning", valueLabel: "Name", sampleValue: "Noah", signPrefix: "From ", sampleSign: "Jay Jain & Family", showSign: true,
                         brief: "Fresh sunrise-inspired background with soft light, flowers or sky. Leave the centre clear for the message and the bottom for the sender."),
         WishPromptStyle(id: "thought", name: "Thought of the day", noun: "thought card", cardTitle: "Your thought", sampleHeading: "Thought of the day", valueLabel: "Thought", sampleValue: "Write the thought here", signPrefix: "\u{2014} ", sampleSign: "Author", showSign: true,
                         brief: "Minimal, thoughtful background with a soft gradient and a few quiet shapes. Keep the centre clear for the text."),

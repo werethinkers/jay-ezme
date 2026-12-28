@@ -1,5 +1,5 @@
 // Fills a published app's form from a spoken or typed sentence, on the Mac, without waiting for an AI call.
-// "name Rahul amount 5000 message happy birthday" fills the three fields called Name, Amount and Message.
+// "name Liam amount 5000 message happy birthday" fills the three fields called Name, Amount and Message.
 import Foundation
 
 enum DesignVoiceFill {
@@ -59,7 +59,7 @@ enum DesignVoiceFill {
             }
             result[hit.field.key] = value
         }
-        // A name from a pick-list said without its field name ("birthday card for Rahul") still fills the pick-list.
+        // A name from a pick-list said without its field name ("birthday card for Liam") still fills the pick-list.
         for field in fields where field.kind == .choice && result[field.key] == nil {
             let found = options(for: field).filter { $0.name.count >= 3 && lower.contains($0.name.lowercased()) }.max { $0.name.count < $1.name.count }
             if let found { result[field.key] = found.alias.isEmpty ? found.name : found.alias }

@@ -225,8 +225,8 @@ final class WishBuilderState: ObservableObject {
 
     static let examples: [String] = [
         "A Holi greeting for my team with a colourful message",
-        "Rakhi card for my brother Rahul from Priya",
-        "Anniversary card for Priya and Rahul",
+        "Rakhi card for my brother Liam from Emma",
+        "Anniversary card for Emma and Liam",
         "Infographic of our plan: Plan, Build, Launch, Grow",
         "Wedding invitation for tomorrow, venue and time",
         "आज के लिए जन्मदिन कार्ड",
@@ -238,9 +238,9 @@ final class WishBuilderState: ObservableObject {
         }
         switch stage {
         case .describe:
-            return ["a Holi greeting for my team", "rakhi card for my brother Rahul", "infographic of 4 steps", "build"]
+            return ["a Holi greeting for my team", "rakhi card for my brother Liam", "infographic of 4 steps", "build"]
         case .questions:
-            return ["name is Priya", "from Rahul", "message Wishing you joy", "date =Date+7", "skip", "preview"]
+            return ["name is Emma", "from Liam", "message Wishing you joy", "date =Date+7", "skip", "preview"]
         case .preview:
             return ["create app", "back"]
         }
@@ -250,7 +250,7 @@ final class WishBuilderState: ObservableObject {
         if mode == .edit { return "Say or type, like \u{201C}add field venue\u{201D} or \u{201C}go to Function\u{201D}" }
         switch stage {
         case .describe: return "Describe the app you want, then say \u{201C}build\u{201D}"
-        case .questions: return "Answer a question, like \u{201C}name is Priya\u{201D}, or say \u{201C}preview\u{201D}"
+        case .questions: return "Answer a question, like \u{201C}name is Emma\u{201D}, or say \u{201C}preview\u{201D}"
         case .preview: return "Say \u{201C}create app\u{201D} when you are happy"
         }
     }
@@ -397,7 +397,7 @@ final class WishBuilderState: ObservableObject {
             model.status = "Names will come from \(collection)."
             return
         }
-        // "name is Priya", "from Rahul", "date =Date+7" ...
+        // "name is Emma", "from Liam", "date =Date+7" ...
         let env = WishCommandEnvironment(app: current.app, apps: [], designs: [], chips: [])
         for command in WishCommandParser.parse(text, env: env) {
             if case .setField(let key, let value) = command.action,
@@ -553,7 +553,7 @@ struct WishCreateView: View {
                     .background(RoundedRectangle(cornerRadius: 12).fill(WishLightTheme.page))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishLightTheme.line, lineWidth: 1))
                 if builder.prompt.isEmpty {
-                    Text("For example: a Rakhi card for my brother Rahul from Priya")
+                    Text("For example: a Rakhi card for my brother Liam from Emma")
                         .font(ZervaFonts.text(15))
                         .foregroundStyle(WishLightTheme.muted.opacity(0.7))
                         .padding(.horizontal, 14)

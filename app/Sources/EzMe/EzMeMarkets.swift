@@ -273,7 +273,7 @@ struct MarketsView: View {
     // MARK: Apps
 
     @ViewBuilder private var appsTab: some View {
-        Text("Each app has one command word. The same word works by keyboard (\\hbd-Rohit) and by voice. No two apps can share a word.")
+        Text("Each app has one command word. The same word works by keyboard (\\hbd-Noah) and by voice. No two apps can share a word.")
             .font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).frame(maxWidth: .infinity, alignment: .leading)
         ForEach(cards.templates) { template in
             MarketAppRow(template: template, locked: Self.locked.contains(template.id)) { note = $0 }

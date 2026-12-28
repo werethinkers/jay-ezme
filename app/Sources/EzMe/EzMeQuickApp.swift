@@ -194,8 +194,9 @@ struct QuickCreateAppSheet: View {
             }
             Text("Have a sample? (optional)").font(ZervaFonts.text(14, .semibold))
             HStack(spacing: 12) {
-                if let imagePath, let image = NSImage(contentsOfFile: imagePath) {
-                    Image(nsImage: image).resizable().scaledToFill().frame(width: 74, height: 74).clipShape(RoundedRectangle(cornerRadius: 10))
+                if let imagePath, FileManager.default.fileExists(atPath: imagePath) {
+                    KDFileImage(path: imagePath, maxPixel: 240) { Color.clear }
+                        .frame(width: 74, height: 74).clipShape(RoundedRectangle(cornerRadius: 10))
                 }
                 VStack(alignment: .leading, spacing: 6) {
                     Button(imagePath == nil ? "Choose a sample image" : "Choose another", systemImage: "photo.badge.plus") { chooseImage() }

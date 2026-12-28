@@ -361,7 +361,7 @@ struct WishLayerProperties: View {
             }
         case .variable:
             labelled("Example shown while designing") {
-                TextField("Rohit", text: Binding(get: { slot.sample }, set: { value in
+                TextField("Noah", text: Binding(get: { slot.sample }, set: { value in
                     if let i = index { template.slots[i].sample = value; setPlaceholder(slot.key, value) }
                 })).textFieldStyle(.roundedBorder)
             }

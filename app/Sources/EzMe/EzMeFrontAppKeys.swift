@@ -1,4 +1,4 @@
-// Removing a typed command (such as \hbd-Rahul) and pasting the result into the app you are typing in.
+// Removing a typed command (such as \hbd-Liam) and pasting the result into the app you are typing in.
 //
 // Chat apps such as WhatsApp Desktop, Telegram, Slack and Discord drop key presses that arrive all at once, and some of
 // them read Command-V only when a real Command key press comes with it. The old code sent every Delete in one burst and

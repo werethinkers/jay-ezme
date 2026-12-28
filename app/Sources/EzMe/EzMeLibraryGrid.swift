@@ -504,7 +504,7 @@ enum LibraryThumbs {
     }
 
     static func picture(_ path: String, maxPixel: CGFloat = 520) async -> NSImage? {
-        let key = "p:" + path
+        let key = "p\(Int(maxPixel)):" + path
         if let hit = cache.object(forKey: key as NSString) { return hit }
         let image: NSImage? = await Task.detached(priority: .utility) {
             guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil) else { return nil }

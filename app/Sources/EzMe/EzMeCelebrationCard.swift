@@ -90,7 +90,7 @@ enum CelebrationCard {
     private static var fItalic = "Georgia-BoldItalic"
     private static var fBody = "Georgia"
 
-    /// The four looks a card can have: `\hbd-Rohit-3` makes design 3. Design 1 is the card exactly as edited.
+    /// The four looks a card can have: `\hbd-Noah-3` makes design 3. Design 1 is the card exactly as edited.
     static let designs: [(name: String, accent: String?, paper: String?, ornate: Bool)] = [
         ("Classic", nil, nil, false), ("Blush", "A23B5A", "FBE4EA", false), ("Gold", "7A5A12", "FBF1D4", true), ("Sage", "2A5E4F", "E4F1E8", false)
     ]

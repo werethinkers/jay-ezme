@@ -57,7 +57,7 @@ extension DesignCommands {
             }
         }
         if let first = missing.first { return "No media called \u{201C}\(first)\u{201D} yet. Tap Add image to pick one." }
-        return parsed.isEmpty ? "Nothing heard. Say a box name and its value, like \u{201C}name Rahul\u{201D}." : ""
+        return parsed.isEmpty ? "Nothing heard. Say a box name and its value, like \u{201C}name Liam\u{201D}." : ""
     }
 }
 

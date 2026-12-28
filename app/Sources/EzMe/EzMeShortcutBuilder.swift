@@ -216,7 +216,7 @@ struct MemoryBuilderView: View {
             }
             card("", "Start with a familiar source") { sources }
             card("", "Contacts or a file (VCF, CSV)") {
-                Text("Create one shortcut per detail from a contacts export. For example rahul.name, rahul.mobile, rahul.email.").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                Text("Create one shortcut per detail from a contacts export. For example liam.name, liam.mobile, liam.email.").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 EzAttachmentImportCard { clips, name in onSave(clips, name) }
             }
             HStack(spacing: 6) {
@@ -260,13 +260,13 @@ struct MemoryBuilderView: View {
         case 0:
             VStack(alignment: .leading, spacing: 8) {
                 labelled(kind == "People" ? "Name" : "Name of the thing") {
-                    TextField(kind == "People" ? "e.g. Rahul Mehta" : "e.g. Jaipur shop", text: $draft.name)
+                    TextField(kind == "People" ? "e.g. Liam Carter" : "e.g. Corner bakery", text: $draft.name)
                         .onChange(of: draft.name) { _, value in if !shortcutEdited { draft.shortcut = MemoryPattern.slug(value) } }
                 }
                 labelled("Shortcut") {
                     HStack(spacing: 4) {
                         Text("/").foregroundStyle(Butter.cocoa.opacity(0.5))
-                        TextField("rahul", text: $draft.shortcut).onChange(of: draft.shortcut) { _, _ in if draft.shortcut != MemoryPattern.slug(draft.name) { shortcutEdited = true } }
+                        TextField("liam", text: $draft.shortcut).onChange(of: draft.shortcut) { _, _ in if draft.shortcut != MemoryPattern.slug(draft.name) { shortcutEdited = true } }
                     }
                 }
                 Text("A name is enough to begin. The shortcut follows the name, and you can change it.").font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.55))
@@ -275,8 +275,8 @@ struct MemoryBuilderView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
                     Group {
-                        if !draft.pic.isEmpty, let image = NSImage(contentsOfFile: draft.pic) {
-                            Image(nsImage: image).resizable().scaledToFill()
+                        if !draft.pic.isEmpty, FileManager.default.fileExists(atPath: draft.pic) {
+                            KDFileImage(path: draft.pic, maxPixel: 300) { Color.clear }
                         } else {
                             Image(systemName: "person.crop.square").font(.system(size: 26)).foregroundStyle(Butter.cocoa.opacity(0.3))
                         }
@@ -292,7 +292,7 @@ struct MemoryBuilderView: View {
         case 2:
             labelled("Past: what came before") { TextField("e.g. Met in college, helped me start my first shop", text: $draft.past, axis: .vertical).lineLimit(3...6) }
         default:
-            labelled("Present: what is true now") { TextField("e.g. Runs a gift store in Jaipur, birthday in March", text: $draft.present, axis: .vertical).lineLimit(3...6) }
+            labelled("Present: what is true now") { TextField("e.g. Runs a gift store in Lisbon, birthday in March", text: $draft.present, axis: .vertical).lineLimit(3...6) }
         }
     }
 
@@ -349,8 +349,8 @@ struct MemoryBuilderView: View {
                 let shown = allEntries
                 if shown.isEmpty {
                     Text("EXAMPLE").font(ZervaFonts.text(9.5, .semibold)).tracking(0.8).foregroundStyle(Butter.cocoa.opacity(0.45))
-                    row(MemoryEntry(name: "Rahul Mehta", shortcut: "rahul", past: "Met in college, helped me start my first shop", present: "Runs a gift store in Jaipur"))
-                    row(MemoryEntry(name: "Meera Shah", shortcut: "meera", past: "Neighbour in Pune", present: "Teaches music; birthday in March"))
+                    row(MemoryEntry(name: "Liam Carter", shortcut: "liam", past: "Met in college, helped me start my first shop", present: "Runs a gift store in Lisbon"))
+                    row(MemoryEntry(name: "Sofia Reyes", shortcut: "sofia", past: "Neighbour in Toronto", present: "Teaches music; birthday in March"))
                 } else {
                     ForEach(shown) { row($0) }
                 }
@@ -443,7 +443,7 @@ struct MemoryBuilderView: View {
     // MARK: Actions
 
     private func fillExample() {
-        draft = MemoryEntry(name: "Rahul Mehta", shortcut: "rahul", pic: "", past: "Met in college, helped me start my first shop", present: "Runs a gift store in Jaipur", source: "")
+        draft = MemoryEntry(name: "Liam Carter", shortcut: "liam", pic: "", past: "Met in college, helped me start my first shop", present: "Runs a gift store in Lisbon", source: "")
         shortcutEdited = false; part = 0
     }
 

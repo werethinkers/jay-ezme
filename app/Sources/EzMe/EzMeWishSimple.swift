@@ -249,7 +249,7 @@ struct WishSimpleStudio: View {
         case 0: return "Say: design with KeyDo, send to ChatGPT, import, next."
         case 1: return "Say: add variable, make it fixed, required, bigger, background pink, move up, next."
         case 2: return "Say: shortcut bday, add voice command make a birthday card, activate the app."
-        default: return "Say: name Rohit, template 3, download."
+        default: return "Say: name Noah, template 3, download."
         }
     }
 
@@ -483,7 +483,7 @@ struct WishSimpleStudio: View {
         }
         if startedBlank { page.slots = []; addExtraLines(into: &page); return }
         let sender = UserDefaults.standard.string(forKey: "wishSender." + appID) ?? "From Jay Jain & Family"
-        let example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Rohit"
+        let example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Noah"
         page.slots = [
             slot("heading", heading, heading, 0.26, 0.085, h: 0.12),
             slot("name", "{{name}}", example, 0.5, 0.12, h: 0.16),
@@ -545,7 +545,7 @@ struct WishSimpleStudio: View {
             return
         }
         let sender = UserDefaults.standard.string(forKey: "wishSender." + appID) ?? "From Jay Jain & Family"
-        let example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Rohit"
+        let example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Noah"
         var changed = false
         for index in page.slots.indices {
             switch page.slots[index].key {
@@ -1149,8 +1149,8 @@ struct WishSimpleStudio: View {
 
     private var displayShortcut: String {
         let word = DesignCommands.sanitize(shortcut)
-        let example = model.app.fields.first(where: { askedKeys.contains($0.key.lowercased()) })?.placeholder ?? "Rohit"
-        return "\\" + (word.isEmpty ? "bday" : word) + "-" + (example.isEmpty ? "Rohit" : example)
+        let example = model.app.fields.first(where: { askedKeys.contains($0.key.lowercased()) })?.placeholder ?? "Noah"
+        return "\\" + (word.isEmpty ? "bday" : word) + "-" + (example.isEmpty ? "Noah" : example)
     }
 
     private var askedKeys: Set<String> {
@@ -1670,7 +1670,7 @@ private struct PromptStep: View {
             }
         }
         .onAppear {
-            example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Rohit"
+            example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Noah"
             sender = UserDefaults.standard.string(forKey: "wishSender." + appID) ?? "From Jay Jain & Family"
             brief = UserDefaults.standard.string(forKey: "wishBrief." + appID) ?? "Elegant artwork with celebratory details around the edges. Leave the centre clear for the recipient's name."
             mode = hasDocument ? 1 : 0

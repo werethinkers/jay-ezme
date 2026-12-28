@@ -1,4 +1,4 @@
-// One prompt for every app. Type or say what you want ("Send Diwali greetings to Rohit", "write an invoice reminder")
+// One prompt for every app. Type or say what you want ("Send Diwali greetings to Noah", "write an invoice reminder")
 // and KeyDo finds the app: one you built, a Wish Studio app, or an Ezyourlife app. Several fit: your own apps first
 // (they cost no credits), then the cheapest Ezyourlife app, then the first match. The other matches stay one tap away.
 import SwiftUI
@@ -20,7 +20,7 @@ struct AppPromptChoice: Identifiable, Hashable {
 
 struct AppPromptPlan {
     var choices: [AppPromptChoice] = []
-    /// The sentence turned into an app command such as `diwali-Rohit`, when one of your apps matched.
+    /// The sentence turned into an app command such as `diwali-Noah`, when one of your apps matched.
     var command: String? = nil
     var complete = false
     var primary: AppPromptChoice? { choices.first }
@@ -115,7 +115,7 @@ struct AppPromptBar: View {
     private func go(autoVoice: Bool = false) {
         analyse()
         guard let choice = ordered.first else {
-            status = "No app matched. Try “Send Diwali greetings to Rohit”, or browse the apps below."
+            status = "No app matched. Try “Send Diwali greetings to Noah”, or browse the apps below."
             return
         }
         switch choice.kind {
@@ -147,7 +147,7 @@ struct AppPromptBar: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
                 Image(systemName: "sparkles").foregroundStyle(Butter.coral)
-                TextField("Say or type what you want, for example “Send Diwali greetings to Rohit”", text: $text, axis: .vertical)
+                TextField("Say or type what you want, for example “Send Diwali greetings to Noah”", text: $text, axis: .vertical)
                     .textFieldStyle(.plain).font(.system(size: 15)).lineLimit(1...3)
                     .focused($focused)
                     .onSubmit { go() }

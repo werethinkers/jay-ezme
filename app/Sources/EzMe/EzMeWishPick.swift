@@ -74,7 +74,7 @@ import SwiftUI
         return nil
     }
 
-    /// A shortcut key said somewhere in a sentence ("send ss10 to Rahul"). Spaces are ignored so "s s 10" works.
+    /// A shortcut key said somewhere in a sentence ("send ss10 to Liam"). Spaces are ignored so "s s 10" works.
     static func spotted(in sentence: String, collection: String) -> Clip? {
         let collapsed = plain(sentence)
         let all = clips(in: collection).filter { plain($0.key).count >= 3 && plain($0.key).contains(where: { $0.isNumber }) }

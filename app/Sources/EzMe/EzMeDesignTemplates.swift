@@ -1,6 +1,6 @@
 // Every AppDesigner app keeps at least three templates (looks) of the same form.
 //   temp1 is the default. temp2, temp3 and so on are the others; tempr picks one at random.
-//   Template names have at most 6 letters. Typing \hbd-rahul-temp2 (or a template's own name) makes that look.
+//   Template names have at most 6 letters. Typing \hbd-liam-temp2 (or a template's own name) makes that look.
 // Also here: the last values typed into an app, so an app always has something to fill in and never stops to ask.
 import SwiftUI
 import AppKit
@@ -41,7 +41,7 @@ struct DesignVariant: Codable, Identifiable, Hashable {
         if said == "tempr" || said == "random" || said == "rand" { return all.randomElement() }
         if let named = all.first(where: { $0.name.lowercased() == said }) { return named }
         if said.hasPrefix("temp"), let number = Int(said.dropFirst(4)), number >= 1, number <= all.count { return all[number - 1] }
-        // A bare number is the template number (\hbd-Rohit-3 is the third template), unless the app takes numbers as values.
+        // A bare number is the template number (\hbd-Noah-3 is the third template), unless the app takes numbers as values.
         if let number = Int(said), number >= 1, number <= all.count, !takesNumbers(design) { return all[number - 1] }
         return nil
     }

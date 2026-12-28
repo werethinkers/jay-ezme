@@ -806,7 +806,7 @@ struct TemplateDesignerView: View {
                 if let appTitle = designTitle {
                     section("commands", "Voice and typed commands", "waveform") {
                         BuilderPhrasesEditor(app: appTitle).id(appTitle)
-                        hint("Type  \\\(commandWord.isEmpty ? "app" : commandWord)  or  \\@\(commandWord.isEmpty ? "app" : commandWord)  in any app, then the details in any order, each after a dash: \\\(commandWord.isEmpty ? "app" : commandWord)-rahul-5000. A # before a collection name uses its first item, and a template ends it: -temp2. Anything left out uses its ready value; only a mandatory box is asked for.")
+                        hint("Type  \\\(commandWord.isEmpty ? "app" : commandWord)  or  \\@\(commandWord.isEmpty ? "app" : commandWord)  in any app, then the details in any order, each after a dash: \\\(commandWord.isEmpty ? "app" : commandWord)-liam-5000. A # before a collection name uses its first item, and a template ends it: -temp2. Anything left out uses its ready value; only a mandatory box is asked for.")
                     }
                 }
                 section("page", "More page tools", "doc.richtext") {
@@ -1709,7 +1709,7 @@ extension TemplateDesignerView {
                 if slot.kind == .image { Button("File") { chooseSourceFile(index) } }
             }
             .menuStyle(.borderlessButton).controlSize(.small)
-            hint(slot.kind == .text ? "Text shrinks to fit the box. {{@Customers/Rahul/email}} reads a collection item; {=Date+7} is a function." : "Pictures and videos fill the box shape (a video shows its first frame).")
+            hint(slot.kind == .text ? "Text shrinks to fit the box. {{@Customers/Liam/email}} reads a collection item; {=Date+7} is a function." : "Pictures and videos fill the box shape (a video shows its first frame).")
         }
     }
 

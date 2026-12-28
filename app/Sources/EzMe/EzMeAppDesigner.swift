@@ -64,7 +64,7 @@ enum DesignContent {
 
     /// Works out one piece of live content.
     ///   {{name}}                    a variable
-    ///   {{@Customers/Rahul/email}}  a field of a collection item ("$name" in place of Rahul uses the variable called name)
+    ///   {{@Customers/Liam/email}}  a field of a collection item ("$name" in place of Liam uses the variable called name)
     ///   {{shortcut:thanks}}         the text of a shortcut
     ///   {=Date+7}  or  =TODAY()     a function
     @MainActor static func resolve(_ text: String, values: [String: String], designing: Bool) -> String {
@@ -160,7 +160,7 @@ struct AppDesign: Codable, Identifiable, Hashable {
     /// png, gif, pdf, docx or html: what a published app delivers.
     var outputFormat: String? = nil
     var appTitle: String? = nil
-    /// The one word that runs the app from the backslash popup, like hbd in \\hbd-rohit.
+    /// The one word that runs the app from the backslash popup, like hbd in \\hbd-noah.
     var command: String? = nil
     var created: Date = Date()
     /// The other templates of this app (looks of the same form). The pages above are the default one.

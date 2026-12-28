@@ -154,8 +154,9 @@ struct DBGridCard: View {
         if record.kind == "contact" {
             ZStack {
                 Color(nsColor: .textBackgroundColor)
-                if let photo = record.photo, let image = NSImage(contentsOfFile: photo) {
-                    Image(nsImage: image).resizable().scaledToFill().frame(width: 96, height: 96).clipShape(Circle())
+                if let photo = record.photo, FileManager.default.fileExists(atPath: photo) {
+                    KDFileImage(path: photo, maxPixel: 300) { Circle().fill(Butter.butter) }
+                        .frame(width: 96, height: 96).clipShape(Circle())
                 } else {
                     Circle().fill(Butter.butter).frame(width: 96, height: 96)
                         .overlay(Text(initials).font(ZervaFonts.text(34, .semibold)).foregroundStyle(Butter.coral))

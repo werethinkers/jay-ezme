@@ -1,5 +1,5 @@
 // Published AppDesigner apps answer to the backslash popup like AppBuilder apps:
-//   \hbd-rohit.media-pink     runs the app whose command word is hbd, with a picture from the shortcut rohit.media
+//   \hbd-noah.media-pink     runs the app whose command word is hbd, with a picture from the shortcut noah.media
 // Parts can come in any order: pictures, wish shortcuts and collection items are recognised and put in the right box.
 // When something is missing, the popup asks for it, and "Open the full form" opens the app's whole form.
 import Foundation
@@ -133,7 +133,7 @@ import AppKit
     // MARK: Reading the command
 
     /// Puts each part of a typed command into the box it belongs to, whatever order it was typed in.
-    /// "hbd rahul" runs like "hbd-rahul": the app word, then a space, works as the first dash.
+    /// "hbd liam" runs like "hbd-liam": the app word, then a space, works as the first dash.
     static func spaceToDash(_ command: String) -> String {
         let lower = command.lowercased()
         for (_, app) in registered() {

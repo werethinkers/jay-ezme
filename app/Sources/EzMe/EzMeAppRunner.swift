@@ -312,7 +312,7 @@ struct AppDesignRunView: View {
             values[field.key] = text
             message = "Put that in \(field.label)."
         } else {
-            message = "I did not catch a field name. Say the field name first, like \u{201C}\(fields.first?.label ?? "name") Rahul\u{201D}."
+            message = "I did not catch a field name. Say the field name first, like \u{201C}\(fields.first?.label ?? "name") Liam\u{201D}."
         }
     }
 
@@ -628,7 +628,7 @@ enum StarterLayouts {
                 slot("from", .text, cx: 0.5, cy: 0.95, w: 0.6, h: 0.05, content: "With love, {{from}}", color: "#7A6F8F")
             ]
             TemplateStore.shared.save(page)
-            design.variables = ["occasion": "Birthday", "name": "Rahul", "message": "Wishing you a day full of joy and a year full of success.", "from": "Priya"]
+            design.variables = ["occasion": "Birthday", "name": "Liam", "message": "Wishing you a day full of joy and a year full of success.", "from": "Emma"]
             design.outputFormat = DesignFormat.gif.rawValue
             design.appTitle = "Greeting maker"
             store.save(design)
@@ -700,7 +700,7 @@ struct LaunchBox: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
-                TextField("Say or type: $app, @person, or \u{201C}make a greeting for Rahul\u{201D}", text: $text)
+                TextField("Say or type: $app, @person, or \u{201C}make a greeting for Liam\u{201D}", text: $text)
                     .textFieldStyle(.plain)
                     .accessibilityLabel("Find an app or person")
                     .onSubmit { go() }

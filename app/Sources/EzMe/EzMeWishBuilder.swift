@@ -726,7 +726,7 @@ struct WishLiveStep: View {
 
     private let cheatSheet: [(String, String)] = [
         ("Fields", "\u{201C}name Yogesh\u{201D} \u{00B7} \u{201C}set message to Have a great year\u{201D} \u{00B7} \u{201C}title Happy Diwali\u{201D}"),
-        ("Collections", "\u{201C}use Ravi\u{201D} fills the field linked to a collection"),
+        ("Collections", "\u{201C}use Leo\u{201D} fills the field linked to a collection"),
         ("Colors", "\u{201C}make it pink\u{201D} \u{00B7} \u{201C}background dark blue\u{201D} \u{00B7} \u{201C}title gold\u{201D}"),
         ("Text", "\u{201C}bigger\u{201D} \u{00B7} \u{201C}smaller title\u{201D} \u{00B7} \u{201C}move the name left\u{201D} \u{00B7} \u{201C}bold\u{201D} \u{00B7} \u{201C}hide the date\u{201D}"),
         ("Design", "\u{201C}next design\u{201D} \u{00B7} \u{201C}design 3\u{201D} \u{00B7} \u{201C}switch to Diwali\u{201D}"),

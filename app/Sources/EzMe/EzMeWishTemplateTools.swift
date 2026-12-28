@@ -157,7 +157,7 @@ struct WishCommandWordSection: View {
                     TextField("hbd", text: $word).textFieldStyle(.roundedBorder).frame(width: 120).onSubmit { apply(target) }
                     Button("Change") { apply(target) }.buttonStyle(.kdProminent).controlSize(.small)
                 }
-                Text("Example: \\\(word.isEmpty ? "hbd" : word)-Rahul").font(.system(size: 11, design: .monospaced)).foregroundStyle(WishTheme.muted)
+                Text("Example: \\\(word.isEmpty ? "hbd" : word)-Liam").font(.system(size: 11, design: .monospaced)).foregroundStyle(WishTheme.muted)
                 if !message.isEmpty { Text(message).font(ZervaFonts.text(11)).foregroundStyle(WishTheme.ink.opacity(0.8)) }
             }
             .onAppear { word = WishAppLink.currentWord(target.name) }

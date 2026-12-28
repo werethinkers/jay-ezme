@@ -1,6 +1,6 @@
 // HBD and HWA: Happy Birthday and Happy Work Anniversary cards.
 //
-// Type  hbd-Rahul   or  hbd-<media shortcut>   (hwa-... for work anniversaries) in the shortcut popup.
+// Type  hbd-Liam   or  hbd-<media shortcut>   (hwa-... for work anniversaries) in the shortcut popup.
 // If the word after the dash is a shortcut with a picture attached, that picture is used on the card and
 // the shortcut's name is written on it. Two versions of each app are installed:
 //   hbd / hwa         AppBuilder: the AI makes a card image.

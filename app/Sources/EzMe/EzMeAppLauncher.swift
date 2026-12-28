@@ -1,5 +1,5 @@
 // Finds and opens published apps and contacts from one sentence, typed or spoken.
-//   $greeting   looks at apps only        @rahul   looks at people only        no symbol   looks at everything
+//   $greeting   looks at apps only        @liam   looks at people only        no symbol   looks at everything
 // A sentence with an action word (create, generate, send, design, make...) opens the app it names, and the rest of
 // the sentence becomes what goes into the form.
 import SwiftUI

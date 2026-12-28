@@ -1,5 +1,5 @@
 // "Fill by voice" for AppDesigner apps, the same experience as Ezyourlife apps: KeyDo points at one box at a time,
-// you say the answer, and it moves on. Say several at once ("name Rahul photo rohit dot media wish ss10") and they all fill.
+// you say the answer, and it moves on. Say several at once ("name Liam photo noah dot media wish ss10") and they all fill.
 // Say next, back, clear, "make it" or done at any time.
 import SwiftUI
 
@@ -245,7 +245,7 @@ struct DesignVoiceBar: View {
 
     private func example(_ field: DesignField) -> String {
         switch field.kind {
-        case .image: return "Say the media name, like \u{201C}rohit dot media\u{201D}, or words about it, like \u{201C}birthday cake\u{201D}."
+        case .image: return "Say the media name, like \u{201C}noah dot media\u{201D}, or words about it, like \u{201C}birthday cake\u{201D}."
         case .choice: return "Choose from: " + DesignVoiceFill.options(for: field).prefix(6).map { $0.name }.joined(separator: ", ")
         case .wish: return "Say a shortcut like ss10, a number, or words from the wish."
         case .long: return "Keep talking to add more, then say next."

@@ -1157,10 +1157,10 @@ struct GiftingView: View {
 
     private var cardSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionTitle("Gift card and message", "Fixed under the lid. Say \u{201C}card to Priya from Rahul, write a heartfelt birthday message\u{201D}.")
+            sectionTitle("Gift card and message", "Fixed under the lid. Say \u{201C}card to Emma from Liam, write a heartfelt birthday message\u{201D}.")
             HStack(spacing: 8) {
-                field("To", "Priya", Binding(get: { state.config.cardTo }, set: { state.config.cardTo = $0 }))
-                field("From", "Rahul", Binding(get: { state.config.cardFrom }, set: { state.config.cardFrom = $0 }))
+                field("To", "Emma", Binding(get: { state.config.cardTo }, set: { state.config.cardTo = $0 }))
+                field("From", "Liam", Binding(get: { state.config.cardFrom }, set: { state.config.cardFrom = $0 }))
             }
             Text("Occasion").font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 6)], alignment: .leading, spacing: 6) {

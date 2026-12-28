@@ -1,8 +1,8 @@
 // More greeting cards in the style of hbd / hwa: Thank You, Wedding Anniversary and 14 Indian festivals.
 //
-// Type  thanks-Hiral  or  holi-Family  (or a media shortcut after the dash) in the shortcut popup. The card is a
+// Type  thanks-Olivia  or  holi-Family  (or a media shortcut after the dash) in the shortcut popup. The card is a
 // WishStudio web page. Every occasion is also a WishStudio app, so its text and its default look can be changed there.
-// Add a template after the name to use another look for that card only:  thanks-Hiral-gold,  diwali-Shah family-night,
+// Add a template after the name to use another look for that card only:  thanks-Olivia-gold,  diwali-Reyes family-night,
 // or the name of a template saved in WishStudio.
 import Foundation
 import AppKit

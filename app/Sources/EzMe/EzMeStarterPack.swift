@@ -126,7 +126,7 @@ private struct Sheet {
 
     private static func greetingCard() -> AppDesign? {
         let wish = wishToken(["hbd", "birthday"])
-        var vars = ["occasion": "Birthday", "name": "Rahul", "from": "Priya"]
+        var vars = ["occasion": "Birthday", "name": "Liam", "from": "Emma"]
         if wish == nil { vars["message"] = "Wishing you a day full of joy and a year full of success." }
         return build("Greeting card", width: 1080, height: 1350, color: "#FFF1E0", format: .png, variables: vars, pages: [{ s in
             s.block("Top band", x: 0, y: 0, w: 1, h: 0.07, fill: "#FF6B6B")
@@ -150,9 +150,9 @@ private struct Sheet {
 
     private static func offerLetter() -> AppDesign? {
         let vars = ["company": "Acme Pvt Ltd", "companyaddress": "12 Park Street, Mumbai", "companycontact": "hr@acme.com", "date": "{=TODAY()}", "refno": "HR/OFFER/001",
-                    "candidate": "Rahul Sharma", "address": "Andheri East, Mumbai", "role": "Marketing Manager", "department": "Marketing", "ctc": "\u{20B9}12,00,000 per year",
+                    "candidate": "Liam Brooks", "address": "Andheri East, Mumbai", "role": "Marketing Manager", "department": "Marketing", "ctc": "\u{20B9}12,00,000 per year",
                     "joining": "{=Date+30}", "reporting": "Head of Marketing", "location": "Mumbai", "probation": "3 months", "acceptby": "{=Date+7}",
-                    "signatory": "Priya Mehta", "signtitle": "Head of HR"]
+                    "signatory": "Emma Carter", "signtitle": "Head of HR"]
         return build("Offer letter", width: 1654, height: 2339, color: "#FFFFFF", format: .pdf, variables: vars, pages: [{ s in
             s.block("Letterhead", x: 0, y: 0, w: 1, h: 0.1, fill: "#1F3A5F")
             s.text("Company", "{{company}}", x: 0.06, y: 0.027, w: 0.55, h: 0.046, size: 0.032, bold: true, color: "#FFFFFF", align: "left", font: "Didot", upper: true)
@@ -183,8 +183,8 @@ private struct Sheet {
     // MARK: 3. Leave application
 
     private static func leaveApplication() -> AppDesign? {
-        let vars = ["name": "Rahul Sharma", "designation": "Marketing Executive", "department": "Marketing", "empid": "EMP-1042", "date": "{=TODAY()}",
-                    "manager": "Priya Mehta", "company": "Acme Pvt Ltd", "leavetype": "casual leave", "fromdate": "{=Date+10}", "todate": "{=Date+12}",
+        let vars = ["name": "Liam Brooks", "designation": "Marketing Executive", "department": "Marketing", "empid": "EMP-1042", "date": "{=TODAY()}",
+                    "manager": "Emma Carter", "company": "Acme Pvt Ltd", "leavetype": "casual leave", "fromdate": "{=Date+10}", "todate": "{=Date+12}",
                     "reason": "a family function", "handover": "my colleague Anita", "phone": "98765 43210"]
         return build("Leave application", width: 1654, height: 2339, color: "#FFFFFF", format: .pdf, variables: vars, pages: [{ s in
             s.block("Side bar", x: 0, y: 0, w: 0.03, h: 1, fill: "#2A9D8F")
@@ -278,8 +278,8 @@ private struct Sheet {
 
     private static func appointmentLetter() -> AppDesign? {
         let vars = ["company": "Acme Pvt Ltd", "companyaddress": "12 Park Street, Mumbai", "companycontact": "hr@acme.com", "date": "{=TODAY()}", "refno": "HR/APPT/001",
-                    "employee": "Rahul Sharma", "address": "Andheri East, Mumbai", "designation": "Marketing Manager", "department": "Marketing", "joining": "{=Date+30}",
-                    "location": "Mumbai", "reporting": "Head of Marketing", "probation": "6 months", "ctc": "\u{20B9}12,00,000 per year", "signatory": "Priya Mehta", "signtitle": "Head of HR"]
+                    "employee": "Liam Brooks", "address": "Andheri East, Mumbai", "designation": "Marketing Manager", "department": "Marketing", "joining": "{=Date+30}",
+                    "location": "Mumbai", "reporting": "Head of Marketing", "probation": "6 months", "ctc": "\u{20B9}12,00,000 per year", "signatory": "Emma Carter", "signtitle": "Head of HR"]
         let footer: (inout Sheet, Int) -> Void = { s, number in
             s.block("Footer band", x: 0, y: 0.962, w: 1, h: 0.038, fill: "#3D348B")
             s.text("Footer", "{{company}}  \u{00B7}  {{companyaddress}}  \u{00B7}  {{companycontact}}  \u{00B7}  Page \(number) of 2", x: 0.05, y: 0.969, w: 0.9, h: 0.024, size: 0.0115, color: "#FFFFFF")
@@ -319,7 +319,7 @@ private struct Sheet {
     // MARK: 8. Invitation
 
     private static func invitation() -> AppDesign? {
-        let vars = ["event": "Anaya's 5th Birthday", "host": "Neha and Arjun", "date": "Saturday, 13 March 2027", "time": "4:00 pm onwards", "venue": "The Garden Terrace",
+        let vars = ["event": "Anaya's 5th Birthday", "host": "Ava and Lucas", "date": "Saturday, 13 March 2027", "time": "4:00 pm onwards", "venue": "The Garden Terrace",
                     "address": "Bandra West, Mumbai", "rsvp": "98765 43210", "dresscode": "Come dressed as your favourite animal"]
         return build("Invitation", width: 1080, height: 1350, color: "#1D1A39", format: .png, variables: vars, pages: [{ s in
             s.block("Gold line top", x: 0.06, y: 0.035, w: 0.88, h: 0.004, fill: "#E8B04B")
@@ -340,7 +340,7 @@ private struct Sheet {
     // MARK: 9. Save the date with a countdown
 
     private static func saveTheDate() -> AppDesign? {
-        let vars = ["couple": "Aarav & Meera", "eventdate": "14 February 2027", "venue": "Udaipur, Rajasthan", "note": "Formal invitation to follow"]
+        let vars = ["couple": "Ethan & Sofia", "eventdate": "14 February 2027", "venue": "Udaipur, Rajasthan", "note": "Formal invitation to follow"]
         return build("Save the date", width: 1080, height: 1080, color: "#FDF0F0", format: .html, variables: vars, pages: [{ s in
             s.dot("Outer ring", x: 0.07, y: 0.07, d: 0.86, fill: "#F2A7B5")
             s.dot("Inner disc", x: 0.1, y: 0.1, d: 0.8, fill: "#FFF8F6")
@@ -356,8 +356,8 @@ private struct Sheet {
     // MARK: 10. Certificate
 
     private static func certificate() -> AppDesign? {
-        let vars = ["awardtype": "Appreciation", "recipient": "Rahul Sharma", "reason": "for outstanding dedication, teamwork and a result that lifted the whole team this year.",
-                    "signer1": "Priya Mehta", "signtitle1": "Head of HR", "signer2": "Arjun Rao", "signtitle2": "Managing Director", "year": "{=YEAR(TODAY())}"]
+        let vars = ["awardtype": "Appreciation", "recipient": "Liam Brooks", "reason": "for outstanding dedication, teamwork and a result that lifted the whole team this year.",
+                    "signer1": "Emma Carter", "signtitle1": "Head of HR", "signer2": "Lucas Rao", "signtitle2": "Managing Director", "year": "{=YEAR(TODAY())}"]
         return build("Certificate of appreciation", width: 2000, height: 1414, color: "#FFFBEF", format: .pdf, variables: vars, pages: [{ s in
             s.block("Frame", x: 0.02, y: 0.03, w: 0.96, h: 0.94, fill: "#1F3A5F")
             s.block("Frame paper", x: 0.03, y: 0.05, w: 0.94, h: 0.9, fill: "#FFFBEF")
@@ -382,7 +382,7 @@ private struct Sheet {
 
     private static func festivalStory() -> AppDesign? {
         let wish = wishToken(["festival", "diwali", "holi", "navratri", "eid", "christmas"])
-        var vars = ["festival": "Happy Diwali", "festivaldate": "8 November 2027", "name": "Dear Rahul", "from": "Priya and family"]
+        var vars = ["festival": "Happy Diwali", "festivaldate": "8 November 2027", "name": "Dear Liam", "from": "Emma and family"]
         if wish == nil { vars["greeting"] = "May the festival of lights fill your home with joy, prosperity and sweet moments." }
         return build("Festival countdown story", width: 1080, height: 1920, color: "#2D0A4E", format: .html, variables: vars, pages: [{ s in
             s.dot("Glow", x: 0.1, y: 0.05, d: 0.8, fill: "#6A1B9A")

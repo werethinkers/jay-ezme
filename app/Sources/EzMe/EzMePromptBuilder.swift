@@ -2,7 +2,7 @@
 //
 // Type or speak a prompt. Shortcut codes in it are resolved as you go:
 //   #photo.media       a shortcut or collection record: media becomes an attachment, text expands to its text
-//   @rahul             a person (collection record) or an app shortcut
+//   @liam             a person (collection record) or an app shortcut
 //   =date  =2+5        a function, written out (see EzMePromptTokens.swift; spoken commands are there too)
 //   /photo or \photo   the older marks still work; a word without a mark is never turned into a shortcut
 // The second box shows the prompt live with spelling and capital-letter fixes and the shortcuts written out.
@@ -627,8 +627,8 @@ struct PromptBuilderView: View {
 
     private var tokenGuide: some View {
         HStack(spacing: 10) {
-            guideCard("#", "Shortcuts and collections", "#rohit.media", Butter.coral)
-            guideCard("@", "People and apps", "@priya", Color(red: 0.30, green: 0.55, blue: 0.62))
+            guideCard("#", "Shortcuts and collections", "#noah.media", Butter.coral)
+            guideCard("@", "People and apps", "@emma", Color(red: 0.30, green: 0.55, blue: 0.62))
             guideCard("=", "Functions", "=date  =2+5", Color(red: 0.80, green: 0.55, blue: 0.15))
             Spacer(minLength: 0)
         }
@@ -1249,8 +1249,11 @@ struct PromptBuilderView: View {
         .popover(isPresented: Binding(get: { hovered == item.id }, set: { if !$0 && hovered == item.id { hovered = nil } }), arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(item.paths.prefix(3), id: \.self) { path in
-                    if let image = NSImage(contentsOfFile: path), item.kind == "Image" {
-                        Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: 280, maxHeight: 280)
+                    if item.kind == "Image" {
+                        KDFileImage(path: path, maxPixel: 600, fill: false) {
+                            Label(URL(fileURLWithPath: path).lastPathComponent, systemImage: "photo")
+                        }
+                        .frame(maxWidth: 280, maxHeight: 280)
                     } else {
                         Label(URL(fileURLWithPath: path).lastPathComponent, systemImage: item.kind == "Video" ? "film" : "doc")
                     }
@@ -1262,8 +1265,11 @@ struct PromptBuilderView: View {
     }
 
     @ViewBuilder private func thumbnail(_ item: PromptAttachment, size: CGFloat) -> some View {
-        if item.kind == "Image", let path = item.paths.first, let image = NSImage(contentsOfFile: path) {
-            Image(nsImage: image).resizable().scaledToFill().frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: 5))
+        if item.kind == "Image", let path = item.paths.first {
+            KDFileImage(path: path, maxPixel: max(96, size * 3)) {
+                Image(systemName: "photo").foregroundStyle(Butter.plum)
+            }
+            .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: 5))
         } else {
             Image(systemName: item.kind == "Video" ? "film" : "doc.fill").frame(width: size, height: size).foregroundStyle(Butter.plum)
         }
