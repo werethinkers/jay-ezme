@@ -241,14 +241,16 @@ struct PillRow: Identifiable {
     }
 
     /// A few names came close. One press picks one.
-    func choose(_ found: [PillRow]) {
+    private(set) var chooseTitle = "Did you mean?"
+    func choose(_ found: [PillRow], title: String = "Did you mean?", stay: Double = 9) {
         guard PillLook.on, !found.isEmpty else { return }
+        chooseTitle = title
         rows = found.map { row in var own = row; own.run = { [weak self] in self?.leave(after: 0); row.run() }; return own }
         selected = -1
         if !window.isVisible || stage == .rest { place(); window.orderFrontRegardless() }
         window.ignoresMouseEvents = false
         withAnimation(PillLook.morph) { stage = .choose }
-        leave(after: 9)
+        leave(after: stay)
     }
 
     private func leave(after delay: Double) {
@@ -804,7 +806,7 @@ struct PillView: View {
             if pill.list == .pill { KDMiniList(pill: pill).padding(.horizontal, 6).padding(.top, 2).transition(.opacity) } else { rest }
         case .choose:
             VStack(spacing: 0) {
-                Text("Did you mean?").font(ZervaFonts.text(12, .semibold)).foregroundStyle(PillLook.quiet).frame(height: 30)
+                Text(pill.chooseTitle).font(ZervaFonts.text(12, .semibold)).foregroundStyle(PillLook.quiet).frame(height: 30)
                 ForEach(Array(pill.rows.prefix(KDMiniList.most).enumerated()), id: \.offset) { _, row in KDMiniRow(row: row, chosen: false) }
             }
             .padding(.horizontal, 10).padding(.top, 2).transition(.opacity)

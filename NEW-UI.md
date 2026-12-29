@@ -20,6 +20,12 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `EzMeTalk.swift`, `EzMeSpeech.swift` | Listening, spoken commands, "5 PM, no, make it 4 PM" |
 | `EzMeCards.swift`, `EzMeCardTray.swift` | Cards, and changing them over any app |
 | `EzMeMade.swift` | Posters and invoices |
+| `EzMeAide.swift` | What a sentence asks the assistant for, and the names it learned |
+| `EzMeAideRun.swift`, `EzMeSheet.swift` | Doing it, and the one window that shows results |
+| `EzMeDay.swift` | Meetings, reminders before them, the morning brief |
+| `EzMeWhatsAppWeb.swift` | Sending on WhatsApp in the background |
+| `EzMeBrand.swift`, `EzMeFilm.swift` | Brands read from a website, and motion films |
+| `EzMeAideViews.swift` | The day on Today, the Brands page, the browser's start page |
 | `EzMeQuiet.swift` | "Don't interrupt me": the one place that says when KeyDo may appear by itself |
 | `EzMeReadyShortcuts.swift` | The 62 ready shortcuts and their page |
 | `EzMeAIKeys.swift` | AI keys, one box for each provider |

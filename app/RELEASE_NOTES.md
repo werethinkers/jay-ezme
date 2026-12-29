@@ -2,6 +2,21 @@
 
 **New look (trial on arinjay-new-ui)**
 
+- **KeyDo is an assistant now.** Hold `\` or fn and ask. It works in the background and brings the result in one small window. "What do I have tomorrow", "read my last five mails", "who should I reply to", "note buy milk", "what's today's date".
+- **Morning brief.** One quiet line the first time you use the Mac in the morning. Press it to see meetings and important mail, and to answer one question: what must get done today? It can read the brief to you.
+- **Meetings.** A word ten minutes before, and at five minutes the link, with a choice of browser. From the Mac's own calendar, so Google and Outlook accounts added to the Mac are in it. Read on this Mac only.
+- **WhatsApp without leaving your work.** "Send this poster to Emma on WhatsApp", "tell Leo on WhatsApp that I am late". Linked once with your phone. A new person is confirmed the first time, and every message can be stopped for four seconds. It uses the WhatsApp Web page, which WhatsApp does not offer for automatic use and may change or limit.
+- **E-mail and posts** are written and opened ready. You press Send or Post.
+- **Pictures in the background.** "Make an image of a red bicycle". Needs a Google or OpenAI key; it no longer opens Image Studio.
+- **Motion films.** "Make a motion graphics video about coffee": a vertical film with moving words and drawings, made on this Mac at no cost. A button takes the words on to Zerva.
+- **Brands.** Paste a website once. KeyDo takes the name, the logo and the colours, and posters and films come out in that brand. "Make a poster for Oak and Rye summer sale on 29 September at Hall 4" finds the day and the place too.
+- **It learns names.** Correct a name KeyDo typed and it is right from then on. Only the box KeyDo typed in is looked at, for half a minute, never a password box, and only the one word is kept. Or say: "when I say aringey, write Arinjay".
+- **"Open Claude"** opens the app itself.
+- **The browser** has a new start page: the time, one search box, your sites and your next meeting.
+- **AppBuilder** is one list and one button.
+- **Fewer tools.** Bollywood 80s, Challenge, What you copy, Contacts and tables, and Stay awake left the Tools page. "Keep my Mac awake" still works by voice.
+- The key tap, the 60 second release and the watchdog were not changed for any of this. The new window takes keys only while it is the window in use.
+- Not tried by hand by the maker of this change: real WhatsApp sending, a real calendar and mailbox, picture keys, and the microphone.
 - **KeyDo stays out of your way.** A new switch, on from the start: Settings, General, "Don't interrupt me". Nothing opens unless you call it. No questions when KeyDo starts, no notice repeated every half hour, no question in the middle of copying (text for adults is simply not kept). The small bar waits until you rest the pointer on it, and stays off full-screen films, games and slides. Copying twice by accident no longer opens the clipboard window: use Control Command C, or switch the old way on in Settings, Keyboard.
 - **Every greeting card opens where you type.** Not only birthdays. Type `\xmas-Emma`, `\thanks-Leo`, `\eid-Amira`, `\newyear-Sofia`, `\wedding-Mia-and-Noah` or `\card-Name` in any app. The window now has a menu with 36 occasions, your name, and a line for your own words. Your own shortcut with the same name still comes first.
 - Nine more occasions in the new card designs: Ganesh Chaturthi, Navratri, Durga Puja, Dussehra, Makar Sankranti, Pongal, Onam, Baisakhi and Janmashtami. The old festival apps open the new window too.

@@ -89,13 +89,24 @@ const KDPosters = (() => {
       const t = wrap(c.line, BR, 76, 880).slice(0, 2), f = c.foot ? 74 : 0; t.forEach((q, i) => { o += T(q, W / 2, H - 100 - f - (t.length - 1 - i) * 76, 76, BR, ink, { a: 'middle' }); }); if (c.foot) o += T(c.foot, W / 2, H - 92, sized(c.foot, BR, 50, 860), BR, spot, { a: 'middle' }); return o;
     } },
   };
-  return { D, async draw(o) {
+  return { D, ART, async draw(o) {
     const d = D[o.design] || D.huge, H = SIZES[o.size] || 1350, tone = ((o.tone % 3) + 3) % 3, c = { title: (o.title || 'Hello').trim(), line: (o.line || '').trim(), foot: (o.foot || '').trim(), theme: o.theme || 'any', seed: o.seed || 0, photo: /^data:image/.test(o.photo || '') ? o.photo.replace(/"/g, '') : '' }, hex = /^#[0-9a-f]{6}$/i, set = hex.test(o.ground || '') && hex.test(o.main || '') ? own(D[o.design] ? o.design : 'huge', o.ground, o.main) : d.tones[tone];
     if (c.photo) await new Promise(k => { const m = new Image(); m.onload = k; m.onerror = () => { c.photo = ''; k(); }; m.src = c.photo; });
     const defs = c.photo ? `<clipPath id="kdpc"><rect x="-280" y="-280" width="560" height="560" rx="44"/></clipPath><g id="kdph"><image href="${c.photo}" x="-280" y="-280" width="560" height="560" preserveAspectRatio="xMidYMid slice" clip-path="url(#kdpc)"/></g>` : '';
     const words = c.title.toUpperCase() + c.title + c.line + c.foot;
     await Promise.all(['400 40px Shoulders', '600 40px Sans', '700 40px Sans', '400 40px Marker', ...(/[\u0900-\u097f]/.test(words) ? ['700 40px Khand', '400 40px Kalam'] : [])].map(f => document.fonts.load(f, words).catch(() => 0)));
-    return { H, svg: () => sheet(d.draw(c, set, H, rng('poster' + o.design + c.title + c.seed)), H, defs) };
+    // A brand gets a strip of its own at the bottom, so its logo never covers the words of any design.
+    let mark = '', room = H;
+    if (o.logo || o.brand) {
+      const strip = 128, m = new Image(), fine = o.logo ? await new Promise(k => { m.onload = () => k(true); m.onerror = () => k(false); m.src = o.logo; }) : false; room = H - strip;
+      let x = 56; mark = rect(0, room, 1080, strip, '#FFFFFF');
+      if (fine) { const k = Math.min(300 / m.width, 84 / m.height), w = m.width * k, h = m.height * k; mark += `<image href="${o.logo}" x="${x}" y="${n1(room + (strip - h) / 2)}" width="${n1(w)}" height="${n1(h)}"/>`; x += w + 28; }
+      const name = String(o.brand || '').trim(); await document.fonts.load('700 40px Sans', name).catch(() => 0); if (name) mark += T(name, 1024, room + 78, sized(name, SA, 40, 1024 - x - 20), SA, '#16181B', { a: 'end', w: 700 });
+    }
+    const seed = () => rng('poster' + o.design + c.title + c.seed), k = room / H;
+    // The ring needs its full height, so for a brand the whole drawing is made a little smaller.
+    const body = () => room < H && o.design === 'round' ? rect(0, 0, 1080, H, set[0]) + `<g transform="translate(${n1(540 * (1 - k))} 0) scale(${k.toFixed(4)})">${d.draw(c, set, H, seed())}</g>` : d.draw(c, set, room, seed());
+    return { H, svg: () => sheet(body() + mark, H, defs) };
   } };
 })();
 

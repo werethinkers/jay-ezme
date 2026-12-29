@@ -434,6 +434,8 @@ import AppKit
     @AppStorage(KeyDoClipboardHotKey.key) private var clipboardKey = true
     @AppStorage(PillLook.key) private var island = true
     @AppStorage(KDQuiet.key) private var quiet = true
+    @AppStorage(KDDay.briefKey) private var morning = true
+    @AppStorage(KDDay.nudgeKey) private var nudge = true
     @AppStorage(KDQuiet.doubleCopyKey) private var doubleCopy = false
     @AppStorage(PillLook.hoverKey) private var islandHover = true
     @AppStorage(PillPlace.key) private var islandPlace = PillPlace.bottom.rawValue
@@ -519,6 +521,8 @@ import AppKit
             row("First steps", "The welcome screens again.") { Button("Show", action: actions.welcome).buttonStyle(.kdBordered) }
         default:
             row("Don\u{2019}t interrupt me", "KeyDo shows up only when you call it. No questions, repeated notices or bars over full-screen films and games.") { toggle($quiet) }
+            row("Morning brief", "One quiet line the first time you use this Mac in the morning. Press it to see your day.") { toggle($morning) }
+            row("Before a meeting", "A word ten minutes before, and the link to join at five.") { HStack(spacing: 10) { if nudge { Button("Calendar") { Task { @MainActor in if !(await KDDay.shared.allow()) { KDDay.openSettings() } } }.buttonStyle(.kdBordered) }; toggle($nudge) } }
             row("Look", "") { choices([("light", "Light"), ("dark", "Dark")], Binding(get: { dark ? "dark" : "light" }, set: { dark = $0 == "dark" })) }
             row("Spoken tools open in their own window", "The page you are on stays where it is.") { toggle($newWindows) }
             row("Show the old Home", "The Home page from version 5.20.") { toggle($classicHome) }

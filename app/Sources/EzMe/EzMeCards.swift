@@ -146,7 +146,7 @@ extension Notification.Name {
         all.forEach { $0.resume() }
     }
 
-    private func loaded() async {
+    func loaded() async {
         if ready { return }
         await withCheckedContinuation { (next: CheckedContinuation<Void, Never>) in waiting.append(next) }
     }

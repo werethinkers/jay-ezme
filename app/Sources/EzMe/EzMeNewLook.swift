@@ -395,6 +395,8 @@ enum KDCatalog {
             KDTool(title: "Prompt Builder", line: "Clear prompts for any AI", symbol: "sparkle", code: "\\p", also: "chatgpt claude gemini grok ai", target: .page(KDPlaces.prompt)),
             KDTool(title: "Cards", line: "Birthdays, thanks, holidays", symbol: "birthday.cake", code: "\\hbd-Name", also: "birthday diwali anniversary card wish greeting holi eid christmas wedding thank congratulations", target: .page(KDPlaces.cards)),
             KDTool(title: "Poster", line: "Ready in a second", symbol: "photo.artframe", code: "\\poster-summer", also: "flyer sale event sign notice", target: .phrase("make a poster")),
+            KDTool(title: "Brands", line: "Your logo and colours, from your website", symbol: "seal", also: "brand logo website colours kit company", target: .page("Brands")),
+            KDTool(title: "Motion film", line: "Moving words about anything", symbol: "play.rectangle", also: "motion graphics video animation reel zerva", target: .ask("make a motion graphics video about ")),
             KDTool(title: "Invoice", line: "A PDF you can paste", symbol: "doc.text", code: "\\invoice-Name", also: "bill payment gst tax receipt", target: .phrase("make an invoice")),
             KDTool(title: "AppDesigner", line: "Bills, agreements and forms", symbol: "doc.richtext", also: "invoice document pdf quotation letter", target: .page("AppDesigner")),
             KDTool(title: "Image Studio", line: "Draw pictures with AI", symbol: "photo", code: "\\img", also: "picture draw generate", target: .studio("Image Studio")),
@@ -404,7 +406,6 @@ enum KDCatalog {
             KDTool(title: "Resize and Crop", line: "Any size, any shape", symbol: "crop", also: "whatsapp instagram", target: .studio("Media Resizer")),
             KDTool(title: "Photo Collage", line: "Many photos, one picture", symbol: "square.grid.3x3", also: "grid photos", target: .studio("Photo Collage")),
             KDTool(title: "Logo on Background", line: "Put your logo on a scene", symbol: "photo.on.rectangle", also: "brand", target: .studio("Logo on Background")),
-            KDTool(title: "Bollywood 80s", line: "A retro film poster", symbol: "star", also: "photo poster", target: .studio("Bollywood 80s")),
             KDTool(title: "Font Creator", line: "Letters of your own", symbol: "textformat", also: "alphabet", target: .studio("Font Creator")),
             KDTool(title: "Templates", line: "Start from a ready design", symbol: "rectangle.3.group", also: "template designer", target: .builder("Template Designer")),
             KDTool(title: "Shortcut Builder", line: "Make a whole set with AI", symbol: "square.stack.3d.up", also: "collection builder", target: .page("Collection Builder")),
@@ -419,22 +420,21 @@ enum KDCatalog {
             KDTool(title: "Browser", line: "Tabs, split view, side panel", symbol: "globe", also: "web internet safari chrome website search google", target: .page("Browser")),
             KDTool(title: "Apps and links", line: "Open anything you saved", symbol: "link", also: "website bookmark", target: .page("Apps & links")),
             KDTool(title: "Mac apps", line: "All the apps on this Mac", symbol: "macwindow", also: "desktop launch", target: .page("Desktop apps")),
-            KDTool(title: "What you copy", line: "Counts and patterns", symbol: "chart.bar", also: "clipboard dashboard", target: .page("Clipboard Dashboard")),
             KDTool(title: "Ask KeyDo", line: "Which tool does what", symbol: "questionmark.bubble", also: "help", target: .page("Ask KeyDo")),
         ]),
         KDJob(title: "Organise", symbol: "tray.full", tools: [
             KDTool(title: "Collections", line: "Group what belongs together", symbol: "square.stack.3d.up", also: "folder customers products", target: .page("Collections")),
             KDTool(title: "Media", line: "Pictures, video and sound", symbol: "photo.on.rectangle.angled", also: "audio images", target: .page("Sound & media")),
-            KDTool(title: "Contacts and tables", line: "People and lists you search", symbol: "person.2", also: "database customers rename files", target: .page("My Files")),
             KDTool(title: "File shelf", line: "Drop files on the island", symbol: "tray", also: "drag hold airdrop", target: .how("Drag files to the island and let go. They wait there until you drag them out, copy them or send them with AirDrop. KeyDo never moves the files.")),
-            KDTool(title: "Stay awake", line: "Stop this Mac from sleeping", symbol: "cup.and.saucer", also: "caffeine sleep screen", target: .how("Say or type \u{201C}keep my Mac awake\u{201D}, or press Stay awake on the island. Say \u{201C}let my Mac sleep\u{201D} to undo it.")),
+            KDTool(title: "Morning brief", line: "Your day in one look", symbol: "sunrise", also: "today plan meetings mail daily", target: .phrase("brief me")),
+            KDTool(title: "Meetings", line: "Today, with links to join", symbol: "calendar", also: "calendar schedule agenda zoom", target: .phrase("my meetings today")),
+            KDTool(title: "Mail", line: "Your last mails in one look", symbol: "envelope", also: "inbox email summary reply", target: .phrase("read my last mails")),
             KDTool(title: "Daily Brief", line: "Mail, calls and chats", symbol: "sun.max", also: "today whatsapp", target: .page("Daily Brief")),
         ]),
         KDJob(title: "Share", symbol: "square.and.arrow.up", tools: [
             KDTool(title: "Cloud Share", line: "Send files to your other Mac", symbol: "icloud.and.arrow.up", also: "sync upload", target: .page("Cloud Share")),
             KDTool(title: "Marketplace", line: "Packs and templates", symbol: "storefront", also: "buy sell packs", target: .page("Marketplace")),
             KDTool(title: "Connectors", line: "Bring in other apps", symbol: "puzzlepiece.extension", also: "google zoho import", target: .page("Connectors")),
-            KDTool(title: "Challenge", line: "Keep a streak going", symbol: "flame", also: "streak friends", target: .page("Challenge")),
         ]),
     ]
 
@@ -557,7 +557,7 @@ enum KDCatalog {
     @State private var hint = 0
     @FocusState private var typing: Bool
     /// Each visit shows one more thing the box can do.
-    private let hints = ["Type it or say it", "Birthday card for Emma", "Remind me in 20 minutes to call home", "18 percent of 2400", "12 km in miles", "Time in London", "Copy text from screen"]
+    private let hints = ["Type it or say it", "What do I have tomorrow", "Tell Emma on WhatsApp that I am on my way", "Make an image of a red bicycle", "Read my last five mails", "Birthday card for Emma", "Remind me in 20 minutes to call home", "18 percent of 2400", "12 km in miles", "Time in London", "Copy text from screen"]
 
     private var query: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -567,6 +567,7 @@ enum KDCatalog {
                 Text("What do you want to do?")
                     .font(ZervaFonts.display(44)).tracking(-1.8).foregroundStyle(Butter.cocoa)
                 panel
+                KDDayStrip(run: run)
                 waysIn
             }
             HStack(alignment: .top, spacing: 22) {

@@ -134,6 +134,19 @@ import AppKit
             KDMadeTray.shared.close(back: false, keep: false)
         }
         note(steady ? "windows kept their size 40 times" : "windows did NOT keep their size")
+        note("assistant " + aide())
+        KDSheet.shared.show("Good morning", text: KDFacts.answer("date") + ". 2 meetings, the first at 10:00.", lines: [KDSheetLine(lead: "10:00", title: "Call with Harbor and Pine", line: "Emma, Leo", action: ("Join", {})), KDSheetLine(lead: "14:30", title: "Design review", line: "Room 4"), KDSheetLine(lead: "Mail", title: "The new price list", line: "Sofia Rossi"), KDSheetLine(lead: "Tip", title: "You copied the same text 4 times", line: "Make it a shortcut")], ask: "What is the one thing that must get done today?", buttons: [KDSheetButton(title: "Read it to me", main: true, run: {}), KDSheetButton(title: "Who to reply to", run: {})])
+        await wait(0.7)
+        save(KDSheet.shared.view, as: "50-brief", in: folder)
+        KDSheet.shared.close()
+        do {
+            let began = Date()
+            var plan = KDFilmPlan.bare("good coffee, fresh beans, four quiet minutes"); plan.brand = "Oak and Rye"
+            let file = try await KDFilmMaker.shared.make(plan) { _ in }
+            let bytes = (try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int) ?? 0
+            note(String(format: "film %.0f s long, made in %.0f s, %d KB", plan.length, Date().timeIntervalSince(began), (bytes ?? 0) / 1024))
+            try? FileManager.default.moveItem(at: file, to: URL(fileURLWithPath: folder).appendingPathComponent("51-film.mp4"))
+        } catch { note("film FAILED: " + error.localizedDescription) }
         // An earlier test run left its example business behind. Only those exact words are taken out.
         for (key, example) in [("keydoInvoiceFrom", "Clara Studio"), ("keydoInvoiceFromMore", "clara@studio.com"), ("keydoInvoicePay", "First Bank, Clara Studio"), ("keydoInvoiceTax", "10")] where UserDefaults.standard.string(forKey: key) == example { UserDefaults.standard.removeObject(forKey: key) }
         if let data = await KDCardMaker.shared.pdf(bill) { try? data.write(to: URL(fileURLWithPath: folder).appendingPathComponent("35-invoice.pdf")) } else { note("35-invoice  no PDF") }
@@ -205,10 +218,56 @@ import AppKit
         ]
         var wrong: [String] = []
         for (words, strict, right) in cases {
-            let got = KDUnderstand.decide(words, clips: clips, strict: strict).name
+            let got = KDUnderstand.decide(words, clips: clips, strict: strict, hasApp: { _ in false }).name
             if got != right { wrong.append("\(words) -> \(got), not \(right)") }
         }
         return wrong.isEmpty ? "all \(cases.count) right" : "WRONG: " + wrong.joined(separator: " | ")
+    }
+
+    /// The assistant: everything it must do, and everything it must leave alone because it is meant for somebody else.
+    private static func aide() -> String {
+        let does: [(String, String)] = [
+            ("What's my morning brief?", "brief"), ("Brief me", "brief"), ("Give me my brief for today", "brief"), ("start my day", "brief"),
+            ("What meetings do I have today?", "agenda 0"), ("What do I have tomorrow?", "agenda 1"), ("Show my calendar", "agenda 0"), ("what's on my calendar tomorrow", "agenda 1"), ("my meetings today", "agenda 0"), ("do I have any meetings tomorrow", "agenda 1"),
+            ("When is my next meeting?", "next"), ("next meeting", "next"), ("join my next meeting", "next"),
+            ("What's today's date?", "fact date"), ("today's date", "fact date"), ("what day is it today", "fact day"), ("What time is it?", "fact time"), ("what is tomorrow's date", "fact tomorrow"),
+            ("What were my last mails?", "mail 8"), ("read my last five emails", "mail 5"), ("summarize my inbox", "mail 8"), ("show me my last 10 mails", "mail 10"), ("check my mail", "mail 8"),
+            ("Who should I reply to?", "followups"), ("my follow ups", "followups"),
+            ("Send this poster to Papa on WhatsApp", "whatsapp Papa +this"), ("send this to Emma on WhatsApp please", "whatsapp Emma +this"), ("Tell Emma on WhatsApp that I am late", "whatsapp Emma: I am late"), ("send it to my mom on WhatsApp saying happy new year", "whatsapp mom +this: happy new year"),
+            ("mail this to Emma", "email Emma +this"), ("Write an email to Leo about the invoice", "email Leo: the invoice"), ("send an email to Sofia saying the order is ready", "email Sofia: the order is ready"),
+            ("Post this on Instagram", "post instagram"), ("post this to my LinkedIn", "post linkedin"), ("share this on Twitter", "post x"), ("post this on x saying we are open", "post x: we are open"),
+            ("Make an image of a red bicycle", "image a red bicycle"), ("make the image of a famous cricketer", "image a famous cricketer"), ("generate a picture of the sea at night", "image the sea at night"), ("draw me a cat", "image a cat"),
+            ("Make a motion graphics video about coffee", "film coffee"), ("create an animated video about my bakery", "film my bakery"), ("make a video about running shoes", "film running shoes"),
+            ("when I say aringey write Arinjay", "learn aringey = Arinjay"), ("note buy milk", "note buy milk"), ("take a note that the door code changed", "note the door code changed"), ("show my notes", "notes"),
+            ("how can I work faster", "tips"), ("open Claude", "app Claude"), ("launch claude", "app claude"), ("Add my brand example.com", "brand example.com"), ("make a poster for example.com summer sale", "brandposter"),
+        ]
+        let leaves = [
+            "Good morning", "Good morning Emma, how are you", "Please send me the report today", "I will be late today", "Message me when you are home", "Can we move the meeting to tomorrow", "What do you think about the price", "It's not red, it's blue", "It is not Monday, it is Tuesday",
+            "The meeting is at five", "I sent the mail yesterday", "Did you get my email", "Send me the address of the office", "Remember to call me", "I made an image for you", "Thanks for the brief", "Open the door please", "Let us start tomorrow", "My calendar is full", "I need to open a bank account",
+            "Tell Emma that I am late", "The poster looks great", "Post it tomorrow", "Share your thoughts", "The time is right", "What a day", "We have a date", "He wrote an email to Leo", "Who is coming", "Make sure you reply", "Show me the way", "I like this picture of you", "No, it is fine", "See you on WhatsApp",
+        ]
+        var wrong: [String] = []
+        for (words, right) in does { for strict in [true, false] { let got = KDUnderstand.decide(words, clips: [], strict: strict, hasApp: { $0.lowercased() == "claude" }).name; if got != right { wrong.append(words + " -> " + got + (strict ? " (over an app)" : "")) } } }
+        for words in leaves { let got = KDUnderstand.decide(words, clips: [], strict: true, hasApp: { $0.lowercased() == "claude" }).name; if got != "words" { wrong.append("TOOK " + words + " -> " + got) } }
+        let now = Date()
+        func check(_ fine: Bool, _ what: String) { if !fine { wrong.append(what) } }
+        check(KDDay.nudge(now.addingTimeInterval(599), now: now) == 10 && KDDay.nudge(now.addingTimeInterval(290), now: now) == 5 && KDDay.nudge(now.addingTimeInterval(900), now: now) == nil && KDDay.nudge(now.addingTimeInterval(-120), now: now) == nil, "meeting times")
+        check(KDMeeting.link(in: [nil, "Room 4", "Join: https://us02web.zoom.us/j/123?pwd=a1 now"])?.absoluteString == "https://us02web.zoom.us/j/123?pwd=a1", "zoom link")
+        check(KDMeeting.link(in: ["https://meet.google.com/abc-defg-hij"]) != nil && KDMeeting.link(in: ["https://example.com/x"]) == nil, "meet link")
+        check(KDNames.right("Call aringey now, Aringey!", ["aringey": "Arinjay"]) == "Call Arinjay now, Arinjay!" && KDNames.right("aringeys", ["aringey": "Arinjay"]) == "aringeys", "names")
+        check(KDNames.spot(typed: "Ask Aringey about it", now: "Hi. Ask Arinjay about it")?.1 == "Arinjay" && KDNames.spot(typed: "Ask Emma about it", now: "Ask Emma about it") == nil && KDNames.spot(typed: "Ask Emma about it", now: "Ask Peter about it") == nil, "name spotting")
+        check(KDPeople.digits("+44 7700 900123", region: "IN") == "447700900123" && KDPeople.digits("(415) 555-0134", region: "US") == "14155550134" && KDPeople.digits("07700 900123", region: "GB") == "447700900123", "phone numbers")
+        check(KDFilmPlan.read("1. Start slow | Four quiet minutes\n2. Grind it | It smells good\n3. Come by | We open at seven", topic: "coffee")?.scenes.count == 3 && KDFilmPlan.read("Sorry, no.", topic: "x") == nil, "film lines")
+        check(KDBrandRead.host("make a poster for https://www.Example.com/shop") == "example.com" && KDBrandRead.host("summer sale") == nil, "website")
+        let page = "<title>Oak and Rye | Bread</title><meta property=\"og:site_name\" content=\"Oak &amp; Rye\"><style>a{color:#C4501B}b{color:#C4501B}i{color:#1B4D3E}p{color:#333333}</style>"
+        check(KDBrandRead.name(page, "oak.com") == "Oak & Rye" && KDBrandRead.colours(page) == ["C4501B", "1B4D3E"], "brand reading")
+        let oak = KDBrand(name: "The Dutch Disc", site: "thedutchdisc.in", ground: "F2B233", main: "7A2E12")
+        let hit = KDBrands.named(in: "I would like to make a poster for Dutch Disc summer sale", among: [oak])
+        check(hit?.said.lowercased() == "dutch disc", "brand name")
+        let told = KDPoster.read(KDBrands.strip("make a poster for Dutch Disc summer sale sale it's happening on 29th of September and it's an offline event scheme no 140", hit?.said ?? ""))
+        check(told.title == "Summer Sale" && told.foot.contains("29th of September") && told.foot.contains("Scheme No 140"), "poster: " + told.title + " / " + told.line + " / " + told.foot)
+        check(KDMailSense.split("Subject: Hello\n\nHi Leo").0 == "Hello", "mail subject")
+        return wrong.isEmpty ? "all \(does.count * 2 + leaves.count + 13) right" : "WRONG: " + wrong.joined(separator: " | ")
     }
 
     private static func draw(_ card: KDCard, _ name: String, _ folder: String) async {

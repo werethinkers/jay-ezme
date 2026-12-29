@@ -32,15 +32,15 @@ enum KDToolRows {
             KDToolRow(title: "Voice", line: "Say it, or fill a form by talking", symbol: "mic", parts: ["Voice commands", "Fill a form", "Quick panel", "My words"], picks: true),
         ]),
         ("Make", [
-            KDToolRow(title: "Pictures", line: "Draw, fix, crop", symbol: "photo", parts: ["Image Studio", "Image Edit", "Resize and Crop", "Logo on Background", "Bollywood 80s", "Font Creator"]),
-            KDToolRow(title: "Collage", line: "Many photos on one page", symbol: "square.grid.3x3", parts: ["Photo Collage"]),
-            KDToolRow(title: "Videos", line: "Cut, join, add music", symbol: "film", parts: ["Video Editor"]),
+            KDToolRow(title: "Pictures", line: "Draw, fix, crop", symbol: "photo", parts: ["Image Studio", "Image Edit", "Resize and Crop", "Logo on Background", "Font Creator"]),
+            KDToolRow(title: "Brands and collage", line: "Your logo and colours, many photos", symbol: "seal", parts: ["Brands", "Photo Collage"], picks: true),
+            KDToolRow(title: "Videos", line: "Moving words, cut, join", symbol: "film", parts: ["Video Editor", "Motion film"], picks: true),
             KDToolRow(title: "Letters and forms", line: "Offers, agreements, templates", symbol: "doc.richtext", parts: ["AppDesigner", "Templates"]),
             KDToolRow(title: "Small apps", line: "Make one, or run a ready one", symbol: "square.grid.2x2", parts: ["AppBuilder", "Ezyourlife apps"]),
         ]),
         ("Find", [
-            KDToolRow(title: "Clipboard", line: "Everything you copied", symbol: "doc.on.clipboard", parts: ["Clipboard", "What you copy"]),
-            KDToolRow(title: "Files", line: "By name, or by words inside", symbol: "folder", parts: ["Files", "Media", "Contacts and tables"]),
+            KDToolRow(title: "Clipboard", line: "Everything you copied", symbol: "doc.on.clipboard", parts: ["Clipboard"]),
+            KDToolRow(title: "Files", line: "By name, or by words inside", symbol: "folder", parts: ["Files", "Media"]),
             KDToolRow(title: "Apps and links", line: "Open anything", symbol: "link", parts: ["Apps and links", "Mac apps"]),
             KDToolRow(title: "Text from screen", line: "Copy words out of a picture", symbol: "text.viewfinder", parts: ["Text from screen"]),
             KDToolRow(title: "Pick a colour", line: "Copies its code", symbol: "eyedropper", parts: ["Pick a colour"]),
@@ -48,9 +48,9 @@ enum KDToolRows {
         ("Every day", [
             KDToolRow(title: "Timer", line: "And reminders", symbol: "timer", parts: ["Timer and reminders"]),
             KDToolRow(title: "File shelf", line: "Hold files on the island", symbol: "tray", parts: ["File shelf"]),
-            KDToolRow(title: "Stay awake", line: "Stop this Mac from sleeping", symbol: "cup.and.saucer", parts: ["Stay awake"]),
+            KDToolRow(title: "Your day", line: "Brief, meetings, mail", symbol: "sunrise", parts: ["Morning brief", "Meetings", "Mail"], picks: true),
             KDToolRow(title: "Daily Brief", line: "Mail, calls and chats", symbol: "sun.max", parts: ["Daily Brief"]),
-            KDToolRow(title: "Add-ons and help", line: "Packs, links to other apps", symbol: "ellipsis", parts: ["Marketplace", "Connectors", "Cloud Share", "Challenge", "Ask KeyDo"], picks: true),
+            KDToolRow(title: "Add-ons and help", line: "Packs, links to other apps", symbol: "ellipsis", parts: ["Marketplace", "Connectors", "Cloud Share", "Ask KeyDo"], picks: true),
         ]),
     ]
     /// The first row of the page: what KeyDo makes, shown as it looks.

@@ -1,0 +1,200 @@
+// EzMeAideViews.swift
+// The assistant's pieces inside KeyDo's window: the day on Today, the brands page and the browser's start page. And the watcher that learns names.
+import SwiftUI
+import AppKit
+import ApplicationServices
+
+/// The next meeting and the one thing for today, under the box on Today. Shows nothing until there is something to show.
+@MainActor struct KDDayStrip: View {
+    var run: (String) -> Void
+    @ObservedObject private var day = KDDay.shared
+
+    var body: some View {
+        let next = day.today.first { !$0.allDay && $0.end > Date() }
+        HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(Date().formatted(.dateTime.weekday(.wide).day().month(.wide))).font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
+                Text(next.map { KDFacts.clock($0.start) + "  " + $0.title } ?? (day.allowed ? "No more meetings today" : "Your meetings can show here")).font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted).lineLimit(1)
+            }
+            if !day.focus.isEmpty { Text(day.focus).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).padding(.horizontal, 12).frame(height: 32).background(Butter.butter, in: Capsule()) }
+            Spacer(minLength: 8)
+            if let link = next?.link { Button("Join") { NSWorkspace.shared.open(link) }.buttonStyle(.kdBordered) }
+            if day.allowed { Button("Your brief") { run("brief me") }.buttonStyle(.kdBordered) } else { Button("Show my meetings") { Task { @MainActor in if !(await KDDay.shared.allow()) { KDDay.openSettings() } } }.buttonStyle(.kdBordered) }
+        }
+        .padding(.horizontal, 16).padding(.vertical, 12)
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .onAppear { day.refresh() }
+    }
+}
+
+@MainActor struct KDBrandsView: View {
+    @State private var brands = KDBrands.all
+    @State private var site = ""
+    @State private var status = ""
+    @State private var busy = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Paste a website. KeyDo takes the name, the logo and the colours.").font(ZervaFonts.text(17, .semibold)).foregroundStyle(Butter.cocoa)
+                HStack(spacing: 10) {
+                    TextField("yourshop.com", text: $site).textFieldStyle(.kdField).onSubmit(add)
+                    Button(busy ? "Reading" : "Add brand", action: add).buttonStyle(.kdProminent).disabled(busy || KDBrandRead.host(site) == nil)
+                }
+                Text(status.isEmpty ? "Then say: make a poster for your brand, summer sale on 29 September" : status).font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted)
+            }
+            .padding(20).background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 300), spacing: 12)], spacing: 12) { ForEach(brands) { brand in tile(brand) } }
+        }
+        .frame(maxWidth: 980, alignment: .leading).frame(maxWidth: .infinity)
+    }
+
+    private func tile(_ brand: KDBrand) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 0) { KDToneDot.colour(brand.ground); KDToneDot.colour(brand.main).frame(width: 90) }.frame(height: 74)
+            HStack(spacing: 12) {
+                if let image = Self.picture(brand.logo) { Image(nsImage: image).resizable().scaledToFit().frame(width: 40, height: 40).background(Color.white, in: RoundedRectangle(cornerRadius: 8)) }
+                VStack(alignment: .leading, spacing: 2) { Text(brand.name).font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa).lineLimit(1); Text(brand.site).font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).lineLimit(1) }
+                Spacer(minLength: 4)
+                Button("Poster") { KDMadeTray.shared.show(.poster(KDPoster.read("make a poster for " + brand.name)), app: nil) }.buttonStyle(.kdBordered)
+            }
+            .padding(14)
+        }
+        .background(Butter.surface).clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .contextMenu {
+            Button("Swap the two colours") { var next = brand; (next.ground, next.main) = (brand.main, brand.ground); KDBrands.save(next); brands = KDBrands.all }
+            Button("Remove", role: .destructive) { KDBrands.remove(brand); brands = KDBrands.all }
+        }
+    }
+    static func picture(_ address: String) -> NSImage? { address.split(separator: ",").last.flatMap { Data(base64Encoded: String($0)) }.flatMap { NSImage(data: $0) } }
+
+    private func add() {
+        guard !busy, let host = KDBrandRead.host(site) else { return }
+        busy = true
+        status = "Reading " + host
+        Task { @MainActor in
+            do { let made = try await KDBrandRead.read(host); KDBrands.save(made); brands = KDBrands.all; site = ""; status = made.name + " is ready. Right-click it to swap its colours." } catch { status = "That website could not be read. Check the address." }
+            busy = false
+        }
+    }
+}
+
+/// The first page of a new tab: one box, your sites, your day.
+@MainActor struct KDBrowserStart: View {
+    @ObservedObject var state: EzMeBrowserTabs
+    var saved: [EzMeSavedSite]
+    var add: () -> Void
+    @ObservedObject private var day = KDDay.shared
+    @State private var words = ""
+    @FocusState private var typing: Bool
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 34) {
+                VStack(spacing: 6) {
+                    TimelineView(.everyMinute) { now in Text(now.date.formatted(date: .omitted, time: .shortened)).font(ZervaFonts.display(92)).tracking(-4).foregroundStyle(Color.white).monospacedDigit() }
+                    Text(line).font(ZervaFonts.text(17, .medium)).foregroundStyle(Color.white.opacity(0.86)).multilineTextAlignment(.center)
+                }
+                HStack(spacing: 12) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.onCoral)
+                    TextField("Search, or type an address", text: $words, prompt: Text("Search, or type an address").foregroundColor(Butter.onCoral.opacity(0.66))).textFieldStyle(.plain).font(ZervaFonts.text(18, .medium)).foregroundStyle(Butter.onCoral).focused($typing).onSubmit(go)
+                    Button(action: go) { Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold)).foregroundStyle(Butter.onCoral).frame(width: 40, height: 40).background(Butter.coral, in: Circle()) }.buttonStyle(.kdPress).accessibilityLabel("Go")
+                }
+                .padding(.leading, 20).padding(.trailing, 8).frame(height: 58).frame(maxWidth: 640)
+                .background(Color.white, in: Capsule()).shadow(color: .black.opacity(0.22), radius: 22, y: 10)
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 12)], spacing: 18) {
+                    ForEach(saved) { site in button(site.title) { WebsiteIcon(url: site.url, title: site.title, size: 30) } action: { state.newTab(site.url) } }
+                    button("Add a site") { Image(systemName: "plus").font(.system(size: 20, weight: .bold)).foregroundStyle(Butter.onCoral) } action: { add() }
+                }
+                .frame(maxWidth: 720)
+                BrowserHomeFolders(state: state).frame(maxWidth: 900)
+            }
+            .padding(.horizontal, 28).padding(.vertical, 56).frame(maxWidth: .infinity)
+        }
+        .background(KDBrowserSky())
+        .onAppear { day.refresh() }
+    }
+
+    private var line: String {
+        let next = day.today.first { !$0.allDay && $0.end > Date() }
+        return [Date().formatted(.dateTime.weekday(.wide).day().month(.wide)), day.focus, next.map { "Next: " + $0.title + " at " + KDFacts.clock($0.start) } ?? ""].filter { !$0.isEmpty }.joined(separator: "   \u{00B7}   ")
+    }
+    private func go() {
+        let text = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        words = ""
+        if !text.contains(" "), let host = KDBrandRead.host(text), text.lowercased().contains(host) { state.newTab(text.lowercased().hasPrefix("http") ? text : "https://" + text); return }
+        var link = URLComponents(string: "https://www.google.com/search")
+        link?.queryItems = [URLQueryItem(name: "q", value: text)]
+        if let url = link?.url { state.newTab(url.absoluteString) }
+    }
+    private func button<Icon: View>(_ title: String, @ViewBuilder icon: () -> Icon, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            VStack(spacing: 8) {
+                icon().frame(width: 62, height: 62).background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).shadow(color: .black.opacity(0.14), radius: 8, y: 4)
+                Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Color.white).lineLimit(1)
+            }
+            .frame(maxWidth: .infinity).contentShape(Rectangle())
+        }
+        .buttonStyle(.kdPress)
+    }
+}
+
+/// A calm sky that follows the hour. The poster colours, drawn once, no picture and no work while it is looked at.
+private struct KDBrowserSky: View {
+    var body: some View {
+        let hour = Calendar.current.component(.hour, from: Date()), night = hour < 6 || hour >= 19
+        ZStack(alignment: .bottom) {
+            night ? Color(red: 0.05, green: 0.09, blue: 0.17) : Color(red: 0.07, green: 0.21, blue: 0.33)
+            GeometryReader { room in
+                Circle().fill(night ? Color(red: 0.93, green: 0.90, blue: 0.82) : Color(red: 0.99, green: 0.47, blue: 0.30)).frame(width: room.size.width * 0.46).position(x: room.size.width * 0.82, y: room.size.height * 0.92).opacity(night ? 0.22 : 0.92)
+                ForEach(0..<7, id: \.self) { line in Rectangle().fill(night ? Color(red: 0.05, green: 0.09, blue: 0.17) : Color(red: 0.07, green: 0.21, blue: 0.33)).frame(height: CGFloat(3 + line * 2)).position(x: room.size.width / 2, y: room.size.height * 0.84 + CGFloat(line * 22)) }
+            }
+        }
+    }
+}
+
+/// After KeyDo typed what was said, it looks twice at that same text box. If one word was changed into another that sounds like it, that is the right spelling from now on.
+/// Only the box KeyDo typed in is read, only for half a minute, and only the one word is kept.
+@MainActor final class KDNameWatch {
+    static let shared = KDNameWatch()
+    private var turn = 0
+
+    func typed(_ words: String) {
+        turn += 1
+        let mine = turn
+        guard AXIsProcessTrusted(), words.count < 700 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, mine == self.turn, let box = Self.focused(), (Self.text(box) ?? "").contains(words.prefix(12)) else { return }
+                for delay in [7.0, 16.0, 30.0] {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                        MainActor.assumeIsolated {
+                            guard let self, mine == self.turn, let now = Self.text(box), let (wrong, right) = KDNames.spot(typed: words, now: now), KDNames.all[wrong.lowercased()] != right else { return }
+                            self.turn += 1
+                            KDNames.learn(wrong, right)
+                            PillCenter.shared.offer("Learned: " + right, "Forget it") { KDNames.forget(wrong.lowercased()) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    private static func focused() -> AXUIElement? {
+        let system = AXUIElementCreateSystemWide()
+        AXUIElementSetMessagingTimeout(system, 0.3)
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(system, kAXFocusedUIElementAttribute as CFString, &value) == .success, let value, CFGetTypeID(value) == AXUIElementGetTypeID() else { return nil }
+        let box = value as! AXUIElement
+        AXUIElementSetMessagingTimeout(box, 0.3)
+        // Never a password.
+        var kind: CFTypeRef?
+        AXUIElementCopyAttributeValue(box, kAXSubroleAttribute as CFString, &kind)
+        return (kind as? String) == (kAXSecureTextFieldSubrole as String) ? nil : box
+    }
+    private static func text(_ box: AXUIElement) -> String? {
+        var value: CFTypeRef?
+        guard AXUIElementCopyAttributeValue(box, kAXValueAttribute as CFString, &value) == .success else { return nil }
+        return value as? String
+    }
+}

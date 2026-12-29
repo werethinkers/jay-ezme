@@ -150,6 +150,8 @@ enum KDHeard {
     case open(String)
     /// Close to a few names, but not sure enough to act.
     case choose([Clip], [KDTool])
+    /// Something for the assistant: mail, meetings, a message, a picture.
+    case aide(KDAideJob)
     /// Not for KeyDo. Type it.
     case words
 
@@ -167,6 +169,7 @@ enum KDHeard {
         case .clip(let clip): return "clip " + clip.name
         case .open(let words): return words
         case .choose: return "choose"
+        case .aide(let job): return job.name
         case .words: return "words"
         }
     }
@@ -265,7 +268,9 @@ enum KDUnderstand {
     }
 
     /// `strict` is for words spoken over another app. A long sentence there is meant for that app, so only short, clear commands count.
-    static func decide(_ spoken: String, clips: [Clip], strict: Bool) -> KDHeard {
+    static func decide(_ spoken: String, clips: [Clip], strict: Bool, hasApp: (String) -> Bool = { name in KDMacApps.match(name) != nil && !KDCatalog.all.contains { $0.title.caseInsensitiveCompare(name) == .orderedSame } }) -> KDHeard {
+        var question: KDAideJob?
+        if let job = KDAide.read(spoken, strict: strict, hasApp: hasApp) { if case .ask = job { question = job } else { return .aide(job) } }
         let said = tidy(spoken)
         let words = said.split(separator: " ").map(String.init)
         guard let first = words.first else { return .words }
@@ -311,6 +316,7 @@ enum KDUnderstand {
         if opening { return .open(said) }
         if strict { return .words }
 
+        if let question { return .aide(question) }
         // Inside KeyDo nothing is lost: say what came close.
         if let tool = KDAsk.tool(said), words.count <= 6 { return .tool(tool) }
         if !found.isEmpty || !tools.isEmpty { return .choose(found.prefix(3).map { $0.clip }, tools.prefix(2).map { $0.tool }) }

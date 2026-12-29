@@ -164,6 +164,7 @@ import WebKit
             guard let ready = data else { PillCenter.shared.say("The card could not be made. Try again."); return }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setData(ready, forType: .png)
+            KDAideRunner.shared.last = ready
             let place = app
             close(back: false)
             guard let target = place, AXIsProcessTrusted() else { place?.activate(options: []); PillCenter.shared.say("Card copied. Press \u{2318}V to paste it."); return }

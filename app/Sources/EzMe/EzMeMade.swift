@@ -52,6 +52,9 @@ struct KDPoster: Equatable, KDDrawable {
     var ground = ""
     var main = ""
     var photo = ""
+    /// The brand it is for, and its logo as a data address.
+    var brand = ""
+    var logo = ""
 
     /// One press makes one of these. The words can be changed after.
     static let ready: [(title: String, line: String, theme: String)] = [
@@ -95,12 +98,30 @@ struct KDPoster: Equatable, KDDrawable {
     }
 
     var height: CGFloat { 1350 }
-    var values: [String: Any] { ["kind": "poster", "design": design, "title": title, "line": line, "foot": foot, "theme": theme, "size": "post", "tone": tone, "seed": seed, "photo": photo, "ground": ground.isEmpty ? "" : "#" + ground, "main": main.isEmpty ? "" : "#" + main] }
+    var values: [String: Any] { ["kind": "poster", "design": design, "title": title, "line": line, "foot": foot, "theme": theme, "size": "post", "tone": tone, "seed": seed, "photo": photo, "brand": brand, "logo": logo, "ground": ground.isEmpty ? "" : "#" + ground, "main": main.isEmpty ? "" : "#" + main] }
     var fileName: String { "Poster " + (title.isEmpty ? "KeyDo" : title.components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).inverted).joined()) + ".png" }
 
     /// "Make a poster for summer sale 20 percent off on Saturday at 5 PM": the title, the offer and the day each find their place.
     static func read(_ spoken: String) -> KDPoster {
+        // "for The Dutch Disc": the brand's colours and logo, and only the rest as words.
+        if let hit = KDBrands.named(in: spoken) { return KDBrands.dress(plain(KDBrands.strip(spoken, hit.said)), hit.brand) }
+        return plain(spoken)
+    }
+
+    /// The place: "at Scheme No 140", "in Riverside Park", or a word that says it is online.
+    static func place(_ words: String) -> (range: NSRange, text: String)? {
+        if let hit = KDPick.all("[,]?\\s*\\b(?:and\\s+)?(?:it(?:'s| is)\\s+)?(?:an?\\s+)?(?:offline(?:\\s+event)?\\s*,?\\s*)?(?:at|in|venue(?: is)?|location(?: is)?|address(?: is)?)\\s+((?:the\\s+)?(?:scheme|sector|block|shop|hall|room|street|plot|gate|unit|suite|floor|central|main|city|town)\\b[^,.]*|(?-i:[A-Z][\\w']*(?:\\s+(?:[A-Z0-9][\\w']*|no\\.?|of|and))*))", words).last, let text = hit.parts.count > 1 ? hit.parts[1] : nil { return (hit.range, KDPick.titled(text)) }
+        if let hit = KDPick.all("[,]?\\s*\\b(?:and\\s+)?(?:it(?:'s| is)\\s+)?(?:an?\\s+)?(?:offline(?:\\s+event)?\\s*,?\\s*)((?:scheme|sector|block|shop|hall)\\b[^,.]*)", words).last, let text = hit.parts.count > 1 ? hit.parts[1] : nil { return (hit.range, KDPick.titled(text)) }
+        return KDPick.all("[,]?\\s*\\b(?:it(?:'s| is)\\s+)?(?:an?\\s+)?online(?:\\s+(?:event|only))?\\b", words).last.map { ($0.range, "Online") }
+    }
+
+    private static func plain(_ spoken: String) -> KDPoster {
         var words = spoken.trimmingCharacters(in: CharacterSet(charactersIn: " .!?"))
+        var venue = ""
+        if let hit = place(words) { venue = hit.text; words = (words as NSString).replacingCharacters(in: hit.range, with: "") }
+        words = words.replacingOccurrences(of: "[,]?\\s*\\b(?:it(?:'s| is)\\s+|which\\s+is\\s+|that\\s+is\\s+)?(?:happening|starting|starts|taking place)\\b", with: "", options: [.regularExpression, .caseInsensitive])
+        // "Summer sale sale": said twice, meant once.
+        words = words.replacingOccurrences(of: "\\b(\\w+) \\1\\b", with: "$1", options: [.regularExpression, .caseInsensitive])
         var subject = ""
         if let at = words.range(of: "\\bposters?\\b", options: [.regularExpression, .caseInsensitive]) {
             let before = String(words[..<at.lowerBound]).replacingOccurrences(of: "^.*?\\b(?:make|create|design|draw|generate|prepare|build|new)\\b\\s*(?:(?:me|us|a|an|the|new|nice|quick|simple|one)\\b\\s*)*", with: "", options: [.regularExpression, .caseInsensitive])
@@ -119,6 +140,7 @@ struct KDPoster: Equatable, KDDrawable {
             poster.foot = text.prefix(1).uppercased() + text.dropFirst()
             words = (words as NSString).replacingCharacters(in: when.range, with: "")
         }
+        if !venue.isEmpty { poster.foot = [poster.foot, venue].filter { !$0.isEmpty }.joined(separator: " \u{00B7} ") }
         let rest = words.trimmingCharacters(in: CharacterSet(charactersIn: " ,."))
         if subject.lowercased() == "birthday" { poster.title = "Happy Birthday" + (rest.isEmpty ? "" : " " + KDPick.titled(rest)); poster.theme = "party" } else {
             poster.title = KDPick.titled([subject, rest].filter { !$0.isEmpty }.joined(separator: " "))
@@ -516,7 +538,7 @@ extension KDCardMaker {
         if back { app?.activate(options: []) }
     }
 
-    private func made() async -> Data? { bill ? await KDCardMaker.shared.pdf(invoice) : await KDCardMaker.shared.png(poster) }
+    func made() async -> Data? { bill ? await KDCardMaker.shared.pdf(invoice) : await KDCardMaker.shared.png(poster) }
 
     func paste() {
         guard !busy else { return }
@@ -535,6 +557,7 @@ extension KDCardMaker {
             } else {
                 board.clearContents()
                 board.setData(ready, forType: .png)
+                KDAideRunner.shared.last = ready
             }
             let place = app
             close(back: false)

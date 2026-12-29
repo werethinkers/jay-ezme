@@ -38,8 +38,10 @@
 	<string>KeyDo opens, previews and organises files you choose in Documents.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>KeyDo opens, previews and organises files you choose in Downloads.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>KeyDo shows your meetings and reminds you before they start. They are read on this Mac and never sent.</string>
 	<key>NSContactsUsageDescription</key>
-	<string>KeyDo reads your contacts, including Google contacts added to your Mac, only when you choose to import them.</string>
+	<string>KeyDo reads your contacts, including Google contacts added to your Mac, only when you import them or ask KeyDo to write to somebody.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>KeyDo uses your location only when an app of yours shows where you are, like the city or place name.</string>
 	<key>NSMicrophoneUsageDescription</key>
