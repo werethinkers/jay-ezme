@@ -118,7 +118,7 @@ struct KDMeeting: Identifiable, Equatable {
         store.set(mark, forKey: "keydoBriefDay")
         setFocus("")
         let count = today.filter { !$0.allDay }.count
-        PillCenter.shared.offer(KDFacts.greeting(now) + (count == 0 ? "" : ". \(count) meeting" + (count == 1 ? "" : "s") + " today"), "Your brief") { KDAideRunner.shared.brief() }
+        PillCenter.shared.offer(KDHello.opening(now, name: KDMe.name) + (count == 0 ? "" : ". \(count) meeting" + (count == 1 ? "" : "s") + " today"), "Your brief") { KDAideRunner.shared.brief() }
     }
     static func stamp(_ date: Date) -> String { let form = DateFormatter(); form.locale = Locale(identifier: "en_US_POSIX"); form.dateFormat = "yyyy-MM-dd"; return form.string(from: date) }
 

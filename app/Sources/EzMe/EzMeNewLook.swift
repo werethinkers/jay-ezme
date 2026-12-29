@@ -396,6 +396,8 @@ enum KDCatalog {
             KDTool(title: "Cards", line: "Birthdays, thanks, holidays", symbol: "birthday.cake", code: "\\hbd-Name", also: "birthday diwali anniversary card wish greeting holi eid christmas wedding thank congratulations", target: .page(KDPlaces.cards)),
             KDTool(title: "Poster", line: "Ready in a second", symbol: "photo.artframe", code: "\\poster-summer", also: "flyer sale event sign notice", target: .phrase("make a poster")),
             KDTool(title: "Brands", line: "Your logo and colours, from your website", symbol: "seal", also: "brand logo website colours kit company", target: .page("Brands")),
+            KDTool(title: "Carousel", line: "Up to seven slides from one sentence", symbol: "rectangle.stack", also: "instagram linkedin slides post swipe", target: .ask("make a carousel about ")),
+            KDTool(title: "Ad with Zerva", line: "A video ad from one sentence", symbol: "video", also: "zerva ugc commercial advert video ai", target: .ask("make an ad for ")),
             KDTool(title: "Motion film", line: "Moving words about anything", symbol: "play.rectangle", also: "motion graphics video animation reel zerva", target: .ask("make a motion graphics video about ")),
             KDTool(title: "Invoice", line: "A PDF you can paste", symbol: "doc.text", code: "\\invoice-Name", also: "bill payment gst tax receipt", target: .phrase("make an invoice")),
             KDTool(title: "AppDesigner", line: "Bills, agreements and forms", symbol: "doc.richtext", also: "invoice document pdf quotation letter", target: .page("AppDesigner")),
@@ -426,6 +428,8 @@ enum KDCatalog {
             KDTool(title: "Collections", line: "Group what belongs together", symbol: "square.stack.3d.up", also: "folder customers products", target: .page("Collections")),
             KDTool(title: "Media", line: "Pictures, video and sound", symbol: "photo.on.rectangle.angled", also: "audio images", target: .page("Sound & media")),
             KDTool(title: "File shelf", line: "Drop files on the island", symbol: "tray", also: "drag hold airdrop", target: .how("Drag files to the island and let go. They wait there until you drag them out, copy them or send them with AirDrop. KeyDo never moves the files.")),
+            KDTool(title: "Accounts", line: "Gmail, WhatsApp, Instagram, Zerva and more", symbol: "person.2", also: "connect sign in social link google whatsapp facebook linkedin permissions", target: .page("Accounts")),
+            KDTool(title: "Talk to KeyDo", line: "It asks, you answer", symbol: "bubble.left.and.bubble.right", also: "assistant voice conversation siri help", target: .phrase("let's talk")),
             KDTool(title: "Morning brief", line: "Your day in one look", symbol: "sunrise", also: "today plan meetings mail daily", target: .phrase("brief me")),
             KDTool(title: "Meetings", line: "Today, with links to join", symbol: "calendar", also: "calendar schedule agenda zoom", target: .phrase("my meetings today")),
             KDTool(title: "Mail", line: "Your last mails in one look", symbol: "envelope", also: "inbox email summary reply", target: .phrase("read my last mails")),
@@ -555,17 +559,20 @@ enum KDCatalog {
     @ObservedObject private var pins = KDPins.shared
     @State private var words = ""
     @State private var hint = 0
+    @State private var hello = KDHello.line()
     @FocusState private var typing: Bool
     /// Each visit shows one more thing the box can do.
-    private let hints = ["Type it or say it", "What do I have tomorrow", "Tell Emma on WhatsApp that I am on my way", "Make an image of a red bicycle", "Read my last five mails", "Birthday card for Emma", "Remind me in 20 minutes to call home", "18 percent of 2400", "12 km in miles", "Time in London", "Copy text from screen"]
+    private let hints = ["Type it or say it", "What do I have tomorrow", "Make a carousel about better coffee at home", "What can you do for me today", "Make a poster for the summer sale and send it to Emma", "Tell Emma on WhatsApp that I am on my way", "Make an image of a red bicycle", "Read my last five mails", "Birthday card for Emma", "Remind me in 20 minutes to call home", "18 percent of 2400", "12 km in miles", "Time in London", "Copy text from screen"]
 
     private var query: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 30) {
             VStack(alignment: .leading, spacing: 18) {
-                Text("What do you want to do?")
-                    .font(ZervaFonts.display(44)).tracking(-1.8).foregroundStyle(Butter.cocoa)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(KDHello.opening(Date(), name: KDMe.name)).font(ZervaFonts.display(44)).tracking(-1.8).foregroundStyle(Butter.cocoa)
+                    Text(hello).font(ZervaFonts.text(18, .medium)).foregroundStyle(Butter.inkMuted)
+                }
                 panel
                 KDDayStrip(run: run)
                 waysIn

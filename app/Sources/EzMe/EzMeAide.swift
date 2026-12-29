@@ -29,6 +29,22 @@ enum KDAideJob: Equatable {
     /// A website to read once, and a poster for a brand KeyDo does not know yet.
     case brand(String)
     case brandPoster(String)
+    /// Make something and send it in one sentence: "make a poster for the summer sale and send it to Papa".
+    case makeAndSend(String, to: String, mail: Bool)
+    case carousel(String)
+    case brandCard(String)
+    /// `way`: whatsapp, video, facetime, phone, or empty to choose.
+    case call(String, way: String)
+    case chats
+    case answerChat(String)
+    case answerMail(String)
+    case ad(String)
+    case ezy(String)
+    /// Talk back and forth: KeyDo asks, the person answers.
+    case talk
+    case help
+    case language(String)
+    case accounts
 
     var name: String {
         switch self {
@@ -51,6 +67,19 @@ enum KDAideJob: Equatable {
         case .ask(let words): return "ask " + words
         case .brand(let site): return "brand " + site
         case .brandPoster: return "brandposter"
+        case .makeAndSend(let what, let to, let mail): return "send " + to + (mail ? " by mail" : "") + ": " + what
+        case .carousel(let words): return "carousel " + words
+        case .brandCard(let site): return "brandcard " + site
+        case .call(let to, let way): return "call " + to + (way.isEmpty ? "" : " " + way)
+        case .chats: return "chats"
+        case .answerChat(let who): return "answerchat " + who
+        case .answerMail(let who): return "answermail " + who
+        case .ad(let words): return "ad " + words
+        case .ezy(let words): return "ezy " + words
+        case .talk: return "talk"
+        case .help: return "help"
+        case .language(let id): return "language " + id
+        case .accounts: return "accounts"
         }
     }
 }
@@ -94,6 +123,37 @@ enum KDAide {
     static func read(_ spoken: String, strict: Bool, hasApp: (String) -> Bool = { _ in false }) -> KDAideJob? {
         let text = plain(spoken)
         guard !text.isEmpty, text.count < 600 else { return nil }
+
+        // Made and sent in one go
+        if let hit = parts("((?:make|create|design|generate|draw)\\b.*?\\b(?:poster|card|image|picture|photo)\\b.*?),? (?:and|then|and then) (?:send|share|forward|whatsapp|e-?mail|mail) (?:it |this |that )?(?:to |with )?(.+?)( (?:on|over|via|by|through) (?:whatsapp|e-?mail))?", text), !hit[2].isEmpty, hit[2].split(separator: " ").count <= 4 {
+            return .makeAndSend(hit[1], to: who(hit[2]), mail: hit[3].lowercased().contains("mail") || parts(".*\\b(?:and|then) (?:e-?mail|mail) .*", text) != nil)
+        }
+        // Carousels, brand cards and ads
+        if let hit = parts("(?:make|create|design|generate|build|give me)(?: me)?(?: an?| the)?(?: \\w+)? carousels?(?: post)?(?: (?:about|on|for|of) (.+))", text) { return .carousel(hit[1]) }
+        if let hit = parts("(?:make|create|design)(?: me)?(?: an?| the| my)? (?:brand|logo|business|company) (?:card|poster)(?: (?:for|from|of|with) (.+))?", text) { return .brandCard(hit[1]) }
+        if let hit = parts("(?:make|create|generate|shoot|give me)(?: me)?(?: an?| the)?(?: \\w+)? ?(?:video )?(?:ads?|advert|commercial|ugc(?: video| ad)?)(?: video)?(?: (?:about|on|for|of) (.+?))(?: (?:with|in|on) zerva)?", text) { return .ad(hit[1]) }
+        if let hit = parts("(?:use|ask|run|open)(?: the)? (?:ezyourlife|easy your life|ezy your life)(?: apps?)? (?:to |for |and )?(.+)", text) { return .ezy(hit[1]) }
+        if let hit = parts("(.+) (?:with|on|using|in) (?:ezyourlife|easy your life|ezy your life)", text) { return .ezy(hit[1]) }
+
+        // Calls
+        if let hit = parts("(?:(video) ?)?(?:call|phone|ring|dial) (?!me\\b|us\\b|you\\b|him\\b|her\\b|them\\b|back\\b|it\\b)(.+?) (?:on|over|via|with|through) (whatsapp|face ?time|phone|video)(?: video)?", text), !hit[2].isEmpty, hit[2].split(separator: " ").count <= 3 {
+            let way = hit[3].lowercased().replacingOccurrences(of: " ", with: "")
+            return .call(who(hit[2]), way: way == "whatsapp" ? (hit[1].isEmpty && !text.lowercased().hasSuffix("video") ? "whatsapp" : "video") : way == "video" ? "video" : way)
+        }
+        // "Call me later" and "call it a day" are words, not commands.
+        if let hit = parts("(?:call|ring|dial) ((?:my )?(?!me\\b|you\\b|it\\b|us\\b|him\\b|her\\b|them\\b|back\\b|the\\b|a\\b|an\\b|for\\b|this\\b|that\\b|off\\b|later\\b|in\\b|out\\b|again\\b|when\\b|if\\b|and\\b)[\\p{L}'.]+(?: (?-i:[A-Z])[\\p{L}'.]+)?)", text) { return .call(who(hit[1]), way: "") }
+
+        // Messages that came in
+        if parts("(?:read|show|check|any|what are|sum up)(?: me)?(?: my| the)?(?: new| unread| latest)? ?whatsapps?(?: messages?| chats?)?|who (?:messaged|texted|wrote to) me(?: on whatsapp)?|(?:read|show|check)(?: me)?(?: my)?(?: new| unread)? messages", text) != nil { return .chats }
+        if let hit = parts("(?:reply|answer|respond|write back) (?:to )?(.+?)(?:'s message)? on whatsapp", text) { return .answerChat(who(hit[1])) }
+        if let hit = parts("(?:reply|answer|respond|write back) (?:to )?(?:my |the )?(?:last |latest )?(?:e-?mails?|mails?)(?: from (.+))?", text) { return .answerMail(hit[1]) }
+        if let hit = parts("(?:reply|answer|respond|write back) (?:to )?(.+?)(?:'s)? (?:e-?mail|mail)", text) { return .answerMail(who(hit[1])) }
+
+        // The assistant itself
+        if parts("(?:let's|lets|can we) talk|talk (?:to|with) me|be my assistant|(?:open|start|show)(?: my| the)? (?:voice )?assistant|ask me(?: some)? questions?", text) != nil { return .talk }
+        if parts("what can you do(?: for me)?(?: today| now)?|(?:how )?can you help(?: me)?(?: today)?|what should i do(?: now| next| today)?|help me with my (?:day|work)", text) != nil { return .help }
+        if let hit = parts("(?:switch|change)(?: the| my)?(?: language)? to (\\p{L}+)|(?:listen|speak|understand)(?: to me| me)? in (\\p{L}+)", text), let found = KDLanguages.find(hit[1].isEmpty ? hit[2] : hit[1]) { return .language(found.id) }
+        if parts("(?:open|show|connect|link)(?: my)?(?: social(?: media)?)? accounts", text) != nil { return .accounts }
 
         // A brand by its website
         if let hit = parts("(?:add|save|learn|remember|read|use)(?: my| the| this| a)?(?: new)? ?brand(?: from| of| at)?:? (.+)", text), let site = KDBrandRead.host(hit[1]) { return .brand(site) }

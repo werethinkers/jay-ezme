@@ -247,6 +247,8 @@ enum KDUnderstand {
         guard let best else { return verb == "draw" ? .make(.picture, rest.joined(separator: " ")) : nil }
         let before = Array(rest[..<best.at])
         var after = Array(rest[(best.at + best.length)...])
+        // "Make a poster and tell me what you think" is said to a person.
+        if after.first == "and" { return nil }
         while let first = after.first, joins.contains(first) || small.contains(first) { after.removeFirst() }
         // A document keeps its own name, so the right one can be opened.
         let named = best.kind == .document ? Array(rest[best.at..<(best.at + best.length)]) : []
@@ -572,6 +574,25 @@ final class KDSound: @unchecked Sendable {
     var fresh: Bool { Date().timeIntervalSince(began) < 0.5 }
     private var watch: Timer?
     private var keys: [Any] = []
+    /// Somebody waits for these words: they are an answer, not a command, and are typed nowhere.
+    private var answer: ((String) -> Void)?
+
+    /// Listens for one answer, hands free.
+    func listen() async -> String {
+        guard !on, answer == nil else { return "" }
+        return await withCheckedContinuation { (next: CheckedContinuation<String, Never>) in
+            answer = { next.resume(returning: $0) }
+            begin(.open)
+        }
+    }
+    private func give(_ words: String) -> Bool {
+        guard let waiting = answer else { return false }
+        answer = nil
+        NotificationCenter.default.post(name: .keydoPillSpoken, object: nil, userInfo: ["text": ""])
+        PillCenter.shared.settleTalk()
+        waiting(words)
+        return true
+    }
 
     private init() {
         mic.onText = { [weak self] text in
@@ -588,7 +609,7 @@ final class KDSound: @unchecked Sendable {
         mic.onFail = { [weak self] message in
             guard let self else { return }
             self.end()
-            NotificationCenter.default.post(name: .keydoPillSpoken, object: nil, userInfo: ["text": ""])
+            if !self.give("") { NotificationCenter.default.post(name: .keydoPillSpoken, object: nil, userInfo: ["text": ""]) }
             PillCenter.shared.say(message)
         }
         NotificationCenter.default.addObserver(forName: .keydoTalkStop, object: nil, queue: .main) { [weak self] _ in
@@ -631,6 +652,7 @@ final class KDSound: @unchecked Sendable {
         PillCenter.shared.think()
         mic.stop { text in
             let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if self.give(clean) { return }
             NotificationCenter.default.post(name: .keydoPillSpoken, object: nil, userInfo: ["text": clean])
             if clean.isEmpty { PillCenter.shared.say("I didn\u{2019}t hear anything. Hold \\ or fn and talk.") } else { PillCenter.shared.settleTalk() }
         }
@@ -640,6 +662,7 @@ final class KDSound: @unchecked Sendable {
         guard on else { return }
         end()
         mic.cancel()
+        if give("") { return }
         NotificationCenter.default.post(name: .keydoPillSpoken, object: nil, userInfo: ["text": ""])
         PillCenter.shared.settleTalk()
     }

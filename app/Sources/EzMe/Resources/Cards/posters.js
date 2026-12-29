@@ -10,7 +10,7 @@ const KDPosters = (() => {
   // Two colours a person chose become a whole set. Letters are always the dark or the light ink, whichever can be read.
   const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), light = h => { const [r, g, b] = rgb(h).map(v => (v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
   const inkOn = h => light(h) > 0.22 ? '#16181B' : '#FFF9EC', mix = (h, t, k) => '#' + rgb(h).map((v, i) => Math.round(v + (rgb(t)[i] - v) * k).toString(16).padStart(2, '0')).join('');
-  const own = (design, g, m) => { const ink = inkOn(g); return { huge: [g, m, ink, inkOn(m)], pull: [g, ink, ink], water: [g, Math.abs(light(ink) - light(m)) > 0.16 ? m : mix(m, light(ink) > 0.5 ? '#16181B' : '#FFFFFF', 0.5), '#FFF9EC', mix(g, '#0A1420', 0.78), ink], paper: [g, m, mix(m, g, 0.45), light(g) > 0.22 ? '#16181B' : mix(g, '#000000', 0.55)], round: [g, m, ink, mix(m, ink, 0.5)], paint: [g, ink, Math.abs(light(g) - light(m)) > 0.12 ? m : ink, m] }[design]; };
+  const own = (design, g, m) => { const ink = inkOn(g); return { huge: [g, m, ink, inkOn(m)], pull: [g, ink, ink], water: [g, Math.abs(light(ink) - light(m)) > 0.16 ? m : mix(m, light(ink) > 0.5 ? '#16181B' : '#FFFFFF', 0.5), '#FFF9EC', mix(g, '#0A1420', 0.78), ink], paper: [g, m, mix(m, g, 0.45), light(g) > 0.22 ? '#16181B' : mix(g, '#000000', 0.55)], round: [g, m, ink, mix(m, ink, 0.5)], paint: [g, ink, Math.abs(light(g) - light(m)) > 0.12 ? m : ink, m], logo: [g, m, ink] }[design]; };
   // One flat thing for each subject, about 600 across, middle at 0,0. a is the main ink, b the second, g the ground behind it.
   const ART = {
     summer: (a, b, g) => rect(-34, 150, 68, 190, b, 'rx="34"') + `<path d="M-170 180V-130A170 170 0 0 1 170 -130V180A26 26 0 0 1 144 206H-144A26 26 0 0 1 -170 180Z" fill="${a}"/>` + rect(-98, -140, 46, 250, g, 'rx="23"') + rect(-14, -140, 46, 250, g, 'rx="23"') + circ(176, -214, 64, g) + circ(112, -286, 58, g),
@@ -88,6 +88,15 @@ const KDPosters = (() => {
       if (k > 0.25) { o += art(c, ink, spot, bg, W / 2, (y1 + H - 270 - f0 - (wide(c.line, BR, 76) > 880 ? 76 : 0)) / 2 + 14, k, -8); for (const x of [-1, 1]) for (const q of [-0.5, 0, 0.5]) { const m = (y1 + H - 270 - f0 - (wide(c.line, BR, 76) > 880 ? 76 : 0)) / 2 + 14, e = 360 * k + 40; o += path(pen(shaky(r, [[W / 2 + x * Math.cos(q) * e, m + Math.sin(q) * e], [W / 2 + x * Math.cos(q) * (e + 80), m + Math.sin(q) * (e + 80)]], 3), 14), spot); } }
       const t = wrap(c.line, BR, 76, 880).slice(0, 2), f = c.foot ? 74 : 0; t.forEach((q, i) => { o += T(q, W / 2, H - 100 - f - (t.length - 1 - i) * 76, 76, BR, ink, { a: 'middle' }); }); if (c.foot) o += T(c.foot, W / 2, H - 92, sized(c.foot, BR, 50, 860), BR, spot, { a: 'middle' }); return o;
     } },
+    // Only the brand: its logo large on a tile, then its line and address. The logo is loaded before this is drawn.
+    logo: { tones: [['#FFF6E6', '#16181B', '#16181B', '#16181B'], ['#12355B', '#F9C80E', '#FFF9EC', '#16181B'], ['#FC774D', '#16181B', '#16181B', '#FFF9EC']], draw(c, [bg, a, ink], H, r) {
+      let o = rect(0, 0, W, H, bg); o += rect(0, 0, W, 470, a); const top = 150, box = 640, m = c.mark; o += rect((W - box) / 2, top, box, box, '#FFFFFF', 'rx="56"');
+      if (m) { const k = Math.min(500 / m.width, 500 / m.height), w = m.width * k, h = m.height * k; o += `<image href="${m.src}" x="${n1((W - w) / 2)}" y="${n1(top + (box - h) / 2)}" width="${n1(w)}" height="${n1(h)}"/>`; }
+      else { const f = c.title.trim().slice(0, 1).toUpperCase(); o += T(f, W / 2, top + 500, 520, SH, '#16181B', { a: 'middle' }); }
+      const s = sized(c.title.toUpperCase(), SH, 190, 860); o += T(c.title.toUpperCase(), W / 2, top + box + 50 + s * 0.8, s, SH, ink, { a: 'middle' });
+      const l = wrap(c.line, SA, 40, 820, 600).slice(0, 2); l.forEach((t, i) => { o += T(t, W / 2, top + box + 50 + s * 0.8 + 76 + i * 52, 40, SA, ink, { a: 'middle', w: 600 }); });
+      return o + T(c.foot, W / 2, H - 78, sized(c.foot, SA, 40, 820, 700), SA, ink, { a: 'middle', w: 700 });
+    } },
   };
   return { D, ART, async draw(o) {
     const d = D[o.design] || D.huge, H = SIZES[o.size] || 1350, tone = ((o.tone % 3) + 3) % 3, c = { title: (o.title || 'Hello').trim(), line: (o.line || '').trim(), foot: (o.foot || '').trim(), theme: o.theme || 'any', seed: o.seed || 0, photo: /^data:image/.test(o.photo || '') ? o.photo.replace(/"/g, '') : '' }, hex = /^#[0-9a-f]{6}$/i, set = hex.test(o.ground || '') && hex.test(o.main || '') ? own(D[o.design] ? o.design : 'huge', o.ground, o.main) : d.tones[tone];
@@ -97,7 +106,8 @@ const KDPosters = (() => {
     await Promise.all(['400 40px Shoulders', '600 40px Sans', '700 40px Sans', '400 40px Marker', ...(/[\u0900-\u097f]/.test(words) ? ['700 40px Khand', '400 40px Kalam'] : [])].map(f => document.fonts.load(f, words).catch(() => 0)));
     // A brand gets a strip of its own at the bottom, so its logo never covers the words of any design.
     let mark = '', room = H;
-    if (o.logo || o.brand) {
+    if (o.design === 'logo' && o.logo) { const m = new Image(); if (await new Promise(k => { m.onload = () => k(true); m.onerror = () => k(false); m.src = o.logo; }) && m.width) c.mark = m; }
+    else if (o.logo || o.brand) {
       const strip = 128, m = new Image(), fine = o.logo ? await new Promise(k => { m.onload = () => k(true); m.onerror = () => k(false); m.src = o.logo; }) : false; room = H - strip;
       let x = 56; mark = rect(0, room, 1080, strip, '#FFFFFF');
       if (fine) { const k = Math.min(300 / m.width, 84 / m.height), w = m.width * k, h = m.height * k; mark += `<image href="${o.logo}" x="${x}" y="${n1(room + (strip - h) / 2)}" width="${n1(w)}" height="${n1(h)}"/>`; x += w + 28; }

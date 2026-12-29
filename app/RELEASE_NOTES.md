@@ -2,6 +2,22 @@
 
 **New look (trial on arinjay-new-ui)**
 
+- **Make it and send it, in one sentence.** "Make a poster for yourshop.com summer sale and send it to Papa." KeyDo reads the website, draws the poster and sends it on WhatsApp without opening anything. Four seconds to stop it.
+- **Zerva, inside KeyDo.** "Make an ad for my coffee shop." Shows the price in credits, starts after one press, and brings the video when it is ready. Needs a Zerva key (Creator plan or higher), kept in the Keychain.
+- **Ezyourlife by voice.** "Use Ezyourlife to write a quotation." Finds the app, shows its price, fills it in and runs it.
+- **Accounts.** One page for Gmail, WhatsApp, Instagram, LinkedIn, X, Facebook, Threads, TikTok, YouTube, Zerva and Ezyourlife, and for what KeyDo may do on the Mac. You sign in on the site's own page; KeyDo never sees a password.
+- **Gmail from the web.** The brief, "read my last mails" and "who should I reply to" use Gmail when you are signed in to it in KeyDo's browser. Apple Mail is no longer needed.
+- **Answers, written for you.** "Reply to the email from Leo", "reply to Emma on WhatsApp". KeyDo reads the message, writes the answer and waits. Change it as often as you like. It goes out only after Approve and send, and never with an empty [ ] left in it.
+- **WhatsApp messages and calls.** "Read my WhatsApp messages", "call Papa on WhatsApp", "video call Emma on WhatsApp". A plain "call Emma" asks: WhatsApp, FaceTime or iPhone.
+- **Talk to KeyDo.** "Let's talk": it says good morning, asks for your one thing, offers what it can take over, and answers aloud. "What can you do for me today?" shows it all on one page.
+- **It asks if it can help.** One quiet line, at most four times a day: a mail to answer, a follow-up after a meeting, a birthday card. Settings, General turns it off.
+- **Carousels.** "Make a carousel about better coffee": up to seven slides in the poster designs, in your brand's colours.
+- **Brand card.** "Make a brand card for yourshop.com": your logo, colours, line and address on one picture.
+- **A better voice.** The best voice your Mac has, or a natural one with your own Google or OpenAI key. It knows your name.
+- **Every language your Mac can listen in,** in Settings, Voice, or say "switch to Spanish". Commands work in English and Hindi; other languages are typed, and answered in a talk.
+- **The browser is playful.** Floating toys by day and by night, a new line each time, and a box that also takes commands. The two pictures were made with Google Nano Banana 3.
+- Not tried by hand by the maker of this change: Zerva with a real key, a real Gmail or WhatsApp account, calls, and the natural voices. Gmail and WhatsApp are read from their web pages, which can change without notice; then KeyDo says so and sends nothing.
+- The key tap, the 60 second release and the watchdog were not changed for any of this.
 - **KeyDo is an assistant now.** Hold `\` or fn and ask. It works in the background and brings the result in one small window. "What do I have tomorrow", "read my last five mails", "who should I reply to", "note buy milk", "what's today's date".
 - **Morning brief.** One quiet line the first time you use the Mac in the morning. Press it to see meetings and important mail, and to answer one question: what must get done today? It can read the brief to you.
 - **Meetings.** A word ten minutes before, and at five minutes the link, with a choice of browser. From the Mac's own calendar, so Google and Outlook accounts added to the Mac are in it. Read on this Mac only.

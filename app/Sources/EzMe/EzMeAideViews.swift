@@ -56,6 +56,7 @@ import ApplicationServices
                 if let image = Self.picture(brand.logo) { Image(nsImage: image).resizable().scaledToFit().frame(width: 40, height: 40).background(Color.white, in: RoundedRectangle(cornerRadius: 8)) }
                 VStack(alignment: .leading, spacing: 2) { Text(brand.name).font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa).lineLimit(1); Text(brand.site).font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).lineLimit(1) }
                 Spacer(minLength: 4)
+                Button("Card") { KDAideRunner.shared.showCard(brand) }.buttonStyle(.kdBordered)
                 Button("Poster") { KDMadeTray.shared.show(.poster(KDPoster.read("make a poster for " + brand.name)), app: nil) }.buttonStyle(.kdBordered)
             }
             .padding(14)
@@ -79,41 +80,56 @@ import ApplicationServices
     }
 }
 
-/// The first page of a new tab: one box, your sites, your day.
+/// The first page of a new tab: a greeting, one box that also takes commands, and your sites.
 @MainActor struct KDBrowserStart: View {
     @ObservedObject var state: EzMeBrowserTabs
     var saved: [EzMeSavedSite]
     var add: () -> Void
     @ObservedObject private var day = KDDay.shared
     @State private var words = ""
+    @State private var hello = KDHello.line()
     @FocusState private var typing: Bool
+    private let doing: [(String, String, String)] = [("Brief me", "sunrise", "brief me"), ("New on WhatsApp", "bubble.left", "read my whatsapp messages"), ("My mail", "envelope", "read my last mails"), ("Let\u{2019}s talk", "waveform", "let's talk"), ("Carousel", "rectangle.stack", "")]
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 34) {
-                VStack(spacing: 6) {
-                    TimelineView(.everyMinute) { now in Text(now.date.formatted(date: .omitted, time: .shortened)).font(ZervaFonts.display(92)).tracking(-4).foregroundStyle(Color.white).monospacedDigit() }
-                    Text(line).font(ZervaFonts.text(17, .medium)).foregroundStyle(Color.white.opacity(0.86)).multilineTextAlignment(.center)
+            VStack(spacing: 26) {
+                VStack(spacing: 8) {
+                    Text(KDHello.opening(Date(), name: KDMe.name)).font(ZervaFonts.display(64)).tracking(-2.6).foregroundStyle(Color.white).multilineTextAlignment(.center).minimumScaleFactor(0.6).lineLimit(1)
+                    Text(hello).font(ZervaFonts.text(20, .medium)).foregroundStyle(Color.white).multilineTextAlignment(.center)
+                    TimelineView(.everyMinute) { now in Text(now.date.formatted(date: .omitted, time: .shortened) + "   \u{00B7}   " + line).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Color.white.opacity(0.94)).monospacedDigit().multilineTextAlignment(.center) }
                 }
+                .shadow(color: .black.opacity(0.25), radius: 6, y: 1)
                 HStack(spacing: 12) {
                     Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.onCoral)
-                    TextField("Search, or type an address", text: $words, prompt: Text("Search, or type an address").foregroundColor(Butter.onCoral.opacity(0.66))).textFieldStyle(.plain).font(ZervaFonts.text(18, .medium)).foregroundStyle(Butter.onCoral).focused($typing).onSubmit(go)
-                    Button(action: go) { Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold)).foregroundStyle(Butter.onCoral).frame(width: 40, height: 40).background(Butter.coral, in: Circle()) }.buttonStyle(.kdPress).accessibilityLabel("Go")
+                    TextField("Search, or tell KeyDo what to do", text: $words, prompt: Text("Search, or tell KeyDo what to do").foregroundColor(Butter.onCoral.opacity(0.66))).textFieldStyle(.plain).font(ZervaFonts.text(18, .medium)).foregroundStyle(Butter.onCoral).focused($typing).onSubmit(go)
+                    Button(action: go) { Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold)).foregroundStyle(Butter.onCoral).frame(width: 42, height: 42).background(Butter.coral, in: Circle()) }.buttonStyle(.kdPress).accessibilityLabel("Go")
                 }
-                .padding(.leading, 20).padding(.trailing, 8).frame(height: 58).frame(maxWidth: 640)
+                .padding(.leading, 20).padding(.trailing, 9).frame(height: 60).frame(maxWidth: 600)
                 .background(Color.white, in: Capsule()).shadow(color: .black.opacity(0.22), radius: 22, y: 10)
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 70), spacing: 12), count: 7), spacing: 18) {
-                    ForEach(places, id: \.url) { site in button(site.title) { WebsiteIcon(url: site.url, title: site.title, size: 30) } action: { state.open(site.url) } }
-                    button("Add a site") { Image(systemName: "plus").font(.system(size: 20, weight: .bold)).foregroundStyle(Butter.onCoral) } action: { add() }
+                HStack(spacing: 8) {
+                    ForEach(doing, id: \.0) { item in
+                        Button { if item.2.isEmpty { words = "make a carousel about "; typing = true } else { command(item.2) } } label: {
+                            Label(item.0, systemImage: item.1).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Color.white).padding(.horizontal, 14).frame(height: 36).background(Color(red: 0.05, green: 0.13, blue: 0.24).opacity(0.62), in: Capsule()).contentShape(Capsule())
+                        }
+                        .buttonStyle(.kdPress)
+                    }
                 }
-                .frame(maxWidth: 720)
-                BrowserHomeFolders(state: state).padding(18).frame(maxWidth: 760).background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 70), spacing: 10), count: 7), spacing: 18) {
+                    ForEach(Array(places.enumerated()), id: \.element.url) { index, site in KDBounceTile(title: site.title, lean: index % 2 == 0 ? -4 : 4, action: { state.open(site.url) }) { WebsiteIcon(url: site.url, title: site.title, size: 30) } }
+                    KDBounceTile(title: "Add a site", lean: 4, action: add) { Image(systemName: "plus").font(.system(size: 20, weight: .bold)).foregroundStyle(Butter.onCoral) }
+                }
+                .frame(maxWidth: 620)
+                BrowserHomeFolders(state: state).padding(18).frame(maxWidth: 640).background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
-            .padding(.horizontal, 28).padding(.vertical, 56).frame(maxWidth: .infinity)
+            .padding(.horizontal, 28).padding(.vertical, 60).frame(maxWidth: .infinity)
         }
         .background(KDBrowserSky())
         .onAppear { day.refresh() }
     }
+
+    /// The box takes commands too. A question or a search goes to the web, as in any browser.
+    private func command(_ text: String) -> Void { if let job = KDAide.read(text, strict: true) { KDAideRunner.shared.run(job, into: nil) } }
 
     /// The person's own sites, or six everyday ones until there are some.
     private var places: [(title: String, url: String)] {
@@ -128,34 +144,68 @@ import ApplicationServices
         let text = words.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         words = ""
+        if let job = KDAide.read(text, strict: true, hasApp: { _ in false }) { KDAideRunner.shared.run(job, into: nil); return }
+        if let made = KDMade.heard(text, tidy: KDUnderstand.tidy(text)) { KDMadeTray.shared.show(made, app: nil); return }
         if !text.contains(" "), let host = KDBrandRead.host(text), text.lowercased().contains(host) { state.open(text.lowercased().hasPrefix("http") ? text : "https://" + text); return }
         var link = URLComponents(string: "https://www.google.com/search")
         link?.queryItems = [URLQueryItem(name: "q", value: text)]
         if let url = link?.url { state.open(url.absoluteString) }
     }
-    private func button<Icon: View>(_ title: String, @ViewBuilder icon: () -> Icon, action: @escaping () -> Void) -> some View {
+}
+
+/// A site as a small tile that leans and lifts when it is pointed at.
+private struct KDBounceTile<Icon: View>: View {
+    var title: String
+    var lean: Double
+    var action: () -> Void
+    @ViewBuilder var icon: () -> Icon
+    @State private var over = false
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    var body: some View {
         Button(action: action) {
             VStack(spacing: 8) {
-                icon().frame(width: 62, height: 62).background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).shadow(color: .black.opacity(0.14), radius: 8, y: 4)
-                Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Color.white).lineLimit(1)
+                icon().frame(width: 60, height: 60).background(Color.white, in: RoundedRectangle(cornerRadius: 18, style: .continuous)).shadow(color: .black.opacity(over ? 0.26 : 0.14), radius: over ? 14 : 8, y: over ? 9 : 4)
+                    .rotationEffect(.degrees(over && !still ? lean : 0)).offset(y: over && !still ? -5 : 0)
+                Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Color.white).lineLimit(1).shadow(color: .black.opacity(0.3), radius: 3, y: 1)
             }
             .frame(maxWidth: .infinity).contentShape(Rectangle())
         }
         .buttonStyle(.kdPress)
+        .onHover { inside in withAnimation(.spring(response: 0.32, dampingFraction: 0.55)) { over = inside } }
     }
 }
 
-/// A calm sky that follows the hour. The poster colours, drawn once, no picture and no work while it is looked at.
+/// Toys floating in the sky, one picture for the day and one for the night. They drift a little with the pointer.
 private struct KDBrowserSky: View {
+    @State private var shift = CGSize.zero
+    @Environment(\.accessibilityReduceMotion) private var still
+    private static var kept: [String: NSImage] = [:]
+    private static func picture(_ name: String) -> NSImage? {
+        if let have = kept[name] { return have }
+        guard let file = Bundle.main.resourceURL?.appendingPathComponent("Cards/sky/" + name + ".jpg"), let image = NSImage(contentsOf: file) else { return nil }
+        kept[name] = image
+        return image
+    }
+
     var body: some View {
-        let hour = Calendar.current.component(.hour, from: Date()), night = hour < 6 || hour >= 19
-        ZStack(alignment: .bottom) {
-            night ? Color(red: 0.05, green: 0.09, blue: 0.17) : Color(red: 0.07, green: 0.21, blue: 0.33)
-            GeometryReader { room in
-                Circle().fill(night ? Color(red: 0.93, green: 0.90, blue: 0.82) : Color(red: 0.99, green: 0.47, blue: 0.30)).frame(width: room.size.width * 0.46).position(x: room.size.width * 0.82, y: room.size.height * 0.92).opacity(night ? 0.22 : 0.92)
-                ForEach(0..<7, id: \.self) { line in Rectangle().fill(night ? Color(red: 0.05, green: 0.09, blue: 0.17) : Color(red: 0.07, green: 0.21, blue: 0.33)).frame(height: CGFloat(3 + line * 2)).position(x: room.size.width / 2, y: room.size.height * 0.84 + CGFloat(line * 22)) }
+        let hour = Calendar.current.component(.hour, from: Date()), night = hour < 6 || hour >= 18
+        GeometryReader { room in
+            ZStack {
+                night ? Color(red: 0.07, green: 0.16, blue: 0.28) : Color(red: 0.24, green: 0.55, blue: 0.78)
+                if let image = Self.picture(night ? "night" : "day") {
+                    Image(nsImage: image).resizable().scaledToFill().frame(width: room.size.width + 48, height: room.size.height + 48).offset(shift).accessibilityHidden(true)
+                }
+                // White letters need a little more depth behind them by day.
+                if !night { RadialGradient(colors: [Color(red: 0.04, green: 0.20, blue: 0.38).opacity(0.46), .clear], center: .center, startRadius: 60, endRadius: max(room.size.width, room.size.height) * 0.52) }
+            }
+            .frame(width: room.size.width, height: room.size.height).clipped()
+            .onContinuousHover { phase in
+                guard !still else { return }
+                if case .active(let at) = phase { withAnimation(.easeOut(duration: 0.5)) { shift = CGSize(width: (0.5 - at.x / max(1, room.size.width)) * 34, height: (0.5 - at.y / max(1, room.size.height)) * 26) } } else { withAnimation(.easeOut(duration: 0.7)) { shift = .zero } }
             }
         }
+        .ignoresSafeArea()
     }
 }
 

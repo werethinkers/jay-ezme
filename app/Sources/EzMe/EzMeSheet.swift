@@ -35,7 +35,6 @@ struct KDSheetLine: Identifiable {
     @Published private(set) var on = false
     private var answered: ((String) -> Void)?
     private var keys: Any?
-    private let voice = AVSpeechSynthesizer()
 
     private lazy var window: PillWindow = {
         let made = PillWindow(contentRect: NSRect(x: 0, y: 0, width: 520, height: 480), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
@@ -57,8 +56,12 @@ struct KDSheetLine: Identifiable {
         self.buttons = buttons
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return }
         let room = screen.visibleFrame
-        let wanted: CGFloat = image != nil || film != nil ? 600 : min(620, 210 + CGFloat(lines.count) * 58 + CGFloat(text.count) / 2.6 + (question.isEmpty ? 0 : 70))
-        let size = CGSize(width: 540, height: min(max(260, wanted), room.height - 40))
+        // Everything fits without scrolling when the screen allows it: what is approved has to be seen whole.
+        let rows = text.components(separatedBy: "\n").reduce(0) { $0 + max(1, Int((Double($1.count) / 56).rounded(.up))) }
+        let around: CGFloat = 112 + (buttons.isEmpty ? 0 : 52) + (question.isEmpty ? 0 : 80)
+        let wanted: CGFloat
+        if film != nil { wanted = 600 } else if let image, image.size.width > 0 { wanted = min(640, around + 30 + 468 * image.size.height / image.size.width) } else { wanted = min(700, around + 24 + CGFloat(rows) * 22 + CGFloat(lines.count) * 62) }
+        let size = CGSize(width: 540, height: min(max(230, wanted), room.height - 40))
         window.setFrame(NSRect(x: room.midX - size.width / 2, y: room.minY + (room.height - size.height) * 0.42, width: size.width, height: size.height), display: true)
         window.ignoresMouseEvents = false
         window.makeKeyAndOrderFront(nil)
@@ -77,7 +80,8 @@ struct KDSheetLine: Identifiable {
     func close() {
         if let keys { NSEvent.removeMonitor(keys) }
         keys = nil
-        voice.stopSpeaking(at: .immediate)
+        KDVoiceOut.shared.stop()
+        KDAssistant.shared.closed()
         film?.pause()
         film = nil
         window.ignoresMouseEvents = true
@@ -94,14 +98,10 @@ struct KDSheetLine: Identifiable {
         answer = ""
     }
 
-    /// Reads words aloud with the best voice this Mac has for its language.
+    /// Reads words aloud. A second press stops it.
     func say(_ words: String) {
-        if voice.isSpeaking { voice.stopSpeaking(at: .immediate); return }
-        let said = AVSpeechUtterance(string: words), language = AVSpeechSynthesisVoice.currentLanguageCode()
-        let all = AVSpeechSynthesisVoice.speechVoices().filter { $0.language == language }
-        said.voice = all.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: language)
-        said.rate = AVSpeechUtteranceDefaultSpeechRate * 1.02
-        voice.speak(said)
+        if KDVoiceOut.shared.speaking { KDVoiceOut.shared.stop(); return }
+        Task { await KDVoiceOut.shared.say(words) }
     }
 }
 

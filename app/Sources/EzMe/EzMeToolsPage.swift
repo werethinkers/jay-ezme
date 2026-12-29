@@ -33,8 +33,8 @@ enum KDToolRows {
         ]),
         ("Make", [
             KDToolRow(title: "Pictures", line: "Draw, fix, crop", symbol: "photo", parts: ["Image Studio", "Image Edit", "Resize and Crop", "Logo on Background", "Font Creator"]),
-            KDToolRow(title: "Brands and collage", line: "Your logo and colours, many photos", symbol: "seal", parts: ["Brands", "Photo Collage"], picks: true),
-            KDToolRow(title: "Videos", line: "Moving words, cut, join", symbol: "film", parts: ["Video Editor", "Motion film"], picks: true),
+            KDToolRow(title: "Brands and slides", line: "Your logo and colours, carousels", symbol: "seal", parts: ["Brands", "Carousel", "Photo Collage"], picks: true),
+            KDToolRow(title: "Videos", line: "Moving words, cut, join", symbol: "film", parts: ["Video Editor", "Motion film", "Ad with Zerva"], picks: true),
             KDToolRow(title: "Letters and forms", line: "Offers, agreements, templates", symbol: "doc.richtext", parts: ["AppDesigner", "Templates"]),
             KDToolRow(title: "Small apps", line: "Make one, or run a ready one", symbol: "square.grid.2x2", parts: ["AppBuilder", "Ezyourlife apps"]),
         ]),
@@ -48,7 +48,8 @@ enum KDToolRows {
         ("Every day", [
             KDToolRow(title: "Timer", line: "And reminders", symbol: "timer", parts: ["Timer and reminders"]),
             KDToolRow(title: "File shelf", line: "Hold files on the island", symbol: "tray", parts: ["File shelf"]),
-            KDToolRow(title: "Your day", line: "Brief, meetings, mail", symbol: "sunrise", parts: ["Morning brief", "Meetings", "Mail", "Daily Brief"], picks: true),
+            KDToolRow(title: "Your day", line: "Brief, meetings, mail", symbol: "sunrise", parts: ["Talk to KeyDo", "Morning brief", "Meetings", "Mail", "Daily Brief"], picks: true),
+            KDToolRow(title: "Accounts", line: "Gmail, WhatsApp, social, Zerva", symbol: "person.2", parts: ["Accounts"]),
             KDToolRow(title: "Add-ons and help", line: "Packs, links to other apps", symbol: "ellipsis", parts: ["Marketplace", "Connectors", "Cloud Share", "Ask KeyDo"], picks: true),
         ]),
     ]

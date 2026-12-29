@@ -26,6 +26,11 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `EzMeWhatsAppWeb.swift` | Sending on WhatsApp in the background |
 | `EzMeBrand.swift`, `EzMeFilm.swift` | Brands read from a website, and motion films |
 | `EzMeAideViews.swift` | The day on Today, the Brands page, the browser's start page |
+| `EzMeAccounts.swift` | Accounts page, permissions, Zerva's API |
+| `EzMeGmail.swift` | Gmail from the web: read, answer after Approve |
+| `EzMeAssistant.swift` | "Can I do this for you?" and the spoken conversation |
+| `EzMeVoiceOut.swift` | KeyDo's voice, the greetings, the languages |
+| `EzMeCarousel.swift` | Carousels |
 | `EzMeQuiet.swift` | "Don't interrupt me": the one place that says when KeyDo may appear by itself |
 | `EzMeReadyShortcuts.swift` | The 62 ready shortcuts and their page |
 | `EzMeAIKeys.swift` | AI keys, one box for each provider |

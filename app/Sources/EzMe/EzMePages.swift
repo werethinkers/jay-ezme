@@ -436,6 +436,9 @@ import AppKit
     @AppStorage(KDQuiet.key) private var quiet = true
     @AppStorage(KDDay.briefKey) private var morning = true
     @AppStorage(KDDay.nudgeKey) private var nudge = true
+    @AppStorage(KDVoiceOut.key) private var voiceOut = "mac"
+    @AppStorage(KDAssistant.key) private var offersHelp = true
+    @AppStorage(KDMe.key) private var myName = ""
     @AppStorage(KDQuiet.doubleCopyKey) private var doubleCopy = false
     @AppStorage(PillLook.hoverKey) private var islandHover = true
     @AppStorage(PillPlace.key) private var islandPlace = PillPlace.bottom.rawValue
@@ -490,7 +493,10 @@ import AppKit
             if clipboardKey { row("Also with \u{2318}C twice", "Off, so copying twice by accident opens nothing.") { toggle($doubleCopy) } }
             row("Words shortcuts cannot be", "Keeps commands and shortcuts from clashing.") { Button("Choose") { reserved = true }.buttonStyle(.kdBordered) }
         case "Voice":
-            row("Language", "Read on this Mac when it can, otherwise by Apple.") { choices([("", "This Mac"), ("en-US", "English (US)"), ("en-GB", "English (UK)"), ("en-IN", "English (India)")] + (KDCard.offersHindi ? [("hi-IN", "Hindi")] : []), $language) }
+            row("Language", "Read on this Mac when it can, otherwise by Apple.") { choices([("", "This Mac")] + KDLanguages.all.map { ($0.id, $0.name) }, $language) }
+            row("KeyDo\u{2019}s voice", voiceOut == "natural" ? "Sounds like a person. Uses your Google or OpenAI key, and the words that are read go to them." : KDVoiceOut.plain ? "Free and private. For a better one: System Settings, Accessibility, Spoken Content, System voice, Manage voices." : "Free and private, from this Mac.") {
+                HStack(spacing: 8) { choices([("mac", "This Mac"), ("natural", "Natural")], $voiceOut); Button("Hear it") { Task { await KDVoiceOut.shared.say(KDHello.opening(Date(), name: KDMe.name) + ". " + KDHello.line()) } }.buttonStyle(.kdBordered) }
+            }
             row("Talk with fn", "Hold fn and talk, or press it twice. One more press stops.") { toggle($fnTalk) }
             if fnTalk, KDFnKey.isShared {
                 row("Free the fn key", "Your Mac also uses fn, for emoji or dictation. Under \u{201C}Press globe key to\u{201D}, choose Do Nothing.") { Button("Keyboard settings") { KDFnKey.openKeyboardSettings() }.buttonStyle(.kdBordered) }
@@ -520,7 +526,10 @@ import AppKit
             row("Tour", "A walk through the window.") { Button("Start", action: actions.tour).buttonStyle(.kdBordered) }
             row("First steps", "The welcome screens again.") { Button("Show", action: actions.welcome).buttonStyle(.kdBordered) }
         default:
-            row("Don\u{2019}t interrupt me", "KeyDo shows up only when you call it. No questions, repeated notices or bars over full-screen films and games.") { toggle($quiet) }
+            row("Your name", "What KeyDo calls you.") { TextField(CelebrationCard.senderFirstName(), text: $myName).textFieldStyle(.kdField).frame(width: 180) }
+            row("Accounts", "Gmail, WhatsApp, social, Zerva, and what KeyDo may do on this Mac.") { Button("Open") { actions.open("Accounts") }.buttonStyle(.kdBordered) }
+            row("Don\u{2019}t interrupt me", "KeyDo shows up only when you call it, apart from what you leave on below. No repeated notices or bars over full-screen films and games.") { toggle($quiet) }
+            row("Ask if it can help", "One quiet line, at most four times a day: a mail to answer, a follow-up to write, a birthday card.") { toggle($offersHelp) }
             row("Morning brief", "One quiet line the first time you use this Mac in the morning. Press it to see your day.") { toggle($morning) }
             row("Before a meeting", "A word ten minutes before, and the link to join at five.") { HStack(spacing: 10) { if nudge { Button("Calendar") { Task { @MainActor in if !(await KDDay.shared.allow()) { KDDay.openSettings() } } }.buttonStyle(.kdBordered) }; toggle($nudge) } }
             row("Look", "") { choices([("light", "Light"), ("dark", "Dark")], Binding(get: { dark ? "dark" : "light" }, set: { dark = $0 == "dark" })) }

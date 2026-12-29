@@ -14,6 +14,8 @@ struct KDBrand: Codable, Identifiable, Equatable {
     var main = ""
     /// A small picture as a data address.
     var logo = ""
+    /// The picture the site shows when it is shared. Optional, because brands saved before did not have it.
+    var photo: String?
 }
 
 enum KDBrandRead {
@@ -88,6 +90,8 @@ enum KDBrandRead {
             brand.logo = small
             break
         }
+        let shared = meta(html, ["og:image", "twitter:image"])
+        if !shared.isEmpty, let place = URL(string: shared, relativeTo: base)?.absoluteURL, place.scheme == "https", let (data, _) = try? await URLSession.shared.data(from: place), data.count < 8_000_000 { brand.photo = shrink(data, to: 700) }
         return brand
     }
 
@@ -109,9 +113,9 @@ enum KDBrandRead {
         return (String(decoding: data.prefix(1_500_000), as: UTF8.self), response.url ?? url)
     }
 
-    private static func shrink(_ data: Data) -> String? {
+    private static func shrink(_ data: Data, to most: CGFloat = 360) -> String? {
         guard let image = NSImage(data: data), image.size.width > 0, image.size.height > 0 else { return nil }
-        let k = min(1, 360 / max(image.size.width, image.size.height)), size = NSSize(width: max(1, image.size.width * k), height: max(1, image.size.height * k))
+        let k = min(1, most / max(image.size.width, image.size.height)), size = NSSize(width: max(1, image.size.width * k), height: max(1, image.size.height * k))
         guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size.width), pixelsHigh: Int(size.height), bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return nil }
         NSGraphicsContext.saveGraphicsState()
         NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
@@ -158,6 +162,20 @@ enum KDBrands {
         made.main = brand.main
         made.logo = brand.logo
         made.brand = brand.name
+        // No drawing fits the subject: the site's own picture is better than a plain shape.
+        if made.theme == "any", made.photo.isEmpty, let photo = brand.photo { made.photo = photo }
+        return made
+    }
+    /// One picture that is only the brand: its logo, its line and its address.
+    static func card(_ brand: KDBrand) -> KDPoster {
+        var made = KDPoster()
+        made.design = "logo"
+        made.title = brand.name
+        made.line = brand.line
+        made.foot = brand.site
+        made.ground = brand.ground
+        made.main = brand.main
+        made.logo = brand.logo
         return made
     }
 }

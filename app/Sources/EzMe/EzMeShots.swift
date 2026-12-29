@@ -139,6 +139,27 @@ import AppKit
         await wait(0.7)
         save(KDSheet.shared.view, as: "50-brief", in: folder)
         KDSheet.shared.close()
+        note("languages \(KDLanguages.all.count): " + KDLanguages.all.map { $0.name }.joined(separator: ", "))
+        note("voice " + (KDVoiceOut.best(for: "Good morning, this is your day.")?.name ?? "none") + (KDVoiceOut.plain ? ", the small one" : ", a good one"))
+        KDSheet.shared.show("Can I do this for you?", text: "From your calendar, mail and contacts. Nothing goes out before you approve it.", lines: [KDSheetLine(title: "Leo Rossi wrote: The new price list. Shall I write an answer?", action: ("Write it", {})), KDSheetLine(title: "Design review is over. Shall I write the follow-up?", action: ("Write it", {})), KDSheetLine(title: "It is Emma\u{2019}s birthday today. Shall I make a card?", action: ("Make a card", {}))], buttons: [KDSheetButton(title: "Talk it through", main: true, run: {})])
+        await wait(0.7)
+        save(KDSheet.shared.view, as: "52-offers", in: folder)
+        KDSheet.shared.show("Answer to Leo Rossi", text: "Hi Leo,\n\nThank you for the new price list. It looks clear. Could you confirm by [ ] whether the old prices still count for orders placed this month?\n\nBest regards,\nClara", ask: "Change something?", answered: { _ in }, buttons: [KDSheetButton(title: "Approve and send", main: true, run: {}), KDSheetButton(title: "Copy", run: {}), KDSheetButton(title: "Read it to me", run: {})])
+        await wait(0.7)
+        save(KDSheet.shared.view, as: "53-approve", in: folder)
+        KDSheet.shared.close()
+        do {
+            let began = Date(), plan = KDCarousel(slides: [.init(big: "Five coffee mistakes", small: "And how to fix each one"), .init(big: "Grind before you brew", small: "Ground coffee loses its smell quickly."), .init(big: "Weigh, do not guess", small: "Use 60 grams for one litre."), .init(big: "Try one tomorrow", small: "Pick the easiest first.")], topic: "coffee")
+            if let made = await KDCarousel.make(plan.posters(brand: nil, tone: 0), name: "KeyDo test", progress: { _ in }) {
+                note(String(format: "carousel of %d slides in %.1f s", made.files.count, Date().timeIntervalSince(began)))
+                KDSheet.shared.show("Your carousel, 4 slides", image: made.sheet, buttons: [KDSheetButton(title: "Copy all", main: true, run: {}), KDSheetButton(title: "Show the files", run: {}), KDSheetButton(title: "Other colours", run: {})])
+                await wait(0.7)
+                save(KDSheet.shared.view, as: "54-carousel", in: folder)
+                KDSheet.shared.close()
+                try? FileManager.default.removeItem(at: made.folder)
+            } else { note("carousel FAILED") }
+            if let data = await KDCardMaker.shared.png(KDBrands.card(KDBrand(name: "Oak and Rye", site: "oakandrye.com", line: "Slow bread, every morning", ground: "F2B233", main: "7A2E12"))) { try? data.write(to: URL(fileURLWithPath: folder).appendingPathComponent("55-brand-card.png")) } else { note("brand card FAILED") }
+        }
         do {
             let began = Date()
             var plan = KDFilmPlan.bare("good coffee, fresh beans, four quiet minutes"); plan.brand = "Oak and Rye"
@@ -239,9 +260,16 @@ import AppKit
             ("Make an image of a red bicycle", "image a red bicycle"), ("make the image of a famous cricketer", "image a famous cricketer"), ("generate a picture of the sea at night", "image the sea at night"), ("draw me a cat", "image a cat"),
             ("Make a motion graphics video about coffee", "film coffee"), ("create an animated video about my bakery", "film my bakery"), ("make a video about running shoes", "film running shoes"),
             ("when I say aringey write Arinjay", "learn aringey = Arinjay"), ("note buy milk", "note buy milk"), ("take a note that the door code changed", "note the door code changed"), ("show my notes", "notes"),
-            ("how can I work faster", "tips"), ("open Claude", "app Claude"), ("launch claude", "app claude"), ("Add my brand example.com", "brand example.com"), ("make a poster for example.com summer sale", "brandposter"),
+            ("how can I work faster", "tips"), ("open Claude", "app Claude"), ("launch claude", "app claude"), ("Add my brand example.com", "brand example.com"),
+            ("Make a poster for the summer sale and send it to Papa", "send Papa: Make a poster for the summer sale"), ("Make a birthday card for Emma and then email it to Leo", "send Leo by mail: Make a birthday card for Emma"), ("make an image of a red car and send it to Sofia on WhatsApp", "send Sofia: make an image of a red car"),
+            ("Make a carousel about better coffee", "carousel better coffee"), ("make a brand card for example.com", "brandcard example.com"), ("make my logo card", "brandcard "), ("Make an ad for my coffee shop", "ad my coffee shop"), ("create a UGC video about running shoes", "ad running shoes"),
+            ("use ezyourlife to write a quotation", "ezy write a quotation"), ("Call Papa on WhatsApp", "call Papa whatsapp"), ("video call Emma on WhatsApp", "call Emma video"), ("call my mom", "call mom"), ("call Leo Rossi", "call Leo Rossi"),
+            ("read my WhatsApp messages", "chats"), ("who messaged me?", "chats"), ("reply to Emma on WhatsApp", "answerchat Emma"), ("reply to my last email", "answermail "), ("reply to the email from Leo", "answermail Leo"), ("answer Sofia's mail", "answermail Sofia"),
+            ("let's talk", "talk"), ("what can you do for me today?", "help"), ("switch to Spanish", "language " + (KDLanguages.find("spanish")?.id ?? "none")), ("connect my social accounts", "accounts"), ("make a poster for example.com summer sale", "brandposter"),
         ]
         let leaves = [
+            "Call me later", "please call me on WhatsApp", "Call me when you are home", "I will call Emma", "Reply to me soon", "Answer the phone", "Let's talk tomorrow", "Talk to you later", "I saw your ad", "He speaks in French", "Check your messages", "call the office", "Send the poster to Leo", "The carousel looks good",
+            "We can talk on WhatsApp", "Change it to Friday", "Make a poster and tell me what you think", "Call us back", "Answer my question", "Switch to the blue one", "Can we talk about the price",
             "Good morning", "Good morning Emma, how are you", "Please send me the report today", "I will be late today", "Message me when you are home", "Can we move the meeting to tomorrow", "What do you think about the price", "It's not red, it's blue", "It is not Monday, it is Tuesday",
             "The meeting is at five", "I sent the mail yesterday", "Did you get my email", "Send me the address of the office", "Remember to call me", "I made an image for you", "Thanks for the brief", "Open the door please", "Let us start tomorrow", "My calendar is full", "I need to open a bank account",
             "Tell Emma that I am late", "The poster looks great", "Post it tomorrow", "Share your thoughts", "The time is right", "What a day", "We have a date", "He wrote an email to Leo", "Who is coming", "Make sure you reply", "Show me the way", "I like this picture of you", "No, it is fine", "See you on WhatsApp",
@@ -267,8 +295,23 @@ import AppKit
         let told = KDPoster.read(KDBrands.strip("make a poster for Dutch Disc summer sale sale it's happening on 29th of September and it's an offline event scheme no 140", hit?.said ?? ""))
         check(told.title == "Summer Sale" && told.foot.contains("29th of September") && told.foot.contains("Scheme No 140"), "poster: " + told.title + " / " + told.line + " / " + told.foot)
         for token in ["{=TODAY()}", "{=Date+7}", "{=Date+30}", "{{date}}", "{{today}}", "{{weekday}}", "{{time}}", "{{date+1}}", "{{month}}", "{{year}}", "{{greeting}}", "{{worldclock:London}}"] { let made = LiveValues.expand(token, clipboard: ""); check(!made.isEmpty && !made.contains("{") && !made.contains("}"), "value " + token + " gave " + made) }
+        check(KDAssistant.yes("Yes, please do") && KDAssistant.yes("ok") && !KDAssistant.yes("yesterday was fine") && KDAssistant.no("no, not today") && KDAssistant.over("that's all") && !KDAssistant.over("nothing is ready for the call"), "yes and no")
+        check(KDAssistant.quiet(hour: 10, idle: 5, count: 0, last: 0, now: 100_000) == nil && KDAssistant.quiet(hour: 23, idle: 5, count: 0, last: 0, now: 100_000) != nil && KDAssistant.quiet(hour: 10, idle: 5, count: 4, last: 0, now: 100_000) != nil && KDAssistant.quiet(hour: 10, idle: 5, count: 1, last: 99_000, now: 100_000) != nil && KDAssistant.quiet(hour: 10, idle: 500, count: 0, last: 0, now: 100_000) != nil, "when it may ask")
+        let feed = "<?xml version=\"1.0\"?><feed><title>Gmail</title><entry><title>Price list &amp; dates</title><summary>Hi, here is</summary><link href=\"https://mail.google.com/mail?account_id=a&amp;message_id=18c2f0a1b2c3d4e5&amp;view=conv\"/><author><name>Leo Rossi</name><email>leo@example.com</email></author></entry></feed>"
+        let first = KDFeed.read(Data(feed.utf8))?.first
+        check(first?.sender == "Leo Rossi" && first?.address == "leo@example.com" && first?.id == "18c2f0a1b2c3d4e5" && first?.subject == "Price list & dates" && KDFeed.read(Data("<html><p>".utf8)) == nil, "gmail list")
+        let engines: [[String: Any]] = [["id": "still", "kind": "image", "credits_each": 2], ["id": "long", "kind": "video", "seconds": [8, 30], "credits_per_second": 2.5], ["id": "omni", "name": "Omni", "kind": "video", "seconds": [15], "credits_each": 40]]
+        check(KDZerva.pick(engines) == KDZerva.Engine(id: "omni", name: "Omni", seconds: 15, cost: 40) && KDZerva.pick(Array(engines.prefix(2)))?.cost == 75 && KDZerva.pick([["id": "a", "kind": "video", "seconds": [5]]]) == nil, "zerva price")
+        let cookie = HTTPCookie(properties: [.name: "sessionid", .value: "x", .domain: ".instagram.com", .path: "/"]), strange = HTTPCookie(properties: [.name: "sessionid", .value: "x", .domain: ".notinstagram.com", .path: "/"])
+        let insta = KDAccount.all.first { $0.id == "instagram" }
+        check(insta?.signed([cookie].compactMap { $0 }) == true && insta?.signed([strange].compactMap { $0 }) == false && insta?.signed([]) == false, "signed in")
+        check(KDVoiceOut.wav(Data(count: 100), rate: 24000).count == 144 && KDVoiceOut.rate("audio/L16;codec=pcm;rate=16000") == 16000 && KDVoiceOut.rate("audio/pcm") == 24000, "voice file")
+        check(KDCarousel.read("1. Stop here | It matters\n2. Do this | It helps\n3. Try it | Start now", topic: "x")?.slides.count == 3 && KDCarousel.read("I cannot do that.", topic: "x") == nil, "carousel lines")
+        let some = [(id: "es-ES", name: "Spanish (Spain)"), (id: "es-MX", name: "Spanish (Mexico)"), (id: "hi-IN-translit", name: "Hinglish"), (id: "hi-IN", name: "Hindi (India)")]
+        check(KDLanguages.find("Spanish", among: some, region: "MX")?.id == "es-MX" && KDLanguages.find("spanish", among: some, region: "IN")?.id == "es-ES" && KDLanguages.find("Hinglish", among: some)?.id == "hi-IN-translit" && KDLanguages.find("Friday", among: some) == nil, "languages")
+        check(KDHello.opening(Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: now) ?? now, name: "Clara") == "Good morning, Clara" && KDHello.line() != KDHello.line(), "hello")
         check(KDMailSense.split("Subject: Hello\n\nHi Leo").0 == "Hello", "mail subject")
-        return wrong.isEmpty ? "all \(does.count * 2 + leaves.count + 25) right" : "WRONG: " + wrong.joined(separator: " | ")
+        return wrong.isEmpty ? "all \(does.count * 2 + leaves.count + 34) right" : "WRONG: " + wrong.joined(separator: " | ")
     }
 
     private static func draw(_ card: KDCard, _ name: String, _ folder: String) async {
