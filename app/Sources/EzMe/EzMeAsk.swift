@@ -13,6 +13,7 @@ enum KDAsk {
         ("thanks", ["thank you", "thanks", "dhanyavad"]), ("congrats", ["congratulations", "congratulation", "congrats", "badhai"]),
         ("wedding", ["wedding", "just married", "shaadi"]), ("baby", ["new baby", "baby"]), ("getwell", ["get well"]), ("welcome", ["welcome"]),
         ("farewell", ["farewell", "good luck", "goodbye"]), ("newyear", ["new year"]), ("diwali", ["diwali", "deepavali"]), ("holi", ["holi"]),
+        ("ganesh", ["ganesh chaturthi"]), ("navratri", ["navratri"]), ("durga", ["durga puja"]), ("dussehra", ["dussehra"]), ("sankranti", ["makar sankranti", "sankranti"]), ("pongal", ["pongal"]), ("onam", ["onam"]), ("baisakhi", ["baisakhi", "vaisakhi"]), ("janmashtami", ["janmashtami"]),
         ("rakhi", ["raksha bandhan", "rakhi"]), ("eid", ["eid"]), ("christmas", ["christmas"]), ("love", ["thinking of you", "love"]),
     ]
 

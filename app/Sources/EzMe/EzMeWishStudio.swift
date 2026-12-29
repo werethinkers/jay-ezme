@@ -1541,13 +1541,14 @@ struct WishHomeView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
                 KDCardsBand { NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": KDPlaces.cards]) }
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 236, maximum: 300), spacing: 16)], alignment: .leading, spacing: 16) {
-                    ForEach(store.apps) { item in
-                        appCard(item)
-                    }
-                    giftingCard
-                    imagePromptCard
-                    builderCard
+                let pictured = store.apps.filter { $0.coverFile != nil }, plain = store.apps.filter { $0.coverFile == nil }
+                if !pictured.isEmpty {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 236, maximum: 300), spacing: 16)], alignment: .leading, spacing: 16) { ForEach(pictured) { item in appCard(item) } }
+                }
+                section("Greetings") { ForEach(plain) { item in appTile(item) } }
+                section("Studios") {
+                    KDAppTile(title: "Gifting", line: "Design a gift box and turn it around", word: "Box, jars, filling, flowers", symbol: "gift", picture: "") { model.openGifting() }
+                    KDAppTile(title: "Image Prompt Writer", line: "Pose a figure and get the words for it", word: "Camera, light, place", symbol: "figure.walk", picture: "") { model.openImagePrompt() }
                 }
                 if !store.templates.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
@@ -1578,6 +1579,22 @@ struct WishHomeView: View {
             }
             .background(WZ.bg)
         }
+    }
+
+    private func section<Tiles: View>(_ title: String, @ViewBuilder tiles: () -> Tiles) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(ZervaFonts.text(18, .bold)).tracking(-0.4).foregroundStyle(Butter.cocoa).accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 262), spacing: 10)], alignment: .leading, spacing: 10) { tiles() }
+        }
+    }
+
+    private func appTile(_ item: WishApp) -> some View {
+        KDAppTile(title: item.name, line: item.tagline.isEmpty ? item.prompt : item.tagline, word: item.kind.title, symbol: item.artwork, picture: "") { model.openApp(item.id) }
+            .contextMenu {
+                Button("Duplicate") { if let id = store.duplicateApp(item.id) { model.status = "Made a copy: \(store.app(id: id)?.name ?? "")." } }
+                Button("Rename\u{2026}") { model.askRename(item) }
+                Button("Delete\u{2026}", role: .destructive) { model.deleteCandidate = item }
+            }
     }
 
     private func appCard(_ item: WishApp) -> some View {
@@ -1612,66 +1629,6 @@ struct WishHomeView: View {
             Button("Rename\u{2026}") { model.askRename(item) }
             Button("Delete\u{2026}", role: .destructive) { model.deleteCandidate = item }
         }
-    }
-
-    private var giftingCard: some View {
-        AppGalleryCard(
-            title: "Gifting",
-            description: "One fixed-size VYBES box in wood, metal, leather, rubber or PU. Change the finish, the jar shapes and materials, what is inside, the filling and the lid flowers by voice. Drawn to scale, with a card, unboxing and order.",
-            sample: "",
-            category: "Gifting",
-            icon: "gift.fill",
-            iconPath: "",
-            coverPath: "",
-            credits: "",
-            colors: [Color(wishHex: "#7A1F3D"), Color(wishHex: "#D4A84A"), Color(wishHex: "#F2C9D2")],
-            action: { model.openGifting() },
-            coverFraming: WishFraming(),
-            showsCredits: false,
-            badge: "WISH"
-        )
-        .foregroundStyle(Butter.cocoa)
-    }
-
-    private var imagePromptCard: some View {
-        AppGalleryCard(
-            title: "Image Prompt Writer",
-            description: "Play with a line-art person or your own product: turn it 360 degrees, change the camera angle, lens, light and place, and the image prompt rewrites itself. Ten ready scenes, each a GIF. Upload a product PNG to get its line art and prompt.",
-            sample: "",
-            category: "Image Prompt Writer",
-            icon: "figure.walk",
-            iconPath: "",
-            coverPath: "",
-            credits: "",
-            colors: [Color(wishHex: "#EC6AA8"), Color(wishHex: "#3B8FD6"), Color(wishHex: "#F2C230")],
-            action: { model.openImagePrompt() },
-            coverFraming: WishFraming(),
-            showsCredits: false,
-            badge: "WISH"
-        )
-        .foregroundStyle(Butter.cocoa)
-    }
-
-    private var builderCard: some View {
-        Button {
-            model.showCreateChoice = true
-        } label: {
-            VStack(spacing: 10) {
-                Image(systemName: "wand.and.stars")
-                    .font(ZervaFonts.text(34))
-                    .foregroundStyle(WishTheme.accent)
-                Text("Create an app").font(ZervaFonts.text(16, .semibold))
-                Text("Describe it in a prompt, start blank, or duplicate an app you already have.")
-                    .font(ZervaFonts.text(12))
-                    .foregroundStyle(WishTheme.muted)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(20)
-            .frame(maxWidth: .infinity, minHeight: 262)
-            .background(RoundedRectangle(cornerRadius: 16).fill(WishTheme.accentSoft.opacity(0.5)))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishTheme.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.4, dash: [6, 4])))
-        }
-        .buttonStyle(.kdPress)
     }
 
     private func templateCard(_ template: WishTemplate) -> some View {

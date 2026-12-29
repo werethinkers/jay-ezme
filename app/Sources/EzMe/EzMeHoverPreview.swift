@@ -58,7 +58,7 @@ enum HoverMedia {
         window.level = .floating
         window.ignoresMouseEvents = true
         window.hidesOnDeactivate = true
-        window.contentView = NSHostingView(rootView: HoverPreviewContent(media: media, image: shape.image).frame(width: size.width, height: size.height))
+        window.contentView = KDStillView(NSHostingView(rootView: HoverPreviewContent(media: media, image: shape.image).frame(width: size.width, height: size.height)))
         window.orderFront(nil)
         panel = window
     }

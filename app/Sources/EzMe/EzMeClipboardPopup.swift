@@ -25,11 +25,11 @@ enum KeyDoClipboardHotKey {
         }, 1, &spec, nil, &handler)
         let id = EventHotKeyID(signature: OSType(0x4B44_4342), id: 1)
         RegisterEventHotKey(UInt32(kVK_ANSI_C), UInt32(controlKey | cmdKey), id, GetApplicationEventTarget(), 0, &ref)
-        // Press Command-C twice quickly: the first copies as always, the second opens the clipboard window.
+        // Off unless chosen in Settings, because copying twice by accident is common. Press Command-C twice quickly: the first copies as always, the second opens the clipboard window.
         // A global monitor only listens. It cannot swallow or change a key, so typing and copying are never blocked.
         if doubleCopyMonitor == nil {
             doubleCopyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { event in
-                guard !event.isARepeat, event.keyCode == UInt16(kVK_ANSI_C),
+                guard KDQuiet.doubleCopy, !event.isARepeat, event.keyCode == UInt16(kVK_ANSI_C),
                       event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return }
                 let now = Date()
                 let quick = now.timeIntervalSince(lastCopy) < 0.45
@@ -79,7 +79,7 @@ private final class ClipboardKeyPanel: NSPanel {
         p.hasShadow = true
         p.isMovableByWindowBackground = true
         p.delegate = self
-        p.contentView = NSHostingView(rootView: ClipboardPopupView(choose: { [weak self] entry in self?.paste(entry) }, close: { [weak self] in self?.close() }).keyDoThemed())
+        p.contentView = KDStillView(NSHostingView(rootView: ClipboardPopupView(choose: { [weak self] entry in self?.paste(entry) }, close: { [weak self] in self?.close() }).keyDoThemed()))
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)

@@ -20,6 +20,11 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `EzMeTalk.swift`, `EzMeSpeech.swift` | Listening, spoken commands, "5 PM, no, make it 4 PM" |
 | `EzMeCards.swift`, `EzMeCardTray.swift` | Cards, and changing them over any app |
 | `EzMeMade.swift` | Posters and invoices |
+| `EzMeQuiet.swift` | "Don't interrupt me": the one place that says when KeyDo may appear by itself |
+| `EzMeReadyShortcuts.swift` | The 62 ready shortcuts and their page |
+| `EzMeAIKeys.swift` | AI keys, one box for each provider |
+| `EzMeHoliday.swift` | The real day of each holiday, for the calendar card |
+| `EzMeStillWindow.swift` | Keeps small windows the size KeyDo gives them (this fixed a crash) |
 | `Resources/Cards/` | The drawing code for cards, posters and invoices (JavaScript, no network) |
 | `EzMeShots.swift`, `app/tests/mac-page-shots.sh` | Draws every page and checks the spoken commands |
 

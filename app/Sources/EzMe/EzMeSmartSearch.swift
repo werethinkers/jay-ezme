@@ -368,7 +368,7 @@ enum EzMeNavigation {
             Item(id: "WishStudio", title: "WishStudio", hint: "Make birthday, holiday and anniversary cards and infographics. Say a command to change them."),
             Item(id: "Ez Studio", title: "Ez Tools", hint: "Draw and fix pictures, resize media, edit video and more."),
             Item(id: "Ask KeyDo", title: "Ask KeyDo", hint: "Say what you want to do. KeyDo shows which app helps, what each app does, and how to use it with pictures."),
-            Item(id: "Shortcut ideas", title: "Ideas", hint: "Ready-made shortcuts. Pick one to keep it."),
+            Item(id: "Shortcut ideas", title: "Ready shortcuts", hint: "Replies, notes and prompts to add."),
             Item(id: "Marketplace", title: "Marketplace", hint: "Get or share shortcut packs with other people."),
             Item(id: "Ezyourlife apps", title: "Ezyourlife apps", hint: "Little AI helpers from ezyourlife.com. Pick one, fill the boxes, press Run."),
         ]),

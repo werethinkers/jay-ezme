@@ -478,7 +478,7 @@ struct QuickRunListener: View {
         model.text = text
         model.working = working
         if panel == nil {
-            let host = NSHostingView(rootView: BubbleView(model: model))
+            let host = KDStillView(NSHostingView(rootView: BubbleView(model: model)))
             let made = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 300, height: 40), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             made.contentView = host
             made.isOpaque = false

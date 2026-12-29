@@ -743,18 +743,19 @@ struct EzyConnectCard: View {
     @State private var manualKey = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Connect your Ezyourlife account").font(ZervaFonts.text(16, .bold))
+            Text("Connect your Ezyourlife account").font(ZervaFonts.text(19, .bold)).foregroundStyle(Butter.cocoa)
             Text("Use Ezyourlife apps, PromptMaster and your shortcuts in KeyDo. Runs use the same credits as ezyourlife.com, only when an app gives a result.")
-                .font(ZervaFonts.text(13)).foregroundStyle(EzyColor.muted).fixedSize(horizontal: false, vertical: true)
+                .font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button(api.isConnecting ? "Opening…" : "Connect Ezyourlife") { api.connect() }.buttonStyle(EzyButtonStyle()).disabled(api.isConnecting)
-                Text("or paste a key:").font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted)
+                Button(api.isConnecting ? "Opening…" : "Connect Ezyourlife") { api.connect() }.buttonStyle(.kdProminent).disabled(api.isConnecting)
+                Text("or paste a key:").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 SecureField("ezy_live_…", text: $manualKey).textFieldStyle(.kdField).frame(maxWidth: 220)
-                Button("Use key") { api.useKey(manualKey); manualKey = "" }.disabled(manualKey.isEmpty)
+                Button("Use key") { api.useKey(manualKey); manualKey = "" }.buttonStyle(.kdBordered).disabled(manualKey.isEmpty)
             }
-            if !api.status.isEmpty { Text(api.status).font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted) }
+            if !api.status.isEmpty { Text(api.status).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
         }
-        .padding(16).ezyBlock(EzyColor.sun, radius: 16, shadow: 4)
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 

@@ -359,3 +359,46 @@ enum KDAppName {
         return known.first { value.contains($0.0) }?.1 ?? "square.grid.2x2"
     }
 }
+
+// MARK: - AppBuilder's first page, sorted by job
+
+/// Sorts the apps into a few short lists. Greeting cards have a page of their own, so they are left out unless somebody searches.
+struct KDAppShelf: Identifiable {
+    var id: String { title }
+    let title: String
+    let apps: [String]
+
+    static func sort(_ apps: [String], mine: Set<String>, everything: Bool) -> [KDAppShelf] {
+        let cards = Set((WishOccasions.all.map { $0.presetName } + celebrationPresets.map { $0.name }).map { $0.lowercased() })
+        // The apps KeyDo starts with are marked as the person's own, so that they can be changed and deleted.
+        let starters: Set<String> = ["rewrite", "social caption", "product launch creative", "event invite", "meeting follow-up", "customer reply", "payment reminder", "job offer letter", "jain festival greeting", "travel itinerary", "hbd", "wish", "bill"]
+        let own = Set(mine.map { $0.lowercased() }).subtracting(starters)
+        let jobs: [(String, [String])] = [
+            ("Money", ["invoice", "bill", "quot", "receipt", "purchase", "payment", "price"]),
+            ("Letters and papers", ["letter", "agreement", "proposal", "report", "offer", "contract"]),
+            ("Messages and posts", ["reply", "follow", "caption", "launch", "invite", "rewrite", "greeting", "wish", "hbd"]),
+        ]
+        var lists: [String: [String]] = [:]
+        for app in apps {
+            let name = app.lowercased()
+            if !everything, cards.contains(name) { continue }
+            let title = own.contains(name) ? "Made by you" : jobs.first { $0.1.contains { name.contains($0) } }?.0 ?? "Everything else"
+            lists[title, default: []].append(app)
+        }
+        return (["Made by you"] + jobs.map { $0.0 } + ["Everything else"]).compactMap { title in lists[title].map { KDAppShelf(title: title, apps: $0) } }
+    }
+}
+
+struct KDAppShelfView<Tile: View>: View {
+    var title: String
+    var apps: [String]
+    @ViewBuilder var tile: (String) -> Tile
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(ZervaFonts.text(18, .bold)).tracking(-0.4).foregroundStyle(Butter.cocoa).accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 262), spacing: 10)], spacing: 10) { ForEach(apps, id: \.self) { app in tile(app) } }
+        }
+        .padding(.top, 6)
+    }
+}

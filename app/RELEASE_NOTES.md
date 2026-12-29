@@ -2,6 +2,15 @@
 
 **New look (trial on arinjay-new-ui)**
 
+- **KeyDo stays out of your way.** A new switch, on from the start: Settings, General, "Don't interrupt me". Nothing opens unless you call it. No questions when KeyDo starts, no notice repeated every half hour, no question in the middle of copying (text for adults is simply not kept). The small bar waits until you rest the pointer on it, and stays off full-screen films, games and slides. Copying twice by accident no longer opens the clipboard window: use Control Command C, or switch the old way on in Settings, Keyboard.
+- **Every greeting card opens where you type.** Not only birthdays. Type `\xmas-Emma`, `\thanks-Leo`, `\eid-Amira`, `\newyear-Sofia`, `\wedding-Mia-and-Noah` or `\card-Name` in any app. The window now has a menu with 36 occasions, your name, and a line for your own words. Your own shortcut with the same name still comes first.
+- Nine more occasions in the new card designs: Ganesh Chaturthi, Navratri, Durga Puja, Dussehra, Makar Sankranti, Pongal, Onam, Baisakhi and Janmashtami. The old festival apps open the new window too.
+- **62 ready shortcuts.** Tools, Ready shortcuts: replies, meetings, selling, money, customers, everyday, posts, AI prompts and study. Read them, add one, or add a whole group. Before there were three.
+- **AI keys by provider.** One box for OpenAI, one for Google, one for Anthropic, because one key opens all of a provider's models. Before, the same key was asked for four times.
+- **Ask KeyDo** starts with nine things to press instead of an empty page. **WishStudio** shows its greetings as short tiles, and the Ezyourlife box follows KeyDo's colours.
+- **AppBuilder, sorted.** Your own apps first, then Money, Letters and papers, Messages and posts. Greeting cards moved out of the list, because Cards has them.
+- **A crash fixed.** The invoice window could keep growing until KeyDo closed. KeyDo's small windows now keep the size they are given.
+- Keyboard safety checked for these changes: the key tap, the 60 second release and the watchdog were not changed. The card window takes keys only while it is the window in use.
 - **Dark mode is new.** Softer greys, no white blocks, and every page, field and button follows the switch at once. Before, half the text stayed black after switching.
 - **Popup.** Type `\` in any app and a very small list opens right at the cursor: five lines at most. Where an app hides its cursor, the list opens on the island. It now also works after KeyDo's window was closed. Before, closing the window switched the popup off.
 - **Cards over any app.** Type `\hbd-Emma`, or say "birthday card for Emma", in WhatsApp, Mail or anywhere. A small card opens right there. The left and right arrows change the design, the dots change the colours, and Return pastes it. KeyDo's window stays closed.

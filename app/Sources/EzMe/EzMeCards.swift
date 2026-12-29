@@ -57,6 +57,8 @@ struct KDCard: Equatable {
         Choice(id: "newyear", title: "New Year"), Choice(id: "easter", title: "Easter"), Choice(id: "halloween", title: "Halloween"), Choice(id: "thanksgiving", title: "Thanksgiving"),
         Choice(id: "christmas", title: "Christmas"), Choice(id: "hanukkah", title: "Hanukkah"), Choice(id: "eid", title: "Eid"), Choice(id: "lunar", title: "Lunar New Year"),
         Choice(id: "diwali", title: "Diwali"), Choice(id: "holi", title: "Holi"), Choice(id: "rakhi", title: "Raksha Bandhan"),
+        Choice(id: "ganesh", title: "Ganesh Chaturthi"), Choice(id: "navratri", title: "Navratri"), Choice(id: "durga", title: "Durga Puja"), Choice(id: "dussehra", title: "Dussehra"),
+        Choice(id: "sankranti", title: "Makar Sankranti"), Choice(id: "pongal", title: "Pongal"), Choice(id: "onam", title: "Onam"), Choice(id: "baisakhi", title: "Baisakhi"), Choice(id: "janmashtami", title: "Janmashtami"),
     ]
     /// Hindi words are offered where people read Hindi, and stay out of the way everywhere else.
     static var offersHindi: Bool {
@@ -71,10 +73,10 @@ struct KDCard: Equatable {
         return (who.isEmpty ? occasionTitle : occasionTitle + " " + who) + ".png"
     }
     var values: [String: Any] {
-        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: day ?? Date())
+        let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: day ?? KDHoliday.date(occasion) ?? Date())
         var all: [String: Any] = ["design": design, "occasion": occasion, "name": name, "message": message, "from": from, "size": size, "tone": tone, "lang": hindi ? "hi" : "en",
                                   "photo": design == "marker" ? photo : "", "who": who, "seed": seed,
-                                  "date": String(format: "%04d-%02d-%02d", parts.year ?? 2027, parts.month ?? 1, parts.day ?? 1)]
+                                  "date": String(format: "%04d-%02d-%02d", parts.year ?? 2027, parts.month ?? 1, parts.day ?? 1), "moves": day == nil && KDHoliday.moves.contains(occasion)]
         // The week begins on Monday in most of Europe and on Sunday in the United States and India.
         all["week"] = Calendar.current.firstWeekday == 2 ? 1 : 0
         if face.count == 4 { all["face"] = face }
@@ -363,7 +365,7 @@ private struct KDCardPreview: NSViewRepresentable {
                     }
                     if card.design == "calendar" {
                         group("The day") {
-                            DatePicker("The day", selection: Binding(get: { card.day ?? Date() }, set: { card.day = $0 }), displayedComponents: .date)
+                            DatePicker("The day", selection: Binding(get: { card.day ?? KDHoliday.date(card.occasion) ?? Date() }, set: { card.day = $0 }), displayedComponents: .date)
                                 .labelsHidden().datePickerStyle(.field).font(ZervaFonts.text(15))
                         }
                     }

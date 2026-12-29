@@ -75,6 +75,10 @@ struct KeyDoAskCard: View {
 
     @State private var text = ""
     @State private var turns: [Turn] = []
+    private static let ideas: [(words: String, symbol: String)] = [
+        ("Make a birthday card", "birthday.cake"), ("Rename my files", "folder"), ("Put my logo on a photo", "photo"), ("Write a prompt for AI", "sparkle"),
+        ("Save text I type often", "keyboard"), ("Make an app for my work", "square.grid.2x2"), ("Join pictures on one sheet", "square.grid.2x2.fill"), ("Edit a video", "film"), ("Add my AI key", "key"),
+    ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -83,6 +87,22 @@ struct KeyDoAskCard: View {
                 TextField("For example: make a birthday card, rename files, add my logo to a photo", text: $text)
                     .textFieldStyle(.kdField).onSubmit { ask() }
                 Button("Ask") { ask() }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if turns.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 10)], spacing: 10) {
+                    ForEach(Self.ideas, id: \.words) { idea in
+                        Button { text = idea.words; ask() } label: {
+                            HStack(spacing: 12) {
+                                KDToolIcon(symbol: idea.symbol, job: "Create", size: 38)
+                                Text(idea.words).font(ZervaFonts.text(14.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(10).background(Butter.butter, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.kdPress)
+                    }
+                }
+                .padding(.top, 8)
             }
             ForEach(turns.suffix(3)) { turn in
                 VStack(alignment: .leading, spacing: 6) {
@@ -102,8 +122,8 @@ struct KeyDoAskCard: View {
                 }
             }
         }
-        .padding(14)
-        .background(Butter.cream.opacity(0.7), in: RoundedRectangle(cornerRadius: 14))
+        .padding(20)
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func ask() {
@@ -209,7 +229,6 @@ struct KeyDoChatPage: View {
                 KeyDoFeatureGuide()
             default:
                 KeyDoAskCard()
-                Text("Try: \u{201C}make a birthday card\u{201D}, \u{201C}rename my files\u{201D}, \u{201C}put my logo on a photo\u{201D}, \u{201C}where are my credits\u{201D}.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
         }
         .frame(maxWidth: 980, alignment: .leading)

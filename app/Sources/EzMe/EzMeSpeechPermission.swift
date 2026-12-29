@@ -33,6 +33,8 @@ enum SpeechPermission {
     /// Asks for Speech Recognition and Microphone access when the app starts, so every voice feature works the first time.
     /// Only asks while macOS has not been asked yet. If access was refused, explains once how to switch it on.
     @MainActor static func askAtLaunch() {
+        // Voice asks by itself the first time it is used, so there is no need to stop somebody at launch.
+        if KDQuiet.on { return }
         if UserDefaults.standard.string(forKey: "EzMeUpdateFeed") != nil { return }
         let speech = SFSpeechRecognizer.authorizationStatus()
         let mic = AVCaptureDevice.authorizationStatus(for: .audio)

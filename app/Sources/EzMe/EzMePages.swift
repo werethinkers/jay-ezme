@@ -433,6 +433,8 @@ import AppKit
     @AppStorage(VoiceKeys.locale) private var language = ""
     @AppStorage(KeyDoClipboardHotKey.key) private var clipboardKey = true
     @AppStorage(PillLook.key) private var island = true
+    @AppStorage(KDQuiet.key) private var quiet = true
+    @AppStorage(KDQuiet.doubleCopyKey) private var doubleCopy = false
     @AppStorage(PillLook.hoverKey) private var islandHover = true
     @AppStorage(PillPlace.key) private var islandPlace = PillPlace.bottom.rawValue
     @AppStorage(KDFnKey.key) private var fnTalk = true
@@ -460,7 +462,7 @@ import AppKit
         }
         .onChange(of: openWith) { _, _ in KeyDoCommandK.apply() }
         .onChange(of: clipboardKey) { _, _ in KeyDoClipboardHotKey.apply() }
-        .onChange(of: [island ? "on" : "off", islandHover ? "on" : "off", islandPlace]) { _, _ in PillCenter.shared.placeChanged() }
+        .onChange(of: [island ? "on" : "off", islandHover ? "on" : "off", islandPlace, quiet ? "quiet" : ""]) { _, _ in PillCenter.shared.placeChanged() }
         .onChange(of: language) { _, _ in KeyDoVoice.shared.languageChanged() }
         .sheet(isPresented: $names) { LifeWordsSheet(first: false, done: { names = false }) }
         .sheet(isPresented: $reserved) {
@@ -483,6 +485,7 @@ import AppKit
             }
             row("Open KeyDo with", "As well as \\, which always works.") { choices([("space", "\u{2318} Space"), ("k", "\u{2318} K"), ("off", "Off")], $openWith) }
             row("Clipboard with \u{2303}\u{2318}C", "Opens what you copied over any app.") { toggle($clipboardKey) }
+            if clipboardKey { row("Also with \u{2318}C twice", "Off, so copying twice by accident opens nothing.") { toggle($doubleCopy) } }
             row("Words shortcuts cannot be", "Keeps commands and shortcuts from clashing.") { Button("Choose") { reserved = true }.buttonStyle(.kdBordered) }
         case "Voice":
             row("Language", "Read on this Mac when it can, otherwise by Apple.") { choices([("", "This Mac"), ("en-US", "English (US)"), ("en-GB", "English (UK)"), ("en-IN", "English (India)")] + (KDCard.offersHindi ? [("hi-IN", "Hindi")] : []), $language) }
@@ -515,6 +518,7 @@ import AppKit
             row("Tour", "A walk through the window.") { Button("Start", action: actions.tour).buttonStyle(.kdBordered) }
             row("First steps", "The welcome screens again.") { Button("Show", action: actions.welcome).buttonStyle(.kdBordered) }
         default:
+            row("Don\u{2019}t interrupt me", "KeyDo shows up only when you call it. No questions, repeated notices or bars over full-screen films and games.") { toggle($quiet) }
             row("Look", "") { choices([("light", "Light"), ("dark", "Dark")], Binding(get: { dark ? "dark" : "light" }, set: { dark = $0 == "dark" })) }
             row("Spoken tools open in their own window", "The page you are on stays where it is.") { toggle($newWindows) }
             row("Show the old Home", "The Home page from version 5.20.") { toggle($classicHome) }

@@ -25,7 +25,7 @@ struct KDToolRow: Identifiable {
 enum KDToolRows {
     static let columns: [(title: String, rows: [KDToolRow])] = [
         ("Write", [
-            KDToolRow(title: "Shortcuts", line: "Your saved words and files", symbol: "text.alignleft", parts: ["Shortcuts", "Collections", "Live values", "Ideas", "Shortcut Builder"]),
+            KDToolRow(title: "Shortcuts", line: "Your saved words and files", symbol: "text.alignleft", parts: ["Shortcuts", "Collections", "Live values", "Ready shortcuts", "Shortcut Builder"]),
             KDToolRow(title: "Prompts", line: "Clear prompts for any AI", symbol: "sparkle", parts: ["Prompt Builder"]),
             KDToolRow(title: "Fix my text", line: "Rewrite it, or write a reply", symbol: "pencil", parts: ["Rewrite", "Reply for me"], picks: true),
             KDToolRow(title: "Quick answers", line: "Sums, units, time anywhere", symbol: "equal", parts: ["Calculator", "Convert", "World time and dates"], picks: true),

@@ -71,7 +71,7 @@ enum KDCaret {
     private(set) var above = false
     private lazy var window: PillWindow = {
         let made = PillWindow(contentRect: NSRect(origin: .zero, size: Self.room), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        made.contentView = KDMiniHost(rootView: KDMiniView(pill: PillCenter.shared, mini: KDMiniState.shared))
+        made.contentView = KDStillView(KDMiniHost(rootView: KDMiniView(pill: PillCenter.shared, mini: KDMiniState.shared)))
         return made
     }()
     var view: NSView? { window.contentView }

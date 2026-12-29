@@ -292,6 +292,7 @@ struct KDInvoice: Equatable, KDDrawable {
 enum KDMade: Equatable {
     case poster(KDPoster)
     case invoice(KDInvoice)
+    case card(KDCard)
 
     /// Spoken. `tidy` is the same sentence in lower case with the usual mishearings put right.
     static func heard(_ spoken: String, tidy: String) -> KDMade? {
@@ -313,8 +314,39 @@ enum KDMade: Equatable {
             var made = KDInvoice.fresh()
             made.to = KDPick.titled(rest)
             return .invoice(made)
-        default: return nil
+        case "card":
+            var card = KDCard()
+            card.name = named(rest)
+            return .card(card)
+        default:
+            // \xmas-Emma, \thanks-Leo, \newyear-Sofia-and-Noah. The dash is needed, so a shortcut called \thanks still works.
+            guard parts.count > 1, let occasion = greetings[first] else { return nil }
+            var card = KDCard()
+            card.occasion = occasion
+            card.name = named(rest)
+            return .card(card)
         }
+    }
+
+    private static func named(_ words: String) -> String {
+        words.split(separator: " ").map { $0.lowercased() == "and" ? "&" : $0.prefix(1).uppercased() + $0.dropFirst() }.joined(separator: " ")
+    }
+
+    /// The short words for each kind of card.
+    static let greetings: [String: String] = [
+        "birthday": "birthday", "thanks": "thanks", "thankyou": "thanks", "congrats": "congrats", "wed": "anniversary", "anniversary": "anniversary", "wedding": "wedding", "married": "wedding",
+        "baby": "baby", "graduation": "graduation", "grad": "graduation", "getwell": "getwell", "newhome": "newhome", "welcome": "welcome", "farewell": "farewell", "bye": "farewell", "love": "love",
+        "valentine": "valentine", "mothersday": "mother", "mom": "mother", "mum": "mother", "fathersday": "father", "dad": "father", "newyear": "newyear", "hny": "newyear", "easter": "easter", "halloween": "halloween",
+        "thanksgiving": "thanksgiving", "xmas": "christmas", "christmas": "christmas", "hanukkah": "hanukkah", "eid": "eid", "lunar": "lunar", "diwali": "diwali", "holi": "holi", "rakhi": "rakhi",
+        "ganesh": "ganesh", "navratri": "navratri", "durga": "durga", "dussehra": "dussehra", "sankranti": "sankranti", "pongal": "pongal", "onam": "onam", "baisakhi": "baisakhi", "janmashtami": "janmashtami",
+    ]
+}
+
+extension KDCard {
+    /// \xmas-emma, where emma is a saved picture: the picture and its name go on the card.
+    @MainActor func filled(from typed: String, clips: [Clip]) -> KDCard {
+        guard let dash = typed.firstIndex(of: "-"), let found = celebrationMedia(String(typed[typed.index(after: dash)...]), clips: clips) else { return self }
+        return KDCardMaker.quick(occasion: occasion, name: found.name, from: from, photo: found.paths.first, design: nil)
     }
 }
 
@@ -373,7 +405,7 @@ extension KDCardMaker {
 
     private lazy var window: PillWindow = {
         let made = PillWindow(contentRect: NSRect(x: 0, y: 0, width: 400, height: 660), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        made.contentView = NSHostingView(rootView: KDMadeTrayView(tray: self))
+        made.contentView = KDStillView(NSHostingView(rootView: KDMadeTrayView(tray: self)))
         return made
     }()
     var view: NSView? { window.contentView }
@@ -391,12 +423,18 @@ extension KDCardMaker {
         case .invoice(let next):
             invoice = next
             bill = true
+        case .card(let card):
+            KDCardTray.shared.show(card, app: app) { _ in
+                KDMainWindow.show()
+                NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": KDPlaces.cards])
+            }
+            return
         }
         self.app = app
         busy = false
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return }
         let room = screen.visibleFrame
-        let size = bill ? CGSize(width: 780, height: min(650, room.height - 24)) : CGSize(width: 400, height: min(custom ? 760 : 690, room.height - 24))
+        let size = bill ? CGSize(width: 780, height: min(650, room.height - 24)) : CGSize(width: 440, height: min(custom ? 764 : 694, room.height - 24))
         window.setFrame(NSRect(x: room.midX - size.width / 2, y: room.minY + max(12, (room.height - size.height) / 5), width: size.width, height: size.height), display: true)
         window.ignoresMouseEvents = false
         // The window takes keys only while it is the one in use, like any window. The key tap is not involved.
@@ -462,7 +500,7 @@ extension KDCardMaker {
     private func fit() {
         guard on, let room = (window.screen ?? NSScreen.main)?.visibleFrame else { return }
         var frame = window.frame
-        frame.size.height = min(custom ? 760 : 690, room.height - 24)
+        frame.size.height = min(custom ? 764 : 694, room.height - 24)
         frame.origin.y = min(frame.origin.y, room.maxY - frame.height - 8)
         window.setFrame(frame, display: true)
     }

@@ -109,6 +109,7 @@ struct PillRow: Identifiable {
         case .card(let card): return PillRow(id: "do", title: card.name.isEmpty ? card.occasionTitle + " card" : card.occasionTitle + " card for " + card.name, text: "Make it", key: "", symbol: "birthday.cake", run: run)
         case .made(let made):
             if case .poster(let poster) = made { return PillRow(id: "do", title: "Make a poster", text: poster.title, key: "", symbol: "photo", run: run) }
+            if case .card(let card) = made { return PillRow(id: "do", title: "Make a card", text: card.name, key: "", symbol: "birthday.cake", run: run) }
             return PillRow(id: "do", title: "Make an invoice", text: "", key: "", symbol: "doc.text", run: run)
         case .make(let kind, let about): return PillRow(id: "do", title: KDMake.title(kind), text: about, key: "", symbol: KDMake.symbol(kind), run: run)
         case .handy: return KDHandyRunner.preview(words).map { PillRow(id: "do", title: $0.title, text: $0.line, key: "", symbol: $0.symbol, run: run) }
@@ -120,7 +121,7 @@ struct PillRow: Identifiable {
 
     private init() {
         window = PillWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 520), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        window.contentView = PillHostingView(rootView: PillView(pill: self))
+        window.contentView = KDStillView(PillHostingView(rootView: PillView(pill: self)))
         NotificationCenter.default.publisher(for: .miniJMoveSelection).receive(on: DispatchQueue.main).sink { [weak self] note in
             self?.move(note.userInfo?["delta"] as? Int ?? 0)
         }.store(in: &bag)
@@ -276,6 +277,8 @@ struct PillRow: Identifiable {
     private func goHome() {
         guard PillLook.hoverOn, PillPlace.now.floats, !isCovering else { window.orderOut(nil); return }
         place(on: Self.homeScreen)
+        // The waiting bar stays off full-screen films, games and slides. It still comes there when it is called.
+        if KDQuiet.on { window.collectionBehavior.remove(.fullScreenAuxiliary) }
         window.ignoresMouseEvents = true
         window.orderFrontRegardless()
     }
@@ -324,6 +327,7 @@ struct PillRow: Identifiable {
     }
 
     private func place(on chosen: NSScreen? = nil) {
+        if !window.collectionBehavior.contains(.fullScreenAuxiliary) { window.collectionBehavior.insert(.fullScreenAuxiliary) }
         let screen = chosen ?? NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main
         guard let screen else { return }
         spot = .now
@@ -553,6 +557,8 @@ struct PillRow: Identifiable {
     private func placeHotspot() {
         // The built-in display has the notch. Without one, a short strip at the middle of the top edge does the same job.
         guard let panel = hotspot, let screen = Self.homeScreen else { return }
+        // The strip would catch the pointer over a film or a game, so there it stays away too.
+        if KDQuiet.on { panel.collectionBehavior.remove(.fullScreenAuxiliary) } else { panel.collectionBehavior.insert(.fullScreenAuxiliary) }
         if PillPlace.now.floats {
             // As little as possible, so nothing under it is hard to press: the bar, and the notch above it where nothing else can be.
             let bar = PillPlace.bar, room = screen.visibleFrame, wide = bar.width + 8, x = screen.frame.midX - wide / 2
@@ -1209,7 +1215,7 @@ final class PillHotspot: NSView {
         wait?.cancel()
         let work = DispatchWorkItem { [weak self] in self?.onRest() }
         wait = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + KDQuiet.rest, execute: work)
     }
     override func mouseExited(with event: NSEvent) { wait?.cancel(); wait = nil }
     override func mouseDown(with event: NSEvent) { wait?.cancel(); onRest() }

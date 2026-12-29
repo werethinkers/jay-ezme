@@ -75,7 +75,7 @@ enum VoiceRouter {
         ("API configuration", ["api configuration", "api keys", "api setup"]),
         ("Live & dynamic", ["live and dynamic", "live dynamic", "live values"]),
         ("Sound & media", ["sound and media", "sound media", "media files"]),
-        ("Shortcut ideas", ["shortcut ideas", "ideas"]),
+        ("Shortcut ideas", ["shortcut ideas", "ideas", "ready shortcuts"]),
         ("Apps & links", ["apps and links", "apps links", "web links"]),
         ("Desktop apps", ["desktop apps", "mac apps"]),
         ("User guide", ["user guide", "help guide", "guide", "help"]),

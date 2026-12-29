@@ -15,7 +15,7 @@ enum MoveToApplications {
     @MainActor static func offerIfNeeded() {
         if UserDefaults.standard.string(forKey: "EzMeUpdateFeed") != nil { return }
         let current = Bundle.main.bundleURL
-        guard runsFromTemporaryPlace(current) else { return }
+        guard !KDQuiet.on, runsFromTemporaryPlace(current) else { return }
         // Ask at most once a day, so choosing "Not now" does not nag.
         let last = UserDefaults.standard.double(forKey: askedKey)
         if last > 0, Date().timeIntervalSince1970 - last < 86_400 { return }

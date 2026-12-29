@@ -268,6 +268,8 @@ final class EzMeCloudShare: ObservableObject {
 
     /// Tells the person about files that are waiting. New ones are announced once; `force` repeats the reminder for the old ones.
     private func remind(force: Bool) {
+        // New things are announced once. The half-hourly repeat is only for people who want it.
+        if force, KDQuiet.on { return }
         let pending = waiting.filter { isDownloaded($0) || force || !announced.contains($0.id) }
         let fresh = force ? pending : pending.filter { !announced.contains($0.id) }
         guard !fresh.isEmpty else { return }

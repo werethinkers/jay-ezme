@@ -73,7 +73,7 @@ import WebKit
 
 @MainActor final class KDCardTray: ObservableObject {
     static let shared = KDCardTray()
-    static let size = CGSize(width: 372, height: 520)
+    static let size = CGSize(width: 390, height: 608)
 
     @Published var card = KDCard()
     @Published private(set) var busy = false
@@ -85,7 +85,7 @@ import WebKit
 
     private lazy var window: PillWindow = {
         let made = PillWindow(contentRect: NSRect(origin: .zero, size: Self.size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        made.contentView = NSHostingView(rootView: KDCardTrayView(tray: self))
+        made.contentView = KDStillView(NSHostingView(rootView: KDCardTrayView(tray: self)))
         return made
     }()
 
@@ -160,6 +160,7 @@ import WebKit
         Task { @MainActor in
             let data = await KDCardMaker.shared.png(wanted)
             busy = false
+            if !wanted.from.isEmpty { UserDefaults.standard.set(wanted.from, forKey: "keydoCardFrom") }
             guard let ready = data else { PillCenter.shared.say("The card could not be made. Try again."); return }
             NSPasteboard.general.clearContents()
             NSPasteboard.general.setData(ready, forType: .png)
@@ -196,6 +197,22 @@ struct KDCardTrayView: View {
                 round("xmark", "Close") { tray.close() }
             }
             HStack(spacing: 8) {
+                Menu {
+                    Picker("What for", selection: $tray.card.occasion) { ForEach(KDCard.occasions) { Text($0.title).tag($0.id) } }.pickerStyle(.inline).labelsHidden()
+                } label: {
+                    HStack(spacing: 6) {
+                        Text(tray.card.occasionTitle).font(ZervaFonts.text(13.5, .semibold)).lineLimit(1)
+                        Spacer(minLength: 4)
+                        Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .bold)).opacity(0.7)
+                    }
+                    .foregroundStyle(PillLook.cream).padding(.horizontal, 12).frame(height: 30).frame(maxWidth: .infinity)
+                    .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous)).contentShape(Rectangle())
+                }
+                .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).accessibilityLabel("What the card is for")
+                TextField("From", text: $tray.card.from).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
+                    .padding(.horizontal, 10).frame(width: 118, height: 30).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous)).accessibilityLabel("From")
+            }
+            HStack(spacing: 8) {
                 round("chevron.left", "Design before") { tray.step(-1) }
                 KDCardTrayPage(card: tray.card, page: tray.page)
                     .frame(width: 236, height: 295)
@@ -212,6 +229,8 @@ struct KDCardTrayView: View {
                 }
                 round("arrow.triangle.2.circlepath", "Another version") { tray.card.seed += 1 }
             }
+            TextField("Your own words", text: $tray.card.message, prompt: Text("Your own words, or leave it empty").foregroundColor(PillLook.cream.opacity(0.62))).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
+                .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             Button { tray.paste() } label: {
                 HStack(spacing: 8) {
                     Text(tray.busy ? "Making it" : "Paste card").font(ZervaFonts.text(14.5, .bold))

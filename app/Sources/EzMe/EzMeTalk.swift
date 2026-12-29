@@ -158,6 +158,7 @@ enum KDHeard {
         switch self {
         case .card(let card): return "card " + card.occasion + (card.name.isEmpty ? "" : " " + card.name)
         case .made(.poster(let poster)): return "poster " + poster.title
+        case .made(.card(let card)): return "card " + card.occasion + " " + card.name
         case .made(.invoice(let bill)): return "invoice " + bill.to + " " + bill.money(bill.total)
         case .make(let kind, let words): return "make " + kind.rawValue + (words.isEmpty ? "" : ": " + words)
         case .tool(let tool): return "tool " + tool.title

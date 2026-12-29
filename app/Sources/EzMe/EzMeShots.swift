@@ -99,6 +99,16 @@ import AppKit
         KDCardTray.shared.show(small, app: nil) { _ in }
         await wait(1.6)
         save(KDCardTray.shared.view, as: "32-card-over-apps", in: folder)
+        // Every kind of greeting opens in the same window. One picture each for a few, and a check that all the short words are understood.
+        for (word, occasion) in [("xmas-emma", "christmas"), ("thanks-leo", "thanks"), ("eid-amira", "eid"), ("newyear-sofia-and-noah", "newyear")] {
+            guard case .card(var greeting)? = KDMade.typed("\\" + word), greeting.occasion == occasion else { note("greeting  NOT understood: " + word); continue }
+            greeting.from = "Leo"
+            KDCardTray.shared.show(greeting, app: nil) { _ in }
+            await wait(1.4)
+            save(KDCardTray.shared.view, as: "32-card-" + occasion, in: folder)
+        }
+        let known = Set(KDCard.occasions.map { $0.id }), lost = KDMade.greetings.filter { !known.contains($0.value) }.map { $0.key }
+        note(lost.isEmpty ? "greetings all \(KDMade.greetings.count) words lead to a card" : "greetings WITHOUT a card: " + lost.joined(separator: ", "))
         KDCardTray.shared.close(back: false)
         KDMadeTray.shared.show(.poster(KDPoster.read("Make a poster for summer")), app: nil)
         await wait(1.6)
@@ -114,6 +124,16 @@ import AppKit
         await wait(1.8)
         save(KDMadeTray.shared.view, as: "34-invoice-over-apps", in: folder)
         KDMadeTray.shared.close(back: false, keep: false)
+        // This window once grew until the app was stopped, so it is opened again and again here, in every shape.
+        var steady = true
+        for round in 0..<40 {
+            if round % 2 == 0 { KDMadeTray.shared.show(.invoice(bill), app: nil) } else { KDMadeTray.shared.show(.poster(KDPoster.read("Make a poster for summer")), app: nil); if round % 4 == 1 { KDMadeTray.shared.own() } }
+            await wait(0.22)
+            let size = KDMadeTray.shared.view?.window?.frame.size ?? .zero
+            if size.height > 800 || size.width > 800 { steady = false; note("window WRONG size \(size) in round \(round)") }
+            KDMadeTray.shared.close(back: false, keep: false)
+        }
+        note(steady ? "windows kept their size 40 times" : "windows did NOT keep their size")
         // An earlier test run left its example business behind. Only those exact words are taken out.
         for (key, example) in [("keydoInvoiceFrom", "Clara Studio"), ("keydoInvoiceFromMore", "clara@studio.com"), ("keydoInvoicePay", "First Bank, Clara Studio"), ("keydoInvoiceTax", "10")] where UserDefaults.standard.string(forKey: key) == example { UserDefaults.standard.removeObject(forKey: key) }
         if let data = await KDCardMaker.shared.pdf(bill) { try? data.write(to: URL(fileURLWithPath: folder).appendingPathComponent("35-invoice.pdf")) } else { note("35-invoice  no PDF") }

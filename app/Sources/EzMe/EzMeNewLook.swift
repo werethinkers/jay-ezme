@@ -91,7 +91,7 @@ enum KDPlaces {
         SubTab(id: "My shortcuts", title: "All shortcuts"),
         SubTab(id: "Collections", title: "Collections"),
         SubTab(id: "Live & dynamic", title: "Live values"),
-        SubTab(id: "Shortcut ideas", title: "Ideas"),
+        SubTab(id: "Shortcut ideas", title: "Ready shortcuts"),
         SubTab(id: "Collection Builder", title: "Shortcut Builder"),
     ]
 
@@ -382,7 +382,7 @@ enum KDCatalog {
             KDTool(title: "Calculator", line: "Answers as you type", symbol: "plus.forwardslash.minus", code: "\\12*4", also: "sum maths calculate", target: .how("Type \\ and a sum in any app, such as \\12*4, then press Space.")),
             KDTool(title: "Convert", line: "Units, sizes, weights", symbol: "arrow.left.arrow.right", also: "km miles kg pounds celsius litres feet currency unit measure", target: .ask("12 km in miles")),
             KDTool(title: "World time and dates", line: "The time in London, days to go", symbol: "globe", also: "clock timezone zone days until calendar", target: .ask("time in London")),
-            KDTool(title: "Ideas", line: "Shortcuts worth making", symbol: "lightbulb", also: "examples starter", target: .page("Shortcut ideas")),
+            KDTool(title: "Ready shortcuts", line: "Replies, notes and prompts to add", symbol: "square.text.square", also: "ideas examples starter templates", target: .page("Shortcut ideas")),
         ]),
         KDJob(title: "Speak", symbol: "mic", tools: [
             KDTool(title: "Voice commands", line: "Say it, KeyDo does it", symbol: "waveform", code: "\\\\", also: "talk speak open listen", target: .speak),
@@ -412,7 +412,7 @@ enum KDCatalog {
             KDTool(title: "Ezyourlife apps", line: "Small helpers, ready to run", symbol: "sparkles", also: "merlin", target: .page("Ezyourlife apps")),
         ]),
         KDJob(title: "Find", symbol: "magnifyingglass", tools: [
-            KDTool(title: "Clipboard", line: "Everything you copied", symbol: "doc.on.clipboard", code: "\u{2318}C \u{2318}C", also: "copy paste history", target: .page("Clipboard")),
+            KDTool(title: "Clipboard", line: "Everything you copied", symbol: "doc.on.clipboard", code: "\u{2303}\u{2318}C", also: "copy paste history", target: .page("Clipboard")),
             KDTool(title: "Text from screen", line: "Copy words out of anything", symbol: "text.viewfinder", also: "ocr read picture scan screenshot", target: .phrase("copy text from screen")),
             KDTool(title: "Pick a colour", line: "Copies its code", symbol: "eyedropper", also: "color picker hex palette", target: .phrase("pick a colour")),
             KDTool(title: "Files", line: "By name or words inside", symbol: "folder", also: "finder documents recent photos face", target: .page("My Files")),
@@ -690,7 +690,7 @@ enum KDCatalog {
             way(["\\"], "Popup in any app")
             way(["Hold", "\\"], "Talk")
             way(["Hold", "fn"], "Talk")
-            way(["\u{2318}C", "\u{2318}C"], "Clipboard")
+            way(["\u{2303}\u{2318}C"], "Clipboard")
             Spacer(minLength: 0)
         }
     }
