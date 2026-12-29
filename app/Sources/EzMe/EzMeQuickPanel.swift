@@ -20,7 +20,8 @@ extension Notification.Name {
     private static var lastCount = NSPasteboard.general.changeCount
     private static var changedAt = Date.distantPast
     private static var timer: Timer?
-    static let limit: TimeInterval = 20
+    /// Ten minutes: long enough to read a message and think, short enough that an old copy is not answered by mistake.
+    static let limit: TimeInterval = 600
 
     static func start() {
         guard timer == nil else { return }
@@ -92,19 +93,14 @@ enum QuickReply {
             model.hint = "Copied \(Int(ClipboardAge.seconds))s ago. Copy it again, then say reply"
             return
         }
-        // Replies always use OpenAI's economical model (GPT-4.1 mini), whatever model is chosen elsewhere.
-        let profile = CollectionAIModelProfile.starter
-        guard let apiKey = KeyStore.load(account: profile.keyAccount), !apiKey.isEmpty else {
-            model.hint = "Add your OpenAI key to write replies"
-            return
-        }
+        // The low-cost starter model is used first, then any other key, then Apple's model on this Mac.
         model.working = true
         model.hint = "Writing a \(style.label.lowercased()) reply\u{2026}"
         CursorBubble.show("Writing a \(style.label.lowercased()) reply\u{2026}", working: true)
         Task { @MainActor in
             defer { model.working = false }
             do {
-                let result = try await SharedAIClient.generate(profile: profile, key: apiKey, prompt: BusinessReply.prompt(context: String(source.prefix(12000)), style: style), maxTokens: 1200)
+                let result = try await KDWriter.write(BusinessReply.prompt(context: String(source.prefix(7000)), style: style), maxTokens: 1200, cheap: true)
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !result.isEmpty else { model.hint = "The reply came back empty"; CursorBubble.show("The reply came back empty", working: false, hideAfter: 3); return }
                 NSPasteboard.general.clearContents()
@@ -117,8 +113,8 @@ enum QuickReply {
                     CursorBubble.show("Reply copied. Press \u{2318}V to paste", working: false, hideAfter: 5)
                 }
             } catch {
-                model.hint = "Reply failed"
-                CursorBubble.show("Reply failed. Try again", working: false, hideAfter: 3)
+                model.hint = error.localizedDescription
+                CursorBubble.show(error.localizedDescription, working: false, hideAfter: 5)
             }
         }
     }

@@ -13,6 +13,7 @@
 - The poster and invoice window takes keys only while it is the window in use. The key tap was not changed for it.
 - **WhatsApp and other chat apps.** KeyDo now sends its key presses one at a time and waits for the app, so letters and pictures no longer get lost. Not yet tried in WhatsApp by the maker of this change.
 - **Shortcuts in groups.** Favourites, My details, Messages, Dates and sums, Pictures and files, sorted by themselves. Press a heading to close a group; the filter menu can use your own folders instead.
+- **`\reply` works again.** It gave up 20 seconds after you copied the message, needed an OpenAI key, and only said so inside KeyDo. Now a copy is good for ten minutes, any AI key works, and with no key Apple's own model on this Mac writes it (macOS 26 with Apple Intelligence on). Every step shows on the island. Any tone works: `\reply-funny`. `\r` and `\paste.friendly` got the same repair. The key tap was not changed.
 - **The browser is back.** Open it from Tools, by voice, or with Shift Command N. Links open in a new window, this window, a side panel, or your usual browser: choose in the browser's menu.
 - Marketplace looks through your shortcuts once, not once for every pack. This matters with a large collection.
 - **Used last.** Tools keeps the last five you opened at the top.
