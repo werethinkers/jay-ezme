@@ -48,8 +48,7 @@ enum KDToolRows {
         ("Every day", [
             KDToolRow(title: "Timer", line: "And reminders", symbol: "timer", parts: ["Timer and reminders"]),
             KDToolRow(title: "File shelf", line: "Hold files on the island", symbol: "tray", parts: ["File shelf"]),
-            KDToolRow(title: "Your day", line: "Brief, meetings, mail", symbol: "sunrise", parts: ["Morning brief", "Meetings", "Mail"], picks: true),
-            KDToolRow(title: "Daily Brief", line: "Mail, calls and chats", symbol: "sun.max", parts: ["Daily Brief"]),
+            KDToolRow(title: "Your day", line: "Brief, meetings, mail", symbol: "sunrise", parts: ["Morning brief", "Meetings", "Mail", "Daily Brief"], picks: true),
             KDToolRow(title: "Add-ons and help", line: "Packs, links to other apps", symbol: "ellipsis", parts: ["Marketplace", "Connectors", "Cloud Share", "Ask KeyDo"], picks: true),
         ]),
     ]

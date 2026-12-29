@@ -207,7 +207,7 @@ import AppKit
             ("create a birthday cart for Priya", true, "card birthday Priya"), ("Rahul ke liye birthday card banao", true, "card birthday Rahul"), ("make a thank you card for the team", false, "card thanks Team"),
             ("Make a card", true, "card birthday"), ("Happy birthday Meera, have a great day", true, "words"),
             ("Make an app", true, "make app"), ("make an up", true, "make app"), ("make an app that counts water", true, "make app: counts water"), ("create a water tracker app", true, "make app: water tracker"), ("app banao", true, "make app"),
-            ("Make a picture of a red car", true, "make picture: red car"), ("draw a cat on a skateboard", false, "make picture: cat on a skateboard"), ("make a new shortcut", true, "make shortcut"),
+            ("Make a picture of a red car", true, "image a red car"), ("draw a cat on a skateboard", false, "image a cat on a skateboard"), ("make a new shortcut", true, "make shortcut"),
             ("make an invoice for Harbor and Pine for 3 logos at 200 dollars each and hosting 50", true, "invoice Harbor and Pine $650.00"), ("Make a poster for summer", true, "poster Summer"), ("make a summer sale poster", true, "poster Summer Sale"), ("make a bill splitting app", true, "make app: bill splitting"), ("make a leave application", true, "make document: leave application"), ("make a photo collage", true, "make collage: photo"),
             ("home adress", true, "clip Home address"), ("paste my bank detail", true, "clip Bank details"), ("you pi id", true, "clip UPI ID"), ("rahool sharma", true, "clip Rahul Sharma"), ("meeting minute", false, "clip Meeting minutes"),
             ("open clip board", true, "tool Clipboard"), ("open prom builder", true, "tool Prompt Builder"), ("photo college", false, "tool Photo Collage"), ("open WhatsApp", true, "open whatsapp"),
@@ -266,8 +266,9 @@ import AppKit
         check(hit?.said.lowercased() == "dutch disc", "brand name")
         let told = KDPoster.read(KDBrands.strip("make a poster for Dutch Disc summer sale sale it's happening on 29th of September and it's an offline event scheme no 140", hit?.said ?? ""))
         check(told.title == "Summer Sale" && told.foot.contains("29th of September") && told.foot.contains("Scheme No 140"), "poster: " + told.title + " / " + told.line + " / " + told.foot)
+        for token in ["{=TODAY()}", "{=Date+7}", "{=Date+30}", "{{date}}", "{{today}}", "{{weekday}}", "{{time}}", "{{date+1}}", "{{month}}", "{{year}}", "{{greeting}}", "{{worldclock:London}}"] { let made = LiveValues.expand(token, clipboard: ""); check(!made.isEmpty && !made.contains("{") && !made.contains("}"), "value " + token + " gave " + made) }
         check(KDMailSense.split("Subject: Hello\n\nHi Leo").0 == "Hello", "mail subject")
-        return wrong.isEmpty ? "all \(does.count * 2 + leaves.count + 13) right" : "WRONG: " + wrong.joined(separator: " | ")
+        return wrong.isEmpty ? "all \(does.count * 2 + leaves.count + 25) right" : "WRONG: " + wrong.joined(separator: " | ")
     }
 
     private static func draw(_ card: KDCard, _ name: String, _ folder: String) async {

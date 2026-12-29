@@ -103,8 +103,8 @@ enum KDAide {
         if parts("(?:(?:what(?:'s| is)|show|give|read|tell)(?: me)? )?(?:my |the )?(?:morning |daily |today's )?brief(?:ing)?(?: for today| today)?|brief me|start my day", text) != nil { return .brief }
         // Over another app "good morning" is a greeting to somebody, and is typed.
         if !strict, parts("good morning(?: keydo)?", text) != nil { return .brief }
-        if parts("(?:what(?:'s| is)|when(?:'s| is)|show(?: me)?|join|open)?(?: my| the)? ?next (?:meeting|call|event|appointment)", text) != nil { return .next }
-        if let hit = parts("(?:what(?:'s| is| are| do i have)?|show(?: me)?|read(?: me)?|any|do i have(?: any)?|tell me)?(?: on)?(?: my| the)? ?(?:meetings?|calendar|schedule|agenda|appointments?|events?|calls)?(?: do i have| are there| look like)?(?: on| for)? ?(today|tomorrow|day after tomorrow)", text),
+        if parts("(?:what(?:'s| is)|when(?:'s| is)|show(?: me)?|join|open)?(?: ?my| ?the)? ?next (?:meeting|call|event|appointment)", text) != nil { return .next }
+        if let hit = parts("(?:what(?:'s| is| are| do i have)?|show(?: me)?|read(?: me)?|any|do i have(?: any)?|tell me)?(?: ?on)?(?: ?my| ?the)? ?(?:meetings?|calendar|schedule|agenda|appointments?|events?|calls)?(?: do i have| are there| look like)?(?: on| for)? ?(today|tomorrow|day after tomorrow)", text),
            parts(".*\\b(?:meetings?|calendar|schedule|agenda|appointments?|events?|calls|do i have)\\b.*", text) != nil {
             return .agenda(hit[1].lowercased() == "today" ? 0 : hit[1].lowercased() == "tomorrow" ? 1 : 2)
         }
@@ -121,7 +121,7 @@ enum KDAide {
             let words = ["one": 1, "two": 2, "three": 3, "five": 5, "ten": 10]
             return .mail(min(20, max(1, Int(hit[1]) ?? words[hit[1].lowercased()] ?? 8)))
         }
-        if parts("(?:who (?:should|do) i (?:need to )?(?:reply|respond|write back)(?: to)?|(?:show|make|check|give me)?(?: me)?(?: my)? ?follow[- ]?ups?|who is waiting for (?:me|my reply|an answer)|what did i forget)", text) != nil { return .followUps }
+        if parts("(?:who (?:should|do) i (?:need to )?(?:reply|respond|write back)(?: to)?|(?:show|make|check|give me)?(?: me)?(?: ?my)? ?follow[- ]?ups?|who is waiting for (?:me|my reply|an answer)|what did i forget)", text) != nil { return .followUps }
 
         // WhatsApp
         if let hit = parts("(?:send|share|forward|whatsapp) (" + this + ") (?:to|with) (.+?)(?: on| over| via| by| through)? ?(?:whatsapp)?(?: (?:and say|saying|with the message|with) (.+))?", text),

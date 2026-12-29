@@ -102,12 +102,12 @@ import ApplicationServices
                 }
                 .padding(.leading, 20).padding(.trailing, 8).frame(height: 58).frame(maxWidth: 640)
                 .background(Color.white, in: Capsule()).shadow(color: .black.opacity(0.22), radius: 22, y: 10)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 92), spacing: 12)], spacing: 18) {
-                    ForEach(saved) { site in button(site.title) { WebsiteIcon(url: site.url, title: site.title, size: 30) } action: { state.newTab(site.url) } }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 70), spacing: 12), count: 7), spacing: 18) {
+                    ForEach(places, id: \.url) { site in button(site.title) { WebsiteIcon(url: site.url, title: site.title, size: 30) } action: { state.open(site.url) } }
                     button("Add a site") { Image(systemName: "plus").font(.system(size: 20, weight: .bold)).foregroundStyle(Butter.onCoral) } action: { add() }
                 }
                 .frame(maxWidth: 720)
-                BrowserHomeFolders(state: state).frame(maxWidth: 900)
+                BrowserHomeFolders(state: state).padding(18).frame(maxWidth: 760).background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
             .padding(.horizontal, 28).padding(.vertical, 56).frame(maxWidth: .infinity)
         }
@@ -115,6 +115,11 @@ import ApplicationServices
         .onAppear { day.refresh() }
     }
 
+    /// The person's own sites, or six everyday ones until there are some.
+    private var places: [(title: String, url: String)] {
+        let own = saved.map { (title: $0.title, url: $0.url) }
+        return own.count > 1 ? own : own + [(title: "Gmail", url: "https://mail.google.com"), (title: "Calendar", url: "https://calendar.google.com"), (title: "WhatsApp", url: "https://web.whatsapp.com"), (title: "YouTube", url: "https://www.youtube.com"), (title: "Claude", url: "https://claude.ai"), (title: "ChatGPT", url: "https://chatgpt.com")].prefix(6 - own.count)
+    }
     private var line: String {
         let next = day.today.first { !$0.allDay && $0.end > Date() }
         return [Date().formatted(.dateTime.weekday(.wide).day().month(.wide)), day.focus, next.map { "Next: " + $0.title + " at " + KDFacts.clock($0.start) } ?? ""].filter { !$0.isEmpty }.joined(separator: "   \u{00B7}   ")
@@ -123,10 +128,10 @@ import ApplicationServices
         let text = words.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
         words = ""
-        if !text.contains(" "), let host = KDBrandRead.host(text), text.lowercased().contains(host) { state.newTab(text.lowercased().hasPrefix("http") ? text : "https://" + text); return }
+        if !text.contains(" "), let host = KDBrandRead.host(text), text.lowercased().contains(host) { state.open(text.lowercased().hasPrefix("http") ? text : "https://" + text); return }
         var link = URLComponents(string: "https://www.google.com/search")
         link?.queryItems = [URLQueryItem(name: "q", value: text)]
-        if let url = link?.url { state.newTab(url.absoluteString) }
+        if let url = link?.url { state.open(url.absoluteString) }
     }
     private func button<Icon: View>(_ title: String, @ViewBuilder icon: () -> Icon, action: @escaping () -> Void) -> some View {
         Button(action: action) {

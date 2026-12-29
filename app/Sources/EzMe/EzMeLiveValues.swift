@@ -175,13 +175,19 @@ enum LiveValues {
 
     /// Replaces every live token in `source`. Tokens that are not live values are left exactly as typed.
     static func expand(_ source: String, clipboard: String? = nil) -> String {
-        guard source.contains("{{"), let regex = try? NSRegularExpression(pattern: #"\{\{([^}]+)\}\}"#) else { return source }
+        // Both ways of writing are filled in: {{date}} and {=TODAY()}. The starter shortcuts use the second one.
+        let first = fill(#"\{\{([^}]+)\}\}"#, "{{", source) { resolve($0, clipboard: clipboard) }
+        return fill(#"\{(=[^{}]+)\}"#, "{=", first) { formula($0) }
+    }
+
+    private static func fill(_ pattern: String, _ mark: String, _ source: String, _ value: (String) -> String?) -> String {
+        guard source.contains(mark), let regex = try? NSRegularExpression(pattern: pattern) else { return source }
         let ns = source as NSString
         var result = source
         for match in regex.matches(in: source, range: NSRange(location: 0, length: ns.length)).reversed() {
             let inner = ns.substring(with: match.range(at: 1))
-            guard let value = resolve(inner, clipboard: clipboard) else { continue }
-            result = (result as NSString).replacingCharacters(in: match.range, with: value)
+            guard let made = value(inner) else { continue }
+            result = (result as NSString).replacingCharacters(in: match.range, with: made)
         }
         return result
     }

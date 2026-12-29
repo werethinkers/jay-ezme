@@ -11,6 +11,7 @@
 - **Motion films.** "Make a motion graphics video about coffee": a vertical film with moving words and drawings, made on this Mac at no cost. A button takes the words on to Zerva.
 - **Brands.** Paste a website once. KeyDo takes the name, the logo and the colours, and posters and films come out in that brand. "Make a poster for Oak and Rye summer sale on 29 September at Hall 4" finds the day and the place too.
 - **It learns names.** Correct a name KeyDo typed and it is right from then on. Only the box KeyDo typed in is looked at, for half a minute, never a password box, and only the one word is kept. Or say: "when I say aringey, write Arinjay".
+- **Dates work in shortcuts.** `\today`, "7 days from now" and every other shortcut written with `{=TODAY()}` pasted its own code. Now it pastes the date.
 - **"Open Claude"** opens the app itself.
 - **The browser** has a new start page: the time, one search box, your sites and your next meeting.
 - **AppBuilder** is one list and one button.

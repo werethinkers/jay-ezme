@@ -1457,7 +1457,7 @@ struct BrowserWorkspace:View {
    barButton("arrow.clockwise","Reload page"){state.webViews[state.selectedID]?.reload()}
    barButton("house","Home: your start page",active:state.selectedID==EzMeBrowserTabs.homeTabID){state.goHome()}
    barButton("sparkle.magnifyingglass","Smart find: search this site and its subdomains, or ask this page"){BrowserSmartFind.start(webView:state.webViews[state.selectedID],openTab:{url in state.newTab(url)})};barButton("text.magnifyingglass","Advanced search: find pages of this website and open the exact link"){BrowserAdvancedSearch.start(webView:state.webViews[state.selectedID],openTab:{url in state.newTab(url)})}
-   MerlinBar(text:$state.address,placeholder:"Search or enter a website",verticalPadding:12.5,showsBadge:false).frame(minWidth:compact ? 140:240,maxWidth:.infinity).layoutPriority(2).onSubmit{state.navigate()}
+   MerlinBar(text:Binding(get:{state.address==EzMeBrowserTabs.homeURL ? "":state.address},set:{state.address=$0}),placeholder:"Search or enter a website",verticalPadding:12.5,showsBadge:false).frame(minWidth:compact ? 140:240,maxWidth:.infinity).layoutPriority(2).onSubmit{state.navigate()}
    if !compact{
     barButton("arrow.right","Go to this address"){state.navigate()}
     barButton("bookmark","Save this link with a name, tags, and collection"){showBookmarkEditor=true}

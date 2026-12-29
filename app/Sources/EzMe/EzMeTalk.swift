@@ -313,7 +313,8 @@ enum KDUnderstand {
             if asked { return .choose([clip.clip], []) }
         }
         if opening || !strict, let tool, tool.score >= 0.8 { return .tool(tool.tool) }
-        if opening { return .open(said) }
+        // Over another app only a short, plain "open ..." counts. "Open the door please" is a message.
+        if opening, !strict || (words.count <= 3 && (first == "open" || first == "launch" || said.hasPrefix("go to ")) && !["the", "a", "an", "it", "up"].contains(words.dropFirst().first ?? "")) { return .open(said) }
         if strict { return .words }
 
         if let question { return .aide(question) }
