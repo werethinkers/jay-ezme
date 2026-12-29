@@ -19,11 +19,11 @@ import AppKit
 // glides or shimmers, and controls only change state. Nothing here touches the key tap, the popup or voice.
 
 enum KDMotion {
-    /// A quick, slightly bouncy spring for presses and pops.
-    static let press = Animation.spring(response: 0.22, dampingFraction: 0.7)
-    static let pop = Animation.spring(response: 0.28, dampingFraction: 0.5)
+    /// Presses and pops: quick, with no bounce to wait for.
+    static let press = Animation.easeOut(duration: 0.12)
+    static let pop = Animation.spring(response: 0.24, dampingFraction: 0.8)
     /// A calm spring for things that travel (tab pill, menus, search).
-    static let glide = Animation.spring(response: 0.42, dampingFraction: 0.78)
+    static let glide = Animation.spring(response: 0.24, dampingFraction: 0.9)
 }
 
 // MARK: - Press squash (every button)
@@ -478,13 +478,12 @@ enum KDButtonChrome { case none, bordered, prominent }
 
 /// One look and one feel for every button in KeyDo. These are real ButtonStyles that draw the button themselves
 /// (the system's bordered buttons handle the mouse on their own, so a gesture around them never sees the press).
-/// While the mouse is down the button sinks and squashes, on release it springs back with a bounce and a coral ripple
-/// runs round it (bordered and prominent ones), the trackpad gives a small tap, and if the click put something on the
-/// clipboard a green tick pops on the button. Reduce motion turns the movement off.
+/// While the mouse is down the button shrinks a touch, and it is back in 0.12 seconds. If the click put something on the
+/// clipboard a green tick shows on the button. Reduce motion turns the movement off.
 ///   .kdPress      icon, pill, row and card buttons with a look of their own (was .plain)
 ///   .kdBorderless small icon-style buttons (was .borderless)
-///   .kdBordered   cream button with a thin outline (was .bordered)
-///   .kdProminent  filled with the tint colour (was .borderedProminent)
+///   .kdBordered   white button with a thin outline (was .bordered)
+///   .kdProminent  coral with charcoal text, the main button (was .borderedProminent)
 struct KDButtonStyle: ButtonStyle {
     var chrome: KDButtonChrome
     var scale: CGFloat = 0.94
@@ -494,8 +493,8 @@ struct KDButtonStyle: ButtonStyle {
 }
 
 extension ButtonStyle where Self == KDButtonStyle {
-    static var kdPress: KDButtonStyle { KDButtonStyle(chrome: .none, scale: 0.92) }
-    static var kdBorderless: KDButtonStyle { KDButtonStyle(chrome: .none, scale: 0.84) }
+    static var kdPress: KDButtonStyle { KDButtonStyle(chrome: .none, scale: 0.98) }
+    static var kdBorderless: KDButtonStyle { KDButtonStyle(chrome: .none, scale: 0.95) }
     static var kdBordered: KDButtonStyle { KDButtonStyle(chrome: .bordered) }
     static var kdProminent: KDButtonStyle { KDButtonStyle(chrome: .prominent) }
 }
@@ -507,8 +506,6 @@ private struct KDButtonBody: View {
     @Environment(\.isEnabled) private var enabled
     @Environment(\.controlSize) private var controlSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var rippleOn = false
-    @State private var rippleGrown = false
     @State private var copied = false
     @State private var pasteCount = 0
     @State private var hovering = false
@@ -516,10 +513,10 @@ private struct KDButtonBody: View {
     /// Text size, side padding, top padding and corner radius for the control size in force.
     private var metrics: (font: CGFloat, h: CGFloat, v: CGFloat, r: CGFloat) {
         switch controlSize {
-        case .mini: return (10.5, 8, 3, 6)
-        case .small: return (12, 10, 4, 7)
-        case .large: return (15, 18, 9, 10)
-        default: return (13, 14, 6, 8)
+        case .mini: return (11, 9, 4, 7)
+        case .small: return (12, 11, 5.5, 8)
+        case .large: return (15.5, 20, 11, 11)
+        default: return (13.5, 15, 8, 10)
         }
     }
 
@@ -528,68 +525,42 @@ private struct KDButtonBody: View {
         let down = pressed && !reduceMotion
         let chromeOn = chrome != .none
         let effectiveScale: CGFloat = chromeOn ? 0.98 : scale
-        Group {
-            if chrome == .prominent {
-                styledLabel.kdMagnetic(pull: 0.12, limit: 4)
-            } else {
-                styledLabel
-            }
-        }
-        .scaleEffect(down ? effectiveScale : (hovering && chromeOn && enabled && !reduceMotion ? 1.025 : 1))
+        styledLabel
+        .scaleEffect(down ? effectiveScale : 1)
         .brightness(chrome == .prominent && enabled ? (down ? -0.06 : (hovering ? 0.05 : 0)) : 0)
-        .opacity(enabled ? (pressed && chrome == .none ? 0.78 : 1) : 0.45)
-        .animation(reduceMotion ? nil : Animation.spring(response: 0.3, dampingFraction: 0.45), value: pressed)
-        .animation(reduceMotion ? nil : Animation.spring(response: 0.3, dampingFraction: 0.7), value: hovering)
+        .opacity(enabled ? (pressed && chrome == .none ? 0.78 : 1) : (chrome == .prominent ? 0.8 : 0.5))
+        .animation(reduceMotion ? nil : Animation.easeOut(duration: 0.12), value: pressed)
+        .animation(reduceMotion ? nil : Animation.easeOut(duration: 0.12), value: hovering)
         .onHover { hovering = $0 }
-        .overlay { ripple }
         .overlay(alignment: .topTrailing) { tick }
         .onChange(of: pressed) { old, new in
             if new { pressDown() } else if old { released() }
         }
     }
 
-    /// The depth of the key's bottom edge. Pressing pushes the face down onto it.
-    private var depth: CGFloat { controlSize == .mini || controlSize == .small ? 2 : 3 }
-
     @ViewBuilder private var styledLabel: some View {
         let m = metrics
         let destructive = configuration.role == .destructive
-        let pressed = configuration.isPressed && !reduceMotion
         let shape = RoundedRectangle(cornerRadius: m.r, style: .continuous)
         switch chrome {
         case .none:
             configuration.label
         case .bordered:
             configuration.label
+                .lineLimit(1)
                 .font(ZervaFonts.text(m.font, .semibold))
                 .foregroundStyle(destructive ? Color.red : Butter.cocoa)
                 .padding(.horizontal, m.h).padding(.vertical, m.v)
-                .background(shape.fill(LinearGradient(colors: [Butter.surface, Butter.surface.opacity(0.9)], startPoint: .top, endPoint: .bottom)))
-                .overlay(shape.stroke(hovering ? Butter.coral.opacity(0.75) : Butter.cocoa.opacity(0.22), lineWidth: 1))
-                .offset(y: pressed ? depth : (hovering && enabled ? -1 : 0))
-                .background(shape.fill(Butter.cocoa.opacity(0.24)).offset(y: depth))
-                .padding(.bottom, depth)
+                .background(shape.fill(hovering && enabled ? Butter.tile : Butter.surface))
+                .overlay(shape.stroke(Butter.cocoa.opacity(hovering && enabled ? 0.9 : 0.38), lineWidth: 1.2))
         case .prominent:
+            // Coral with charcoal text, whatever tint the caller set: one main button look, always readable.
             configuration.label
-                .font(ZervaFonts.text(m.font, .semibold))
-                .foregroundStyle(Color.white)
+                .lineLimit(1)
+                .font(ZervaFonts.text(m.font, .bold))
+                .foregroundStyle(enabled ? (destructive ? Color.white : Butter.onCoral) : Butter.inkMuted)
                 .padding(.horizontal, m.h).padding(.vertical, m.v)
-                .background(shape.fill(destructive ? AnyShapeStyle(Color.red) : AnyShapeStyle(TintShapeStyle())))
-                .overlay(shape.fill(LinearGradient(colors: [Color.white.opacity(0.28), Color.white.opacity(0)], startPoint: .top, endPoint: .center)))
-                .overlay(shape.stroke(Color.white.opacity(0.25), lineWidth: 0.5))
-                .offset(y: pressed ? depth : (hovering && enabled ? -1 : 0))
-                .background(shape.fill(destructive ? AnyShapeStyle(Color.red) : AnyShapeStyle(TintShapeStyle())).brightness(-0.32).offset(y: depth))
-                .padding(.bottom, depth)
-        }
-    }
-
-    @ViewBuilder private var ripple: some View {
-        if rippleOn && chrome != .none {
-            RoundedRectangle(cornerRadius: metrics.r, style: .continuous)
-                .stroke(Butter.coral, lineWidth: 2.5)
-                .scaleEffect(rippleGrown ? 1.25 : 1)
-                .opacity(rippleGrown ? 0 : 0.9)
-                .allowsHitTesting(false)
+                .background(shape.fill(enabled ? (destructive ? Color.red : Butter.coral) : Butter.tile))
         }
     }
 
@@ -615,15 +586,9 @@ private struct KDButtonBody: View {
         }
     }
 
-    /// Runs when the mouse is lifted: ripple, and a green tick if the click copied something.
+    /// Runs when the mouse is lifted: a green tick if the click copied something.
     private func released() {
         guard enabled else { return }
-        if chrome != .none && !reduceMotion {
-            rippleOn = true
-            rippleGrown = false
-            DispatchQueue.main.async { withAnimation(.easeOut(duration: 0.5)) { rippleGrown = true } }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { rippleOn = false }
-        }
         let before = pasteCount
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
             guard NSPasteboard.general.changeCount != before else { return }

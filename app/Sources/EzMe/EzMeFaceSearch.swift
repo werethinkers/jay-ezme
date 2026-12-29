@@ -242,7 +242,6 @@ struct FacePeopleButton: View {
         }
         .padding(16)
         .background(Butter.cream)
-        .environment(\.colorScheme, .light)
     }
 
     private func row(_ person: FacePerson) -> some View {

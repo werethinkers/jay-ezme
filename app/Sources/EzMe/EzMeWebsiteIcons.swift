@@ -163,7 +163,7 @@ struct AppBundleIcon: View {
         if let location = NSWorkspace.shared.urlForApplication(withBundleIdentifier: bundleID) {
             Image(nsImage: NSWorkspace.shared.icon(forFile: location.path)).resizable().interpolation(.high).scaledToFit().frame(width: size, height: size)
         } else {
-            Image(systemName: "app.dashed").font(.system(size: size * 0.7)).foregroundStyle(Butter.coral).frame(width: size, height: size)
+            Image(systemName: "app.dashed").font(.system(size: size * 0.7)).foregroundStyle(Butter.burnt).frame(width: size, height: size)
         }
     }
 }

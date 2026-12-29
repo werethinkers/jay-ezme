@@ -818,7 +818,6 @@ final class FormVoicePanel: NSPanel {
         hasShadow = true
         hidesOnDeactivate = false
         isReleasedWhenClosed = false
-        appearance = NSAppearance(named: .aqua)   // cream card: always light so its text stays readable
         contentView = content
     }
 
@@ -856,10 +855,9 @@ struct FormVoicePanelView: View {
         }
         .padding(14)
         .frame(width: 480, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Color(red: 1.0, green: 0.985, blue: 0.95)))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Butter.coral.opacity(0.7), lineWidth: 1.5))
+        .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(Butter.cream))
+        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Butter.honey, lineWidth: 1.5))
         .padding(6)
-        .environment(\.colorScheme, .light)
     }
 
     private var header: some View {
@@ -914,11 +912,11 @@ struct FormVoicePanelView: View {
             ForEach(top..<end, id: \.self) { position in
                 Button { form.pick(position) } label: {
                     HStack(spacing: 10) {
-                        Text("\(position + 1)").font(ZervaFonts.text(11, .bold)).foregroundStyle(.white)
+                        Text("\(position + 1)").font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.onCoral)
                             .frame(width: 22, height: 22).background(Circle().fill(Butter.coral))
                         Text(item.options[position]).font(ZervaFonts.text(14, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
                         Spacer()
-                        if item.selected == position { Image(systemName: "checkmark.circle.fill").foregroundStyle(Butter.coral) }
+                        if item.selected == position { Image(systemName: "checkmark.circle.fill").foregroundStyle(Butter.burnt) }
                     }
                     .padding(.horizontal, 10).padding(.vertical, 6)
                     .background(RoundedRectangle(cornerRadius: 10).fill(item.selected == position ? Butter.honey.opacity(0.55) : Color.white.opacity(0.7)))
@@ -941,7 +939,7 @@ struct FormVoicePanelView: View {
             Button("Done") { form.stop(message: "Voice fill finished.") }
             Spacer(minLength: 4)
             if let left = form.idleLeft {
-                Text("Turning off in \(left)\u{2026}").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coral)
+                Text("Turning off in \(left)\u{2026}").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.burnt)
             } else {
                 Text("Say next, back, clear, options or done").font(ZervaFonts.text(12)).foregroundStyle(FormVoiceInk.soft)
             }
@@ -952,11 +950,11 @@ struct FormVoicePanelView: View {
 
 
 
-/// Dark-on-light colours for the panel, so it reads the same in light and dark mode.
+/// The panel's text colours. They follow the look, like the card behind them.
 enum FormVoiceInk {
-    static let main = Color(red: 0.16, green: 0.11, blue: 0.08)
-    static let soft = Color(red: 0.34, green: 0.26, blue: 0.21)
-    static let accent = Color(red: 0.70, green: 0.28, blue: 0.19)
+    static let main = Butter.cocoa
+    static let soft = Butter.inkMuted
+    static let accent = Butter.burnt
 }
 
 struct VoicePillStyle: ButtonStyle {

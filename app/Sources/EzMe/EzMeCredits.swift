@@ -338,9 +338,9 @@ struct CreditChip: View {
             }
         }
         .font(ZervaFonts.text(11, .semibold))
-        .foregroundStyle(Butter.coral)
+        .foregroundStyle(Butter.burnt)
         .padding(.horizontal, 9).padding(.vertical, 4)
-        .background(Butter.coral.opacity(0.12), in: Capsule())
+        .background(Butter.tile, in: Capsule())
         .help(cost.map { "This uses \($0) credits. You have \(credits.balance) left." } ?? "Your credit balance")
     }
 }
@@ -377,7 +377,7 @@ struct CreditsView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Credit balance").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(credits.balance.formatted()).font(ZervaFonts.text(38, .semibold)).foregroundStyle(Butter.coral)
+                    Text(credits.balance.formatted()).font(ZervaFonts.text(38, .semibold)).foregroundStyle(Butter.burnt)
                     Text("credits").foregroundStyle(Butter.inkMuted)
                 }
                 Text("\(credits.usedThisMonth.formatted()) used this month").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -388,7 +388,7 @@ struct CreditsView: View {
                 Text("Buying credits is coming soon.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
             }
         }
-        .padding(16).background(Butter.coral.opacity(0.07), in: RoundedRectangle(cornerRadius: 14))
+        .padding(16).background(Butter.tile, in: RoundedRectangle(cornerRadius: 14))
     }
 
     private var usageCard: some View {
@@ -401,7 +401,7 @@ struct CreditsView: View {
             }
             ForEach(usage) { row in
                 HStack(spacing: 10) {
-                    Image(systemName: row.service.symbol).frame(width: 22).foregroundStyle(Butter.coral)
+                    Image(systemName: row.service.symbol).frame(width: 22).foregroundStyle(Butter.burnt)
                     Text(row.service.title).font(ZervaFonts.text(13.5)).frame(width: 220, alignment: .leading)
                     GeometryReader { geo in
                         RoundedRectangle(cornerRadius: 4).fill(Butter.coral.opacity(0.55)).frame(width: max(4, geo.size.width * CGFloat(row.total) / CGFloat(top)), height: 8)
@@ -424,7 +424,7 @@ struct CreditsView: View {
             Text("Each service has a price between 5 and 30 credits, set by how much work it does. You can change a price here.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             ForEach(CreditService.allCases) { service in
                 HStack(spacing: 10) {
-                    Image(systemName: service.symbol).frame(width: 22).foregroundStyle(Butter.coral)
+                    Image(systemName: service.symbol).frame(width: 22).foregroundStyle(Butter.burnt)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(service.title).font(ZervaFonts.text(13.5, .semibold))
                         Text(service.detail).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)

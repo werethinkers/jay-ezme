@@ -2,7 +2,7 @@
 //
 // Type or speak a prompt. Shortcut codes in it are resolved as you go:
 //   #photo.media       a shortcut or collection record: media becomes an attachment, text expands to its text
-//   @rahul             a person (collection record) or an app shortcut
+//   @emma             a person (collection record) or an app shortcut
 //   =date  =2+5        a function, written out (see EzMePromptTokens.swift; spoken commands are there too)
 //   /photo or \photo   the older marks still work; a word without a mark is never turned into a shortcut
 // The second box shows the prompt live with spelling and capital-letter fixes and the shortcuts written out.
@@ -465,7 +465,6 @@ struct PromptBuilderView: View {
     @FocusState private var editorFocused: Bool
     @State private var voiceHint = ""
     @State private var showVoiceHelp = false
-    @State private var showAsk = false
     @State private var pendingSend: Task<Void, Never>?
     @State private var lastSpeechAt = Date()
     @State private var lastFinalKey = ""
@@ -492,28 +491,28 @@ struct PromptBuilderView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 8) {
-                askTab
-                if showAsk { KeyDoAskCard() }
-                header
-                DisclosureGroup("Send to one particular page (optional)") { tempLinkRow }.font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 8) {
-                        VStack(spacing: 8) { typingBox; subscriptionCard }.frame(minWidth: 340, maxWidth: .infinity)
-                        VStack(spacing: 8) { liveBox }.frame(minWidth: 280, maxWidth: .infinity)
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .top, spacing: 12) {
+                            VStack(spacing: 12) { typingBox; subscriptionCard }.frame(minWidth: 430, idealWidth: 480, maxWidth: .infinity)
+                            VStack(spacing: 12) { liveBox }.frame(minWidth: 360, idealWidth: 420, maxWidth: .infinity)
+                        }
+                        VStack(spacing: 12) { typingBox; liveBox; subscriptionCard }
                     }
-                    VStack(spacing: 8) { typingBox; liveBox; subscriptionCard }
+                    if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { starters }
+                    if !notice.isEmpty {
+                        Text(notice).font(ZervaFonts.text(14, .medium)).foregroundStyle(Butter.cocoa)
+                            .padding(.horizontal, 14).padding(.vertical, 10).frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Butter.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                    DisclosureGroup("Send to one page only") { tempLinkRow.padding(.top, 8) }.font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.inkMuted)
                 }
-                if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { starters }
-                if !notice.isEmpty {
-                    Label(notice, systemImage: "info.circle.fill").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.cocoa)
-                        .padding(.horizontal, 12).padding(.vertical, 8)
-                        .background(Butter.honey.opacity(0.35), in: RoundedRectangle(cornerRadius: 11))
-                }
+                .frame(maxWidth: 1120, alignment: .leading).frame(maxWidth: .infinity)
+                .padding(.horizontal, 28).padding(.bottom, 18)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(12)
+            sendBar
         }
         .onAppear { if clearsWhenOff { text = ""; programmatic = nil }; takePrefill(); recompute(); lastText = text }
         .onReceive(NotificationCenter.default.publisher(for: .keydoPromptFill)) { _ in takePrefill(); recompute() }
@@ -552,83 +551,37 @@ struct PromptBuilderView: View {
         }
     }
 
-    private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            BuilderHeader(symbol: "text.bubble.fill", title: "Big ideas. Better prompts.", subtitle: canSend ? "Ready: say “send to \(quickTarget?.name.lowercased() ?? "chatgpt")” or press Send." : "Write or speak one prompt, add media with # and @, then send it to any AI site.") {
-                HStack(spacing: 6) {
-                    Button { showVoiceHelp.toggle() } label: { Image(systemName: "waveform") }
-                        .buttonStyle(.kdBordered).controlSize(.small).help("Voice commands")
-                        .popover(isPresented: $showVoiceHelp, arrowEdge: .bottom) { voiceHelp }
-                    Button { copyPrompt() } label: { Image(systemName: "doc.on.doc") }
-                        .buttonStyle(.kdBordered).controlSize(.small).disabled(finalPrompt.isEmpty).help("Copy the prompt")
-                    Button { copyMedia() } label: { Image(systemName: "photo.on.rectangle") }
-                        .buttonStyle(.kdBordered).controlSize(.small).disabled(fileCount == 0).help("Copy the attached media, then paste it with Command V")
-                    Button { sendHere() } label: { Label("Send here", systemImage: "scope") }
-                        .buttonStyle(.kdBordered).tint(Butter.coral).controlSize(.small).disabled(!canSend)
-                        .keyboardShortcut(.return, modifiers: [.command, .option])
-                        .help(Self.sendHereHelp)
-                    if let target = quickTarget {
-                        Button { send(to: target) } label: { Label("Send to \(target.name)", systemImage: "paperplane.fill") }
-                            .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small).disabled(!canSend)
-                            .keyboardShortcut(.return, modifiers: .command)
-                            .help("Opens \(target.name) in the side panel, pastes your prompt and files, and sends. Shortcut: Command Return.")
-                    }
-                }
+    /// Always at the bottom: where it goes, and the one button that sends it.
+    private var sendBar: some View {
+        HStack(spacing: 10) {
+            Text(canSend ? (fileCount == 0 ? "Ready" : "Ready, with \(fileCount) file\(fileCount == 1 ? "" : "s")") : "Write or say your prompt first")
+                .font(ZervaFonts.text(14, .semibold)).foregroundStyle(canSend ? Butter.cocoa : Butter.inkMuted).lineLimit(1)
+            Button { showVoiceHelp.toggle() } label: { Image(systemName: "questionmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 28, height: 28).contentShape(Rectangle()) }
+                .buttonStyle(.kdPress).help("What you can say").accessibilityLabel("What you can say")
+                .popover(isPresented: $showVoiceHelp, arrowEdge: .top) { voiceHelp }
+            Spacer(minLength: 8)
+            Button("Copy") { copyPrompt() }.buttonStyle(.kdBordered).disabled(finalPrompt.isEmpty)
+            if fileCount > 0 { Button("Copy files") { copyMedia() }.buttonStyle(.kdBordered).help("Then paste them with Command V") }
+            Button("Send here") { sendHere() }.buttonStyle(.kdBordered).disabled(!canSend).keyboardShortcut(.return, modifiers: [.command, .option]).help(Self.sendHereHelp)
+            if let target = quickTarget {
+                Picker("Site", selection: Binding(get: { target.name }, set: { lastSite = $0 })) { ForEach(targets) { item in Text(item.name).tag(item.name) } }
+                    .labelsHidden().pickerStyle(.menu).frame(width: 130).help("Where Send goes")
+                Button("Send to \(target.name)") { send(to: target) }.buttonStyle(.kdProminent).disabled(!canSend).keyboardShortcut(.return, modifiers: .command).help("Command Return")
             }
         }
-    }
-
-    /// A small tab in the top left corner that opens the Ask KeyDo chat.
-    private var askTab: some View {
-        HStack {
-            Button { withAnimation(.easeInOut(duration: 0.18)) { showAsk.toggle() } } label: {
-                Label("Ask KeyDo", systemImage: "bubble.left.and.text.bubble.right")
-                    .font(ZervaFonts.text(12, .semibold)).foregroundStyle(showAsk ? Color.white : Butter.cocoa)
-                    .padding(.horizontal, 11).padding(.vertical, 5)
-                    .background(showAsk ? Butter.coral : Butter.honey.opacity(0.5), in: Capsule())
-            }
-            .buttonStyle(.kdPress).help("Ask which KeyDo app can help, and open it")
-            Spacer()
-        }
+        .padding(.horizontal, 28).padding(.vertical, 12)
+        .background(Butter.cream)
+        .overlay(alignment: .top) { Rectangle().fill(Butter.honey).frame(height: 1) }
     }
 
     private var quickTarget: PromptTarget? { targets.first(where: { $0.name == lastSite }) ?? targets.first }
 
     private var fileCount: Int { composition.attachments.count + manualFiles.count }
 
-    /// One line that says what is ready, and one button that sends it to the site used last.
-    private var readyBar: some View {
-        let hasPrompt = !finalPrompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return HStack(spacing: 12) {
-            Image(systemName: canSend ? "checkmark.circle.fill" : "circle.dashed").font(.title2).foregroundStyle(canSend ? Butter.coral : .secondary)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(canSend ? "Ready to send" : "Start by writing your prompt").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
-                Text((hasPrompt ? "Prompt written" : "No prompt yet") + " · " + (fileCount == 0 ? "no media or files" : "\(fileCount) media or file\(fileCount == 1 ? "" : "s")") + " · say “send to \(quickTarget?.name.lowercased() ?? "chatgpt")” to send by voice")
-                    .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
-            }
-            Spacer(minLength: 8)
-            Button { copyPrompt() } label: { Label("Copy prompt", systemImage: "doc.on.doc") }.buttonStyle(.kdBordered).disabled(!hasPrompt)
-            Button { copyMedia() } label: { Label("Copy media", systemImage: "photo.on.rectangle") }.buttonStyle(.kdBordered).disabled(fileCount == 0)
-            Button { sendHere() } label: { Label("Send here", systemImage: "scope") }
-                .buttonStyle(.kdBordered).tint(Butter.coral).controlSize(.large).disabled(!canSend)
-                .keyboardShortcut(.return, modifiers: [.command, .option])
-                .help(Self.sendHereHelp)
-            if let target = quickTarget {
-                Button { send(to: target) } label: { Label("Send to \(target.name)", systemImage: "paperplane.fill") }
-                    .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large).disabled(!canSend)
-                    .keyboardShortcut(.return, modifiers: .command)
-                    .help("Opens \(target.name) in the side panel, pastes your prompt and files, and sends. Shortcut: Command Return.")
-            }
-        }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(Butter.coral.opacity(0.08), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.2)))
-    }
-
     private var tokenGuide: some View {
         HStack(spacing: 10) {
-            guideCard("#", "Shortcuts and collections", "#rohit.media", Butter.coral)
-            guideCard("@", "People and apps", "@priya", Color(red: 0.30, green: 0.55, blue: 0.62))
+            guideCard("#", "Shortcuts and collections", "#emma.media", Butter.coral)
+            guideCard("@", "People and apps", "@sofia", Color(red: 0.30, green: 0.55, blue: 0.62))
             guideCard("=", "Functions", "=date  =2+5", Color(red: 0.80, green: 0.55, blue: 0.15))
             Spacer(minLength: 0)
         }
@@ -670,7 +623,7 @@ struct PromptBuilderView: View {
     /// "Skip the blank page": three ways to begin, shown only while the prompt is empty.
     private var starters: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Skip the blank page").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
+            Text("Start from one of these").font(ZervaFonts.text(15, .bold)).foregroundStyle(Butter.cocoa)
             HStack(spacing: 8) {
                 starter("pencil", "Write something", "Draft a message, intro or overview.", "Write a friendly, clear message to  about ")
                 starter("calendar", "Make a plan", "Turn ideas into a clear next step.", "Make a simple step-by-step plan for ")
@@ -682,7 +635,7 @@ struct PromptBuilderView: View {
     private func starter(_ symbol: String, _ title: String, _ line: String, _ start: String) -> some View {
         Button { text = start; editorFocused = true } label: {
             HStack(spacing: 10) {
-                Image(systemName: symbol).font(.title3).foregroundStyle(Butter.coral).frame(width: 36, height: 36).background(Butter.honey.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
+                KDToolIcon(symbol: symbol, job: "Create", size: 38)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(ZervaFonts.text(13, .semibold))
                     Text(line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(2).multilineTextAlignment(.leading)
@@ -691,8 +644,7 @@ struct PromptBuilderView: View {
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(Butter.inkMuted)
             }
             .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.coral.opacity(0.15)))
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }.buttonStyle(.kdPress)
     }
 
@@ -715,11 +667,15 @@ struct PromptBuilderView: View {
             TextEditor(text: $text)
                 .font(ZervaFonts.text(15))
                 .frame(height: Self.paneHeight)
-                .padding(6)
                 .scrollContentBackground(.hidden)
-                .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(editorFocused ? Butter.coral : Butter.coral.opacity(0.2), lineWidth: editorFocused ? 2 : 1))
                 .focused($editorFocused)
+                .overlay(alignment: .topLeading) {
+                    if text.isEmpty {
+                        Text("Say or type what you want. For example: a polite reminder to a client about an unpaid bill")
+                            .font(ZervaFonts.text(15)).foregroundStyle(Butter.inkMuted).padding(.leading, 5).allowsHitTesting(false)
+                    }
+                }
+                .kdTextBox()
             HStack(spacing: 8) {
                 PromptMicButton(
                     onStart: { voiceBase = text; voiceSent = 0; dictating = false; voiceHint = "Listening… try “hash”, “equals date”, “accept suggestion 1” or “enter chatgpt”" },
@@ -727,8 +683,8 @@ struct PromptBuilderView: View {
                     onText: { spoken, final in heardSpeech(spoken, final: final) }
                 )
                 Button { text = PromptIdeas.next(avoiding: text); editorFocused = true } label: {
-                    Label("Random prompt", systemImage: "dice").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coral)
-                        .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
+                    Label("Surprise me", systemImage: "dice").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+                        .padding(.horizontal, 12).padding(.vertical, 7).background(Butter.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 }
                 .buttonStyle(.kdPress).help("Fill the box with a random prompt idea. Press again for another.")
                 if hasStarted {
@@ -744,8 +700,8 @@ struct PromptBuilderView: View {
                     Menu("People and apps") { appsMenu }
                     Menu("Functions") { functionsMenu }
                 } label: {
-                    Label("Add context", systemImage: "plus").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coral)
-                        .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
+                    Label("Add context", systemImage: "plus").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+                        .padding(.horizontal, 12).padding(.vertical, 7).background(Butter.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
                 }
                 .help("Collections, media, files, people, apps and functions: everything that goes along with your prompt")
                 if hasStarted { Button { text = ""; notice = ""; heard = ""; voiceHint = ""; dismissed = [] } label: { iconChip("xmark.circle", "Clear the prompt") }.buttonStyle(.kdPress).disabled(text.isEmpty) }
@@ -791,8 +747,8 @@ struct PromptBuilderView: View {
 
     /// A small round icon used in the corner of the prompt box.
     private func iconChip(_ symbol: String, _ help: String) -> some View {
-        Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.coral)
-            .frame(width: 26, height: 26).background(Butter.honey.opacity(0.55), in: Circle()).help(help)
+        Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.burnt)
+            .frame(width: 26, height: 26).background(Butter.tile, in: Circle()).help(help)
     }
 
     private var contextBox: some View {
@@ -864,7 +820,7 @@ struct PromptBuilderView: View {
                                 .buttonStyle(.kdPress).help("Not this one: put back \(item.word)")
                         }
                         .padding(.horizontal, 9).padding(.vertical, 4)
-                        .background(Butter.coral.opacity(0.12), in: Capsule())
+                        .background(Butter.tile, in: Capsule())
                     }
                 }
             }
@@ -1158,8 +1114,8 @@ struct PromptBuilderView: View {
             Divider()
             Button("Paste the picture or file on the clipboard") { attachFromClipboard() }
         } label: {
-            Label("Attach", systemImage: "paperclip").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coral)
-                .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.honey.opacity(0.55), in: Capsule())
+            Label("Attach", systemImage: "paperclip").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.burnt)
+                .padding(.horizontal, 10).padding(.vertical, 5).background(Butter.tile, in: Capsule())
         }
         .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
         .help("Attach pictures, images, videos, documents or any file. You can also drop files on the prompt box.")
@@ -1284,14 +1240,13 @@ struct PromptBuilderView: View {
             ScrollView {
                 Text(finalPrompt.isEmpty ? "Your corrected prompt appears here as you type." : finalPrompt)
                     .font(ZervaFonts.text(15))
-                    .foregroundStyle(finalPrompt.isEmpty ? .secondary : .primary)
+                    .foregroundStyle(finalPrompt.isEmpty ? Butter.inkMuted : Butter.cocoa)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(10)
             }
             .frame(height: Self.paneHeight + 12)
-            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.2)))
+            .background(Butter.tile, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             if aiText == nil && !composition.fixes.isEmpty {
                 Text("Fixed: " + composition.fixes.joined(separator: " · ")).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(3)
             }
@@ -1301,7 +1256,7 @@ struct PromptBuilderView: View {
                 Picker("Tone", selection: $rewriteTone) { ForEach(RewriteTone.all, id: \.self) { Text($0).tag($0) } }
                     .labelsHidden().pickerStyle(.menu).frame(width: 150).help("The tone the rewrite or rephrase is written in")
                 Button { showAboutMe.toggle() } label: { Image(systemName: aboutMe.isEmpty ? "person.crop.circle.badge.plus" : "person.crop.circle.fill") }
-                    .buttonStyle(.kdPress).foregroundStyle(Butter.coral).help("Tell KeyDo about you so rewrites sound like you")
+                    .buttonStyle(.kdPress).foregroundStyle(Butter.burnt).help("Tell KeyDo about you so rewrites sound like you")
                     .popover(isPresented: $showAboutMe) { aboutMePopover }
                 if aiText != nil { Button("Use my words") { aiText = nil } }
                 Spacer()
@@ -1356,7 +1311,7 @@ struct PromptBuilderView: View {
                 .padding(6).frame(width: 340, height: 140)
                 .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         }
-        .padding(14).background(Butter.cream).environment(\.colorScheme, Butter.scheme)
+        .padding(14).background(Butter.cream)
     }
 
     private func polishWithAI() {
@@ -1444,7 +1399,7 @@ struct PromptBuilderView: View {
                 ForEach(editingSites ? targets : PromptTargets.shown(targets)) { target in
                     if editingSites {
                         HStack(spacing: 4) {
-                            Button { PromptTargets.setFavorite(target.name, !PromptTargets.isFavorite(target.name)); targets = PromptTargets.load() } label: { Image(systemName: PromptTargets.isFavorite(target.name) ? "star.fill" : "star").foregroundStyle(Butter.coral) }
+                            Button { PromptTargets.setFavorite(target.name, !PromptTargets.isFavorite(target.name)); targets = PromptTargets.load() } label: { Image(systemName: PromptTargets.isFavorite(target.name) ? "star.fill" : "star").foregroundStyle(Butter.burnt) }
                                 .buttonStyle(.kdBorderless).help(PromptTargets.isFavorite(target.name) ? "Favourite: shown on this page. Click to hide it (voice still works)." : "Click to show this site on this page.")
                             Text(target.name).font(ZervaFonts.text(13.5, .semibold)).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                             Button { PromptTargets.move(target.name, by: -1); targets = PromptTargets.load() } label: { Image(systemName: "arrow.up") }.buttonStyle(.kdBorderless).help("Move up (higher rank)")
@@ -1453,7 +1408,7 @@ struct PromptBuilderView: View {
                             Button { PromptTargets.delete(target); targets = PromptTargets.load() } label: { Image(systemName: "trash") }.buttonStyle(.kdBorderless).foregroundStyle(.red).help("Delete \(target.name)")
                         }
                         .padding(.horizontal, 12).padding(.vertical, 10)
-                        .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Butter.honey.opacity(0.35)))
+                        .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Butter.tile))
                     } else {
                     BuilderSiteTile(name: target.name, sending: flashTarget == target.name, enabled: canSend) {
                         if canSend { send(to: target) } else { notice = "Write a prompt or attach media first, then pick a site." }
@@ -1496,16 +1451,16 @@ struct PromptBuilderView: View {
 
     private var tempLinkRow: some View {
         HStack(spacing: 8) {
-            Image(systemName: "link.badge.plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.coral)
-            TextField("Temporary link: paste a site address, used for this send only", text: $tempLink).textFieldStyle(.roundedBorder).controlSize(.small)
+            Image(systemName: "link.badge.plus").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.burnt)
+            TextField("Temporary link: paste a site address, used for this send only", text: $tempLink).textFieldStyle(.kdField).controlSize(.small)
             Button("Send to link") { sendToTempLink() }.buttonStyle(.kdProminent).controlSize(.small).tint(Butter.coral)
                 .disabled(tempLink.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || !canSend)
             Button("Clear") { tempLink = ""; notice = "Temporary link cleared." }.buttonStyle(.kdBordered).controlSize(.small).disabled(tempLink.isEmpty)
                 .help("Removes the link. You can also say “clear link”.")
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Butter.honey.opacity(0.35)))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.55), lineWidth: 1.5))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Butter.tile))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.honey, lineWidth: 1.5))
     }
 
     private func sendToTempLink() {
@@ -1604,9 +1559,9 @@ struct PromptBuilderView: View {
             Text("Fill in step 1 and press Add. KeyDo then guides you through the rest, in this order.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
             setupStep(1, "Name, address and voice command", "Give the site a name that no other site uses, its web address, and the words you will say to send to it.") {
                 VStack(spacing: 8) {
-                    TextField("Name, for example Mistral", text: $newSiteName).textFieldStyle(.roundedBorder)
-                    TextField("Address, for example chat.mistral.ai", text: $newSiteURL).textFieldStyle(.roundedBorder)
-                    TextField("Voice command (optional), for example story bot", text: $newSiteVoice).textFieldStyle(.roundedBorder)
+                    TextField("Name, for example Mistral", text: $newSiteName).textFieldStyle(.kdField)
+                    TextField("Address, for example chat.mistral.ai", text: $newSiteURL).textFieldStyle(.kdField)
+                    TextField("Voice command (optional), for example story bot", text: $newSiteVoice).textFieldStyle(.kdField)
                     Text("The voice command is what you say: “send to \(newSiteVoice.isEmpty ? (newSiteName.isEmpty ? "mistral" : newSiteName.lowercased()) : newSiteVoice.lowercased())”. Use one to three words. Leave it empty to use the name.").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
                     if !newSiteError.isEmpty { Label(newSiteError, systemImage: "exclamationmark.triangle.fill").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }
                 }
@@ -1640,7 +1595,7 @@ struct PromptBuilderView: View {
 
     private func setupStep<Extra: View>(_ number: Int, _ title: String, _ detail: String, @ViewBuilder extra: () -> Extra) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Text("\(number)").font(ZervaFonts.text(13, .semibold)).foregroundStyle(.white)
+            Text("\(number)").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.onCoral)
                 .frame(width: 26, height: 26).background(Butter.coral, in: Circle())
             VStack(alignment: .leading, spacing: 5) {
                 Text(title).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
@@ -2073,7 +2028,7 @@ struct PromptStepper: View {
                     ZStack {
                         Circle().fill(step.3 ? Butter.coral : Butter.coral.opacity(0.12)).frame(width: 34, height: 34)
                         if step.3 { Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white) }
-                        else { Text("\(step.0)").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.coral) }
+                        else { Text("\(step.0)").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.burnt) }
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(step.1).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Butter.cocoa)
@@ -2081,13 +2036,13 @@ struct PromptStepper: View {
                     }
                 }
                 if index < steps.count - 1 {
-                    Rectangle().fill(Butter.coral.opacity(0.18)).frame(height: 2).frame(maxWidth: .infinity).padding(.horizontal, 12)
+                    Rectangle().fill(Butter.tile).frame(height: 2).frame(maxWidth: .infinity).padding(.horizontal, 12)
                 }
             }
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
         .background(Butter.surface.opacity(0.85), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.14)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.honey))
         .transaction { $0.animation = nil }
     }
 }

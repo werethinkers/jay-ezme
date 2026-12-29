@@ -219,7 +219,7 @@ struct ActionChips: View {
         let chips = words.suggestions(for: item)
         if !chips.isEmpty {
             HStack(spacing: 6) {
-                Image(systemName: "sparkle").font(.system(size: 10)).foregroundStyle(Butter.coral)
+                Image(systemName: "sparkle").font(.system(size: 10)).foregroundStyle(Butter.burnt)
                 ForEach(chips) { choice in
                     Button { words.use(choice, on: item) } label: {
                         Text("/" + choice.word).font(KeyDoType.caption).foregroundStyle(Butter.cocoa)

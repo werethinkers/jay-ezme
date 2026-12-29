@@ -1,0 +1,242 @@
+// EzMeCardTray.swift
+// A small card window over any app. Type \hbd-Emma, or say "birthday card for Emma", in WhatsApp, Mail or anywhere:
+// the card shows here, the arrows change its design, and Paste puts it where the cursor was. KeyDo itself never has to open.
+// KDKeys sends the few key presses KeyDo makes in other apps, slowly enough for chat apps.
+import SwiftUI
+import AppKit
+import WebKit
+
+// MARK: - Key presses for other apps
+
+/// WhatsApp and other chat apps lose key presses that come all at once, so each one gets a moment.
+/// Every press says exactly which modifiers it has: a fn or Shift key that is still held must not turn Delete into something else.
+@MainActor enum KDKeys {
+    private static func press(_ key: Int, _ flags: CGEventFlags = []) {
+        let source = CGEventSource(stateID: .hidSystemState)
+        for down in [true, false] {
+            let event = CGEvent(keyboardEventSource: source, virtualKey: CGKeyCode(key), keyDown: down)
+            event?.flags = flags
+            event?.post(tap: .cghidEventTap)
+        }
+    }
+
+    private static func delete(_ count: Int) async {
+        for _ in 0..<max(0, min(count, 80)) {
+            press(51)
+            try? await Task.sleep(nanoseconds: 9_000_000)
+        }
+    }
+
+    /// Brings the app forward and waits until it really is in front, half a second at most.
+    private static func front(_ app: NSRunningApplication) async {
+        if !app.isActive { app.activate(options: []) }
+        for _ in 0..<25 {
+            if NSWorkspace.shared.frontmostApplication?.processIdentifier == app.processIdentifier { break }
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+        try? await Task.sleep(nanoseconds: 60_000_000)
+    }
+
+    /// Takes away the letters that were typed for KeyDo.
+    static func remove(_ count: Int, from app: NSRunningApplication, then: @escaping () -> Void) {
+        Task { @MainActor in
+            await front(app)
+            await delete(count)
+            try? await Task.sleep(nanoseconds: 50_000_000)
+            then()
+        }
+    }
+
+    /// Undoes the last paste and pastes what is on the clipboard now.
+    static func again(into app: NSRunningApplication) {
+        Task { @MainActor in
+            await front(app)
+            press(6, .maskCommand)
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            press(9, .maskCommand)
+        }
+    }
+
+    /// Takes the typed letters away, then pastes what is on the clipboard.
+    static func paste(into app: NSRunningApplication, removing count: Int = 0, escape: Bool = false, then: @escaping () -> Void = {}) {
+        Task { @MainActor in
+            await front(app)
+            if escape { press(53); try? await Task.sleep(nanoseconds: 100_000_000) } else { await delete(count) }
+            try? await Task.sleep(nanoseconds: count > 0 ? 70_000_000 : 20_000_000)
+            press(9, .maskCommand)
+            then()
+        }
+    }
+}
+
+// MARK: - The window
+
+@MainActor final class KDCardTray: ObservableObject {
+    static let shared = KDCardTray()
+    static let size = CGSize(width: 372, height: 520)
+
+    @Published var card = KDCard()
+    @Published private(set) var busy = false
+    @Published private(set) var on = false
+    private var app: NSRunningApplication?
+    private var more: ((KDCard) -> Void)?
+    private var keys: Any?
+    let page = KDCardPage(size: NSSize(width: 236, height: 295))
+
+    private lazy var window: PillWindow = {
+        let made = PillWindow(contentRect: NSRect(origin: .zero, size: Self.size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        made.contentView = NSHostingView(rootView: KDCardTrayView(tray: self))
+        return made
+    }()
+
+    var view: NSView? { window.contentView }
+
+    /// `app` is where the card goes. `more` opens the full card page.
+    func show(_ wanted: KDCard, app: NSRunningApplication?, more: @escaping (KDCard) -> Void) {
+        var next = wanted
+        let store = UserDefaults.standard
+        if let used = store.string(forKey: "keydoCardDesign"), next.design == KDCard().design, KDCard.designs.contains(where: { $0.id == used }) { next.design = used }
+        if next.tone == 0 { next.tone = store.integer(forKey: "keydoCardTone") }
+        if next.from.isEmpty { next.from = store.string(forKey: "keydoCardFrom") ?? CelebrationCard.senderFirstName() }
+        next.size = "post"
+        card = next
+        self.app = app
+        self.more = more
+        busy = false
+        guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return }
+        let room = screen.visibleFrame
+        window.setFrameOrigin(NSPoint(x: room.midX - Self.size.width / 2, y: room.minY + 44))
+        window.ignoresMouseEvents = false
+        // The window takes keys only while it is the one in use, like any window. The key tap is not involved.
+        window.makeKeyAndOrderFront(nil)
+        window.makeFirstResponder(nil)
+        withAnimation(.easeOut(duration: 0.16)) { on = true }
+        if keys == nil {
+            keys = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+                let used = MainActor.assumeIsolated { self?.key(event) ?? false }
+                return used ? nil : event
+            }
+        }
+    }
+
+    private func key(_ event: NSEvent) -> Bool {
+        guard on, window.isKeyWindow else { return false }
+        let writing = window.firstResponder is NSTextView
+        switch event.keyCode {
+        case 53: close(); return true
+        case 36, 76: paste(); return true
+        case 123 where !writing: step(-1); return true
+        case 124 where !writing: step(1); return true
+        default: return false
+        }
+    }
+
+    func step(_ by: Int) {
+        let all = KDCard.designs.map { $0.id }, now = all.firstIndex(of: card.design) ?? 0
+        card.design = all[(now + by + all.count) % all.count]
+        UserDefaults.standard.set(card.design, forKey: "keydoCardDesign")
+    }
+    func colour(_ tone: Int) { card.tone = tone; UserDefaults.standard.set(tone, forKey: "keydoCardTone") }
+
+    func close(back: Bool = true) {
+        if let keys { NSEvent.removeMonitor(keys) }
+        keys = nil
+        window.ignoresMouseEvents = true
+        window.orderOut(nil)
+        on = false
+        if back { app?.activate(options: []) }
+    }
+
+    func openPage() {
+        let now = card, more = more
+        close(back: false)
+        more?(now)
+    }
+
+    func paste() {
+        guard !busy else { return }
+        busy = true
+        let wanted = card
+        Task { @MainActor in
+            let data = await KDCardMaker.shared.png(wanted)
+            busy = false
+            guard let ready = data else { PillCenter.shared.say("The card could not be made. Try again."); return }
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setData(ready, forType: .png)
+            let place = app
+            close(back: false)
+            guard let target = place, AXIsProcessTrusted() else { place?.activate(options: []); PillCenter.shared.say("Card copied. Press \u{2318}V to paste it."); return }
+            KDKeys.paste(into: target) { PillCenter.shared.done("Card pasted") }
+        }
+    }
+}
+
+private struct KDCardTrayPage: NSViewRepresentable {
+    var card: KDCard
+    let page: KDCardPage
+    func makeNSView(context: Context) -> WKWebView { page.web }
+    func updateNSView(_ view: WKWebView, context: Context) {
+        let next = card
+        Task { @MainActor in _ = await page.draw(next) }
+    }
+}
+
+struct KDCardTrayView: View {
+    @ObservedObject var tray: KDCardTray
+
+    private var design: KDCard.Choice { KDCard.designs.first { $0.id == tray.card.design } ?? KDCard.designs[0] }
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack(spacing: 8) {
+                TextField("Name", text: $tray.card.name).textFieldStyle(.plain).font(ZervaFonts.text(15, .semibold)).foregroundStyle(PillLook.cream)
+                    .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .accessibilityLabel("Name on the card")
+                round("slider.horizontal.3", "More choices in KeyDo") { tray.openPage() }
+                round("xmark", "Close") { tray.close() }
+            }
+            HStack(spacing: 8) {
+                round("chevron.left", "Design before") { tray.step(-1) }
+                KDCardTrayPage(card: tray.card, page: tray.page)
+                    .frame(width: 236, height: 295)
+                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .accessibilityLabel("The card, design \(design.title)")
+                round("chevron.right", "Next design") { tray.step(1) }
+            }
+            HStack(spacing: 9) {
+                Text(design.title).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
+                Spacer(minLength: 4)
+                ForEach(0..<3, id: \.self) { index in
+                    let pair = KDCard.tones[design.id]?[index] ?? ("FFFFFF", "000000")
+                    KDToneDot(colours: pair, active: tray.card.tone % 3 == index, name: ["First", "Second", "Third"][index] + " colours") { tray.colour(index) }
+                }
+                round("arrow.triangle.2.circlepath", "Another version") { tray.card.seed += 1 }
+            }
+            Button { tray.paste() } label: {
+                HStack(spacing: 8) {
+                    Text(tray.busy ? "Making it" : "Paste card").font(ZervaFonts.text(14.5, .bold))
+                    if !tray.busy { Image(systemName: "return").font(.system(size: 11, weight: .bold)) }
+                }
+                .foregroundStyle(Butter.onCoral).frame(maxWidth: .infinity).frame(height: 42)
+                .background(PillLook.coral, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain).disabled(tray.busy)
+        }
+        .padding(16)
+        .background(PillLook.panel, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).stroke(Color.white.opacity(0.14), lineWidth: 1))
+        .shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+        .padding(18)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        .scaleEffect(tray.on ? 1 : 0.97, anchor: .bottom).opacity(tray.on ? 1 : 0)
+        .preferredColorScheme(.dark)
+    }
+
+    private func round(_ symbol: String, _ name: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 13, weight: .bold)).foregroundStyle(PillLook.cream).frame(width: 34, height: 34)
+                .background(Color.white.opacity(0.10), in: Circle()).contentShape(Circle())
+        }
+        .buttonStyle(.plain).help(name).accessibilityLabel(name)
+    }
+}

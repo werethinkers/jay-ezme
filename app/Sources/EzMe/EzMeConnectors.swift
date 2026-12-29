@@ -82,10 +82,10 @@ struct ConnectorsView: View {
                 header
                 ForEach(ConnectorCatalogue.providers) { provider in providerCard(provider) }
                 customCard
-                Text("A connector opens its tool in the KeyDo browser, where you are already signed in, and keeps it in your list. Press Connect on Google Contacts, Zoho Contacts or Zoho CRM to bring contacts in as shortcuts, through your Mac's Contacts or an export file. Signing in to the provider directly needs a developer key from it, which is not set up yet.")
+                Text("Sites open in your browser. Press Connect on Google Contacts, Zoho Contacts or Zoho CRM to bring people in as shortcuts, from your Mac\u{2019}s Contacts or an export file.")
                     .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
-            .padding(28).frame(maxWidth: 900, alignment: .leading).frame(maxWidth: .infinity)
+            .padding(28).frame(maxWidth: 1120, alignment: .leading).frame(maxWidth: .infinity)
         }
         .sheet(isPresented: $showAdd) { addSheet }
         .sheet(item: $connecting) { tool in ConnectorConnectSheet(tool: tool, onImport: onImport) }
@@ -93,13 +93,7 @@ struct ConnectorsView: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            Image(systemName: "puzzlepiece.extension.fill").font(.system(size: 18, weight: .medium)).foregroundStyle(Butter.coral)
-                .frame(width: 44, height: 44).background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text("SETUP").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(Butter.inkMuted)
-                Text("Connectors").font(ZervaFonts.text(26, .semibold)).tracking(-0.4)
-                Text("Bring your other tools into KeyDo.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
-            }
+            Text("Press a site to open it. Add keeps it as a shortcut.").font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted)
             Spacer()
             Button { showAdd = true } label: { Label("Add connector", systemImage: "plus") }.buttonStyle(.kdProminent).tint(Butter.coral)
         }
@@ -109,7 +103,7 @@ struct ConnectorsView: View {
         let tools = ConnectorCatalogue.tools.filter { $0.provider == provider.name }
         return VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: provider.symbol).font(.system(size: 20)).foregroundStyle(Butter.coral)
+                Image(systemName: provider.symbol).font(.system(size: 20)).foregroundStyle(Butter.burnt)
                 VStack(alignment: .leading, spacing: 1) {
                     Text(provider.name).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
                     Text(provider.blurb).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
@@ -117,7 +111,7 @@ struct ConnectorsView: View {
                 Spacer()
                 Button(allAdded(tools) ? "Remove all" : "Add all") { setAll(tools, on: !allAdded(tools)) }.controlSize(.small)
             }
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 10)], spacing: 10) {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 270), spacing: 10)], spacing: 10) {
                 ForEach(tools) { tool in toolRow(tool) }
             }
         }
@@ -129,16 +123,19 @@ struct ConnectorsView: View {
     private func toolRow(_ tool: ConnectorTool) -> some View {
         let on = added.contains(tool.id)
         return HStack(spacing: 10) {
-            Image(systemName: tool.symbol).font(.system(size: 13, weight: .medium)).foregroundStyle(.white)
-                .frame(width: 30, height: 30).background(Butter.coral.opacity(on ? 1 : 0.55), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(tool.name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                Text(tool.detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
-            }
-            Spacer(minLength: 4)
-            if Self.contactTools.contains(tool.id) { Button("Connect") { connecting = tool } .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small) }
-            Button("Open") { open(tool.url) }.controlSize(.small)
-            Button(on ? "Added" : "Add") { toggle(tool.id) }.controlSize(.small).tint(on ? Butter.leaf : Butter.coral)
+            Button { open(tool.url) } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: tool.symbol).font(.system(size: 13, weight: .medium)).foregroundStyle(on ? Butter.onCoral : Butter.cocoa)
+                        .frame(width: 30, height: 30).background(on ? Butter.coral : Butter.tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(tool.name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                        Text(tool.detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                    }
+                    Spacer(minLength: 4)
+                }.contentShape(Rectangle())
+            }.buttonStyle(.kdPress).help("Open \(tool.name) in your browser")
+            if Self.contactTools.contains(tool.id) { Button("Connect") { connecting = tool } .buttonStyle(.kdProminent).controlSize(.small).fixedSize() }
+            Button(on ? "Added" : "Add") { toggle(tool.id) }.controlSize(.small).fixedSize()
         }
         .padding(9)
         .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Butter.surface.opacity(0.8)))
@@ -151,10 +148,10 @@ struct ConnectorsView: View {
             if custom.isEmpty {
                 Text("Add any web tool, such as a CRM, a help desk or a spreadsheet, and it appears here.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             } else {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 10)], spacing: 10) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 270), spacing: 10)], spacing: 10) {
                     ForEach(custom) { item in
                         HStack(spacing: 10) {
-                            Image(systemName: "link").foregroundStyle(.white).frame(width: 30, height: 30).background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                            Image(systemName: "link").foregroundStyle(Butter.onCoral).frame(width: 30, height: 30).background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(item.name).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
                                 Text(item.url).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
@@ -179,8 +176,8 @@ struct ConnectorsView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Add connector").font(KeyDoType.section)
             Text("Name it and paste the web address of the tool.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
-            TextField("Name, for example HubSpot", text: $newName).textFieldStyle(.roundedBorder)
-            TextField("Web address, for example https://app.hubspot.com", text: $newURL).textFieldStyle(.roundedBorder)
+            TextField("Name, for example HubSpot", text: $newName).textFieldStyle(.kdField)
+            TextField("Web address, for example https://app.hubspot.com", text: $newURL).textFieldStyle(.kdField)
             HStack {
                 Spacer()
                 Button("Cancel") { showAdd = false }
@@ -273,7 +270,7 @@ struct ConnectorConnectSheet: View {
     private func routeCard(_ id: String, _ symbol: String, _ title: String, _ detail: String) -> some View {
         Button { route = id } label: {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(Butter.coral).frame(width: 30)
+                Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(Butter.burnt).frame(width: 30)
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
                     Text(detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.6)).fixedSize(horizontal: false, vertical: true)

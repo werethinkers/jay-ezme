@@ -177,13 +177,13 @@ struct WishSimpleStudio: View {
             Button("Rename") { if let file = renameFile { WishLookNames.set(renameDraft, for: file); model.objectWillChange.send() }; renameFile = nil }
             Button("Cancel", role: .cancel) { renameFile = nil }
         } message: { Text("Pick templates by this name, by hand or by voice.") }
-        .sheet(isPresented: $showPrompt) { Group { WishPromptSheet(prompt: chatGPTPrompt) }.background(WZ.bg).environment(\.colorScheme, WZ.scheme) }
+        .sheet(isPresented: $showPrompt) { Group { WishPromptSheet(prompt: chatGPTPrompt) }.background(WZ.bg) }
         .sheet(isPresented: Binding(get: { fitFile != nil }, set: { if !$0 { fitFile = nil } })) { Group {
             if let file = fitFile, let image = WishLookStore.image(file) {
                 WishBackgroundFitSheet(image: image) { cropped, replace in useCropped(cropped, replacing: replace ? file : nil) }
             }
-        }.environment(\.colorScheme, .light) }
-        .sheet(isPresented: $showLibrary) { Group { WishLibrarySheet(appID: appID) { images in useFromLibrary(images) } }.environment(\.colorScheme, .light) }
+        } }
+        .sheet(isPresented: $showLibrary) { Group { WishLibrarySheet(appID: appID) { images in useFromLibrary(images) } } }
         .onChange(of: model.appID) { _, _ in
             started = false
             step = 0
@@ -249,7 +249,7 @@ struct WishSimpleStudio: View {
         case 0: return "Say: design with KeyDo, send to ChatGPT, import, next."
         case 1: return "Say: add variable, make it fixed, required, bigger, background pink, move up, next."
         case 2: return "Say: shortcut bday, add voice command make a birthday card, activate the app."
-        default: return "Say: name Rohit, template 3, download."
+        default: return "Say: name Emma, template 3, download."
         }
     }
 
@@ -483,7 +483,7 @@ struct WishSimpleStudio: View {
         }
         if startedBlank { page.slots = []; addExtraLines(into: &page); return }
         let sender = UserDefaults.standard.string(forKey: "wishSender." + appID) ?? "From Jay Jain & Family"
-        let example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Rohit"
+        let example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Emma"
         page.slots = [
             slot("heading", heading, heading, 0.26, 0.085, h: 0.12),
             slot("name", "{{name}}", example, 0.5, 0.12, h: 0.16),
@@ -545,7 +545,7 @@ struct WishSimpleStudio: View {
             return
         }
         let sender = UserDefaults.standard.string(forKey: "wishSender." + appID) ?? "From Jay Jain & Family"
-        let example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Rohit"
+        let example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Emma"
         var changed = false
         for index in page.slots.indices {
             switch page.slots[index].key {
@@ -1088,7 +1088,7 @@ struct WishSimpleStudio: View {
                 Text("Shortcut word").font(ZervaFonts.text(12, .semibold))
                 HStack(spacing: 4) {
                     Text("\\").font(.system(size: 15, weight: .bold, design: .monospaced)).foregroundStyle(WishSimpleTheme.accent)
-                    TextField("bday", text: $shortcut).textFieldStyle(.roundedBorder).frame(maxWidth: 180)
+                    TextField("bday", text: $shortcut).textFieldStyle(.kdField).frame(maxWidth: 180)
                 }
                 let ideas = DesignNameIdeas.words(for: model.app.name).filter { !WishAppLink.wordsUsed(byOthersThan: model.app.name).contains($0) }
                 if !ideas.isEmpty {
@@ -1131,7 +1131,7 @@ struct WishSimpleStudio: View {
         SimpleCard(title: "Voice commands") {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Say one of these, then the details, to run the app by voice. One phrase per line.").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
-                TextEditor(text: $phrases).font(ZervaFonts.text(12)).frame(height: 78).padding(6)
+                TextEditor(text: $phrases).scrollContentBackground(.hidden).font(ZervaFonts.text(12)).frame(height: 78).padding(6)
                     .background(RoundedRectangle(cornerRadius: 8).fill(WishSimpleTheme.white))
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
                     .onChange(of: phrases) { _, value in
@@ -1149,8 +1149,8 @@ struct WishSimpleStudio: View {
 
     private var displayShortcut: String {
         let word = DesignCommands.sanitize(shortcut)
-        let example = model.app.fields.first(where: { askedKeys.contains($0.key.lowercased()) })?.placeholder ?? "Rohit"
-        return "\\" + (word.isEmpty ? "bday" : word) + "-" + (example.isEmpty ? "Rohit" : example)
+        let example = model.app.fields.first(where: { askedKeys.contains($0.key.lowercased()) })?.placeholder ?? "Emma"
+        return "\\" + (word.isEmpty ? "bday" : word) + "-" + (example.isEmpty ? "Emma" : example)
     }
 
     private var askedKeys: Set<String> {
@@ -1573,7 +1573,7 @@ private struct PromptStep: View {
             Text(label).font(ZervaFonts.text(12, .semibold)).foregroundStyle(WishSimpleTheme.muted)
             HStack(spacing: 6) {
                 if !lead.isEmpty { Text(lead).font(ZervaFonts.text(14)).foregroundStyle(WishSimpleTheme.ink) }
-                TextField(prompt, text: text).textFieldStyle(.roundedBorder).font(ZervaFonts.text(14))
+                TextField(prompt, text: text).textFieldStyle(.kdField).font(ZervaFonts.text(14))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1595,7 +1595,7 @@ private struct PromptStep: View {
                         Button { showKeyDoPrompt = false; onDesign() } label: { Label("Draw 4 backgrounds", systemImage: "wand.and.stars") }.buttonStyle(SimplePrimaryButton())
                     }
                     .padding(14).frame(width: 340)
-                }.background(WZ.bg).environment(\.colorScheme, WZ.scheme) }
+                }.background(WZ.bg) }
             Menu {
                 Button("Library\u{2026}") { onLibrary() }
                 Button("Import PNG\u{2026}") { onImport() }
@@ -1615,7 +1615,7 @@ private struct PromptStep: View {
                         Button { showChatPrompt = false; showPrompt = true } label: { Label("Send to ChatGPT", systemImage: "paperplane") }.buttonStyle(SimplePrimaryButton())
                     }
                     .padding(14).frame(width: 340)
-                }.background(WZ.bg).environment(\.colorScheme, WZ.scheme) }
+                }.background(WZ.bg) }
             Spacer(minLength: 0)
         }
     }
@@ -1670,7 +1670,7 @@ private struct PromptStep: View {
             }
         }
         .onAppear {
-            example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Rohit"
+            example = UserDefaults.standard.string(forKey: "wishExample." + appID) ?? "Emma"
             sender = UserDefaults.standard.string(forKey: "wishSender." + appID) ?? "From Jay Jain & Family"
             brief = UserDefaults.standard.string(forKey: "wishBrief." + appID) ?? "Elegant artwork with celebratory details around the edges. Leave the centre clear for the recipient's name."
             mode = hasDocument ? 1 : 0
@@ -1759,7 +1759,7 @@ struct WishPromptSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack { Text("Send to ChatGPT").font(ZervaFonts.text(16, .bold)); Spacer(); Button("Close") { dismiss() } }
-            TextEditor(text: .constant(prompt)).font(ZervaFonts.text(12)).frame(minHeight: 200).padding(6)
+            TextEditor(text: .constant(prompt)).scrollContentBackground(.hidden).font(ZervaFonts.text(12)).frame(minHeight: 200).padding(6)
                 .background(RoundedRectangle(cornerRadius: 8).fill(WZ.panel2))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishSimpleTheme.line, lineWidth: 1))
             HStack(spacing: 8) {

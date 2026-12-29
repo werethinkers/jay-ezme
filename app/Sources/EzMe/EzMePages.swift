@@ -1,0 +1,550 @@
+// EzMePages.swift
+// Shortcuts, Clipboard and Settings: a list on the left, one thing at a time on the right.
+// These pages only show and call what KeyDo already does. Nothing here touches the key tap.
+import SwiftUI
+import AppKit
+
+// MARK: - Shared parts
+
+/// One line in a list on the left of a page.
+@MainActor struct KDListRow: View {
+    var title: String
+    var line: String
+    var symbol: String
+    var active: Bool
+    var trailing = ""
+    var action: () -> Void
+    @State private var hovering = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 11) {
+                Image(systemName: symbol).font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(active ? Butter.onCoral : Butter.cocoa)
+                    .frame(width: 36, height: 36)
+                    .background(active ? Butter.coral : Butter.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(title).font(ZervaFonts.text(14.5, .semibold)).foregroundStyle(active ? Butter.chosenInk : Butter.cocoa).lineLimit(1)
+                    if !line.isEmpty { Text(line).font(ZervaFonts.text(12.5)).foregroundStyle(active ? Butter.chosenInk.opacity(0.78) : Butter.inkMuted).lineLimit(1) }
+                }
+                Spacer(minLength: 4)
+                if !trailing.isEmpty { Text(trailing).font(ZervaFonts.text(12, .medium)).foregroundStyle(active ? Butter.chosenInk.opacity(0.78) : Butter.inkMuted).lineLimit(1) }
+            }
+            .padding(.leading, 9).padding(.trailing, 13).frame(minHeight: 54)
+            .background(active ? Butter.chosen : (hovering ? Butter.surface : Butter.surface.opacity(0.72)), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.kdPress).onHover { hovering = $0 }
+        .accessibilityAddTraits(active ? .isSelected : [])
+    }
+}
+
+@MainActor struct KDSearchField: View {
+    var prompt: String
+    @Binding var text: String
+
+    var body: some View {
+        HStack(spacing: 9) {
+            Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.inkMuted)
+            TextField(prompt, text: $text).textFieldStyle(.plain).font(ZervaFonts.text(15, .medium)).foregroundStyle(Butter.cocoa)
+            if !text.isEmpty {
+                Button { text = "" } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 22, height: 22).contentShape(Rectangle()) }
+                    .buttonStyle(.kdPress).accessibilityLabel("Clear")
+            }
+        }
+        .padding(.horizontal, 13).frame(height: 42)
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.cocoa.opacity(0.4), lineWidth: 1))
+    }
+}
+
+/// The word you type, as a key cap.
+@MainActor struct KDWordCap: View {
+    var word: String
+    var body: some View {
+        (Text("\\").foregroundColor(Butter.burnt) + Text(word).foregroundColor(.white))
+            .font(ZervaFonts.text(19, .bold)).lineLimit(1).truncationMode(.middle)
+            .padding(.horizontal, 16).frame(minWidth: 62, maxWidth: 260).frame(height: 54).fixedSize(horizontal: true, vertical: false)
+            .background(Color(red: 0.114, green: 0.125, blue: 0.133), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Butter.honey, lineWidth: 1))
+    }
+}
+
+/// A page with a title, something on its right, and a list beside a detail panel.
+@MainActor struct KDTwoSides<Head: View, Side: View, Detail: View>: View {
+    var title: String
+    var side: CGFloat = 320
+    @ViewBuilder var head: Head
+    @ViewBuilder var list: Side
+    @ViewBuilder var detail: Detail
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(alignment: .center, spacing: 14) {
+                if !title.isEmpty {
+                    Text(title).font(ZervaFonts.display(38)).tracking(-1.5).foregroundStyle(Butter.cocoa).lineLimit(1)
+                    Spacer(minLength: 10)
+                }
+                head
+            }
+            HStack(alignment: .top, spacing: 16) {
+                list.frame(width: side)
+                detail.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                    .background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+        }
+        .padding(.horizontal, 28).padding(.top, 8).padding(.bottom, 22)
+        .frame(maxWidth: 1240, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+// MARK: - Shortcuts
+
+@MainActor struct KDShortcutsView: View {
+    @ObservedObject var db: DB
+    /// The menu with import, export, select and the rest.
+    var more: AnyView
+    var create: () -> Void
+    var edit: (Clip) -> Void
+    var remove: (Clip) -> Void
+    var share: (Clip) -> Void
+    var use: (Clip) -> Void
+    @State private var chosen: UUID?
+    @State private var copied = false
+    @AppStorage("keydoShortcutKind") private var kind = "Yours"
+    /// "Kind" puts them in the groups below; "Folder" uses the person's own collections.
+    @AppStorage("keydoShortcutGroups") private var grouping = "Kind"
+    @AppStorage("keydoShortcutClosed") private var closed = ""
+    @State private var collection = ""
+
+    private var word: (Clip) -> String { { String($0.key.drop(while: { $0 == "/" || $0 == "\\" })) } }
+
+    private var shown: [Clip] {
+        let q = db.search.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: " \\/"))
+        let list = db.availableClips.filter { clip in
+            let own = KDTodayView.isOwn(clip)
+            if kind == "Yours", !own { return false }
+            if kind == "Apps and sites", own { return false }
+            if !collection.isEmpty, !clip.allGroups.contains(where: { $0.caseInsensitiveCompare(collection) == .orderedSame }) { return false }
+            return q.isEmpty || clip.key.lowercased().contains(q) || clip.name.lowercased().contains(q) || clip.text.lowercased().contains(q)
+        }
+        return list.filter { $0.favorite == true } + list.filter { $0.favorite != true }
+    }
+
+    private struct Shelf: Identifiable { let id: String; let symbol: String; var clips: [Clip] }
+
+    private static let order: [(String, String)] = [("Favourites", "star"), ("My details", "person.text.rectangle"), ("Messages", "text.bubble"), ("Work", "briefcase"), ("Dates and sums", "calendar"), ("Pictures and files", "photo"), ("Websites", "globe"), ("Apps", "macwindow")]
+
+    /// Which group a shortcut belongs to. Read from what it holds, so nobody has to sort anything.
+    private static func place(_ clip: Clip) -> String {
+        if clip.favorite == true { return "Favourites" }
+        if clip.webURL != nil { return "Websites" }
+        if clip.appBundleIdentifier != nil || clip.appPath != nil { return "Apps" }
+        if !clip.files.isEmpty { return "Pictures and files" }
+        let text = clip.text, name = Set(KDMatch.split(clip.name))
+        if text.hasPrefix("//") || text.hasPrefix("#") { return "Work" }
+        if text.contains("{{") || text.contains("{=") {
+            // A letter with today's date in it is still a letter. A short one is the date itself.
+            let plain = text.replacingOccurrences(of: "\\{[^}]*\\}+", with: "", options: .regularExpression).filter { $0.isLetter }
+            if plain.count < 28 { return "Dates and sums" }
+        }
+        if (!name.isDisjoint(with: details) && (text.count <= 110 || name.contains("signature"))) || (text.count <= 60 && text.contains("@") && text.contains(".") && !text.contains(" ")) { return "My details" }
+        if text.count <= 24, text.filter({ $0.isNumber }).count >= 6 { return "My details" }
+        if !name.isDisjoint(with: work) { return "Work" }
+        return "Messages"
+    }
+    private static let details: Set<String> = ["address", "email", "mail", "phone", "mobile", "number", "signature", "bank", "account", "upi", "iban", "id", "ids", "tax", "gst", "pan", "vat", "website", "linkedin", "instagram", "introduction", "intro", "bio", "company", "business", "name", "birthday", "passport"]
+    private static let work: Set<String> = ["todo", "fixme", "standup", "commit", "bug", "issue", "merge", "deploy", "release", "review", "ticket", "meeting", "agenda", "minutes", "report", "update", "status", "code", "comment", "log", "test", "invoice", "quote", "proposal", "quotation", "pr", "project", "deadline", "handover"]
+
+    private func shelves(_ clips: [Clip]) -> [Shelf] {
+        if grouping == "Folder" {
+            let sorted = Dictionary(grouping: clips) { $0.allGroups.first ?? "Other" }
+            return sorted.keys.sorted { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }.map { Shelf(id: $0, symbol: "folder", clips: sorted[$0] ?? []) }
+        }
+        let sorted = Dictionary(grouping: clips, by: Self.place)
+        return Self.order.compactMap { item in sorted[item.0].map { Shelf(id: item.0, symbol: item.1, clips: $0) } }
+    }
+
+    private func isClosed(_ id: String) -> Bool { db.search.isEmpty && closed.components(separatedBy: "|").contains(id) }
+    private func toggle(_ id: String) {
+        var all = closed.components(separatedBy: "|").filter { !$0.isEmpty }
+        if let at = all.firstIndex(of: id) { all.remove(at: at) } else { all.append(id) }
+        closed = all.joined(separator: "|")
+    }
+
+    private func heading(_ shelf: Shelf) -> some View {
+        Button { toggle(shelf.id) } label: {
+            HStack(spacing: 8) {
+                Image(systemName: shelf.symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.burnt).frame(width: 18)
+                Text(shelf.id).font(ZervaFonts.text(13.5, .bold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                Text("\(shelf.clips.count)").font(ZervaFonts.text(12.5, .medium)).foregroundStyle(Butter.inkMuted)
+                Spacer(minLength: 0)
+                Image(systemName: "chevron.down").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.inkMuted).rotationEffect(.degrees(isClosed(shelf.id) ? -90 : 0))
+            }
+            .padding(.horizontal, 8).frame(height: 30).contentShape(Rectangle())
+        }
+        .buttonStyle(.kdPress).accessibilityLabel("\(shelf.id), \(shelf.clips.count) shortcuts").accessibilityHint(isClosed(shelf.id) ? "Opens the group" : "Closes the group")
+    }
+
+    var body: some View {
+        let clips = shown
+        let now = clips.first(where: { $0.id == chosen }) ?? shelves(clips).first?.clips.first
+        KDTwoSides(title: "Your shortcuts") {
+            more
+            Button("New shortcut", action: create).buttonStyle(.kdProminent)
+        } list: {
+            VStack(spacing: 10) {
+                KDSearchField(prompt: "Find a shortcut", text: $db.search)
+                HStack(spacing: 6) {
+                    ForEach(["Yours", "Apps and sites", "All"], id: \.self) { item in KDChoice(title: item, active: kind == item) { kind = item } }
+                    Spacer(minLength: 0)
+                    Menu {
+                        Picker("Put in groups by", selection: $grouping) { Text("Kind").tag("Kind"); Text("Folder").tag("Folder") }.pickerStyle(.inline)
+                        Divider()
+                        Button("Every collection") { collection = "" }
+                        Divider()
+                        ForEach(db.visibleCollections, id: \.self) { name in Button(name) { collection = name; kind = "All" } }
+                    } label: { Image(systemName: collection.isEmpty ? "line.3.horizontal.decrease" : "line.3.horizontal.decrease.circle.fill").font(.system(size: 14, weight: .semibold)) }
+                        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help(collection.isEmpty ? "Groups and folders" : collection)
+                }
+                if clips.isEmpty {
+                    Text(db.search.isEmpty ? "Nothing here yet. Press New shortcut and save something you type often." : "No shortcut matches that.")
+                        .font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted).padding(.top, 24).multilineTextAlignment(.center)
+                    Spacer()
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 6) {
+                            ForEach(shelves(clips)) { shelf in
+                                heading(shelf).padding(.top, 6)
+                            if !isClosed(shelf.id) { ForEach(shelf.clips) { clip in
+                                KDListRow(title: clip.name.isEmpty ? word(clip) : clip.name, line: "\\" + word(clip), symbol: symbol(clip), active: clip.id == now?.id, trailing: clip.favorite == true ? "\u{2605}" : "") { chosen = clip.id; copied = false }
+                            } }
+                            }
+                        }
+                        .padding(.bottom, 12)
+                    }
+                }
+            }
+        } detail: {
+            if let now { detail(now) } else { Color.clear }
+        }
+    }
+
+    private func symbol(_ clip: Clip) -> String {
+        if clip.webURL != nil { return "globe" }
+        if clip.appBundleIdentifier != nil || clip.appPath != nil { return "macwindow" }
+        return clip.files.isEmpty ? "text.alignleft" : "photo"
+    }
+
+    private func detail(_ clip: Clip) -> some View {
+        VStack(alignment: .leading, spacing: 18) {
+            HStack(spacing: 14) {
+                KDWordCap(word: word(clip))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(clip.name.isEmpty ? word(clip) : clip.name).font(ZervaFonts.text(21, .bold)).tracking(-0.5).foregroundStyle(Butter.cocoa).lineLimit(1)
+                    Text(clip.allGroups.joined(separator: ", ")).font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                }
+                Spacer(minLength: 8)
+                Button { star(clip) } label: { Image(systemName: clip.favorite == true ? "star.fill" : "star").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.cocoa).frame(width: 36, height: 36).background(Butter.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous)) }
+                    .buttonStyle(.kdPress).help(clip.favorite == true ? "Remove from favourites" : "Keep at the top").accessibilityLabel("Favourite")
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 14) {
+                    if !clip.text.isEmpty {
+                        Text(clip.text).font(ZervaFonts.text(16)).lineSpacing(5).foregroundStyle(Butter.cocoa).textSelection(.enabled)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(18)
+                            .background(Butter.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+                    }
+                    ForEach(clip.files.prefix(6), id: \.self) { path in file(path) }
+                    if let url = clip.webURL { Text(url).font(ZervaFonts.text(15)).foregroundStyle(Butter.cocoa).textSelection(.enabled) }
+                    if clip.text.isEmpty && clip.files.isEmpty && clip.webURL == nil { Text("Opens this app on your Mac.").font(ZervaFonts.text(15)).foregroundStyle(Butter.cocoa) }
+                }
+            }
+            HStack(spacing: 8) {
+                Button("Edit") { edit(clip) }.buttonStyle(.kdBordered)
+                Button("Share") { share(clip) }.buttonStyle(.kdBordered)
+                Button("Delete") { remove(clip) }.buttonStyle(.kdPress).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.inkMuted).padding(.leading, 6)
+                Spacer(minLength: 8)
+                let opens = clip.text.isEmpty && clip.files.isEmpty
+                Button(copied ? "Copied" : (opens ? "Open" : "Copy")) { use(clip); if !opens { copied = true } }.buttonStyle(.kdProminent)
+            }
+        }
+        .padding(22)
+    }
+
+    @ViewBuilder private func file(_ path: String) -> some View {
+        let kind = URL(fileURLWithPath: path).pathExtension.lowercased()
+        if ["png", "jpg", "jpeg", "heic", "webp", "gif", "tiff"].contains(kind), let image = EzMeImageCache.load(contentsOfFile: path) {
+            Image(nsImage: image).resizable().scaledToFit().frame(maxHeight: 360).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        } else {
+            Label(URL(fileURLWithPath: path).lastPathComponent, systemImage: "doc").font(ZervaFonts.text(14.5, .medium)).foregroundStyle(Butter.cocoa)
+                .padding(.horizontal, 14).frame(height: 44).background(Butter.tile, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+        }
+    }
+
+    private func star(_ clip: Clip) {
+        guard let index = db.clips.firstIndex(where: { $0.id == clip.id }) else { return }
+        db.clips[index].favorite = !(db.clips[index].favorite ?? false)
+    }
+}
+
+// MARK: - Clipboard
+
+@MainActor struct KDClipboardView: View {
+    var openDetails: () -> Void
+    @ObservedObject private var store = KeyDoClipboard.shared
+    @State private var words = ""
+    @State private var kind = "All"
+    @State private var chosen = ""
+    @State private var said = ""
+    @State private var clearing = false
+    @AppStorage(KeyDoClipboardHotKey.key) private var hotKey = true
+
+    private var shown: [ClipboardEntry] {
+        let q = words.lowercased().trimmingCharacters(in: .whitespaces)
+        let list = store.visibleEntries.filter { entry in
+            switch kind {
+            case "Text": if entry.isImage || entry.isLink { return false }
+            case "Pictures": if !entry.isImage { return false }
+            case "Links": if !entry.isLink { return false }
+            case "Pinned": if !entry.pinned { return false }
+            default: break
+            }
+            return q.isEmpty || entry.text.lowercased().contains(q) || entry.title.lowercased().contains(q) || entry.app.lowercased().contains(q)
+        }
+        return list.filter { $0.pinned } + list.filter { !$0.pinned }
+    }
+
+    var body: some View {
+        let items = shown
+        let now = items.first(where: { $0.id == chosen }) ?? items.first
+        KDTwoSides(title: "") {
+            KDSearchField(prompt: "Find something you copied", text: $words).frame(maxWidth: 420)
+            Spacer(minLength: 0)
+            Menu {
+                Button(store.paused ? "Start keeping copies again" : "Pause") { store.paused.toggle() }
+                Toggle("Open anywhere with \u{2303}\u{2318}C", isOn: $hotKey)
+                Toggle("Show hidden (\(store.hiddenCount))", isOn: Binding(get: { store.showHidden }, set: { store.setShowHidden($0) }))
+                Button("Counts and patterns", action: openDetails)
+                Divider()
+                Button("Clear everything not pinned", role: .destructive) { clearing = true }
+            } label: { Image(systemName: "ellipsis").font(.system(size: 14, weight: .bold)).frame(width: 40, height: 40) }
+                .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Pause, clear and more")
+        } list: {
+            VStack(spacing: 10) {
+                HStack(spacing: 5) {
+                    ForEach(["All", "Text", "Pictures", "Links", "Pinned"], id: \.self) { item in KDChoice(title: item, active: kind == item, wide: true) { kind = item } }
+                }
+                if items.isEmpty {
+                    Text(store.paused ? "Paused. New copies are not being kept." : (words.isEmpty ? "Copy anything in any app and it shows up here." : "Nothing matches that."))
+                        .font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted).padding(.top, 24).multilineTextAlignment(.center)
+                    Spacer()
+                } else {
+                    ScrollView {
+                        LazyVStack(spacing: 6) {
+                            ForEach(items) { entry in
+                                KDListRow(title: title(entry), line: [entry.app, ago(entry.date)].filter { !$0.isEmpty }.joined(separator: ", "), symbol: entry.isImage ? "photo" : (entry.isLink ? "link" : "text.alignleft"), active: entry.id == now?.id, trailing: entry.pinned ? "Pinned" : "") { chosen = entry.id; said = "" }
+                            }
+                        }
+                        .padding(.bottom, 12)
+                    }
+                }
+            }
+        } detail: {
+            if let now { detail(now) } else {
+                VStack(spacing: 12) {
+                    KDToolIcon(symbol: "doc.on.clipboard", job: "Find", size: 60)
+                    Text("Copy something and it waits for you here").font(ZervaFonts.text(16, .semibold)).foregroundStyle(Butter.cocoa)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .onChange(of: hotKey) { _, _ in KeyDoClipboardHotKey.apply() }
+        .onDisappear { store.showHidden = false }
+        .alert("Clear the clipboard history?", isPresented: $clearing) {
+            Button("Clear", role: .destructive) { store.clearUnpinned() }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("Pinned items stay. This cannot be undone.") }
+    }
+
+    private func title(_ entry: ClipboardEntry) -> String {
+        if !entry.title.isEmpty { return entry.title }
+        return entry.isImage ? "Picture" : entry.text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+    }
+
+    private func ago(_ date: Date) -> String {
+        if Date().timeIntervalSince(date) < 60 { return "just now" }
+        let words = RelativeDateTimeFormatter()
+        words.unitsStyle = .full
+        return words.localizedString(for: date, relativeTo: Date())
+    }
+
+    private func detail(_ entry: ClipboardEntry) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ScrollView {
+                if entry.isImage, let image = EzMeImageCache.load(contentsOfFile: KeyDoClipboard.imageFolder.appendingPathComponent(entry.imageFile).path) {
+                    Image(nsImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)).frame(maxWidth: .infinity)
+                } else {
+                    Text(entry.text).font(ZervaFonts.text(entry.text.count < 140 ? 21 : 15.5, entry.text.count < 140 ? .semibold : .regular)).lineSpacing(5).foregroundStyle(Butter.cocoa).textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(20)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Butter.tile, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            HStack(spacing: 8) {
+                Button("Save as shortcut") { if let key = store.addShortcut(entry) { said = "Saved. Type " + displayTrigger(key) + " in any app." } }.buttonStyle(.kdBordered)
+                Button(entry.pinned ? "Unpin" : "Pin") { store.togglePin(entry) }.buttonStyle(.kdBordered)
+                if entry.isLink, let url = URL(string: entry.text.trimmingCharacters(in: .whitespacesAndNewlines)) { Button("Open") { NSWorkspace.shared.open(url) }.buttonStyle(.kdBordered) }
+                Button("Delete") { store.delete(entry); chosen = "" }.buttonStyle(.kdPress).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.inkMuted).padding(.leading, 6)
+                Spacer(minLength: 8)
+                Button("Copy again") { store.copy(entry); said = "Copied." }.buttonStyle(.kdProminent)
+            }
+            if !said.isEmpty { Text(said).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.cocoa) }
+        }
+        .padding(20)
+    }
+}
+
+// MARK: - Settings
+
+@MainActor struct KDSettingsView: View {
+    struct Actions {
+        var accessibility: () -> Void
+        var inputMonitoring: () -> Void
+        var backUp: () -> Void
+        var restore: () -> Void
+        var welcome: () -> Void
+        var tour: () -> Void
+        var open: (String) -> Void
+    }
+    var ready: Bool
+    var account: AnyView
+    var actions: Actions
+    /// Settings opens on the page it was left on.
+    @AppStorage("keydoSettingsPage") private var page = "General"
+    @AppStorage(Butter.darkKey) private var dark = false
+    @AppStorage("keydoClassicHome") private var classicHome = false
+    @AppStorage(KeyDoVoiceWindows.key) private var newWindows = true
+    @AppStorage(KeyDoCommandK.modeKey) private var openWith = "space"
+    @AppStorage(VoiceKeys.doubleBackslash) private var twice = true
+    @AppStorage(VoiceKeys.sounds) private var sounds = true
+    @AppStorage(VoiceKeys.locale) private var language = ""
+    @AppStorage(KeyDoClipboardHotKey.key) private var clipboardKey = true
+    @AppStorage(PillLook.key) private var island = true
+    @AppStorage(PillLook.hoverKey) private var islandHover = true
+    @AppStorage(PillPlace.key) private var islandPlace = PillPlace.bottom.rawValue
+    @AppStorage(KDFnKey.key) private var fnTalk = true
+    @State private var reserved = false
+    @State private var names = false
+
+    private let pages: [(String, String)] = [("General", "slider.horizontal.3"), ("Keyboard", "keyboard"), ("Voice", "mic"), ("Island", "capsule.portrait.tophalf.filled"), ("AI", "sparkle"), ("Account", "person"), ("Backup", "externaldrive"), ("Help", "questionmark.circle")]
+
+    var body: some View {
+        KDTwoSides(title: "Settings", side: 220) {
+            EmptyView()
+        } list: {
+            VStack(spacing: 6) {
+                ForEach(pages, id: \.0) { item in KDListRow(title: item.0, line: "", symbol: item.1, active: page == item.0) { page = item.0 } }
+                Spacer()
+            }
+        } detail: {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(page).font(ZervaFonts.text(24, .bold)).tracking(-0.6).foregroundStyle(Butter.cocoa).padding(.bottom, 10)
+                    rows
+                }
+                .padding(24).frame(maxWidth: 760, alignment: .leading)
+            }
+        }
+        .onChange(of: openWith) { _, _ in KeyDoCommandK.apply() }
+        .onChange(of: clipboardKey) { _, _ in KeyDoClipboardHotKey.apply() }
+        .onChange(of: [island ? "on" : "off", islandHover ? "on" : "off", islandPlace]) { _, _ in PillCenter.shared.placeChanged() }
+        .onChange(of: language) { _, _ in KeyDoVoice.shared.languageChanged() }
+        .sheet(isPresented: $names) { LifeWordsSheet(first: false, done: { names = false }) }
+        .sheet(isPresented: $reserved) {
+            VStack(alignment: .trailing, spacing: 12) {
+                ReservedWordsSettings()
+                Button("Done") { reserved = false }.buttonStyle(.kdProminent)
+            }
+            .padding(22).frame(width: 560)
+        }
+    }
+
+    @ViewBuilder private var rows: some View {
+        switch page {
+        case "Keyboard":
+            row("Keyboard access", ready ? "On. KeyDo notices \\ in every app." : "KeyDo needs this to notice \\ in other apps.") {
+                HStack(spacing: 8) {
+                    Button("Accessibility", action: actions.accessibility).buttonStyle(.kdBordered)
+                    Button("Input Monitoring", action: actions.inputMonitoring).buttonStyle(.kdBordered)
+                }
+            }
+            row("Open KeyDo with", "As well as \\, which always works.") { choices([("space", "\u{2318} Space"), ("k", "\u{2318} K"), ("off", "Off")], $openWith) }
+            row("Clipboard with \u{2303}\u{2318}C", "Opens what you copied over any app.") { toggle($clipboardKey) }
+            row("Words shortcuts cannot be", "Keeps commands and shortcuts from clashing.") { Button("Choose") { reserved = true }.buttonStyle(.kdBordered) }
+        case "Voice":
+            row("Language", "Read on this Mac when it can, otherwise by Apple.") { choices([("", "This Mac"), ("en-US", "English (US)"), ("en-GB", "English (UK)"), ("en-IN", "English (India)")] + (KDCard.offersHindi ? [("hi-IN", "Hindi")] : []), $language) }
+            row("Talk with fn", "Hold fn and talk, or press it twice. One more press stops.") { toggle($fnTalk) }
+            if fnTalk, KDFnKey.isShared {
+                row("Free the fn key", "Your Mac also uses fn, for emoji or dictation. Under \u{201C}Press globe key to\u{201D}, choose Do Nothing.") { Button("Keyboard settings") { KDFnKey.openKeyboardSettings() }.buttonStyle(.kdBordered) }
+            }
+            row("Press \\ twice to talk", "Holding \\ always works. One more press stops.") { toggle($twice) }
+            row("Sounds", "A short sound when listening starts and stops.") { toggle($sounds) }
+            row("Names it should know", "People, places and words KeyDo should spell right.") { Button("My words") { names = true }.buttonStyle(.kdBordered) }
+        case "Island":
+            row("Dynamic Island", "Shows matches, your voice and a tick over any app.") { toggle($island) }
+            if island {
+                row("Where it sits", "The small bar stays in sight, at the bottom or under the notch.") { choices([(PillPlace.bottom.rawValue, "Bottom"), (PillPlace.below.rawValue, "Top"), (PillPlace.notch.rawValue, "On the notch")], $islandPlace) }
+                row("Open when I point at it", "Speak, clipboard, cards and tools, one move away.") { toggle($islandHover) }
+            }
+        case "AI":
+            row("AI keys", "ChatGPT, Claude, Gemini and others. Kept in your Mac\u{2019}s Keychain.") { Button("Set up") { actions.open("API configuration") }.buttonStyle(.kdBordered) }
+            row("Credits", "What was used, and on what.") { Button("See credits") { actions.open("KeyDo credits") }.buttonStyle(.kdBordered) }
+            row("Ezyourlife coins", "For the apps from ezyourlife.com.") { Button("See coins") { actions.open("Ezyourlife credits") }.buttonStyle(.kdBordered) }
+        case "Account":
+            account
+        case "Backup":
+            row("Back up", "Shortcuts and their files, in one file on your Mac.") { Button("Back up", action: actions.backUp).buttonStyle(.kdBordered) }
+            row("Restore", "Bring a backup into KeyDo.") { Button("Choose a backup", action: actions.restore).buttonStyle(.kdBordered) }
+        case "Help":
+            row("Guide", "Every tool, step by step.") { Button("Open") { actions.open("User guide") }.buttonStyle(.kdBordered) }
+            row("Learn", "Short lessons.") { Button("Open") { actions.open("Learn") }.buttonStyle(.kdBordered) }
+            row("Ask KeyDo", "Say what you want to do and it names the tool.") { Button("Ask") { actions.open("Ask KeyDo") }.buttonStyle(.kdBordered) }
+            row("Tour", "A walk through the window.") { Button("Start", action: actions.tour).buttonStyle(.kdBordered) }
+            row("First steps", "The welcome screens again.") { Button("Show", action: actions.welcome).buttonStyle(.kdBordered) }
+        default:
+            row("Look", "") { choices([("light", "Light"), ("dark", "Dark")], Binding(get: { dark ? "dark" : "light" }, set: { dark = $0 == "dark" })) }
+            row("Spoken tools open in their own window", "The page you are on stays where it is.") { toggle($newWindows) }
+            row("Show the old Home", "The Home page from version 5.20.") { toggle($classicHome) }
+        }
+    }
+
+    private func row<Control: View>(_ title: String, _ line: String, @ViewBuilder control: () -> Control) -> some View {
+        VStack(spacing: 0) {
+            Rectangle().fill(Butter.honey).frame(height: 1)
+            HStack(spacing: 18) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(ZervaFonts.text(15.5, .semibold)).foregroundStyle(Butter.cocoa)
+                    if !line.isEmpty { Text(line).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true) }
+                }
+                Spacer(minLength: 10)
+                control()
+            }
+            .padding(.vertical, 14)
+        }
+    }
+
+    private func toggle(_ value: Binding<Bool>) -> some View { Toggle("", isOn: value).labelsHidden().toggleStyle(.kdSwitch) }
+
+    private func choices(_ list: [(String, String)], _ value: Binding<String>) -> some View {
+        Group {
+            if list.count > 3 {
+                Picker("", selection: value) { ForEach(list, id: \.0) { item in Text(item.1).tag(item.0) } }.labelsHidden().frame(width: 180)
+            } else {
+                HStack(spacing: 5) { ForEach(list, id: \.0) { item in KDChoice(title: item.1, active: value.wrappedValue == item.0) { value.wrappedValue = item.0 } } }
+            }
+        }
+    }
+}

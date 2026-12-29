@@ -371,7 +371,7 @@ struct DatabaseOrganizerView: View {
                 }
                 if let snippet = insideHits[file.id] {
                     Text("…" + snippet + "…").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).lineLimit(2)
-                        .padding(6).background(Butter.honey.opacity(0.35), in: RoundedRectangle(cornerRadius: 6))
+                        .padding(6).background(Butter.tile, in: RoundedRectangle(cornerRadius: 6))
                 }
             }
             Spacer(minLength: 8)

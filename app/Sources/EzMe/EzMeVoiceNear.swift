@@ -1,7 +1,7 @@
 // "Listen to me, not the TV". A noise gate in front of the speech recogniser: sound that is clearly quieter than the person
 // at the microphone (a TV across the room, other people talking far away) is replaced with silence before it is recognised,
 // so it never turns into a command. The gate adapts: it learns the room's background level and how loud you normally are at
-// the mic. The chosen mode is "normal" (default: cuts only quiet background), "near" (stricter, only voices near the mic) or "all" (no gate). The gate only compares loudness with what it has learned, never with a fixed level, so a quiet microphone is not cut off; for the first few seconds it lets everything through while it learns.
+// the mic. The chosen mode is "all" (default: no gate, so a soft voice is never lost), "normal" (cuts only quiet background) or "near" (only voices near the mic). The gate only compares loudness with what it has learned, never with a fixed level, so a quiet microphone is not cut off; for the first few seconds it lets everything through while it learns.
 // Limits: a TV that is louder at the microphone than you are cannot be told apart by loudness alone; speak close to the mic
 // or turn the TV down. It only reads the loudness of the audio; it never records or stores sound and never touches the key tap.
 import AVFoundation
@@ -9,7 +9,7 @@ import AVFoundation
 final class VoiceNearGate: @unchecked Sendable {
     static let shared = VoiceNearGate()
     static let key = "keydoVoiceListen"
-    static let defaultMode = "normal"
+    static let defaultMode = "all"
 
     private let lock = NSLock()
     private var floorLevel: Float = 0.004

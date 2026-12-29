@@ -85,7 +85,7 @@ struct AppLinkImportButton: View {
                 Text("\(preview.count) links in \(folders.count) folders: " + folders.keys.sorted().joined(separator: ", "))
                     .font(KeyDoType.small).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true)
             }
-            if !result.isEmpty { Text(result).font(KeyDoType.small).foregroundStyle(Butter.coral) }
+            if !result.isEmpty { Text(result).font(KeyDoType.small).foregroundStyle(Butter.burnt) }
             HStack {
                 Button("Close") { showing = false }
                 Spacer()
@@ -98,6 +98,6 @@ struct AppLinkImportButton: View {
         }
         .padding(20).frame(width: 560)
         .background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        
     }
 }

@@ -39,7 +39,7 @@ struct BrowserStartupSettings: View {
     private func choice(_ value: String, _ title: String, _ detail: String) -> some View {
         Button { mode = value } label: {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: mode == value ? "largecircle.fill.circle" : "circle").foregroundStyle(Butter.coral)
+                Image(systemName: mode == value ? "largecircle.fill.circle" : "circle").foregroundStyle(Butter.burnt)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
                     Text(detail).font(KeyDoType.small).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
@@ -67,6 +67,6 @@ struct BrowserStartupSettings: View {
         }
         .padding(16).frame(width: 400)
         .background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        
     }
 }

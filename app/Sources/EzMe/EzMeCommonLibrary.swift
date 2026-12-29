@@ -119,7 +119,7 @@ struct CommonLibrarySheet: View {
                         Button { category = chip } label: {
                             Text(chip).font(ZervaFonts.text(11.5, .semibold)).lineLimit(1).fixedSize()
                                 .padding(.horizontal, 10).padding(.vertical, 5)
-                                .foregroundStyle(category == chip ? Color.white : Butter.cocoa)
+                                .foregroundStyle(category == chip ? Butter.onCoral : Butter.cocoa)
                                 .background(category == chip ? Butter.coral : Butter.cream, in: Capsule())
                         }.buttonStyle(.kdPress)
                     }

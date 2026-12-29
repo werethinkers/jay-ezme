@@ -122,7 +122,7 @@ enum VoiceRouter {
             return .url("https://" + core)
         }
 
-        // "collection rohit" opens that collection only.
+        // "collection emma" opens that collection only.
         if core.hasPrefix("collection ") || core.hasPrefix("collections ") {
             let name = core.split(separator: " ", maxSplits: 1).last.map(String.init) ?? ""
             let hit = collections.map { ($0, score(name, $0)) }.filter { $0.1 >= 70 }.max { $0.1 < $1.1 }

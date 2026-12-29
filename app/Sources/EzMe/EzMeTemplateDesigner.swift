@@ -121,7 +121,7 @@ struct TemplateLibraryView: View {
 
     private var emptyState: some View {
         VStack(spacing: 10) {
-            Image(systemName: "photo.badge.plus").font(.system(size: 40)).foregroundStyle(Butter.coral)
+            Image(systemName: "photo.badge.plus").font(.system(size: 40)).foregroundStyle(Butter.burnt)
             Text("No templates yet").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             Text("Upload a picture of a bill, invoice, challan, frame or poster to begin.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             Button { startFromFile() } label: { Label("Choose a picture", systemImage: "square.and.arrow.up") }
@@ -488,7 +488,7 @@ struct TemplateDesignerView: View {
     private var topBar: some View {
         HStack(spacing: 10) {
             if !embedded { Button { finish() } label: { Label("Templates", systemImage: "chevron.left") }.buttonStyle(.kdBordered) }
-            TextField(designTitle == nil ? "Template name" : "Page name", text: $template.name).textFieldStyle(.roundedBorder).frame(maxWidth: 200)
+            TextField(designTitle == nil ? "Template name" : "Page name", text: $template.name).textFieldStyle(.kdField).frame(maxWidth: 200)
             if let info = pageInfo {
                 HStack(spacing: 4) {
                     Button { _ = go(to: info.index - 2) } label: { Image(systemName: "chevron.left") }.disabled(info.index <= 1)
@@ -596,7 +596,7 @@ struct TemplateDesignerView: View {
         }
         .stroke(Butter.coral, lineWidth: 1.5)
         Image(systemName: "arrow.triangle.2.circlepath")
-            .font(.system(size: 10, weight: .bold)).foregroundStyle(.white)
+            .font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.onCoral)
             .frame(width: 20, height: 20).background(Circle().fill(Butter.coral)).overlay(Circle().stroke(.white, lineWidth: 1.5))
             .position(x: center.x + knob.x, y: center.y + knob.y)
             .help("Drag to turn")
@@ -806,7 +806,7 @@ struct TemplateDesignerView: View {
                 if let appTitle = designTitle {
                     section("commands", "Voice and typed commands", "waveform") {
                         BuilderPhrasesEditor(app: appTitle).id(appTitle)
-                        hint("Type  \\\(commandWord.isEmpty ? "app" : commandWord)  or  \\@\(commandWord.isEmpty ? "app" : commandWord)  in any app, then the details in any order, each after a dash: \\\(commandWord.isEmpty ? "app" : commandWord)-rahul-5000. A # before a collection name uses its first item, and a template ends it: -temp2. Anything left out uses its ready value; only a mandatory box is asked for.")
+                        hint("Type  \\\(commandWord.isEmpty ? "app" : commandWord)  or  \\@\(commandWord.isEmpty ? "app" : commandWord)  in any app, then the details in any order, each after a dash: \\\(commandWord.isEmpty ? "app" : commandWord)-emma-5000. A # before a collection name uses its first item, and a template ends it: -temp2. Anything left out uses its ready value; only a mandatory box is asked for.")
                     }
                 }
                 section("page", "More page tools", "doc.richtext") {
@@ -819,7 +819,7 @@ struct TemplateDesignerView: View {
             }
             .padding(.horizontal, 12).padding(.vertical, 10)
         }
-        .frame(width: 330).background(Color(nsColor: .windowBackgroundColor))
+        .frame(width: 330).background(Butter.cream)
     }
 
     private func section<Content: View>(_ id: String, _ title: String, _ symbol: String, @ViewBuilder _ content: () -> Content) -> some View {
@@ -829,13 +829,13 @@ struct TemplateDesignerView: View {
                 if open { openSections.remove(id) } else { openSections.insert(id) }
             } label: {
                 HStack(spacing: 8) {
-                    Image(systemName: symbol).foregroundStyle(Butter.coral).frame(width: 18)
+                    Image(systemName: symbol).foregroundStyle(Butter.burnt).frame(width: 18)
                     Text(title).font(ZervaFonts.text(13, .bold)).foregroundStyle(Butter.cocoa)
                     Spacer()
                     Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 }
                 .padding(.vertical, 6).padding(.horizontal, 8)
-                .background(RoundedRectangle(cornerRadius: 9).fill(Butter.honey.opacity(0.35)))
+                .background(RoundedRectangle(cornerRadius: 9).fill(Butter.tile))
                 .contentShape(Rectangle())
             }
             .buttonStyle(.kdPress)
@@ -897,12 +897,12 @@ struct TemplateDesignerView: View {
         let suggestions = DesignNameIdeas.words(for: name).filter { !used.contains($0) }
         return VStack(alignment: .leading, spacing: 8) {
             Text("App name").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.cocoa)
-            TextField("Birthday card", text: $appName).textFieldStyle(.roundedBorder).focused($appNameFocused).onSubmit { commitAppName() }
+            TextField("Birthday card", text: $appName).textFieldStyle(.kdField).focused($appNameFocused).onSubmit { commitAppName() }
                 .onChange(of: appNameFocused) { _, focused in if !focused { commitAppName() } }
             Text("Word that runs it after the backslash").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.cocoa)
             HStack(spacing: 4) {
-                Text("\\").font(.system(size: 14, weight: .bold, design: .monospaced)).foregroundStyle(Butter.coral)
-                TextField("hbd", text: $commandWord).textFieldStyle(.roundedBorder).frame(width: 110)
+                Text("\\").font(.system(size: 14, weight: .bold, design: .monospaced)).foregroundStyle(Butter.burnt)
+                TextField("hbd", text: $commandWord).textFieldStyle(.kdField).frame(width: 110)
                     .onSubmit { commitAppName(); commandWord = onCommandChange?(commandWord) ?? commandWord }
             }
             if !suggestions.isEmpty {
@@ -983,7 +983,7 @@ struct TemplateDesignerView: View {
                     .menuStyle(.borderlessButton).fixedSize()
             }
             .buttonStyle(.kdBordered).controlSize(.small)
-            Text("Or say \u{201C}add variable company\u{201D}, \u{201C}add function date\u{201D}, \u{201C}add dropdown of Diwali wishes\u{201D}. A Picture box is chosen from shortcuts or files when the app runs.")
+            Text("Or say \u{201C}add variable company\u{201D}, \u{201C}add function date\u{201D}, \u{201C}add dropdown of birthday wishes\u{201D}. A Picture box is chosen from shortcuts or files when the app runs.")
                 .font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
         }
     }
@@ -993,7 +993,7 @@ struct TemplateDesignerView: View {
             if template.slots.isEmpty { hint("No boxes yet. Add a text, picture or logo box.") }
             ForEach(template.slots) { slot in
                 HStack(spacing: 8) {
-                    Image(systemName: slot.kind.symbol).frame(width: 18).foregroundStyle(Butter.coral)
+                    Image(systemName: slot.kind.symbol).frame(width: 18).foregroundStyle(Butter.burnt)
                     Text(slot.key).font(.system(size: 12, weight: slot.id == selectedID ? .bold : .medium)).foregroundStyle(Butter.cocoa).lineLimit(1)
                     Text(slot.shape.title).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
                     Spacer()
@@ -1013,7 +1013,7 @@ struct TemplateDesignerView: View {
         let slot = template.slots[index]
         return VStack(alignment: .leading, spacing: 12) {
             card("This box") {
-                TextField("Box name, like name or amount", text: $template.slots[index].key).textFieldStyle(.roundedBorder)
+                TextField("Box name, like name or amount", text: $template.slots[index].key).textFieldStyle(.kdField)
                 hint("Apps fill this box when a field has this name.")
                 Button { makeFixed(index) } label: { Label(slot.kind == .image ? "Make this picture fixed" : "Turn variables here into fixed text", systemImage: "pin") }
                     .buttonStyle(.kdBordered)
@@ -1026,7 +1026,7 @@ struct TemplateDesignerView: View {
                     }), options: [KDSegmentOption(value: false, title: "Typed each time", icon: nil), KDSegmentOption(value: true, title: "Fixed words", icon: nil)]).labelsHidden()
                     if isFixed {
                         TextField("The words on the page", text: Binding(get: { template.slots[index].content ?? "" }, set: { template.slots[index].content = $0; template.slots[index].sample = $0 }), axis: .vertical)
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(.kdField)
                         hint("Fixed words are printed as they are and are never asked for.")
                     } else {
                         hint("The app asks for this text every time it runs.")
@@ -1042,9 +1042,9 @@ struct TemplateDesignerView: View {
                                 Image(systemName: shape.symbol).font(.system(size: 15))
                                 Text(shape.title).font(ZervaFonts.text(8.5, .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                             }
-                            .foregroundStyle(slot.shape == shape ? .white : Butter.cocoa)
+                            .foregroundStyle(slot.shape == shape ? Butter.onCoral : Butter.cocoa)
                             .frame(maxWidth: .infinity).padding(.vertical, 6)
-                            .background(RoundedRectangle(cornerRadius: 8).fill(slot.shape == shape ? Butter.coral : Color.white))
+                            .background(RoundedRectangle(cornerRadius: 8).fill(slot.shape == shape ? Butter.coral : Butter.surface))
                             .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey, lineWidth: 1))
                         }
                         .buttonStyle(.kdPress)
@@ -1082,7 +1082,7 @@ struct TemplateDesignerView: View {
     private func textEditor(_ index: Int) -> some View {
         let slot = template.slots[index]
         return card("Text") {
-            TextField("Sample text", text: $template.slots[index].sample, axis: .vertical).lineLimit(1...3).textFieldStyle(.roundedBorder)
+            TextField("Sample text", text: $template.slots[index].sample, axis: .vertical).lineLimit(1...3).textFieldStyle(.kdField)
             HStack {
                 Text("Font").font(ZervaFonts.text(12))
                 SearchablePick(title: "Font", options: TemplateFonts.all, selection: $template.slots[index].fontName)
@@ -1152,7 +1152,7 @@ struct TemplateDesignerView: View {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(slot.key).font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.cocoa)
                         if slot.kind == .text {
-                            TextField(slot.sample, text: Binding(get: { testTexts[slot.id] ?? "" }, set: { testTexts[slot.id] = $0 })).textFieldStyle(.roundedBorder)
+                            TextField(slot.sample, text: Binding(get: { testTexts[slot.id] ?? "" }, set: { testTexts[slot.id] = $0 })).textFieldStyle(.kdField)
                         } else {
                             HStack {
                                 Button { chooseTestPicture(slot) } label: { Label(testImages[slot.id] == nil ? "Choose a picture" : "Change picture", systemImage: "photo") }
@@ -1495,7 +1495,7 @@ extension TemplateDesignerView {
             HStack(spacing: 8) {
                 Button { toggleListening() } label: {
                     Image(systemName: voice.isListening ? "mic.fill" : "mic")
-                        .foregroundStyle(voice.isListening ? Color.white : Butter.coral)
+                        .foregroundStyle(voice.isListening ? Butter.onCoral : Butter.coral)
                         .frame(width: 32, height: 32)
                         .background(Circle().fill(voice.isListening ? Butter.coral : Color.white))
                         .overlay(Circle().stroke(Butter.coral.opacity(voice.isListening ? 0.4 + voice.level * 0.6 : 1), lineWidth: 1.5 + CGFloat(voice.level) * 4))
@@ -1503,7 +1503,7 @@ extension TemplateDesignerView {
                 .buttonStyle(.kdPress).help(voice.isListening ? "Stop listening" : "Listen: say what to change")
                 KDSegmentedPicker(selection: Binding(get: { commandLocale }, set: { value in commandLocale = value; voice.changeLanguage(value) }), options: [KDSegmentOption(value: "en-IN", title: "English", icon: nil), KDSegmentOption(value: "hi-IN", title: "\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940}", icon: nil)]).labelsHidden().frame(width: 118).help("Language the command mic listens in")
                 TextField("Say or type a change, like \u{201C}make the text pink\u{201D} or \u{201C}go to page 2\u{201D}", text: $commandText)
-                    .textFieldStyle(.roundedBorder).focused($commandFocused)
+                    .textFieldStyle(.kdField).focused($commandFocused)
                     .onSubmit { submitCommand() }
                 Button("Do it") { submitCommand() }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(commandText.trimmingCharacters(in: .whitespaces).isEmpty)
                 Button { undoLast() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(.kdBordered).disabled(undo.isEmpty).help("Undo")
@@ -1514,7 +1514,7 @@ extension TemplateDesignerView {
                 Text(voice.isListening ? "Listening\u{2026} \(voice.heard.isEmpty ? heard : voice.heard)" : "Heard: \(heard)").font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.75)).lineLimit(1)
             }
         }
-        .padding(10).background(Color(nsColor: .windowBackgroundColor))
+        .padding(10).background(Butter.cream)
     }
 
     func submitCommand() {
@@ -1544,7 +1544,7 @@ extension TemplateDesignerView {
                             .onSubmit { renameVariable(key, to: renames[key] ?? key); renames[key] = nil }
                             .help("Rename this variable. Boxes that use it follow the new name.")
                         TextField(type.example, text: Binding(get: { vars[key] ?? "" }, set: { vars[key] = $0; onVariablesChange?(vars) }))
-                            .textFieldStyle(.roundedBorder).onSubmit { tidyVariable(key) }
+                            .textFieldStyle(.kdField).onSubmit { tidyVariable(key) }
                         Button { vars[key] = nil; vars[DesignDataType.key(key)] = nil; onVariablesChange?(vars) } label: { Image(systemName: "xmark.circle") }.buttonStyle(.kdPress)
                     }
                     HStack(spacing: 6) {
@@ -1559,7 +1559,7 @@ extension TemplateDesignerView {
                 }
             }
             HStack {
-                TextField("New variable name", text: $newVariable).textFieldStyle(.roundedBorder)
+                TextField("New variable name", text: $newVariable).textFieldStyle(.kdField)
                 Button("Add") {
                     let name = newVariable.trimmingCharacters(in: .whitespaces)
                     guard !name.isEmpty else { return }
@@ -1693,7 +1693,7 @@ extension TemplateDesignerView {
         return card(slot.kind == .text ? "Live content (shown instead of the sample)" : "Picture or video source") {
             TextField(slot.kind == .text ? "Type text, then add live values with the buttons" : "Shortcut name, a file, or {{variable}}",
                       text: Binding(get: { template.slots[index].content ?? "" }, set: { template.slots[index].content = $0.isEmpty ? nil : $0 }), axis: .vertical)
-                .lineLimit(1...5).textFieldStyle(.roundedBorder)
+                .lineLimit(1...5).textFieldStyle(.kdField)
             HStack(spacing: 8) {
                 Menu("Variable") {
                     ForEach(names, id: \.self) { name in Button(name) { addToken(index, "{{\(name)}}") } }
@@ -2242,7 +2242,7 @@ extension TemplateDesignerView {
                 if DesignDataType.names(vars).isEmpty { hint("No variables yet. Add one below, or say \u{201C}make this a variable called name\u{201D}.") }
                 if onVariablesChange != nil {
                     HStack {
-                        TextField("New variable", text: $newVariable).textFieldStyle(.roundedBorder)
+                        TextField("New variable", text: $newVariable).textFieldStyle(.kdField)
                         Button("Add") {
                             let name = newVariable.trimmingCharacters(in: .whitespaces)
                             guard !name.isEmpty else { return }
@@ -2406,7 +2406,7 @@ extension TemplateDesignerView {
             }
             .controlSize(.small)
         }
-        .padding(12).frame(width: 360).background(Color(nsColor: .windowBackgroundColor))
+        .padding(12).frame(width: 360).background(Butter.cream)
     }
 
     func makeFile() {

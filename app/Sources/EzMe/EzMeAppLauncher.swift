@@ -1,5 +1,5 @@
 // Finds and opens published apps and contacts from one sentence, typed or spoken.
-//   $greeting   looks at apps only        @rahul   looks at people only        no symbol   looks at everything
+//   $greeting   looks at apps only        @emma   looks at people only        no symbol   looks at everything
 // A sentence with an action word (create, generate, send, design, make...) opens the app it names, and the rest of
 // the sentence becomes what goes into the form.
 import SwiftUI
@@ -188,7 +188,6 @@ enum LaunchScope { case apps, contacts, everything }
     private func present(title: String, size: NSSize, content: (@escaping () -> Void) -> AnyView) {
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
         window.title = title
-        window.appearance = NSAppearance(named: .aqua)
         window.isReleasedWhenClosed = false
         window.delegate = self
         let close: () -> Void = { [weak window] in window?.close() }
@@ -213,7 +212,7 @@ struct ContactCardView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Image(systemName: "person.crop.circle.fill").font(.system(size: 34)).foregroundStyle(Butter.coral)
+                Image(systemName: "person.crop.circle.fill").font(.system(size: 34)).foregroundStyle(Butter.burnt)
                 VStack(alignment: .leading) {
                     Text(record.name).font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                     Text(record.collection).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)

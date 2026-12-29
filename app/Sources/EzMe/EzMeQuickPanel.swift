@@ -273,7 +273,6 @@ struct QuickPanelView: View {
         .frame(width: 360, height: 226)
         .background(Butter.butter, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Butter.honey, lineWidth: 1))
-        .environment(\.colorScheme, .light)
         .onChange(of: voice.phase) { _, phase in
             if phase == .off { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { if KeyDoVoice.shared.phase == .off { close() } } }
         }
@@ -388,7 +387,7 @@ struct QuickPanelView: View {
 
     private func setupButton(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: symbol).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Color.white)
+            Label(title, systemImage: symbol).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Butter.chosenInk)
                 .frame(maxWidth: .infinity, minHeight: 36).background(Butter.coralInk, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -425,7 +424,7 @@ struct QuickPanelView: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: item.symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.coralInk).frame(width: 24, height: 24)
-                    .background(Butter.coral.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .background(Butter.tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text(item.title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -565,7 +564,6 @@ struct QuickRunListener: View {
             .padding(.horizontal, 12).frame(height: 34)
             .background(Butter.cream, in: Capsule())
             .overlay(Capsule().stroke(Butter.coral, lineWidth: 1.5))
-            .environment(\.colorScheme, .light)
             .fixedSize()
         }
     }

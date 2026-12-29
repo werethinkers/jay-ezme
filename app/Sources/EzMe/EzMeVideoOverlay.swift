@@ -134,7 +134,7 @@ private enum OverlayLoader {
                     HStack { Text(clock(time)).font(.caption.monospacedDigit()); KDSlider(value: $time, in: 0...max(0.1, duration), onEditingChanged: { editing in if !editing { Task { await grabFrame() } } }); Text(clock(duration)).font(.caption.monospacedDigit()) }
                 }
                 HStack(spacing: 8) {
-                    TextField("Name", text: $name).textFieldStyle(.roundedBorder).frame(width: 180)
+                    TextField("Name", text: $name).textFieldStyle(.kdField).frame(width: 180)
                     Button { Task { await export(toDesktop: false) } } label: { Label(busy ? "Making\u{2026}" : "Make video and save", systemImage: "wand.and.stars") }
                         .buttonStyle(.kdProminent).tint(Butter.coral).disabled(busy || sourceURL == nil)
                     Button { Task { await export(toDesktop: true) } } label: { Label("Save to Desktop", systemImage: "desktopcomputer") }
@@ -188,7 +188,7 @@ private enum OverlayLoader {
             slider("See-through", Binding(get: { item.wrappedValue.opacity }, set: { item.wrappedValue.opacity = $0 }), 0.1...1)
             anchorGrid(Binding(get: { item.wrappedValue.anchor }, set: { item.wrappedValue.anchor = $0 }))
         }
-        .padding(8).background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+        .padding(8).background(Butter.surface, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func clock(_ seconds: Double) -> String {

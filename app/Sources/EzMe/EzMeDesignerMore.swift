@@ -59,7 +59,7 @@ struct DesignMoreLooksSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Image(systemName: "sparkles.rectangle.stack.fill").foregroundStyle(Butter.coral).font(.title3)
+                Image(systemName: "sparkles.rectangle.stack.fill").foregroundStyle(Butter.burnt).font(.title3)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("More looks for \(design?.appTitle ?? design?.name ?? "this design")").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
                     Text("Your fixed text, logos and icons stay. Blank areas are sent empty, with no names.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -73,7 +73,7 @@ struct DesignMoreLooksSheet: View {
                 Spacer()
                 Button { rebuild() } label: { Label("Refresh prompt", systemImage: "arrow.clockwise") }.controlSize(.small)
             }
-            TextEditor(text: $prompt).font(ZervaFonts.text(12)).frame(minHeight: 190).padding(6)
+            TextEditor(text: $prompt).scrollContentBackground(.hidden).font(ZervaFonts.text(12)).frame(minHeight: 190).padding(6)
                 .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10))
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {

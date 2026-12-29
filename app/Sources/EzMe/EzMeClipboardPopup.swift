@@ -101,16 +101,7 @@ private final class ClipboardKeyPanel: NSPanel {
         let app = returnApp
         close()
         guard AXIsProcessTrusted() else { return } // Without that permission it is copied; the person presses Command V.
-        app?.activate(options: [])
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-            let source = CGEventSource(stateID: .hidSystemState)
-            let down = CGEvent(keyboardEventSource: source, virtualKey: UInt16(kVK_ANSI_V), keyDown: true)
-            down?.flags = .maskCommand
-            down?.post(tap: .cghidEventTap)
-            let up = CGEvent(keyboardEventSource: source, virtualKey: UInt16(kVK_ANSI_V), keyDown: false)
-            up?.flags = .maskCommand
-            up?.post(tap: .cghidEventTap)
-        }
+        if let app { KDKeys.paste(into: app) }
     }
 }
 

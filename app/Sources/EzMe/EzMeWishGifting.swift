@@ -337,7 +337,7 @@ final class GiftingState: ObservableObject {
         if config.phone.filter({ $0.isNumber }).count < 10 { missing.append("a 10-digit phone number") }
         if config.address.trimmingCharacters(in: .whitespaces).isEmpty { missing.append("the delivery address") }
         if !missing.isEmpty {
-            message = "To place the order I still need " + missing.joined(separator: ", ") + ". Say, for example, \u{201C}order name Asha, phone 9876543210, address 12 MG Road\u{201D}."
+            message = "To place the order I still need " + missing.joined(separator: ", ") + ". Say, for example, \u{201C}order name Grace, phone 555 0134, address 12 Park Road\u{201D}."
             return
         }
         if config.unitPrice < GiftRange.min {
@@ -1151,16 +1151,16 @@ struct GiftingView: View {
     private func field(_ label: String, _ placeholder: String, _ binding: Binding<String>) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label).font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
-            TextField(placeholder, text: binding).textFieldStyle(.roundedBorder)
+            TextField(placeholder, text: binding).textFieldStyle(.kdField)
         }
     }
 
     private var cardSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionTitle("Gift card and message", "Fixed under the lid. Say \u{201C}card to Priya from Rahul, write a heartfelt birthday message\u{201D}.")
+            sectionTitle("Gift card and message", "Fixed under the lid. Say \u{201C}card to Sofia from Emma, write a heartfelt birthday message\u{201D}.")
             HStack(spacing: 8) {
-                field("To", "Priya", Binding(get: { state.config.cardTo }, set: { state.config.cardTo = $0 }))
-                field("From", "Rahul", Binding(get: { state.config.cardFrom }, set: { state.config.cardFrom = $0 }))
+                field("To", "Sofia", Binding(get: { state.config.cardTo }, set: { state.config.cardTo = $0 }))
+                field("From", "Emma", Binding(get: { state.config.cardFrom }, set: { state.config.cardFrom = $0 }))
             }
             Text("Occasion").font(ZervaFonts.text(11, .semibold)).foregroundStyle(WishLightTheme.muted)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 6)], alignment: .leading, spacing: 6) {
@@ -1176,10 +1176,10 @@ struct GiftingView: View {
             }
             Text("Message from the sender (written from the occasion, the names and what is in the box; edit freely)")
                 .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
-            TextEditor(text: Binding(get: { state.config.cardMessage }, set: { state.config.cardMessage = $0 }))
+            TextEditor(text: Binding(get: { state.config.cardMessage }, set: { state.config.cardMessage = $0 })).scrollContentBackground(.hidden)
                 .font(ZervaFonts.text(12))
                 .frame(height: 110)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishLightTheme.line, lineWidth: 1))
+                .kdTextBox()
             KDSegmentedPicker(selection: Binding(get: { state.config.cardStyle }, set: { state.config.cardStyle = $0 }), options: [KDSegmentOption(value: "classic", title: "Classic", icon: nil), KDSegmentOption(value: "modern", title: "Modern", icon: nil), KDSegmentOption(value: "festive", title: "Festive", icon: nil), KDSegmentOption(value: "dark", title: "Dark", icon: nil)])
             .labelsHidden()
         }
@@ -1188,10 +1188,10 @@ struct GiftingView: View {
     private var noteSection: some View {
         VStack(alignment: .leading, spacing: 8) {
             sectionTitle("Gift experience note", "How the gift should feel to open. Say \u{201C}note\u{201D} and then your words.")
-            TextEditor(text: Binding(get: { state.config.note.isEmpty ? state.suggestedNote : state.config.note }, set: { state.config.note = $0 }))
+            TextEditor(text: Binding(get: { state.config.note.isEmpty ? state.suggestedNote : state.config.note }, set: { state.config.note = $0 })).scrollContentBackground(.hidden)
                 .font(ZervaFonts.text(12))
                 .frame(height: 84)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(WishLightTheme.line, lineWidth: 1))
+                .kdTextBox()
             HStack {
                 Button("Use suggested note") { state.config.note = "" }.buttonStyle(.kdBordered).controlSize(.small)
                 Button("Save picture to Desktop") { state.savePicture() }.buttonStyle(.kdBordered).controlSize(.small)
@@ -1202,12 +1202,12 @@ struct GiftingView: View {
 
     private var orderSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            sectionTitle("Place order", "Say \u{201C}order name Asha, phone 9876543210, address 12 MG Road, place order\u{201D}.")
+            sectionTitle("Place order", "Say \u{201C}order name Grace, phone 555 0134, address 12 Park Road, place order\u{201D}.")
             HStack(spacing: 8) {
-                field("Name", "Asha", Binding(get: { state.config.customer }, set: { state.config.customer = $0 }))
+                field("Name", "Grace", Binding(get: { state.config.customer }, set: { state.config.customer = $0 }))
                 field("Phone", "9876543210", Binding(get: { state.config.phone }, set: { state.config.phone = $0 }))
             }
-            field("Delivery address", "12 MG Road, Pune", Binding(get: { state.config.address }, set: { state.config.address = $0 }))
+            field("Delivery address", "12 Park Road, Austin", Binding(get: { state.config.address }, set: { state.config.address = $0 }))
             Stepper("Quantity: \(state.config.quantity)", value: Binding(get: { state.config.quantity }, set: { state.config.quantity = max(1, min(500, $0)) }), in: 1...500)
             HStack {
                 Text("Total for \(state.config.quantity)").font(ZervaFonts.text(14, .bold))

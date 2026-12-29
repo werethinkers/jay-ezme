@@ -359,7 +359,7 @@ enum WishSeeds {
             prompt: "An anniversary card for a couple, with their names and a loving message.", designID: "g-rose",
             eyebrow: ("TWO HEARTS, ONE STORY", "\u{0926}\u{094B} \u{0926}\u{093F}\u{0932}, \u{090F}\u{0915} \u{0915}\u{0939}\u{093E}\u{0928}\u{0940}"),
             title: ("Happy Anniversary", "\u{0938}\u{093E}\u{0932}\u{0917}\u{093F}\u{0930}\u{0939} \u{092E}\u{0941}\u{092C}\u{093E}\u{0930}\u{0915}"),
-            who: ("Priya & Rahul", "\u{092A}\u{094D}\u{0930}\u{093F}\u{092F}\u{093E} \u{0914}\u{0930} \u{0930}\u{093E}\u{0939}\u{0941}\u{0932}"),
+            who: ("Sofia & Leo", "\u{092A}\u{094D}\u{0930}\u{093F}\u{092F}\u{093E} \u{0914}\u{0930} \u{0930}\u{093E}\u{0939}\u{0941}\u{0932}"),
             message: ("Here is to the love you share and every beautiful year still ahead.", "\u{0906}\u{092A}\u{0915}\u{0947} \u{092A}\u{094D}\u{092F}\u{093E}\u{0930} \u{0914}\u{0930} \u{0906}\u{0928}\u{0947} \u{0935}\u{093E}\u{0932}\u{0947} \u{0939}\u{0930} \u{0916}\u{0942}\u{092C}\u{0938}\u{0942}\u{0930}\u{0924} \u{0938}\u{093E}\u{0932} \u{0915}\u{0947} \u{0928}\u{093E}\u{092E}\u{0964}"),
             from: ("Warmly", "\u{0936}\u{0941}\u{092D}\u{0915}\u{093E}\u{092E}\u{0928}\u{093E}\u{0913}\u{0902} \u{0938}\u{0939}\u{093F}\u{0924}"))
         let diwali = greeting(

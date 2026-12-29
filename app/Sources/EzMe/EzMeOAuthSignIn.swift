@@ -32,7 +32,7 @@ struct KeyDoOAuthButtons: View {
                     Image(systemName: "globe").font(.system(size: 15, weight: .semibold))
                     Text("Sign in with Google").font(ZervaFonts.text(15, .semibold))
                 }
-                .foregroundStyle(Color.black.opacity(0.75))
+                .foregroundStyle(Butter.cocoa)
                 .frame(width: 280, height: 44)
                 .background(Butter.surface)
                 .clipShape(RoundedRectangle(cornerRadius: 8))

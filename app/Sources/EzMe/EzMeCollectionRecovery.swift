@@ -124,7 +124,7 @@ struct CollectionRecoverySheet: View {
             Text("KeyDo keeps each sign-in's data separately. This looks through every copy on this Mac and brings a collection into the account you are using now. Nothing is deleted from the old copies.")
                 .font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
             HStack {
-                TextField("Names to look for, separated by commas", text: $query).textFieldStyle(.roundedBorder).onSubmit { run() }
+                TextField("Names to look for, separated by commas", text: $query).textFieldStyle(.kdField).onSubmit { run() }
                 Button("Search") { run() }.buttonStyle(.kdProminent).tint(Butter.coral)
             }
             Toggle("Keep it hidden if it was hidden before", isOn: $showInList).toggleStyle(.checkbox).font(ZervaFonts.text(12))
@@ -150,7 +150,7 @@ struct CollectionRecoverySheet: View {
                 Text("\(item.source) · \(item.clips.count) shortcut\(item.clips.count == 1 ? "" : "s") · \(item.records.count) record\(item.records.count == 1 ? "" : "s")" + (item.hiddenThere ? " · hidden" : ""))
                     .font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 if item.isCurrent && item.hiddenThere {
-                    Text("It is already in this account but hidden. Turn on “Show hidden collections” (passcode) to see it, or tap Unhide.").font(ZervaFonts.text(11)).foregroundStyle(Butter.coral)
+                    Text("It is already in this account but hidden. Turn on “Show hidden collections” (passcode) to see it, or tap Unhide.").font(ZervaFonts.text(11)).foregroundStyle(Butter.burnt)
                 }
             }
             Spacer()

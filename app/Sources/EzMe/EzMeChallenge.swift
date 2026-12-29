@@ -137,14 +137,14 @@ struct ChallengeStreakPill: View {
                 }
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Butter.coral.opacity(0.12), in: Capsule())
+            .background(Butter.tile, in: Capsule())
         } else if mgr.isComplete {
             HStack(spacing: 6) {
-                Image(systemName: "rosette").foregroundStyle(Butter.coral)
-                Text("7-Day Challenge Complete!").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.coral)
+                Image(systemName: "rosette").foregroundStyle(Butter.burnt)
+                Text("7-Day Challenge Complete!").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.burnt)
             }
             .padding(.horizontal, 12).padding(.vertical, 6)
-            .background(Butter.coral.opacity(0.12), in: Capsule())
+            .background(Butter.tile, in: Capsule())
             .onTapGesture { ChallengeManager.shared.showBadgeSheet = true }
         }
     }
@@ -174,7 +174,7 @@ struct ChallengeView: View {
         VStack(spacing: 10) {
             HStack(spacing: 14) {
                 ZStack {
-                    Circle().fill(Butter.coral.opacity(0.15)).frame(width: 54, height: 54)
+                    Circle().fill(Butter.tile).frame(width: 54, height: 54)
                     Image(systemName: "flame.fill").font(.title2).foregroundStyle(Butter.burnt)
                 }
                 VStack(alignment: .leading, spacing: 2) {
@@ -218,7 +218,7 @@ struct DayCellView: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack {
                     Text("Day \(day.id)").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
-                    if isNext { Text("NEXT").font(ZervaFonts.text(9, .bold)).padding(.horizontal, 6).padding(.vertical, 2).background(Butter.coral.opacity(0.15), in: Capsule()).foregroundStyle(Butter.burnt) }
+                    if isNext { Text("NEXT").font(ZervaFonts.text(9, .bold)).padding(.horizontal, 6).padding(.vertical, 2).background(Butter.tile, in: Capsule()).foregroundStyle(Butter.burnt) }
                 }
                 Text(day.title).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(isDone ? .secondary : .primary)
                 if isNext { Text(day.detail).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(2) }

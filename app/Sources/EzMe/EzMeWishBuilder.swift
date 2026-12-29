@@ -311,10 +311,10 @@ struct WishApplicationStep: View {
         VStack(alignment: .leading, spacing: 16) {
             WishBuilderTools.section("1 \u{00B7} Application", "Define what kind of app you want to build.")
             HStack(spacing: 12) {
-                labelled("Name") { TextField("Birthday", text: $app.name).textFieldStyle(.roundedBorder) }
-                labelled("Name in Hindi") { TextField("\u{091C}\u{0928}\u{094D}\u{092E}\u{0926}\u{093F}\u{0928}", text: $app.nameHi).textFieldStyle(.roundedBorder) }
+                labelled("Name") { TextField("Birthday", text: $app.name).textFieldStyle(.kdField) }
+                labelled("Name in Hindi") { TextField("\u{091C}\u{0928}\u{094D}\u{092E}\u{0926}\u{093F}\u{0928}", text: $app.nameHi).textFieldStyle(.kdField) }
             }
-            labelled("Tagline") { TextField("Make a wish", text: $app.tagline).textFieldStyle(.roundedBorder) }
+            labelled("Tagline") { TextField("Make a wish", text: $app.tagline).textFieldStyle(.kdField) }
             AppVoiceCommandBox(kind: .wish, name: app.name).id("voice." + app.name)
             HStack(spacing: 12) {
                 labelled("Kind of app") {
@@ -419,8 +419,8 @@ struct WishInformationStep: View {
     private func fieldRow(_ field: Binding<WishField>) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                TextField("Label", text: field.label).textFieldStyle(.roundedBorder)
-                TextField("\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940} \u{0932}\u{0947}\u{092C}\u{0932}", text: field.labelHi).textFieldStyle(.roundedBorder)
+                TextField("Label", text: field.label).textFieldStyle(.kdField)
+                TextField("\u{0939}\u{093F}\u{0928}\u{094D}\u{0926}\u{0940} \u{0932}\u{0947}\u{092C}\u{0932}", text: field.labelHi).textFieldStyle(.kdField)
                 Picker("", selection: field.type) {
                     ForEach(WishFieldType.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -436,21 +436,21 @@ struct WishInformationStep: View {
             HStack(spacing: 10) {
                 Text("Key").font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
                 TextField("key", text: field.key)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.kdField)
                     .frame(width: 140)
                     .onChange(of: field.wrappedValue.key) { value in
                         let cleaned = String(value.lowercased().filter { $0.isLetter || $0.isNumber })
                         if cleaned != value { field.wrappedValue.key = cleaned }
                     }
                 TextField("Starting text (English)", text: field.value)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.kdField)
                     .dropDestination(for: String.self) { items, _ in
                         guard let first = items.first else { return false }
                         field.wrappedValue.value = first
                         field.wrappedValue.valueHi = first
                         return true
                     }
-                TextField("\u{0936}\u{0941}\u{0930}\u{0942}\u{0906}\u{0924}\u{0940} \u{092A}\u{093E}\u{0920}", text: field.valueHi).textFieldStyle(.roundedBorder)
+                TextField("\u{0936}\u{0941}\u{0930}\u{0942}\u{0906}\u{0924}\u{0940} \u{092A}\u{093E}\u{0920}", text: field.valueHi).textFieldStyle(.kdField)
                 Toggle("Same in both", isOn: field.universal).toggleStyle(.checkbox).font(ZervaFonts.text(11))
             }
         }
@@ -605,7 +605,7 @@ struct WishFunctionStep: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Try a function").font(ZervaFonts.text(12, .semibold))
             HStack {
-                TextField("=Date+1", text: $tester).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
+                TextField("=Date+1", text: $tester).textFieldStyle(.kdField).font(.system(size: 13, design: .monospaced))
                 Image(systemName: "arrow.right").foregroundStyle(WishLightTheme.muted)
                 Text(result(tester).isEmpty ? "\u{2014}" : result(tester))
                     .font(ZervaFonts.text(14, .semibold))
@@ -648,7 +648,7 @@ struct WishFunctionStep: View {
             ForEach($store.functions) { $function in
                 HStack(spacing: 10) {
                     Text("=" + function.name).font(.system(size: 12, weight: .semibold, design: .monospaced)).frame(width: 130, alignment: .leading)
-                    TextField("expression", text: $function.expression).textFieldStyle(.roundedBorder).font(.system(size: 12, design: .monospaced))
+                    TextField("expression", text: $function.expression).textFieldStyle(.kdField).font(.system(size: 12, design: .monospaced))
                     Text(result("=" + function.name)).font(ZervaFonts.text(12)).foregroundStyle(WishLightTheme.accent).frame(width: 190, alignment: .leading).lineLimit(1)
                     Button(role: .destructive) {
                         store.functions.removeAll { $0.id == function.id }
@@ -659,8 +659,8 @@ struct WishFunctionStep: View {
                 }
             }
             HStack(spacing: 10) {
-                TextField("Name, like Tomorrow", text: $newName).textFieldStyle(.roundedBorder).frame(width: 170)
-                TextField("Expression, like Date+1", text: $newExpression).textFieldStyle(.roundedBorder).font(.system(size: 12, design: .monospaced))
+                TextField("Name, like Tomorrow", text: $newName).textFieldStyle(.kdField).frame(width: 170)
+                TextField("Expression, like Date+1", text: $newExpression).textFieldStyle(.kdField).font(.system(size: 12, design: .monospaced))
                 Button("Add") {
                     let name = newName.trimmingCharacters(in: .whitespaces)
                     store.functions.append(WishFunction(name: name, expression: newExpression.trimmingCharacters(in: .whitespaces)))
@@ -681,7 +681,7 @@ struct WishFunctionStep: View {
             HStack {
                 Text("Google Sheets functions (\(WishFunctionCatalog.all.count))").font(ZervaFonts.text(12, .semibold))
                 Spacer()
-                TextField("Search", text: $query).textFieldStyle(.roundedBorder).frame(width: 200)
+                TextField("Search", text: $query).textFieldStyle(.kdField).frame(width: 200)
             }
             Text("These work in any box, with brackets, like =TEXT(Date,\"dddd\"). This is a popular subset, not every Sheets function.")
                 .font(ZervaFonts.text(11)).foregroundStyle(WishLightTheme.muted)
@@ -775,7 +775,7 @@ struct WishLiveStep: View {
                 Text("Test a sentence (nothing is changed)").font(ZervaFonts.text(12, .semibold))
                 HStack {
                     TextField("make it pink and bigger", text: $sentence)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.kdField)
                         .onSubmit { test() }
                     Button("Test") { test() }.buttonStyle(.kdProminent)
                 }

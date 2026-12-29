@@ -165,7 +165,7 @@ struct SourcePickerView: View {
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: open ? "chevron.down" : "chevron.right").font(.system(size: 9, weight: .bold)).frame(width: 10)
-                Image(systemName: symbol).foregroundStyle(Butter.coral)
+                Image(systemName: symbol).foregroundStyle(Butter.burnt)
                 Text(title).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
                 Spacer()
                 Text("\(count)").font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)

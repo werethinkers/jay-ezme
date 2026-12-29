@@ -31,14 +31,8 @@ struct FontCreatorApp: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 10) {
-                    Image(systemName: "textformat.abc").font(.system(size: 26, weight: .bold)).foregroundStyle(Butter.coral)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Font Creator").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
-                        Text("Upload a picture of a letter, a word or a whole alphabet. Your letters are copied exactly, and the rest of A to Z, a to z and 0 to 9 is drawn in the same look.")
-                            .font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
-                    }
-                }
+                Text("Add a picture of your letters. KeyDo keeps them and draws the rest of A to Z and 0 to 9 in the same look.")
+                    .font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted)
                 KDSegmentedPicker(selection: $tab, options: [KDSegmentOption(value: 0, title: "Make from a letter", icon: nil), KDSegmentOption(value: 1, title: "20 KeyDo fonts", icon: nil), KDSegmentOption(value: 2, title: "My fonts (\(saved.count))", icon: nil)])
 
                 wishBar
@@ -78,13 +72,13 @@ struct FontCreatorApp: View {
                     }
                     VStack(alignment: .leading, spacing: 4) {
                         Text("Which letters are in the picture, left to right? For example HES").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
-                        TextField("Letters in the picture", text: $lettersText).textFieldStyle(.roundedBorder).onChange(of: lettersText) { _ in recapture() }
+                        TextField("Letters in the picture", text: $lettersText).textFieldStyle(.kdField).onChange(of: lettersText) { _ in recapture() }
                     }
                 }
             }
             if let draft {
                 Text("2. Fine tune").font(ZervaFonts.text(13, .bold))
-                TextField("Font name", text: $fontName).textFieldStyle(.roundedBorder)
+                TextField("Font name", text: $fontName).textFieldStyle(.kdField)
                 let binding = Binding<KeyDoFontStyle>(get: { self.draft ?? draft }, set: { self.draft = $0 })
                 HStack { Text("Thickness").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); KDSlider(value: binding.weight, in: 0.04...0.3) }
                 HStack { Text("Width").font(ZervaFonts.text(11.5)).frame(width: 80, alignment: .leading); KDSlider(value: binding.width, in: 0.6...1.5) }
@@ -176,7 +170,7 @@ struct FontCreatorApp: View {
 
     private var previewSection: some View {
         VStack(alignment: .leading, spacing: 8) {
-            TextField("Type a name to try", text: $sample).textFieldStyle(.roundedBorder)
+            TextField("Type a name to try", text: $sample).textFieldStyle(.kdField)
             if let style = current {
                 if let image = KeyDoFonts.image(sample.isEmpty ? "Name" : sample, style: style, width: 1200, height: 320, color: NSColor(Butter.cocoa), background: NSColor.white) {
                     Image(nsImage: image).resizable().scaledToFit().frame(maxHeight: 190).background(Butter.surface, in: RoundedRectangle(cornerRadius: 10))
@@ -276,7 +270,7 @@ struct FontCreatorApp: View {
     private var wishBar: some View {
         let name = current?.fontName ?? ""
         return HStack(spacing: 10) {
-            Image(systemName: "party.popper.fill").foregroundStyle(Butter.coral)
+            Image(systemName: "party.popper.fill").foregroundStyle(Butter.burnt)
             VStack(alignment: .leading, spacing: 1) {
                 Text(name.isEmpty ? "Pick or make a font to use it in WishStudio" : "Use \u{201C}\(name)\u{201D} in WishStudio").font(ZervaFonts.text(13, .bold))
                 Text("Saved fonts appear in every WishStudio font list. In WishStudio, choose a text, open Font and pick it (the name starts with KeyDo \u{00B7}).")
@@ -366,7 +360,7 @@ struct FontCropSheet: View {
                                     .onEnded { _ in dragging = false })
                             if let rect = selection {
                                 Rectangle().stroke(Butter.coral, style: StrokeStyle(lineWidth: 2, dash: [6, 4]))
-                                    .background(Butter.coral.opacity(0.12))
+                                    .background(Butter.tile)
                                     .frame(width: rect.width, height: rect.height)
                                     .offset(x: rect.minX, y: rect.minY)
                                     .allowsHitTesting(false)
@@ -376,7 +370,7 @@ struct FontCropSheet: View {
                 )
                 .border(Butter.coral.opacity(0.25))
             HStack(spacing: 8) {
-                TextField("Letters in the selection (for example H)", text: $typed).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
+                TextField("Letters in the selection (for example H)", text: $typed).textFieldStyle(.kdField).frame(maxWidth: 260)
                 Button("Add these letters") { if let part = cropped() { onAdd(part, typed); dismiss() } }
                     .buttonStyle(.kdProminent).tint(Butter.coral).disabled(selection == nil || typed.filter { !$0.isWhitespace }.isEmpty)
                 Button("Use this part as my picture") { if let part = cropped() { onUse(part); dismiss() } }

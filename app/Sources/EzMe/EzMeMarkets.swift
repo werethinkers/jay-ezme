@@ -209,7 +209,6 @@ struct MarketsView: View {
         .padding(20)
         .frame(minWidth: 620, minHeight: 560)
         .background(Butter.butter)
-        .environment(\.colorScheme, .light)
         .onAppear { design = cards.templates.first?.id ?? "" }
     }
 
@@ -224,7 +223,7 @@ struct MarketsView: View {
 
     private func icon(_ name: String) -> some View {
         Image(systemName: name).font(.system(size: 16, weight: .bold)).foregroundStyle(Butter.coralInk).frame(width: 38, height: 38)
-            .background(Butter.coral.opacity(0.16), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+            .background(Butter.tile, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
     }
 
     private func heading(_ text: String) -> some View {
@@ -273,7 +272,7 @@ struct MarketsView: View {
     // MARK: Apps
 
     @ViewBuilder private var appsTab: some View {
-        Text("Each app has one command word. The same word works by keyboard (\\hbd-Rohit) and by voice. No two apps can share a word.")
+        Text("Each app has one command word. The same word works by keyboard (\\hbd-Emma) and by voice. No two apps can share a word.")
             .font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).frame(maxWidth: .infinity, alignment: .leading)
         ForEach(cards.templates) { template in
             MarketAppRow(template: template, locked: Self.locked.contains(template.id)) { note = $0 }
@@ -281,7 +280,7 @@ struct MarketsView: View {
         heading("NEW APP FROM A DESIGN YOU HAVE")
         card {
             Picker("", selection: $design) { ForEach(cards.templates) { Text($0.name).tag($0.id) } }.labelsHidden().frame(width: 190)
-            TextField("Command, e.g. vcard", text: $newWord).textFieldStyle(.roundedBorder).frame(maxWidth: .infinity)
+            TextField("Command, e.g. vcard", text: $newWord).textFieldStyle(.kdField).frame(maxWidth: .infinity)
             Button("Create") { note = QuickSetup.makeApp(design: design, word: newWord); newWord = "" }.buttonStyle(.kdProminent).tint(Butter.coral)
         }
     }
@@ -326,7 +325,7 @@ struct MarketAppRow: View {
     var body: some View {
         HStack(spacing: 12) {
             Image(systemName: "bolt.fill").font(.system(size: 16, weight: .bold)).foregroundStyle(Butter.coralInk).frame(width: 38, height: 38)
-                .background(Butter.coral.opacity(0.16), in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+                .background(Butter.tile, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
             VStack(alignment: .leading, spacing: 3) {
                 Text(template.name).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
                 Text(voice.isEmpty ? "Voice: set in App Studio" : "Voice: \u{201C}\(voice) \u{2026}\u{201D}").font(ZervaFonts.text(12.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
@@ -335,7 +334,7 @@ struct MarketAppRow: View {
             if locked {
                 Text("\\\(template.prefix)-Name").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
             } else {
-                TextField("word", text: $word).textFieldStyle(.roundedBorder).frame(width: 110)
+                TextField("word", text: $word).textFieldStyle(.kdField).frame(width: 110)
                 Button("Save") { save() }.buttonStyle(.kdBordered)
             }
         }

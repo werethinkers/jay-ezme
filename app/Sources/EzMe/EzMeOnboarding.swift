@@ -121,7 +121,7 @@ struct KeyDoOnboardingView: View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
             ForEach(items) { f in
                 VStack(alignment: .leading, spacing: 6) {
-                    Image(systemName: f.icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.coral)
+                    Image(systemName: f.icon).font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.burnt)
                     Text(f.title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
                     Text(f.line).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
                 }
@@ -245,11 +245,11 @@ struct KeyDoOnboardingView: View {
 
     private func row(_ icon: String, _ title: String, _ line: String, required: Bool, granted: Bool, action: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.coral).frame(width: 26)
+            Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.burnt).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
-                    if required { Text("Required").font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.coral) }
+                    if required { Text("Required").font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.burnt) }
                 }
                 Text(line).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
             }
@@ -265,7 +265,7 @@ struct KeyDoOnboardingView: View {
 
     private func toggleRow(_ icon: String, _ title: String, _ line: String, on: Binding<Bool>, change: @escaping (Bool) -> Void) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.coral).frame(width: 26)
+            Image(systemName: icon).font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.burnt).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
                 Text(line).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65))
@@ -323,7 +323,7 @@ struct KeyDoOnboardingView: View {
 private struct KDPrimaryButton: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(.white)
+        configuration.label.font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.onCoral)
             .padding(.horizontal, 18).padding(.vertical, 8)
             .background(RoundedRectangle(cornerRadius: 8, style: .continuous).fill(Butter.coral.opacity(!enabled ? 0.4 : (configuration.isPressed ? 0.8 : 1))))
             .kdSquash(configuration.isPressed).kdMagnetic()

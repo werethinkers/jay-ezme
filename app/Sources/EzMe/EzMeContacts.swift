@@ -546,7 +546,7 @@ struct EzAttachmentImportCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 10) {
-                Image(systemName: "paperclip").foregroundStyle(Butter.coral)
+                Image(systemName: "paperclip").foregroundStyle(Butter.burnt)
                 Text("Build from an attached list").font(KeyDoType.section)
                 Text("optional").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
@@ -558,7 +558,7 @@ struct EzAttachmentImportCard: View {
                 }
                 .pickerStyle(.menu)
                 if let kind { Text(kind.hint).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
-                TextField("What is in it? e.g. Clients from Zoho, March price list (optional)", text: $note).textFieldStyle(.roundedBorder)
+                TextField("What is in it? e.g. Clients from Zoho, March price list (optional)", text: $note).textFieldStyle(.kdField)
                 Button("From Mac Contacts (includes Google)", systemImage: "person.crop.circle.badge.checkmark") { fromMac() }
                     .buttonStyle(.kdBordered).disabled(kind != .contacts)
                 Button("Attach VCF or CSV file…", systemImage: "paperclip.badge.ellipsis") { choose() }
@@ -582,7 +582,7 @@ struct EzAttachmentImportCard: View {
         }
         .padding(15).frame(maxWidth: .infinity, alignment: .leading)
         .background(Butter.cream, in: RoundedRectangle(cornerRadius: 17))
-        .overlay(RoundedRectangle(cornerRadius: 17).stroke(Butter.coral.opacity(0.14), lineWidth: 1))
+        .overlay(RoundedRectangle(cornerRadius: 17).stroke(Butter.honey, lineWidth: 1))
         .sheet(isPresented: $showRename) {
             BulkShortcutRenameSheet(clips: staged.filter { selected.isEmpty || selected.contains($0.id) }, allKeys: [], onApply: { changes in
                 for index in staged.indices { if let value = changes[staged[index].id] { staged[index].key = value.key; staged[index].name = value.name } }
@@ -592,7 +592,7 @@ struct EzAttachmentImportCard: View {
 
     private var attachedRow: some View {
         HStack(spacing: 10) {
-            Image(systemName: kind == .contacts ? "person.crop.rectangle.stack" : "tablecells").foregroundStyle(Butter.coral)
+            Image(systemName: kind == .contacts ? "person.crop.rectangle.stack" : "tablecells").foregroundStyle(Butter.burnt)
             VStack(alignment: .leading, spacing: 2) {
                 Text(fileName).font(ZervaFonts.text(13, .semibold)).lineLimit(1)
                 Text("\(kind?.title ?? "") · \(rowCount) rows" + (note.isEmpty ? "" : " · " + note)).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
@@ -600,7 +600,7 @@ struct EzAttachmentImportCard: View {
             Spacer()
             Button("Remove file", systemImage: "xmark.circle") { reset() }.buttonStyle(.kdBordered).controlSize(.small)
         }
-        .padding(10).background(Butter.coral.opacity(0.06), in: RoundedRectangle(cornerRadius: 11))
+        .padding(10).background(Butter.tile, in: RoundedRectangle(cornerRadius: 11))
     }
 
     @ViewBuilder private var options: some View {
@@ -633,7 +633,7 @@ struct EzAttachmentImportCard: View {
             }
             KDSegmentedPicker(selection: $shortWords, options: [KDSegmentOption(value: false, title: "The name as one word", icon: nil), KDSegmentOption(value: true, title: "First 3 letters of each word", icon: nil)], label: "Shortcut starts with")
         }
-        TextField("Collection name", text: $group).textFieldStyle(.roundedBorder)
+        TextField("Collection name", text: $group).textFieldStyle(.kdField)
         Button("Review shortcuts", systemImage: "list.bullet.rectangle") { buildStaged() }
             .buttonStyle(.kdProminent).tint(Butter.coral)
     }
@@ -661,12 +661,12 @@ struct EzAttachmentImportCard: View {
                                 .toggleStyle(.checkbox).labelsHidden()
                             VStack(alignment: .leading, spacing: 5) {
                                 HStack(spacing: 6) {
-                                    Text("\\").font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(Butter.coral)
-                                    TextField("Shortcut", text: codeBinding($clip)).font(.system(size: 13, weight: .semibold, design: .monospaced)).textFieldStyle(.roundedBorder)
-                                    TextField("Name", text: $clip.name).textFieldStyle(.roundedBorder)
+                                    Text("\\").font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(Butter.burnt)
+                                    TextField("Shortcut", text: codeBinding($clip)).font(.system(size: 13, weight: .semibold, design: .monospaced)).textFieldStyle(.kdField)
+                                    TextField("Name", text: $clip.name).textFieldStyle(.kdField)
                                 }
-                                TextField("Expands to", text: $clip.text).textFieldStyle(.roundedBorder).font(ZervaFonts.text(12))
-                                TextField("Search words (not pasted)", text: keywordBinding($clip)).textFieldStyle(.roundedBorder).font(ZervaFonts.text(11))
+                                TextField("Expands to", text: $clip.text).textFieldStyle(.kdField).font(ZervaFonts.text(12))
+                                TextField("Search words (not pasted)", text: keywordBinding($clip)).textFieldStyle(.kdField).font(ZervaFonts.text(11))
                             }
                             Button { staged.removeAll { $0.id == clip.id }; selected.remove(clip.id) } label: { Image(systemName: "trash") }
                                 .buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove this shortcut")

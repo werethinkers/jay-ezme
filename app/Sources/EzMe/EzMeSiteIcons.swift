@@ -58,7 +58,7 @@ struct SiteIconView: View {
         } else {
             Text(String(title.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
                 .font(ZervaFonts.text(size * 0.62, .heavy))
-                .foregroundStyle(selected ? .white : Butter.coral)
+                .foregroundStyle(selected ? Butter.onCoral : Butter.coral)
                 .frame(width: size, height: size)
                 .background(selected ? Butter.coral : Butter.coral.opacity(0.16), in: RoundedRectangle(cornerRadius: size * 0.26))
         }

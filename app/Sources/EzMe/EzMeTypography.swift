@@ -12,23 +12,21 @@ enum ZervaFonts {
         for f in files where f.pathExtension == "ttf" { CTFontManagerRegisterFontsForURL(f as CFURL, .process, nil) }
     }
     static func text(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        // Inter for reading, Inter Tight (the tight, heavy grotesque of the headlines) for bold text from 18 pt up.
+        // Instrument Sans everywhere. Letters it does not have (Hindi, the rupee sign, arrows) come from the system font by themselves.
         let name: String
-        let tight = size >= 18
         switch weight {
-        case .heavy, .black: name = tight ? "InterTight-ExtraBold" : "Inter-Bold"
-        case .bold: name = tight ? "InterTight-Bold" : "Inter-Bold"
-        case .semibold: name = tight ? "InterTight-SemiBold" : "Inter-SemiBold"
-        case .medium: name = "Inter-Medium"
-        default: name = "Inter-Regular"
+        case .bold, .heavy, .black: name = "InstrumentSans-Bold"
+        case .semibold: name = "InstrumentSans-SemiBold"
+        case .medium: name = "InstrumentSans-Medium"
+        default: name = "InstrumentSans-Regular"
         }
         return Font.custom(name, size: size)
     }
-    static func display(_ size: CGFloat) -> Font { Font.custom("InterTight-ExtraBold", size: size) }
+    static func display(_ size: CGFloat) -> Font { Font.custom("InstrumentSans-Bold", size: size) }
 }
 
 enum KeyDoType {
-    /// Every size below is the original size times 1.2 (+20%), all in Plus Jakarta Sans like WishStudio.
+    /// Every size below is the original size times 1.2 (+20%), all in Instrument Sans.
     static let scale: CGFloat = 1.2
     static let hero = ZervaFonts.display(44 * scale)
     static let title = ZervaFonts.text(26 * scale, .bold)

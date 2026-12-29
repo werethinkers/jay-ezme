@@ -17,7 +17,7 @@ import WebKit
 final class KeyDoLive: ObservableObject {
     static let shared = KeyDoLive()
 
-    init() { KeyDoCompanion.shared.install(); KeyDoVoiceHotkey.install() }
+    init() { KeyDoCompanion.shared.install(); KeyDoVoiceHotkey.install(); if !KDShots.on { KDFnKey.shared.install() } }
 
     struct Ask: Equatable {
         var title: String
@@ -582,7 +582,6 @@ struct KeyDoLiveCards: View {
             .background(Butter.cream, in: RoundedRectangle(cornerRadius: 16))
             .overlay(RoundedRectangle(cornerRadius: 16).stroke(Butter.honey, lineWidth: 1))
             .shadow(color: .black.opacity(0.14), radius: 14, y: 4)
-            .environment(\.colorScheme, .light)
     }
 
     private func pill(_ text: String) -> some View {
@@ -591,7 +590,6 @@ struct KeyDoLiveCards: View {
             .background(Butter.cream, in: Capsule())
             .overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
             .shadow(color: .black.opacity(0.10), radius: 8, y: 2)
-            .environment(\.colorScheme, .light)
     }
 
     private func askCard(_ ask: KeyDoLive.Ask) -> some View {

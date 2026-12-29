@@ -19,7 +19,7 @@ struct WishPromptStyle: Identifiable, Hashable {
     let brief: String
 
     static let all: [WishPromptStyle] = [
-        WishPromptStyle(id: "greeting", name: "Greeting card", noun: "greeting card", cardTitle: "Your greeting", sampleHeading: "Happy Birthday", valueLabel: "Name", sampleValue: "Rohit", signPrefix: "From ", sampleSign: "Jay Jain & Family", showSign: true,
+        WishPromptStyle(id: "greeting", name: "Greeting card", noun: "greeting card", cardTitle: "Your greeting", sampleHeading: "Happy Birthday", valueLabel: "Name", sampleValue: "Emma", signPrefix: "From ", sampleSign: "Jay Jain & Family", showSign: true,
                         brief: "Elegant artwork with celebratory details around the edges. Leave the centre clear for the recipient's name."),
         WishPromptStyle(id: "business", name: "Business card", noun: "business card", cardTitle: "Your business card", sampleHeading: "Company name", valueLabel: "Name", sampleValue: "Your Name", signPrefix: "", sampleSign: "Title \u{00B7} Phone \u{00B7} Email", showSign: true,
                         brief: "Clean, professional card background with a subtle pattern or a colour band along one side. Leave generous clear space for the name, title, phone and email."),
@@ -27,7 +27,7 @@ struct WishPromptStyle: Identifiable, Hashable {
                         brief: "Calm, elegant background with a soft texture and gentle colour. Keep the centre wide and clear for the quote and the bottom for the author."),
         WishPromptStyle(id: "sootra", name: "Sootra / Shloka", noun: "devotional verse card", cardTitle: "Your sootra", sampleHeading: "Sootra", valueLabel: "Verse", sampleValue: "Write the verse here", signPrefix: "", sampleSign: "Source or meaning", showSign: true,
                         brief: "Traditional Indian devotional style with fine ornamental borders, lotus or mandala details in the corners, warm saffron and gold tones. Keep the centre clear for the verse."),
-        WishPromptStyle(id: "morning", name: "Morning message", noun: "good morning message card", cardTitle: "Your message", sampleHeading: "Good Morning", valueLabel: "Name", sampleValue: "Rohit", signPrefix: "From ", sampleSign: "Jay Jain & Family", showSign: true,
+        WishPromptStyle(id: "morning", name: "Morning message", noun: "good morning message card", cardTitle: "Your message", sampleHeading: "Good Morning", valueLabel: "Name", sampleValue: "Emma", signPrefix: "From ", sampleSign: "Jay Jain & Family", showSign: true,
                         brief: "Fresh sunrise-inspired background with soft light, flowers or sky. Leave the centre clear for the message and the bottom for the sender."),
         WishPromptStyle(id: "thought", name: "Thought of the day", noun: "thought card", cardTitle: "Your thought", sampleHeading: "Thought of the day", valueLabel: "Thought", sampleValue: "Write the thought here", signPrefix: "\u{2014} ", sampleSign: "Author", showSign: true,
                         brief: "Minimal, thoughtful background with a soft gradient and a few quiet shapes. Keep the centre clear for the text."),
@@ -102,22 +102,22 @@ struct WishStyleControls: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack(spacing: 8) {
                         Text("Middle line is called").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
-                        TextField("Name", text: $valueLabel).textFieldStyle(.roundedBorder).frame(width: 150)
+                        TextField("Name", text: $valueLabel).textFieldStyle(.kdField).frame(width: 150)
                             .onChange(of: valueLabel) { _, v in UserDefaults.standard.set(v, forKey: "wishValueLabel." + appID); onChange() }
                     }
                     HStack(spacing: 8) {
                         Toggle("Show a sign-off line", isOn: $showSign).toggleStyle(.checkbox).font(ZervaFonts.text(12))
                             .onChange(of: showSign) { _, v in UserDefaults.standard.set(v, forKey: "wishShowSign." + appID); onChange() }
                         Text("starts with").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
-                        TextField("From", text: $signPrefix).textFieldStyle(.roundedBorder).frame(width: 90).disabled(!showSign)
+                        TextField("From", text: $signPrefix).textFieldStyle(.kdField).frame(width: 90).disabled(!showSign)
                             .onChange(of: signPrefix) { _, v in UserDefaults.standard.set(v, forKey: "wishSignPrefix." + appID); onChange() }
                     }
                     Text("More lines").font(ZervaFonts.text(12, .semibold)).padding(.top, 2)
                     ForEach($extras) { $extra in
                         HStack(spacing: 8) {
-                            TextField("Line name, e.g. Phone", text: $extra.label).textFieldStyle(.roundedBorder).frame(width: 150)
+                            TextField("Line name, e.g. Phone", text: $extra.label).textFieldStyle(.kdField).frame(width: 150)
                             Picker("", selection: $extra.fixed) { Text("Typed each time").tag(false); Text("Fixed text").tag(true) }.labelsHidden().frame(width: 140)
-                            TextField(extra.fixed ? "Text that stays the same" : "Example", text: $extra.value).textFieldStyle(.roundedBorder)
+                            TextField(extra.fixed ? "Text that stays the same" : "Example", text: $extra.value).textFieldStyle(.kdField)
                             Button { extras.removeAll { $0.id == extra.id }; saveExtras() } label: { Image(systemName: "minus.circle") }.buttonStyle(.kdPress).help("Remove this line")
                         }
                         .onChange(of: extra) { _, _ in saveExtras() }

@@ -121,7 +121,7 @@ struct DailyBriefView: View {
             VStack(alignment: .leading, spacing: 16) {
                 header
                 sources
-                if !message.isEmpty { Label(message, systemImage: "info.circle").font(KeyDoType.small).foregroundStyle(Butter.coral) }
+                if !message.isEmpty { Label(message, systemImage: "info.circle").font(KeyDoType.small).foregroundStyle(Butter.burnt) }
                 ActionWordsCard(items: model.items)
                 important
                 groupsSection
@@ -135,10 +135,9 @@ struct DailyBriefView: View {
 
     private var header: some View {
         HStack(spacing: 10) {
-            Image(systemName: "sun.max.fill").font(.system(size: 22)).foregroundStyle(Butter.coral)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Daily Brief").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
-                Text(Date().formatted(date: .complete, time: .omitted) + ". Worked out on this Mac. Nothing is uploaded.").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
+                Text(Date().formatted(date: .complete, time: .omitted)).font(ZervaFonts.text(20, .bold)).tracking(-0.4).foregroundStyle(Butter.cocoa)
+                Text("Worked out on this Mac. Nothing is uploaded.").font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted)
             }
             Spacer()
             if model.needsAccess {
@@ -241,7 +240,7 @@ struct DailyBriefView: View {
             }
             if model.groups.items.isEmpty { Text(model.groups.note.isEmpty ? "No groups yet." : model.groups.note).font(KeyDoType.small).foregroundStyle(Butter.inkMuted) }
             else {
-                TextField("Search a group or a member", text: $groupQuery).textFieldStyle(.roundedBorder)
+                TextField("Search a group or a member", text: $groupQuery).textFieldStyle(.kdField)
                 ForEach(shownGroups.prefix(80)) { group in
                     VStack(alignment: .leading, spacing: 4) {
                         Button { openGroup = openGroup == group.id ? nil : group.id } label: {
@@ -275,14 +274,14 @@ struct DailyBriefView: View {
         VStack(alignment: .leading, spacing: 10) {
             Label("Know more", systemImage: "globe").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
             HStack(spacing: 8) {
-                TextField("Paste a website link to read it", text: $siteField).textFieldStyle(.roundedBorder).onSubmit { readSite() }
+                TextField("Paste a website link to read it", text: $siteField).textFieldStyle(.kdField).onSubmit { readSite() }
                 Button { readSite() } label: { if reading { ProgressView().controlSize(.small) } else { Label("Read", systemImage: "doc.text.magnifyingglass") } }.buttonStyle(.kdBordered).help("Read the page's title, summary and main text")
             }
             if let site {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(site.title.isEmpty ? site.url : site.title).font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
                     if !site.summary.isEmpty { Text(site.summary).font(KeyDoType.small).foregroundStyle(Butter.inkMuted) }
-                    if !site.note.isEmpty { Text(site.note).font(KeyDoType.small).foregroundStyle(Butter.coral) }
+                    if !site.note.isEmpty { Text(site.note).font(KeyDoType.small).foregroundStyle(Butter.burnt) }
                     HStack {
                         iconButton("doc.on.doc", "Copy the details") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(site.promptBlock, forType: .string); message = "Details copied." }
                         iconButton("text.bubble", "Send the details to the Prompt Builder") { PromptPrefill.pending = site.promptBlock + "\n\nUsing these details, "; NotificationCenter.default.post(name: .keydoPromptFill, object: nil) }

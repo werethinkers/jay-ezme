@@ -76,6 +76,14 @@ private struct Sheet {
         for entry in entries { _ = entry.make() }
     }
 
+    /// The same as installOnce, but the window stays usable: one design at a time with room to breathe in between.
+    static func installCalmly() async {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: installedKey) else { return }
+        defaults.set(true, forKey: installedKey)
+        for entry in entries { _ = entry.make(); try? await Task.sleep(nanoseconds: 60_000_000) }
+    }
+
     static func installAll() -> Int { entries.reduce(0) { $0 + ($1.make() == nil ? 0 : 1) } }
 
     // MARK: Building
@@ -126,7 +134,7 @@ private struct Sheet {
 
     private static func greetingCard() -> AppDesign? {
         let wish = wishToken(["hbd", "birthday"])
-        var vars = ["occasion": "Birthday", "name": "Rahul", "from": "Priya"]
+        var vars = ["occasion": "Birthday", "name": "Emma", "from": "Sofia"]
         if wish == nil { vars["message"] = "Wishing you a day full of joy and a year full of success." }
         return build("Greeting card", width: 1080, height: 1350, color: "#FFF1E0", format: .png, variables: vars, pages: [{ s in
             s.block("Top band", x: 0, y: 0, w: 1, h: 0.07, fill: "#FF6B6B")
@@ -149,10 +157,10 @@ private struct Sheet {
     // MARK: 2. Offer letter
 
     private static func offerLetter() -> AppDesign? {
-        let vars = ["company": "Acme Pvt Ltd", "companyaddress": "12 Park Street, Mumbai", "companycontact": "hr@acme.com", "date": "{=TODAY()}", "refno": "HR/OFFER/001",
-                    "candidate": "Rahul Sharma", "address": "Andheri East, Mumbai", "role": "Marketing Manager", "department": "Marketing", "ctc": "\u{20B9}12,00,000 per year",
-                    "joining": "{=Date+30}", "reporting": "Head of Marketing", "location": "Mumbai", "probation": "3 months", "acceptby": "{=Date+7}",
-                    "signatory": "Priya Mehta", "signtitle": "Head of HR"]
+        let vars = ["company": "Acme Inc.", "companyaddress": "12 Park Street, New York", "companycontact": "hr@acme.com", "date": "{=TODAY()}", "refno": "HR/OFFER/001",
+                    "candidate": "Emma Carter", "address": "Brooklyn, New York", "role": "Marketing Manager", "department": "Marketing", "ctc": "$85,000 per year",
+                    "joining": "{=Date+30}", "reporting": "Head of Marketing", "location": "New York", "probation": "3 months", "acceptby": "{=Date+7}",
+                    "signatory": "Sofia Rossi", "signtitle": "Head of HR"]
         return build("Offer letter", width: 1654, height: 2339, color: "#FFFFFF", format: .pdf, variables: vars, pages: [{ s in
             s.block("Letterhead", x: 0, y: 0, w: 1, h: 0.1, fill: "#1F3A5F")
             s.text("Company", "{{company}}", x: 0.06, y: 0.027, w: 0.55, h: 0.046, size: 0.032, bold: true, color: "#FFFFFF", align: "left", font: "Didot", upper: true)
@@ -183,9 +191,9 @@ private struct Sheet {
     // MARK: 3. Leave application
 
     private static func leaveApplication() -> AppDesign? {
-        let vars = ["name": "Rahul Sharma", "designation": "Marketing Executive", "department": "Marketing", "empid": "EMP-1042", "date": "{=TODAY()}",
-                    "manager": "Priya Mehta", "company": "Acme Pvt Ltd", "leavetype": "casual leave", "fromdate": "{=Date+10}", "todate": "{=Date+12}",
-                    "reason": "a family function", "handover": "my colleague Anita", "phone": "98765 43210"]
+        let vars = ["name": "Emma Carter", "designation": "Marketing Executive", "department": "Marketing", "empid": "EMP-1042", "date": "{=TODAY()}",
+                    "manager": "Sofia Rossi", "company": "Acme Inc.", "leavetype": "casual leave", "fromdate": "{=Date+10}", "todate": "{=Date+12}",
+                    "reason": "a family function", "handover": "my colleague Anita", "phone": "555 0134"]
         return build("Leave application", width: 1654, height: 2339, color: "#FFFFFF", format: .pdf, variables: vars, pages: [{ s in
             s.block("Side bar", x: 0, y: 0, w: 0.03, h: 1, fill: "#2A9D8F")
             s.text("Title", "Leave application", x: 0.09, y: 0.06, w: 0.7, h: 0.055, size: 0.032, bold: true, color: "#264653", align: "left", font: "Futura", upper: true)
@@ -207,9 +215,9 @@ private struct Sheet {
     // MARK: 4. Product catalogue page
 
     private static func productCatalogue() -> AppDesign? {
-        let vars = ["brand": "Green Harvest", "product": "Cold-pressed Coconut Oil", "tagline": "Pure, slow-pressed and bottled the day it is made.", "price": "\u{20B9}449",
+        let vars = ["brand": "Green Harvest", "product": "Cold-pressed Coconut Oil", "tagline": "Pure, slow-pressed and bottled the day it is made.", "price": "$12",
                     "unit": "500 ml", "feature1": "100% natural, no additives or preservatives", "feature2": "Cold-pressed in small batches to keep the goodness",
-                    "feature3": "Good for cooking, hair and skin", "sku": "GH-CO-500", "size": "500 ml", "stock": "In stock", "contact": "+91 98765 43210", "website": "greenharvest.in"]
+                    "feature3": "Good for cooking, hair and skin", "sku": "GH-CO-500", "size": "500 ml", "stock": "In stock", "contact": "+1 555 0134", "website": "greenharvest.example"]
         return build("Product catalogue page", width: 1654, height: 2339, color: "#FBF7F0", format: .pdf, variables: vars, pages: [{ s in
             s.block("Hero", x: 0, y: 0, w: 1, h: 0.46, fill: "#1B4332")
             s.text("Brand", "{{brand}}", x: 0.07, y: 0.06, w: 0.4, h: 0.03, size: 0.0135, color: "#95D5B2", align: "left", upper: true)
@@ -236,8 +244,8 @@ private struct Sheet {
     // MARK: 5. Discount offer
 
     private static func discountOffer() -> AppDesign? {
-        let vars = ["headline": "Festive\nSale", "discount": "30", "product": "Cold-pressed Coconut Oil", "oldprice": "\u{20B9}449", "newprice": "\u{20B9}314",
-                    "code": "FEST30", "validtill": "{=Date+7}", "shop": "Green Harvest", "contact": "greenharvest.in"]
+        let vars = ["headline": "Festive\nSale", "discount": "30", "product": "Cold-pressed Coconut Oil", "oldprice": "$12", "newprice": "$8.40",
+                    "code": "FEST30", "validtill": "{=Date+7}", "shop": "Green Harvest", "contact": "greenharvest.example"]
         return build("Discount offer", width: 1080, height: 1080, color: "#0B132B", format: .png, variables: vars, pages: [{ s in
             s.text("Headline", "{{headline}}", x: 0.06, y: 0.06, w: 0.5, h: 0.2, size: 0.07, bold: true, color: "#FFFFFF", align: "left", font: "Futura", upper: true)
             s.dot("Burst outer", x: 0.56, y: 0.03, d: 0.4, fill: "#FF3366")
@@ -257,7 +265,7 @@ private struct Sheet {
 
     private static func productAd() -> AppDesign? {
         let vars = ["headline": "Glow from the inside out", "subline": "Skin care made with plants, not promises.", "benefit1": "100% natural", "benefit2": "Dermatologist tested",
-                    "benefit3": "Free delivery", "price": "\u{20B9}599", "pricenote": "Launch price for the first 100 orders", "cta": "Order now", "website": "glowbotanics.in"]
+                    "benefit3": "Free delivery", "price": "$24", "pricenote": "Launch price for the first 100 orders", "cta": "Order now", "website": "glowbotanics.in"]
         return build("Product ad", width: 1080, height: 1350, color: "#FFE8D6", format: .png, variables: vars, pages: [{ s in
             s.block("Slant", x: -0.1, y: 0.2, w: 1.2, h: 0.34, fill: "#FFB4A2", angle: -6)
             s.text("Headline", "{{headline}}", x: 0.06, y: 0.04, w: 0.88, h: 0.15, size: 0.07, bold: true, color: "#6D2E46", align: "left", font: "Didot")
@@ -277,9 +285,9 @@ private struct Sheet {
     // MARK: 7. Appointment letter, two pages
 
     private static func appointmentLetter() -> AppDesign? {
-        let vars = ["company": "Acme Pvt Ltd", "companyaddress": "12 Park Street, Mumbai", "companycontact": "hr@acme.com", "date": "{=TODAY()}", "refno": "HR/APPT/001",
-                    "employee": "Rahul Sharma", "address": "Andheri East, Mumbai", "designation": "Marketing Manager", "department": "Marketing", "joining": "{=Date+30}",
-                    "location": "Mumbai", "reporting": "Head of Marketing", "probation": "6 months", "ctc": "\u{20B9}12,00,000 per year", "signatory": "Priya Mehta", "signtitle": "Head of HR"]
+        let vars = ["company": "Acme Inc.", "companyaddress": "12 Park Street, New York", "companycontact": "hr@acme.com", "date": "{=TODAY()}", "refno": "HR/APPT/001",
+                    "employee": "Emma Carter", "address": "Brooklyn, New York", "designation": "Marketing Manager", "department": "Marketing", "joining": "{=Date+30}",
+                    "location": "New York", "reporting": "Head of Marketing", "probation": "6 months", "ctc": "$85,000 per year", "signatory": "Sofia Rossi", "signtitle": "Head of HR"]
         let footer: (inout Sheet, Int) -> Void = { s, number in
             s.block("Footer band", x: 0, y: 0.962, w: 1, h: 0.038, fill: "#3D348B")
             s.text("Footer", "{{company}}  \u{00B7}  {{companyaddress}}  \u{00B7}  {{companycontact}}  \u{00B7}  Page \(number) of 2", x: 0.05, y: 0.969, w: 0.9, h: 0.024, size: 0.0115, color: "#FFFFFF")
@@ -319,8 +327,8 @@ private struct Sheet {
     // MARK: 8. Invitation
 
     private static func invitation() -> AppDesign? {
-        let vars = ["event": "Anaya's 5th Birthday", "host": "Neha and Arjun", "date": "Saturday, 13 March 2027", "time": "4:00 pm onwards", "venue": "The Garden Terrace",
-                    "address": "Bandra West, Mumbai", "rsvp": "98765 43210", "dresscode": "Come dressed as your favourite animal"]
+        let vars = ["event": "Mia's 5th Birthday", "host": "Chloe and Leo", "date": "Saturday, 13 March 2027", "time": "4:00 pm onwards", "venue": "The Garden Terrace",
+                    "address": "Greenpoint, New York", "rsvp": "555 0134", "dresscode": "Come dressed as your favourite animal"]
         return build("Invitation", width: 1080, height: 1350, color: "#1D1A39", format: .png, variables: vars, pages: [{ s in
             s.block("Gold line top", x: 0.06, y: 0.035, w: 0.88, h: 0.004, fill: "#E8B04B")
             s.block("Gold line bottom", x: 0.06, y: 0.961, w: 0.88, h: 0.004, fill: "#E8B04B")
@@ -340,7 +348,7 @@ private struct Sheet {
     // MARK: 9. Save the date with a countdown
 
     private static func saveTheDate() -> AppDesign? {
-        let vars = ["couple": "Aarav & Meera", "eventdate": "14 February 2027", "venue": "Udaipur, Rajasthan", "note": "Formal invitation to follow"]
+        let vars = ["couple": "Noah & Olivia", "eventdate": "14 February 2027", "venue": "Lake Como, Italy", "note": "Formal invitation to follow"]
         return build("Save the date", width: 1080, height: 1080, color: "#FDF0F0", format: .html, variables: vars, pages: [{ s in
             s.dot("Outer ring", x: 0.07, y: 0.07, d: 0.86, fill: "#F2A7B5")
             s.dot("Inner disc", x: 0.1, y: 0.1, d: 0.8, fill: "#FFF8F6")
@@ -356,8 +364,8 @@ private struct Sheet {
     // MARK: 10. Certificate
 
     private static func certificate() -> AppDesign? {
-        let vars = ["awardtype": "Appreciation", "recipient": "Rahul Sharma", "reason": "for outstanding dedication, teamwork and a result that lifted the whole team this year.",
-                    "signer1": "Priya Mehta", "signtitle1": "Head of HR", "signer2": "Arjun Rao", "signtitle2": "Managing Director", "year": "{=YEAR(TODAY())}"]
+        let vars = ["awardtype": "Appreciation", "recipient": "Emma Carter", "reason": "for outstanding dedication, teamwork and a result that lifted the whole team this year.",
+                    "signer1": "Sofia Rossi", "signtitle1": "Head of HR", "signer2": "Leo Martin", "signtitle2": "Managing Director", "year": "{=YEAR(TODAY())}"]
         return build("Certificate of appreciation", width: 2000, height: 1414, color: "#FFFBEF", format: .pdf, variables: vars, pages: [{ s in
             s.block("Frame", x: 0.02, y: 0.03, w: 0.96, h: 0.94, fill: "#1F3A5F")
             s.block("Frame paper", x: 0.03, y: 0.05, w: 0.94, h: 0.9, fill: "#FFFBEF")
@@ -382,7 +390,7 @@ private struct Sheet {
 
     private static func festivalStory() -> AppDesign? {
         let wish = wishToken(["festival", "diwali", "holi", "navratri", "eid", "christmas"])
-        var vars = ["festival": "Happy Diwali", "festivaldate": "8 November 2027", "name": "Dear Rahul", "from": "Priya and family"]
+        var vars = ["festival": "Happy Holidays", "festivaldate": "24 December 2027", "name": "Dear Emma", "from": "Sofia and family"]
         if wish == nil { vars["greeting"] = "May the festival of lights fill your home with joy, prosperity and sweet moments." }
         return build("Festival countdown story", width: 1080, height: 1920, color: "#2D0A4E", format: .html, variables: vars, pages: [{ s in
             s.dot("Glow", x: 0.1, y: 0.05, d: 0.8, fill: "#6A1B9A")
@@ -402,8 +410,8 @@ private struct Sheet {
     // MARK: 12. Hiring post
 
     private static func hiringPost() -> AppDesign? {
-        let vars = ["role": "Sales Executive", "company": "Acme Pvt Ltd", "req1": "1 to 3 years in field or inside sales", "req2": "Fluent in English and Hindi", "req3": "Comfortable with targets and travel",
-                    "location": "Mumbai", "salary": "\u{20B9}3 to 5 lakh per year + incentives", "apply": "careers@acme.com", "lastdate": "{=Date+14}"]
+        let vars = ["role": "Sales Executive", "company": "Acme Inc.", "req1": "1 to 3 years in field or inside sales", "req2": "Fluent in English and Hindi", "req3": "Comfortable with targets and travel",
+                    "location": "New York", "salary": "$45,000 to $60,000 per year + commission", "apply": "careers@acme.com", "lastdate": "{=Date+14}"]
         return build("Hiring post", width: 1080, height: 1080, color: "#F1FAEE", format: .png, variables: vars, pages: [{ s in
             s.block("Left panel", x: 0, y: 0, w: 0.38, h: 1, fill: "#1D3557")
             s.dot("Dot 1", x: 0.04, y: 0.78, d: 0.12, fill: "#E63946")
@@ -424,9 +432,9 @@ private struct Sheet {
     // MARK: 13. Quotation
 
     private static func quotation() -> AppDesign? {
-        let vars = ["company": "Acme Pvt Ltd", "number": "Q-2027-014", "date": "{=TODAY()}", "validtill": "{=Date+15}", "client": "Beta Industries LLP", "clientaddress": "Pune, Maharashtra",
+        let vars = ["company": "Acme Inc.", "number": "Q-2027-014", "date": "{=TODAY()}", "validtill": "{=Date+15}", "client": "Beta Industries Ltd", "clientaddress": "Austin, Texas",
                     "item1": "Brand film (60 seconds)", "qty1": "1", "rate1": "85000", "item2": "Social media posts", "qty2": "12", "rate2": "2500", "item3": "Photo shoot (half day)", "qty3": "1", "rate3": "18000",
-                    "gst": "18", "terms": "50% advance, balance on delivery. Prices are valid for 15 days. Taxes extra as shown.", "payto": "Acme Pvt Ltd, A/c 0000 0000, IFSC ABCD0000000"]
+                    "gst": "18", "terms": "50% advance, balance on delivery. Prices are valid for 15 days. Taxes extra as shown.", "payto": "Acme Inc., A/c 0000 0000, IFSC ABCD0000000"]
         let subtotal = "{{qty1}}*{{rate1}}+{{qty2}}*{{rate2}}+{{qty3}}*{{rate3}}"
         return build("Quotation", width: 1654, height: 2339, color: "#FFFFFF", format: .pdf, variables: vars, pages: [{ s in
             s.block("Top band", x: 0, y: 0, w: 1, h: 0.12, fill: "#0F4C5C")

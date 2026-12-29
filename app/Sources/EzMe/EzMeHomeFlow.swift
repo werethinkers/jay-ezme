@@ -106,13 +106,13 @@ struct KeyDoFlowHero: View {
     /// One shortcut, then the three ways to call it.
     private var flowBar: some View {
         VStack(spacing: 10) {
-            Image(systemName: "arrow.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Butter.coral)
+            Image(systemName: "arrow.down").font(.system(size: 13, weight: .bold)).foregroundStyle(Butter.burnt)
             Label("One shortcut", systemImage: "bolt.fill").font(ZervaFonts.text(16, .bold)).foregroundStyle(.white)
                 .padding(.horizontal, 22).frame(height: 40)
                 .background(LinearGradient(colors: [Color(red: 0.98, green: 0.45, blue: 0.35), Color(red: 0.92, green: 0.30, blue: 0.55)], startPoint: .leading, endPoint: .trailing), in: Capsule())
             HStack(spacing: 10) {
                 triggerChip("Voice", "mic.fill", on: voice.phase == .listening && !voice.wakeOnly, help: "Click, then say what you want. For example: open my files.") {
-                    if voice.phase == .off || voice.wakeOnly { voice.start(.app, yielding: true) } else { voice.stop() }
+                    KDTalk.shared.toggle()
                 }
                 triggerChip("Keyboard", "keyboard", on: false, help: "Press the backslash key in any app to open your shortcuts.") { run("open popup") }
                 triggerChip("Gesture", "hand.tap.fill", on: false, help: "Gestures are not in KeyDo yet. Voice and keyboard work today.") {}
@@ -237,7 +237,7 @@ struct KeyDoFlowHero: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: symbol).font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.coralInk).frame(width: 26, height: 26)
-                    .background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .background(Butter.tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer(minLength: 6)
                 Text(detail).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
@@ -251,7 +251,7 @@ struct KeyDoFlowHero: View {
 
     private func pill(_ title: String, _ symbol: String, primary: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: symbol).font(ZervaFonts.text(13, .semibold)).foregroundStyle(primary ? Color.white : Butter.cocoa)
+            Label(title, systemImage: symbol).font(ZervaFonts.text(13, .semibold)).foregroundStyle(primary ? Butter.chosenInk : Butter.cocoa)
                 .padding(.horizontal, 14).frame(height: 34)
                 .background(primary ? Butter.coralInk : Butter.cream, in: Capsule())
                 .overlay(Capsule().stroke(primary ? Color.clear : Butter.honey, lineWidth: 1))
@@ -261,7 +261,7 @@ struct KeyDoFlowHero: View {
 
     private var magicBar: some View {
         HStack(spacing: 14) {
-            Image(systemName: "sparkles").font(.system(size: 20, weight: .bold)).foregroundStyle(Butter.coral)
+            Image(systemName: "sparkles").font(.system(size: 20, weight: .bold)).foregroundStyle(Butter.burnt)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Magic happens").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
                 Text("Your output, instantly: a card, a reply, a page, a file.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
@@ -273,8 +273,8 @@ struct KeyDoFlowHero: View {
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
         .frame(maxWidth: .infinity)
-        .background(Butter.coral.opacity(0.10), in: Capsule())
-        .overlay(Capsule().stroke(Butter.coral.opacity(0.45), lineWidth: 1))
+        .background(Butter.tile, in: Capsule())
+        .overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
     }
 
     private func stat(_ value: String, _ label: String) -> some View {

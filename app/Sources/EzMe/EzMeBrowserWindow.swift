@@ -15,11 +15,9 @@ struct BrowserWindowView: View {
     @State private var showControls = true
     @AppStorage(BrowserOpenMode.key) private var opens = "window"
 
-    private static let pillGradient = LinearGradient(colors: [Color(red: 0.98, green: 0.45, blue: 0.35), Color(red: 0.92, green: 0.30, blue: 0.55)], startPoint: .topLeading, endPoint: .bottomTrailing)
-
     private func goToKeyDo() {
         NSApp.activate(ignoringOtherApps: true)
-        (NSApp.windows.first { $0.title != "KeyDo Browser" && $0.canBecomeMain })?.makeKeyAndOrderFront(nil)
+        KDMainWindow.show()
     }
 
     /// Same bar as the KeyDo window: the same logo, the same round pills, the same mic and the same cream surface.
@@ -31,34 +29,31 @@ struct BrowserWindowView: View {
                 KeyDoBrandMark(height: 30)
             }
             Button { goToKeyDo() } label: {
-                Label("Home", systemImage: "house.fill").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
+                Text("Open KeyDo").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
                     .padding(.horizontal, 16).frame(height: 38)
-                    .background(Butter.cream, in: Capsule()).overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
+                    .background(Butter.surface, in: Capsule()).overlay(Capsule().stroke(Butter.panelLine, lineWidth: 1))
             }
             .buttonStyle(.plain).help("Go to KeyDo")
-            Label("Browse", systemImage: "globe").font(ZervaFonts.text(14, .semibold)).foregroundStyle(.white)
-                .padding(.horizontal, 16).frame(height: 38)
-                .background(Self.pillGradient, in: Capsule())
             Spacer()
             KeyDoMicButton(yielding: false)
             Menu {
-                Picker("Browser opens in", selection: $opens) {
+                Picker("Open links in", selection: $opens) {
                     Text("New window").tag("window")
                     Text("This KeyDo window").tag("here")
                     Text("Side panel").tag("panel")
+                    Text("My usual browser").tag("mine")
                 }
                 Divider()
                 Button("Go to KeyDo") { goToKeyDo() }
             } label: {
                 Label("Options", systemImage: "slider.horizontal.3").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
                     .padding(.horizontal, 16).frame(height: 38)
-                    .background(Butter.cream, in: Capsule()).overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
+                    .background(Butter.surface, in: Capsule()).overlay(Capsule().stroke(Butter.panelLine, lineWidth: 1))
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
         }
         .padding(.horizontal, 16).padding(.vertical, 9)
         .background(Butter.cream)
-        .environment(\.colorScheme, .light)
         .overlay(alignment: .bottom) { Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5) }
     }
 

@@ -22,7 +22,7 @@ struct SearchablePick: View {
     var body: some View {
         Button { query = ""; open = true } label: {
             HStack(spacing: 6) {
-                if let symbol, !selection.isEmpty { Image(systemName: symbol(selection)).font(.system(size: 11)).foregroundStyle(Butter.coral) }
+                if let symbol, !selection.isEmpty { Image(systemName: symbol(selection)).font(.system(size: 11)).foregroundStyle(Butter.burnt) }
                 Text(selection.isEmpty ? title : selection).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer(minLength: 4)
                 if let detail, !selection.isEmpty, let note = detail(selection) { Text(note).font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.coralInk) }
@@ -47,14 +47,14 @@ struct SearchablePick: View {
                         ForEach(shown.prefix(80), id: \.self) { option in
                             Button { pick(option) } label: {
                                 HStack(spacing: 6) {
-                                    if let symbol { Image(systemName: symbol(option)).font(.system(size: 11)).frame(width: 16).foregroundStyle(Butter.coral) }
+                                    if let symbol { Image(systemName: symbol(option)).font(.system(size: 11)).frame(width: 16).foregroundStyle(Butter.burnt) }
                                     Text(option).font(ZervaFonts.text(12)).lineLimit(1)
                                     Spacer()
                                     if let detail, let note = detail(option) {
                                         Text(note).font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.coralInk)
-                                            .padding(.horizontal, 6).padding(.vertical, 1).background(Capsule().fill(Butter.honey.opacity(0.35)))
+                                            .padding(.horizontal, 6).padding(.vertical, 1).background(Capsule().fill(Butter.tile))
                                     }
-                                    if option == selection { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.coral) }
+                                    if option == selection { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Butter.burnt) }
                                 }
                                 .padding(.vertical, 5).padding(.horizontal, 10).contentShape(Rectangle())
                             }
@@ -88,7 +88,7 @@ struct FunctionPickerList: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack {
                 Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
-                TextField("Find a function, like days, sum or round", text: $query).textFieldStyle(.roundedBorder)
+                TextField("Find a function, like days, sum or round", text: $query).textFieldStyle(.kdField)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 5) {

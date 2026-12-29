@@ -267,7 +267,7 @@ extension WishFunctionCatalog {
     /// Live and place functions. Their values come from free sources and are kept fresh in the background.
     static let live: [WishFunctionInfo] = [
         WishFunctionInfo("CITY", "CITY()", "The city you are in now, from this Mac's location or your internet address.", "Live & place"),
-        WishFunctionInfo("PLACE", "PLACE()", "Where you are, like Koregaon Park, Pune, Maharashtra. Uses this Mac's location when allowed.", "Live & place"),
+        WishFunctionInfo("PLACE", "PLACE()", "Where you are, like Zilker, Austin, Texas. Uses this Mac's location when allowed.", "Live & place"),
         WishFunctionInfo("AREA", "AREA()", "The neighbourhood you are in (needs location allowed).", "Live & place"),
         WishFunctionInfo("PLACENAME", "PLACENAME()", "The name of the spot or street you are at (needs location allowed).", "Live & place"),
         WishFunctionInfo("REGION", "REGION()", "The state or region you are in.", "Live & place"),

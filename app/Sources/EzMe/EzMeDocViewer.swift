@@ -582,7 +582,7 @@ struct DocumentViewerView: View {
             Text(model.url.lastPathComponent).font(ZervaFonts.text(14, .semibold)).lineLimit(1)
             Spacer(minLength: 8)
             TextField("Find in document", text: $model.query)
-                .textFieldStyle(.roundedBorder).frame(width: 190)
+                .textFieldStyle(.kdField).frame(width: 190)
                 .onSubmit { model.search() }
             Button { model.step(-1) } label: { Image(systemName: "chevron.up") }.buttonStyle(.kdBordered).help("Previous match")
             Button { model.step(1) } label: { Image(systemName: "chevron.down") }.buttonStyle(.kdBordered).help("Next match")
@@ -621,7 +621,7 @@ struct DocumentViewerView: View {
             HStack(spacing: 6) {
                 Image(systemName: "waveform").foregroundStyle(Butter.coralInk)
                 TextField("Type or say: highlight green, note …, tag …", text: $typed)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.kdField)
                     .onSubmit { model.handleVoice(typed); typed = "" }
             }
             .padding(10)
@@ -632,13 +632,13 @@ struct DocumentViewerView: View {
     private var notesPane: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Notes about this document").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
-            TextEditor(text: $model.side.general)
+            TextEditor(text: $model.side.general).scrollContentBackground(.hidden)
                 .font(ZervaFonts.text(13.5)).frame(height: 90)
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
+                .kdTextBox()
                 .onChange(of: model.side.general) { _ in model.persist() }
             Text("Note on the selected text").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
             HStack {
-                TextField("Select text, then write a note", text: $model.noteDraft).textFieldStyle(.roundedBorder)
+                TextField("Select text, then write a note", text: $model.noteDraft).textFieldStyle(.kdField)
                     .onSubmit { model.addNote(model.noteDraft) }
                 Button("Add") { model.addNote(model.noteDraft) }.buttonStyle(.kdProminent).tint(Butter.coralInk).disabled(model.noteDraft.isEmpty)
             }
@@ -668,7 +668,7 @@ struct DocumentViewerView: View {
         VStack(alignment: .leading, spacing: 10) {
             Text("Tags help you find this document in the Database Organizer.").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
             HStack {
-                TextField("Add tags, separated by commas", text: $model.tagDraft).textFieldStyle(.roundedBorder)
+                TextField("Add tags, separated by commas", text: $model.tagDraft).textFieldStyle(.kdField)
                     .onSubmit { model.addTags(model.tagDraft) }
                 Button("Add") { model.addTags(model.tagDraft) }.buttonStyle(.kdProminent).tint(Butter.coralInk).disabled(model.tagDraft.isEmpty)
             }
@@ -731,7 +731,7 @@ struct DocumentViewerView: View {
     private var findPane: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                TextField("Find in this document", text: $model.query).textFieldStyle(.roundedBorder).onSubmit { model.search() }
+                TextField("Find in this document", text: $model.query).textFieldStyle(.kdField).onSubmit { model.search() }
                 Button("Find") { model.search() }.buttonStyle(.kdProminent).tint(Butter.coralInk)
             }
             if model.matchCount > 0 {

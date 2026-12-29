@@ -135,6 +135,8 @@ enum SubscriptionFeature: String, CaseIterable {
     // MARK: Access check
 
     func canUse(_ feature: SubscriptionFeature) -> Bool {
+        // A copy without an account database cannot look up a plan, so nothing is locked in it.
+        if !KeyDoServer.isSet { return true }
         guard tier >= feature.requiredTier else { return false }
         if status == "expired" || status == "cancelled" { return feature.requiredTier == .free }
         return true
@@ -156,7 +158,7 @@ enum SubscriptionFeature: String, CaseIterable {
         return false
     }
 
-    var collectionsAllowed: Int? { tier.maxCollections }
+    var collectionsAllowed: Int? { KeyDoServer.isSet ? tier.maxCollections : nil }
     var isTrialActive: Bool { status == "trial" && (trialEndsAt.map { $0 > Date() } ?? false) }
 
     // MARK: Remote refresh
@@ -374,7 +376,7 @@ struct ProLockOverlay: View {
             ZStack {
                 Color(.windowBackgroundColor).opacity(0.85)
                 VStack(spacing: 10) {
-                    Image(systemName: "lock.fill").font(.title2).foregroundStyle(Butter.coral)
+                    Image(systemName: "lock.fill").font(.title2).foregroundStyle(Butter.burnt)
                     Text(feature.requiredTier.displayName + " feature")
                         .font(ZervaFonts.text(14, .semibold))
                     Text(feature.displayName + " is available from " + feature.requiredTier.displayName + ".")
@@ -426,7 +428,7 @@ struct SubscriptionStatusView: View {
                         ForEach([SubscriptionFeature.cloudSync, .unlimitedCollections, .appBuilder, .fullWishStudio,
                                  .aiRewrite, .marketplace], id: \.self) { f in
                             HStack(spacing: 6) {
-                                Image(systemName: f.symbol).foregroundStyle(Butter.coral).frame(width: 18)
+                                Image(systemName: f.symbol).foregroundStyle(Butter.burnt).frame(width: 18)
                                 Text(f.displayName).font(ZervaFonts.text(11.5))
                                 Spacer()
                             }
@@ -434,7 +436,7 @@ struct SubscriptionStatusView: View {
                     }
                 }
                 .padding(14)
-                .background(Butter.coral.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
+                .background(Butter.tile, in: RoundedRectangle(cornerRadius: 12))
             }
         }
     }

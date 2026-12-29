@@ -32,7 +32,7 @@ struct ZervaShowcaseItem: Identifiable {
         else { return nil }
         let key = kind == .birthday ? "b" : "a"
         if let hit = cache[key] { return hit }
-        guard let data = CelebrationCard.pngData(kind: kind, name: kind == .birthday ? "Rahul" : "Priya & Arjun", sender: CelebrationCard.senderFirstName(), photo: nil),
+        guard let data = CelebrationCard.pngData(kind: kind, name: kind == .birthday ? "Emma" : "Sofia & Leo", sender: CelebrationCard.senderFirstName(), photo: nil),
               let image = NSImage(data: data) else { return nil }
         cache[key] = image
         return image

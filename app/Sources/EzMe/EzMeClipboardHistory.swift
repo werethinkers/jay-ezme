@@ -237,7 +237,7 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
 
     /// The shortcut name suggested for an item, from its name or content, the app it came from and the shortcuts already used.
     func suggestedShortcut(for entry: ClipboardEntry) -> String {
-        // A word of the person's own life makes the best name: rahul, anand-electrician.
+        // A word of the person's own life makes the best name: emma, anand-electrician.
         let taken = Set(shortcutKeys().map { $0.lowercased() })
         if let word = entry.wordIDs.compactMap({ LifeWords.shared.word($0)?.word }).first {
             let stem = String(word.lowercased().map { $0.isLetter || $0.isNumber ? String($0) : "-" }.joined().split(separator: "-").joined(separator: "-").prefix(15))
@@ -363,7 +363,7 @@ struct ClipboardHistoryView: View {
             Button { store.copy(entry); copiedID = entry.id } label: {
                 ClipboardRowLabel(entry: entry, number: number, selected: copiedID == entry.id, dark: false)
             }.buttonStyle(.kdPress).help("Click to copy")
-            if copiedID == entry.id { Label("Copied", systemImage: "checkmark").font(KeyDoType.caption).foregroundStyle(Butter.coral) }
+            if copiedID == entry.id { Label("Copied", systemImage: "checkmark").font(KeyDoType.caption).foregroundStyle(Butter.burnt) }
             if entry.isLink, let url = URL(string: entry.text.trimmingCharacters(in: .whitespacesAndNewlines)) {
                 Button { NSWorkspace.shared.open(url) } label: { Image(systemName: "arrow.up.right.square") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Open the link")
             }
@@ -385,10 +385,10 @@ struct ClipboardThumb: View {
     var body: some View {
         Group {
             if let image { Image(nsImage: image).resizable().scaledToFill() }
-            else { Image(systemName: "photo").foregroundStyle(Butter.coral) }
+            else { Image(systemName: "photo").foregroundStyle(Butter.burnt) }
         }
         .frame(width: 84, height: 56).clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .background(Butter.honey.opacity(0.4), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+        .background(Butter.tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
         .task(id: file) {
             let url = KeyDoClipboard.imageFolder.appendingPathComponent(file)
             image = await Task.detached(priority: .utility) { () -> NSImage? in

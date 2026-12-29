@@ -74,11 +74,15 @@ struct KeyDoBrandMark: View {
 
 /// One look for every window, sheet and popup: Inter at a comfortable size, the forest-green accent, light or dark as set.
 struct KeyDoThemed: ViewModifier {
+    @AppStorage(Butter.darkKey) private var dark = false
     func body(content: Content) -> some View {
         content
             .font(ZervaFonts.text(14))
             .tint(Butter.coralInk)
-            .environment(\.colorScheme, Butter.scheme)
+            .groupBoxStyle(KDBoxStyle())
+            .buttonStyle(.kdBordered)
+            .foregroundStyle(Butter.cocoa)
+            .environment(\.colorScheme, dark ? .dark : .light)
     }
 }
 extension View { func keyDoThemed() -> some View { modifier(KeyDoThemed()) } }

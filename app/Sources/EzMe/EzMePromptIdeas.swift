@@ -6,7 +6,7 @@ enum PromptIdeas {
         "Write a warm thank-you message to a customer who just placed their first order.",
         "Explain how compound interest works to a 12-year-old, with one everyday example.",
         "Give me 10 name ideas for a premium gifting brand, with a one-line reason for each.",
-        "Plan a 3-day trip to Jaipur for two people who love food and old buildings.",
+        "Plan a 3-day trip to Lisbon for two people who love food and old buildings.",
         "Rewrite this paragraph so it is shorter, clearer and friendlier: ",
         "Make a simple weekly meal plan for a busy family, with a shopping list.",
         "Draft a polite follow-up email to someone who has not replied in a week.",

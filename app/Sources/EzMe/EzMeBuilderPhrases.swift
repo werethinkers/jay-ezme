@@ -1,4 +1,4 @@
-// Sentence commands for apps. Say or type a phrase such as "send diwali greetings to Rohit": the words that match one of the
+// Sentence commands for apps. Say or type a phrase such as "send diwali greetings to Emma": the words that match one of the
 // app's phrases are the command, and everything after them is the app's details (here, the name).
 // Each app has a few suggested phrases. They can be edited in the app's settings (one phrase per line), and an app can have
 // two or three different phrases.
@@ -50,7 +50,7 @@ enum BuilderPhrases {
         text.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: ".,!?:;\""))
     }
 
-    /// "send diwali greetings to Rohit" becomes "diwali-Rohit". Nil when the words match none of the phrases.
+    /// "send diwali greetings to Emma" becomes "diwali-Emma". Nil when the words match none of the phrases.
     static func rewrite(_ spokenText: String, apps: [String]) -> String? {
         let sentence = spokenText.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
         guard sentence.contains(" ") else { return nil }
@@ -69,7 +69,7 @@ enum BuilderPhrases {
         return looseRewrite(sentence, apps: apps)
     }
 
-    // MARK: Loose matching: "send diwali greetings to Rohit"
+    // MARK: Loose matching: "send diwali greetings to Emma"
 
     private static let verbs: Set<String> = ["send", "create", "make", "generate", "write", "prepare", "wish", "share", "run", "start", "give", "design", "build", "get", "compose", "draft", "produce", "do", "issue", "raise"]
     private static let lead: Set<String> = ["please", "can", "could", "you", "hey", "kindly", "now", "just", "i", "want", "to", "need", "would", "like", "will", "let", "lets", "let's"]
@@ -120,7 +120,7 @@ enum BuilderPhrases {
         return command(app: best.app, rest: tokens[rest...].joined(separator: " "))
     }
 
-    /// Builds "diwali-Rohit" from the app and the words after the command.
+    /// Builds "diwali-Emma" from the app and the words after the command.
     private static func command(app: String, rest: String) -> String? {
         let code = prefix(app)
         guard !code.isEmpty else { return nil }
@@ -169,12 +169,12 @@ struct BuilderPhrasesEditor: View {
                 Button("Use suggestions") { text = BuilderPhrases.suggested(for: app).joined(separator: "\n") }
                     .buttonStyle(.link).font(ZervaFonts.text(11.5))
             }
-            TextEditor(text: $text)
+            TextEditor(text: $text).scrollContentBackground(.hidden)
                 .font(ZervaFonts.text(12))
                 .frame(height: 72)
-                .overlay(RoundedRectangle(cornerRadius: 6).stroke(Color.secondary.opacity(0.3)))
+                .kdTextBox()
             let example = BuilderPhrases.phrases(for: app).first ?? "make it for"
-            Text("One phrase per line, 2 or 3 is fine. Say or type a phrase, then the details, for example \u{201C}\(example) Rohit\u{201D}. KeyDo also understands a plain Send, Create or Make followed by this app\u{2019}s name (like \u{201C}send diwali greetings to Rohit\u{201D}): words such as greetings, card and wishes are ignored, and what comes after to or for is the details.")
+            Text("One phrase per line, 2 or 3 is fine. Say or type a phrase, then the details, for example \u{201C}\(example) Emma\u{201D}. KeyDo also understands a plain Send, Create or Make followed by this app\u{2019}s name (like \u{201C}send diwali greetings to Emma\u{201D}): words such as greetings, card and wishes are ignored, and what comes after to or for is the details.")
                 .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             Toggle("Run by itself when I say it: make the result and paste it into the app I was in", isOn: $autoRun)
                 .font(ZervaFonts.text(11.5))

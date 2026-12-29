@@ -85,15 +85,15 @@ struct PopupAppList: View {
             ForEach(items) { item in
                 Button { pick(item) } label: {
                     HStack(spacing: 10) {
-                        Image(systemName: "square.grid.2x2.fill").foregroundStyle(Butter.coral).frame(width: 26)
+                        Image(systemName: "square.grid.2x2.fill").foregroundStyle(Butter.burnt).frame(width: 26)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(item.name).font(ZervaFonts.text(14, .semibold)).foregroundStyle(SpotlightResults.appColor)
+                            Text(item.name).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
                             Text(item.isQuick ? "\\\(item.prefix)-value  ·  \(item.variableCount) value\(item.variableCount == 1 ? "" : "s"), type them after the command"
                                               : "\(item.variableCount) values: opens the form, fill it by voice, then copy and paste")
                                 .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                         }
                         Spacer()
-                        Image(systemName: item.isQuick ? "bolt.fill" : "mic.fill").foregroundStyle(Butter.coral)
+                        Image(systemName: item.isQuick ? "bolt.fill" : "mic.fill").foregroundStyle(Butter.burnt)
                     }
                     .padding(10).frame(maxWidth: .infinity, alignment: .leading)
                     .background(Butter.cream, in: RoundedRectangle(cornerRadius: 12))
@@ -109,13 +109,13 @@ struct PopupModeBanner: View {
     var body: some View {
         if mode != .none {
             HStack(spacing: 8) {
-                Image(systemName: mode.symbol).foregroundStyle(Butter.coral)
+                Image(systemName: mode.symbol).foregroundStyle(Butter.burnt)
                 Text("\\\(mode.sigil)  \(mode.title)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
                 Text(mode.hint).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(2)
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, 10).padding(.vertical, 6)
-            .background(Butter.coral.opacity(0.10), in: RoundedRectangle(cornerRadius: 10))
+            .background(Butter.tile, in: RoundedRectangle(cornerRadius: 10))
         }
     }
 }

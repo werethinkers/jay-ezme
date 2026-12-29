@@ -10,16 +10,10 @@ struct BuilderHeader<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: symbol)
-                .font(.system(size: 14, weight: .semibold))
-                .foregroundStyle(.white)
-                .frame(width: 30, height: 30)
-                .background(Butter.coral, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-                Text(subtitle).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
-            }
+        // The name and icon are in the line above every tool (KDToolHeader), so only the tip and the buttons are here.
+        HStack(spacing: 14) {
+            Text(subtitle).font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted).lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                .accessibilityLabel(title + ". " + subtitle)
             Spacer(minLength: 12)
             trailing()
         }
@@ -41,13 +35,13 @@ struct BuilderCard<Content: View, Accessory: View>: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 8) {
                 if let step {
-                    Text("\(step)").font(.system(size: 11, weight: .semibold).monospacedDigit()).foregroundStyle(Butter.coral)
-                        .frame(width: 20, height: 20).background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 6, style: .continuous))
+                    Text("\(step)").font(.system(size: 11, weight: .semibold).monospacedDigit()).foregroundStyle(Butter.cocoa)
+                        .frame(width: 20, height: 20).background(Butter.tile, in: RoundedRectangle(cornerRadius: 6, style: .continuous))
                 } else {
-                    Image(systemName: symbol).font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.coral).frame(width: 20, height: 20)
+                    Image(systemName: symbol).font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).frame(width: 20, height: 20)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+                    Text(title).font(ZervaFonts.text(15, .bold)).foregroundStyle(Butter.cocoa)
                     if !hint.isEmpty { Text(hint).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
                 }
                 Spacer(minLength: 8)
@@ -61,10 +55,9 @@ struct BuilderCard<Content: View, Accessory: View>: View {
             .onTapGesture { if collapsible { withAnimation(.easeInOut(duration: 0.18)) { open.toggle() } } }
             if open || !collapsible { content() }
         }
-        .padding(12)
+        .padding(16)
         .frame(maxWidth: .infinity, alignment: .topLeading)
-        .background(Butter.cream.opacity(0.5), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.09), lineWidth: 0.5))
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 }
 
@@ -83,7 +76,7 @@ struct BuilderStepPill: View {
         HStack(spacing: 6) {
             Image(systemName: done ? "checkmark" : "\(number).circle.fill")
                 .font(.system(size: done ? 9 : 13, weight: .semibold))
-                .foregroundStyle(done ? .white : Butter.coral)
+                .foregroundStyle(done ? Butter.onCoral : Butter.coral)
                 .frame(width: 18, height: 18)
                 .background(done ? Butter.coral : Color.clear, in: Circle())
             Text(title).font(ZervaFonts.text(12, .medium)).foregroundStyle(Butter.cocoa)

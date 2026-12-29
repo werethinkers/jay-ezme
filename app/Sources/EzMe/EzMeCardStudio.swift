@@ -1,7 +1,7 @@
 // EzMeCardStudio.swift
 // Editable greeting cards. The HBD and HWA cards used to be fixed. Now every card (the two originals and four new ones) is a
 // design you can change: the words, the colours and the picture on top. "New card" adds your own, and each card becomes a
-// shortcut app you can call by typing, by voice ("hbd Rahul") or from the Home page, for example  thanks-Meera.
+// shortcut app you can call by typing, by voice ("hbd Emma") or from the Home page, for example  thanks-Olivia.
 import SwiftUI
 import AppKit
 
@@ -151,7 +151,7 @@ struct CardStudioView: View {
     @ObservedObject private var store = CardTemplateStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var selected = "birthday"
-    @State private var previewName = "Rahul"
+    @State private var previewName = "Emma"
 
     private static let palettes: [(String, String, String)] = [("Lavender", "703D94", "F0E1F5"), ("Forest", "2A5E4F", "E4F1E8"), ("Coral", "B5532A", "FBE9D9"), ("Ocean", "1F5F8B", "E1EFF8"), ("Rose", "A23B5A", "FBE4EA"), ("Gold", "7A5A12", "FBF1D4"), ("Night", "F2E9FF", "2B2250")]
 
@@ -186,7 +186,6 @@ struct CardStudioView: View {
         }
         .frame(width: 1060, height: 700)
         .background(Butter.butter)
-        .environment(\.colorScheme, .light)
         .onDisappear { CardTemplateStore.ensureApps() }
     }
 

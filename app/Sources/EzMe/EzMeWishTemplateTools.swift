@@ -154,10 +154,10 @@ struct WishCommandWordSection: View {
                     .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
                 HStack(spacing: 6) {
                     Text("\\").font(.system(size: 15, weight: .bold, design: .monospaced))
-                    TextField("hbd", text: $word).textFieldStyle(.roundedBorder).frame(width: 120).onSubmit { apply(target) }
+                    TextField("hbd", text: $word).textFieldStyle(.kdField).frame(width: 120).onSubmit { apply(target) }
                     Button("Change") { apply(target) }.buttonStyle(.kdProminent).controlSize(.small)
                 }
-                Text("Example: \\\(word.isEmpty ? "hbd" : word)-Rahul").font(.system(size: 11, design: .monospaced)).foregroundStyle(WishTheme.muted)
+                Text("Example: \\\(word.isEmpty ? "hbd" : word)-Emma").font(.system(size: 11, design: .monospaced)).foregroundStyle(WishTheme.muted)
                 if !message.isEmpty { Text(message).font(ZervaFonts.text(11)).foregroundStyle(WishTheme.ink.opacity(0.8)) }
             }
             .onAppear { word = WishAppLink.currentWord(target.name) }
@@ -199,7 +199,7 @@ struct WishMoreLooksSection: View {
                 .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)
             Button { showSheet = true } label: { Label("Find more looks in the browser", systemImage: "globe") }
                 .buttonStyle(.kdProminent)
-                .sheet(isPresented: $showSheet) { Group { DesignMoreLooksSheet(designID: id) }.environment(\.colorScheme, .light) }
+                .sheet(isPresented: $showSheet) { Group { DesignMoreLooksSheet(designID: id) } }
         } else {
             Text("More looks work on an App Designer design. Press Redesign above the card once to turn this card into a design, then come back.")
                 .font(ZervaFonts.text(11)).foregroundStyle(WishTheme.muted)

@@ -171,7 +171,7 @@ struct WallView: View {
 
     private var wallHeader: some View {
         HStack(spacing: 12) {
-            Image(systemName: "sparkles.rectangle.stack.fill").font(.title3).foregroundStyle(Butter.coral)
+            Image(systemName: "sparkles.rectangle.stack.fill").font(.title3).foregroundStyle(Butter.burnt)
             VStack(alignment: .leading, spacing: 1) {
                 Text("KeyDo Wall").font(ZervaFonts.text(14, .semibold))
                 Text("Real experiences, tips and tricks from the KeyDo community.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -236,7 +236,7 @@ struct WallPostCard: View {
                 Text("\\\(key)").font(.system(size: 12, design: .monospaced).weight(.semibold))
                     .padding(.horizontal, 8).padding(.vertical, 3)
                     .background(Color(.controlBackgroundColor), in: RoundedRectangle(cornerRadius: 6))
-                    .foregroundStyle(Butter.coral)
+                    .foregroundStyle(Butter.burnt)
             }
             HStack {
                 Spacer()
@@ -287,15 +287,15 @@ struct ComposeWallPostView: View {
                         }
                         .frame(maxWidth: .infinity).padding(40)
                     } else {
-                        TextField("Your name or handle", text: $displayName).textFieldStyle(.roundedBorder)
+                        TextField("Your name or handle", text: $displayName).textFieldStyle(.kdField)
                         KDSegmentedPicker(selection: $postType, options: [KDSegmentOption(value: "experience", title: "My experience", icon: nil), KDSegmentOption(value: "tip", title: "A tip", icon: nil), KDSegmentOption(value: "showcase", title: "Showcase", icon: nil)], label: "Post type")
-                        TextEditor(text: $content)
+                        TextEditor(text: $content).scrollContentBackground(.hidden)
                             .font(ZervaFonts.text(13.5)).frame(minHeight: 100)
-                            .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.secondary.opacity(0.3)))
+                            .kdTextBox()
                         if content.isEmpty { Text("What do you want to share? A shortcut that saves you time, a workflow tip, how KeyDo helps your team…").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).allowsHitTesting(false) }
                         HStack {
                             Text("Shortcut key (optional)").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
-                            TextField("e.g. inv, sig, thanks", text: $shortcutKey).textFieldStyle(.roundedBorder).frame(width: 160)
+                            TextField("e.g. inv, sig, thanks", text: $shortcutKey).textFieldStyle(.kdField).frame(width: 160)
                         }
                         if let err = error { Text(err).font(ZervaFonts.text(11.5)).foregroundStyle(.red) }
                     }

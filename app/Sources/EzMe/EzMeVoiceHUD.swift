@@ -20,7 +20,7 @@ struct KeyDoVoiceHUD: View {
         Group {
             if voice.phase == .listening && !voice.wakeOnly {
                 HStack(spacing: 10) {
-                    Image(systemName: "waveform").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.coral)
+                    Image(systemName: "waveform").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.burnt)
                         .symbolEffect(.variableColor.iterative, isActive: true)
                     if voice.ignoringFar { Image(systemName: "speaker.slash").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).help("Ignoring distant sound") }
                     Capsule().fill(Butter.coral).frame(width: 4 + voice.level * 30, height: 5).frame(width: 36, alignment: .leading).help("What the microphone hears")
@@ -35,14 +35,13 @@ struct KeyDoVoiceHUD: View {
                 }
                 .padding(.horizontal, 14).padding(.vertical, 9)
                 .background(Butter.cream, in: Capsule())
-                .overlay(Capsule().stroke(Butter.coral.opacity(0.35), lineWidth: 1))
+                .overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
                 .shadow(color: .black.opacity(0.12), radius: 10, y: 3)
-                .environment(\.colorScheme, .light)
                 .contextMenu {
                     Picker("Listen to", selection: $listenMode) {
-                        Text("Normal (recommended)").tag("normal")
+                        Text("Everything (recommended)").tag("all")
+                        Text("Skip quiet background").tag("normal")
                         Text("Only me, near the mic").tag("near")
-                        Text("Everything").tag("all")
                     }
                     Toggle("Open apps in a new window", isOn: $newWindows)
                     Toggle("Let KeyDo click and type in other apps", isOn: $companionOn)

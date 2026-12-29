@@ -123,7 +123,7 @@ enum ClipActionCatalog {
         switch kind {
         case .link:
             return [a("open", "Open the link", "arrow.up.right.square", "See the page now."),
-                    a("browser", "Open in KeyDo browser", "globe", "Open it in KeyDo's own browser, next to your work."),
+                    a("browser", "Open in browser", "globe", "Open it in the browser you use."),
                     a("details", "Get website details", "doc.text.magnifyingglass", "Reads the page (title, summary, main text) and sends it to the Prompt Builder so the AI knows what it is about."),
                     a("summarize", "Summarize the page", "text.append", "Opens the Prompt Builder with a request to summarize this page, ready to send to an AI site."),
                     a("shortcut", "Save as shortcut", "bolt", "Type a short code later to paste this link anywhere."),
@@ -280,7 +280,7 @@ struct KeyDoTask: Identifiable, Codable, Equatable {
             return "Opened the link."
         case "browser":
             NotificationCenter.default.post(name: .ezmeOpenSite, object: nil, userInfo: ["url": text])
-            return "Opened in the KeyDo browser."
+            return "Opened in your browser."
         case "openfile":
             if let url = ClipClassifier.fileURL(of: entry) { NSWorkspace.shared.open(url) }
             return "Opened the file."
@@ -427,7 +427,7 @@ struct ClipboardNextPanel: View {
             }
             Divider()
             HStack(spacing: 6) {
-                Image(systemName: "checklist").foregroundStyle(Butter.coral).help("Make a task from this")
+                Image(systemName: "checklist").foregroundStyle(Butter.burnt).help("Make a task from this")
                 TextField("Task", text: $taskTitle).textFieldStyle(.plain).font(KeyDoType.body).foregroundStyle(Butter.cocoa)
                     .padding(.horizontal, 8).padding(.vertical, 5)
                     .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -438,11 +438,11 @@ struct ClipboardNextPanel: View {
                         .frame(width: 26, height: 26).background(Circle().fill(Butter.coral))
                 }.buttonStyle(.kdPress).help("Add the task")
             }
-            if !result.isEmpty { Text(result).font(KeyDoType.small).foregroundStyle(Butter.coral) }
+            if !result.isEmpty { Text(result).font(KeyDoType.small).foregroundStyle(Butter.burnt) }
         }
         .padding(14).frame(width: 340)
         .background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        
         .onAppear { taskTitle = ClipActionCatalog.taskTitle(kind: kind, entry: entry); contacts = WhatsAppBook.load() }
     }
 
@@ -479,7 +479,7 @@ struct ClipboardTasksCard: View {
                 HStack(spacing: 8) {
                     Button { withAnimation(.easeInOut(duration: 0.15)) { expanded.toggle() } } label: {
                         HStack(spacing: 6) {
-                            Image(systemName: "checklist").foregroundStyle(Butter.coral)
+                            Image(systemName: "checklist").foregroundStyle(Butter.burnt)
                             Text("Tasks").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                             Text("\(open.count) open").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                             Image(systemName: expanded ? "chevron.down" : "chevron.right").font(.system(size: 10)).foregroundStyle(Butter.inkMuted)
@@ -505,7 +505,7 @@ struct ClipboardTasksCard: View {
             }
             .padding(12)
             .background(Butter.surface.opacity(0.75), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.coral.opacity(0.25), lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).stroke(Butter.honey, lineWidth: 1))
         }
     }
 }

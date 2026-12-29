@@ -197,8 +197,8 @@ struct CollectionLiveUpdatesBox: View {
                             Button(preset.name + " · " + preset.note) { name = preset.name; url = preset.url; frequency = preset.frequency }
                         }
                     } label: { Label("Ready-made", systemImage: "sparkles") }.menuStyle(.borderlessButton).fixedSize()
-                    TextField("Collection name", text: $name).textFieldStyle(.roundedBorder).controlSize(.small).frame(maxWidth: 180)
-                    TextField("Feed address (RSS or Atom)", text: $url).textFieldStyle(.roundedBorder).controlSize(.small)
+                    TextField("Collection name", text: $name).textFieldStyle(.kdField).controlSize(.small).frame(maxWidth: 180)
+                    TextField("Feed address (RSS or Atom)", text: $url).textFieldStyle(.kdField).controlSize(.small)
                 }
                 HStack(spacing: 8) {
                     Picker("", selection: $frequency) { ForEach(LiveFrequency.allCases) { Text($0.title).tag($0) } }.labelsHidden().frame(width: 250)
@@ -227,7 +227,7 @@ struct CollectionLiveUpdatesBox: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: 6) {
                     Text(source.collection).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
-                    Text(source.frequency.short.uppercased()).font(ZervaFonts.text(9, .semibold)).foregroundStyle(.white).padding(.horizontal, 5).padding(.vertical, 1).background(Butter.coral, in: Capsule())
+                    Text(source.frequency.short.uppercased()).font(ZervaFonts.text(9, .semibold)).foregroundStyle(Butter.onCoral).padding(.horizontal, 5).padding(.vertical, 1).background(Butter.coral, in: Capsule())
                 }
                 Text(source.lastStatus.isEmpty ? "Not updated yet" : source.lastStatus + (source.lastRun.map { " " + $0.formatted(date: .abbreviated, time: .shortened) } ?? ""))
                     .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(2)

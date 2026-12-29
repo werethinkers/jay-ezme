@@ -121,7 +121,7 @@ struct BackgroundIdeasSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Image(systemName: "photo.badge.plus").foregroundStyle(Butter.coral).font(.title3)
+                Image(systemName: "photo.badge.plus").foregroundStyle(Butter.burnt).font(.title3)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("Get background pictures with ChatGPT or Gemini").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
                     Text("Download the one you like, then press Replace background and choose it.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -129,14 +129,14 @@ struct BackgroundIdeasSheet: View {
                 Spacer()
                 Button("Close") { dismiss() }
             }
-            TextField("What should it look like? Like: Diwali, pink and gold flowers", text: $theme).textFieldStyle(.roundedBorder).onChange(of: theme) { _, _ in build() }
+            TextField("What should it look like? Like: birthday, pink and gold flowers", text: $theme).textFieldStyle(.kdField).onChange(of: theme) { _, _ in build() }
             HStack(spacing: 12) {
                 Stepper("Pictures: \(count)", value: $count, in: 1...5).onChange(of: count) { _, _ in build() }.frame(width: 150)
                 Toggle("PNG with a transparent background (so the colour can change)", isOn: $transparent).toggleStyle(.checkbox).font(ZervaFonts.text(11.5))
                     .onChange(of: transparent) { _, _ in build() }
                 Spacer()
             }
-            TextEditor(text: $prompt).font(ZervaFonts.text(12)).frame(minHeight: 170).padding(6)
+            TextEditor(text: $prompt).scrollContentBackground(.hidden).font(ZervaFonts.text(12)).frame(minHeight: 170).padding(6)
                 .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10))
             HStack(spacing: 8) {
                 Button { send("ChatGPT") } label: { Label("Send to ChatGPT", systemImage: "paperplane.fill") }.buttonStyle(.kdProminent).tint(Butter.coral)

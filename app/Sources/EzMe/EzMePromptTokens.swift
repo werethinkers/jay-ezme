@@ -1,13 +1,13 @@
 // Prompt Builder tokens and spoken commands.
 //
 // In the typed prompt:
-//   #rohit.media  a shortcut or a collection record (a media shortcut is attached, a text shortcut is written out)
-//   @priya        a person (collection record) or an app shortcut
+//   #emma.media  a shortcut or a collection record (a media shortcut is attached, a text shortcut is written out)
+//   @sofia        a person (collection record) or an app shortcut
 //   =date         a function: =date =time =day =month =year =tomorrow =yesterday =now
 //   =2+5          a calculation, written out as 7 (=2+5=7 also gives 7)
 //
-// By voice (see PromptVoice.helpRows): "hash rohit dot media", "mention priya", "equals date", "equals two plus five",
-// "comma", "undo one word", "undo one sentence", "edit word", "edit prompt rohit", "enter chatgpt".
+// By voice (see PromptVoice.helpRows): "hash emma dot media", "mention sofia", "equals date", "equals two plus five",
+// "comma", "undo one word", "undo one sentence", "edit word", "edit prompt emma", "enter chatgpt".
 import AppKit
 import Foundation
 import SwiftUI
@@ -259,7 +259,7 @@ enum PromptAppCatalog {
 }
 
 /// Everything that can be written with a mark, for finding plain words that should have one and for hearing
-/// spoken names ("hash rohit media" finds #rohit.media).
+/// spoken names ("hash emma media" finds #emma.media).
 struct PromptMarkIndex {
     /// Pronouns and everyday small words are never turned into a shortcut by themselves: dictation says them all the time.
     static let plainWords: Set<String> = [
@@ -419,8 +419,8 @@ struct PromptVoiceResult {
 enum PromptVoice {
     /// What each spoken command does, for the help list in the app.
     static let helpRows: [(say: String, result: String)] = [
-        ("hash rohit dot media", "writes #rohit.media (“hashtag” works too)"),
-        ("mention priya", "writes @priya (“at sign priya” works too)"),
+        ("hash emma dot media", "writes #emma.media (“hashtag” works too)"),
+        ("mention sofia", "writes @sofia (“at sign sofia” works too)"),
         ("equals date", "writes =date, which becomes today's date"),
         ("equals two plus five", "writes =2+5, which becomes 7"),
         ("(a name you have, said plainly)", "gets its # or @ on its own; tap ✕ on the chip to undo"),
@@ -428,7 +428,7 @@ enum PromptVoice {
         ("undo one word", "deletes the last word"),
         ("undo one sentence", "deletes the last sentence"),
         ("edit word", "deletes the last word, then say the new one"),
-        ("edit prompt rohit", "finds that word, removes it, and your next words go in its place"),
+        ("edit prompt emma", "finds that word, removes it, and your next words go in its place"),
         ("end edit", "go back to the end of the prompt"),
         ("send to chatgpt · share with grok · paste in claude", "opens that site, pastes your prompt and any media or files, and sends"),
         ("enter gemini", "same thing, shorter (works for every site you add)"),
@@ -736,7 +736,7 @@ enum PromptVoice {
     }
 
     /// The spoken name written with its mark. A name you have is found even when spoken loosely
-    /// ("rohit media" for rohit.media, "thumbs up" for thumbs-up, "photo one" for photo1).
+    /// ("emma media" for emma.media, "thumbs up" for thumbs-up, "photo one" for photo1).
     private static func spokenToken(marker: String, keys: [String], from next: Int, index: PromptMarkIndex) -> (String, Int)? {
         guard next < keys.count, !keys[next].isEmpty else { return nil }
         var length = min(4, keys.count - next)
@@ -812,7 +812,7 @@ enum PromptVoice {
                     }
                     i = after
                 } else {
-                    notice = "Say the word to change, for example: edit prompt rohit"
+                    notice = "Say the word to change, for example: edit prompt emma"
                     i = next
                 }
             case .hash, .mention:
@@ -923,7 +923,7 @@ struct PromptMicButton: View {
                     KeyDoVoiceIcon(kind: .one, size: 24, active: speech.isListening)
                     Group {
                         if let left = countdown, speech.isListening {
-                            Text("Off in \(left)").foregroundStyle(Butter.coral)
+                            Text("Off in \(left)").foregroundStyle(Butter.burnt)
                         } else {
                             Text(speech.isListening ? "Stop" : "Speak").foregroundStyle(Butter.cocoa)
                         }

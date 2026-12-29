@@ -120,7 +120,7 @@ struct DeleteAppSheet: View {
             if hasPasscode {
                 VStack(alignment: .leading, spacing: 4) {
                     SecureField("6-digit passcode", text: $code)
-                        .textFieldStyle(.roundedBorder).frame(width: 190)
+                        .textFieldStyle(.kdField).frame(width: 190)
                         .onChange(of: code) { _ in code = digitsOnly(code); error = "" }
                         .onSubmit { attemptDelete() }
                     if !error.isEmpty { Text(error).font(ZervaFonts.text(11.5)).foregroundStyle(.red) }
@@ -150,12 +150,12 @@ struct DeleteAppSheet: View {
     @ViewBuilder private var passcodeSettings: some View {
         VStack(alignment: .leading, spacing: 8) {
             if hasPasscode {
-                SecureField("Current passcode", text: $currentCode).textFieldStyle(.roundedBorder).frame(width: 190)
+                SecureField("Current passcode", text: $currentCode).textFieldStyle(.kdField).frame(width: 190)
                     .onChange(of: currentCode) { _ in currentCode = digitsOnly(currentCode) }
             }
-            SecureField(hasPasscode ? "New passcode (6 digits)" : "New passcode (6 digits)", text: $newCode).textFieldStyle(.roundedBorder).frame(width: 190)
+            SecureField(hasPasscode ? "New passcode (6 digits)" : "New passcode (6 digits)", text: $newCode).textFieldStyle(.kdField).frame(width: 190)
                 .onChange(of: newCode) { _ in newCode = digitsOnly(newCode) }
-            SecureField("Repeat passcode", text: $repeatCode).textFieldStyle(.roundedBorder).frame(width: 190)
+            SecureField("Repeat passcode", text: $repeatCode).textFieldStyle(.kdField).frame(width: 190)
                 .onChange(of: repeatCode) { _ in repeatCode = digitsOnly(repeatCode) }
             HStack(spacing: 8) {
                 Button(hasPasscode ? "Change passcode" : "Set passcode") { saveNewCode() }
