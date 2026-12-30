@@ -370,7 +370,7 @@ import AppKit
 
     private func title(_ entry: ClipboardEntry) -> String {
         if !entry.title.isEmpty { return entry.title }
-        return entry.isImage ? "Picture" : entry.text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces)
+        return entry.isImage ? "Picture" : KDSecrets.shown(entry.text.split(whereSeparator: \.isNewline).joined(separator: " ").trimmingCharacters(in: .whitespaces))
     }
 
     private func ago(_ date: Date) -> String {
@@ -386,7 +386,7 @@ import AppKit
                 if entry.isImage, let image = EzMeImageCache.load(contentsOfFile: KeyDoClipboard.imageFolder.appendingPathComponent(entry.imageFile).path) {
                     Image(nsImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)).frame(maxWidth: .infinity)
                 } else {
-                    Text(entry.text).font(ZervaFonts.text(entry.text.count < 140 ? 21 : 15.5, entry.text.count < 140 ? .semibold : .regular)).lineSpacing(5).foregroundStyle(Butter.cocoa).textSelection(.enabled)
+                    Text(KDSecrets.shown(entry.text)).font(ZervaFonts.text(entry.text.count < 140 ? 21 : 15.5, entry.text.count < 140 ? .semibold : .regular)).lineSpacing(5).foregroundStyle(Butter.cocoa).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }

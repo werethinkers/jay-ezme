@@ -3,6 +3,7 @@
 // Rules it always keeps: an e-mail and a post are only prepared, the person sends them. A WhatsApp message or picture is shown first, exactly as it will go out,
 // with the question "Should I send this?", and only a yes sends it.
 import SwiftUI
+import EventKit
 import AppKit
 import Contacts
 import WebKit
@@ -70,8 +71,13 @@ import WebKit
         let hello = Task { @MainActor in if loud { await KDVoiceOut.shared.say(KDHello.opening(Date(), name: KDMe.name) + ". This is your " + KDHello.part(Date()) + " brief.") } }
         Task { @MainActor in
             // A greeting never stops to ask macOS for something. The brief that was asked for does.
-            let day = KDDay.shared, may: Bool
-            if aloud { may = day.allowed } else { may = await day.allow() }
+            // Nor does it wait for the answer: the brief comes after two seconds, with or without the calendar.
+            let day = KDDay.shared
+            if !aloud, !day.allowed, EKEventStore.authorizationStatus(for: .event) == .notDetermined {
+                Task { _ = await day.allow() }
+                for _ in 0..<13 where !day.allowed { try? await Task.sleep(nanoseconds: 150_000_000) }
+            }
+            let may = day.allowed
             // Gmail on the web first, when it is signed in. Apple Mail otherwise.
             let gmail = await KDGmail.shared.feed()
             let mail = gmail == nil ? await Task.detached(priority: .userInitiated) { MacMail.recent(days: 2) }.value : SourceResult<BriefMail>()
@@ -87,7 +93,9 @@ import WebKit
             let opening = [KDFacts.answer("date") + ".", free, unread.isEmpty ? "" : "\(unread.count) unread mail" + (unread.count == 1 ? "" : "s") + " that look important."].filter { !$0.isEmpty }.joined(separator: " ")
             let spoken = KDHello.opening(Date(), name: KDMe.name) + ". This is your " + KDHello.part(Date()) + " brief. " + opening + " " + meetings.prefix(5).map { KDFacts.clock($0.start) + ", " + $0.title + "." }.joined(separator: " ")
             let news = opening + " " + meetings.prefix(5).map { KDFacts.clock($0.start) + ", " + $0.title + "." }.joined(separator: " ") + (unread.isEmpty ? "" : " " + unread.prefix(3).map { $0.sender + " wrote about " + $0.subject + "." }.joined(separator: " "))
-            KDSheet.shared.show(KDHello.opening(Date(), name: KDMe.name), text: opening + (day.focus.isEmpty ? "" : "\nToday\u{2019}s one thing: " + day.focus), lines: lines, ask: day.focus.isEmpty ? "What is the one thing that must get done today?" : "", answered: { day.setFocus($0); PillCenter.shared.done("Set for today") },
+            KDSheet.shared.show(KDHello.opening(Date(), name: KDMe.name), text: opening + (day.focus.isEmpty ? "" : "\nToday\u{2019}s one thing: " + day.focus), lines: lines, ask: day.focus.isEmpty ? "What is the one thing that must get done today?" : "", answered: { words in
+                                    if let job = KDAide.read(words, strict: true, hasApp: { KDMacApps.match($0) != nil }) { self.run(job, into: nil) } else { day.setFocus(words); PillCenter.shared.done("Set for today") }
+                                },
                                 buttons: [KDSheetButton(title: "Read it to me", main: true, stays: true, run: { KDSheet.shared.say(spoken) }), KDSheetButton(title: "What should I do for you?", run: { KDAssistant.shared.help() })] + (KDAssistant.shared.adOffer().map { ad in [KDSheetButton(title: "Make an ad", run: ad.run)] } ?? []))
             // Gmail is signed in but keeps its quick list closed, as work and school accounts do: the inbox is read and joins the window.
             if signed { Task { @MainActor in

@@ -28,7 +28,18 @@ struct KDAccount: Identifiable {
         KDAccount(id: "youtube", name: "YouTube", line: "Uses the same sign-in as Gmail", sign: "https://www.youtube.com", host: "youtube.com", cookie: "SID"),
     ]
 
-    @MainActor static func cookies() async -> [HTTPCookie] { await WKWebsiteDataStore.default().httpCookieStore.allCookies() }
+    /// Right after KeyDo opened, macOS has not loaded the browser's sign-ins yet and says there are none. An empty page wakes it up.
+    @MainActor private static var waker: WKWebView?
+    @MainActor static func cookies() async -> [HTTPCookie] {
+        let jar = WKWebsiteDataStore.default().httpCookieStore
+        if waker == nil { waker = WKWebView(frame: .zero); waker?.loadHTMLString("", baseURL: nil) }
+        var found = await jar.allCookies()
+        for _ in 0..<6 where found.isEmpty {
+            try? await Task.sleep(nanoseconds: 300_000_000)
+            found = await jar.allCookies()
+        }
+        return found
+    }
     func signed(_ found: [HTTPCookie], now: Date = Date()) -> Bool {
         found.contains { item in item.name == cookie && !item.value.isEmpty && (item.expiresDate ?? .distantFuture) > now && (item.domain == host || item.domain.hasSuffix("." + host)) }
     }
@@ -108,7 +119,7 @@ struct KDRight: Identifiable {
             Text("You sign in on the site\u{2019}s own page. KeyDo never sees your passwords. Mail, messages and posts go out only after you approve them.").font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted)
         }
         .frame(maxWidth: 860, alignment: .leading).frame(maxWidth: .infinity)
-        .task { await look(); await KeyStore.settle(); await look(); if !linked { await KDWhatsApp.shared.look() } }
+        .task { await look(); await KeyStore.settle(); await look(); if !linked { await KDWhatsApp.shared.look(); await look() } }
         .onReceive(NotificationCenter.default.publisher(for: .keydoKeysReady)) { _ in Task { await look() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in Task { await look() } }
     }

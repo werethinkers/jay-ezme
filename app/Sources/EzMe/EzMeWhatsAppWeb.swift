@@ -6,6 +6,11 @@ import SwiftUI
 import WebKit
 import ApplicationServices
 
+/// macOS pulls a window with a title bar back onto the screen. This one may rest outside it while it works, so nothing jumps up.
+private final class KDRestingWindow: NSWindow {
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
+}
+
 @MainActor final class KDWhatsApp: NSObject, WKNavigationDelegate {
     static let shared = KDWhatsApp()
     /// `notReady`: nothing was pressed, so another way may be tried. `changed`: it may have gone out, so nothing is tried again.
@@ -21,7 +26,7 @@ import ApplicationServices
         return page
     }()
     private lazy var window: NSWindow = {
-        let made = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1100, height: 760), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        let made = KDRestingWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1100, height: 760), styleMask: [.titled, .closable], backing: .buffered, defer: false)
         made.title = "Link WhatsApp"
         made.isReleasedWhenClosed = false
         made.contentView = web

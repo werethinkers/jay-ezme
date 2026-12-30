@@ -70,6 +70,9 @@ enum KDSecrets {
     }
     /// A Zerva key that is already in the clipboard list, for the button in Accounts.
     @MainActor static var waiting: (Kind, String)?
-    /// What a list shows in place of a key.
-    static func shown(_ text: String) -> String { kind(text).map { $0.name + " key, hidden" } ?? text }
+    /// What a list shows: every key in the text is covered, also in the middle of a sentence. The copied text itself stays as it was.
+    static func shown(_ text: String) -> String {
+        guard ["zrv_live_", "AIza", "AQ.", "sk-", "sk_"].contains(where: { text.contains($0) }) else { return text }
+        return kinds.reduce(text) { $0.replacingOccurrences(of: "(?<![A-Za-z0-9])" + $1.pattern, with: $1.kind.name + " key, hidden", options: .regularExpression) }
+    }
 }

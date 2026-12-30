@@ -904,7 +904,7 @@ enum KDCatalog {
     private var title: String {
         if !item.title.isEmpty { return item.title }
         if item.isImage { return "Picture" }
-        return item.text.split(whereSeparator: \.isNewline).joined(separator: " ")
+        return KDSecrets.shown(item.text.split(whereSeparator: \.isNewline).joined(separator: " "))
     }
 
     var body: some View {

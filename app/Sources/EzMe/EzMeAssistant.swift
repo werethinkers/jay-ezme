@@ -231,6 +231,8 @@ struct KDOffer {
                 guard mine == self.session else { return }
                 if Self.over(said) { self.close("All right. I am here when you need me."); return }
                 if said.isEmpty { self.close("I did not hear you. Say \u{201C}let\u{2019}s talk\u{201D} to try again."); return }
+                // "Give me my morning brief" is something to do now, not the plan for the day.
+                if let job = KDAide.read(said, strict: true, hasApp: { KDMacApps.match($0) != nil }) { KDSheet.shared.close(); KDAideRunner.shared.run(job, into: nil); return }
                 // Two words are more often a slip of the microphone than a plan. They are read back before they are kept.
                 if !Self.no(said) {
                     if said.split(separator: " ").count > 2 { day.setFocus(said) } else {

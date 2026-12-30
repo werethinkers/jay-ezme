@@ -127,10 +127,10 @@ struct ClipboardRowLabel: View {
                 Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(fgMuted).frame(width: 18)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(!entry.title.isEmpty ? entry.title : (entry.isImage ? "Image" : entry.text.trimmingCharacters(in: .whitespacesAndNewlines)))
+                Text(!entry.title.isEmpty ? entry.title : (entry.isImage ? "Image" : KDSecrets.shown(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))))
                     .font(entry.title.isEmpty ? KeyDoType.body : KeyDoType.rowTitle).foregroundStyle(fg).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                 if !entry.title.isEmpty && !entry.isImage {
-                    Text(entry.text.trimmingCharacters(in: .whitespacesAndNewlines)).font(KeyDoType.small).foregroundStyle(fgMuted).lineLimit(1)
+                    Text(KDSecrets.shown(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))).font(KeyDoType.small).foregroundStyle(fgMuted).lineLimit(1)
                 }
                 Text((entry.app.isEmpty ? "" : entry.app + " \u{00B7} ") + entry.date.formatted(.relative(presentation: .named)) + "  \u{00B7}  " + displayTrigger(KeyDoClipboard.shared.suggestedShortcut(for: entry)))
                     .font(KeyDoType.caption).foregroundStyle(fgMuted)

@@ -317,7 +317,7 @@ struct ClipboardDashboardView: View {
         let names = entry.wordIDs.compactMap { words.word($0)?.word }
         return HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.isImage ? "Picture" : String(entry.text.prefix(90)).replacingOccurrences(of: "\n", with: " ")).font(KeyDoType.body).foregroundStyle(Butter.cocoa).lineLimit(1)
+                Text(entry.isImage ? "Picture" : String(KDSecrets.shown(entry.text).prefix(90)).replacingOccurrences(of: "\n", with: " ")).font(KeyDoType.body).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Text([entry.app, ClipContext.period(of: entry.date), entry.date.formatted(date: .abbreviated, time: .shortened)].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))
                     .font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                 if !names.isEmpty { Text("Words: " + names.joined(separator: ", ")).font(KeyDoType.caption).foregroundStyle(Butter.coralInk) }
