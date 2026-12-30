@@ -17,6 +17,7 @@ import AVFoundation
     static func run(open: @escaping (KDToolTarget) -> Void, editor: @escaping (Bool) -> Void) async {
         guard let folder else { return }
         try? FileManager.default.createDirectory(atPath: folder, withIntermediateDirectories: true)
+        place = folder
         await wait(2.5)
         guard let window = NSApp.windows.first(where: { !($0 is NSPanel) && $0.contentView != nil && $0.frame.width > 500 }) else { note("no window"); finish(folder); return }
         window.setFrame(NSRect(x: -4000, y: 100, width: 1180, height: 800), display: true)
@@ -136,11 +137,19 @@ import AVFoundation
         }
         note(steady ? "windows kept their size 40 times" : "windows did NOT keep their size")
         note("assistant " + aide())
+        note("sentences " + check())
+        note("understood " + understood())
+        let slips = KDSpeech.cases.filter { KDSpeech.clean($0.0) != $0.1 }.map { "\($0.0) -> \(KDSpeech.clean($0.0))" }
+        note("speech " + (slips.isEmpty ? "all \(KDSpeech.cases.count) right" : "WRONG: " + slips.joined(separator: " | ")))
         KDSheet.shared.show("Good morning", text: KDFacts.answer("date") + ". 2 meetings, the first at 10:00.", lines: [KDSheetLine(lead: "10:00", title: "Call with Harbor and Pine", line: "Emma, Leo", action: ("Join", {})), KDSheetLine(lead: "14:30", title: "Design review", line: "Room 4"), KDSheetLine(lead: "Mail", title: "The new price list", line: "Sofia Rossi"), KDSheetLine(lead: "Tip", title: "You copied the same text 4 times", line: "Make it a shortcut")], ask: "What is the one thing that must get done today?", buttons: [KDSheetButton(title: "Read it to me", main: true, run: {}), KDSheetButton(title: "Who to reply to", run: {})])
         await wait(0.7)
         save(KDSheet.shared.view, as: "50-brief", in: folder)
         KDSheet.shared.close()
-        await hearing()
+        // macOS neither speaks nor listens while the screen is locked. The other checks do not wait for it.
+        var heard = false
+        let listening = Task { @MainActor in await hearing(); heard = true }
+        for _ in 0..<90 where !heard { await wait(1) }
+        if !heard { listening.cancel(); note("hearing  not finished in 90 s, the screen may be locked") }
         KDSheet.shared.show("Should I send this to Emma?", text: "Winter sale, up to 50% off", image: KDCard.folder.flatMap { NSImage(contentsOf: $0.appendingPathComponent("thumbs/poster-winter.jpg")) }, buttons: [KDSheetButton(title: "Send it", main: true, run: {}), KDSheetButton(title: "Change it", run: {}), KDSheetButton(title: "Don\u{2019}t send", run: {})])
         await wait(0.7)
         save(KDSheet.shared.view, as: "55-should-i-send", in: folder)
@@ -162,6 +171,7 @@ import AVFoundation
         paper.frame = NSRect(origin: .zero, size: paper.fittingSize)
         save(paper, as: "58-teach-name", in: folder)
         note("languages \(KDLanguages.all.count): " + KDLanguages.all.map { $0.name }.joined(separator: ", "))
+        if await !KDVoiceOut.ready(8) { note("voice  macOS does not answer, KeyDo went on without it") }
         note("voice " + (KDVoiceOut.best(for: "Good morning, this is your day.")?.name ?? "none") + (KDVoiceOut.plain ? ", the small one" : ", a good one"))
         KDSheet.shared.show("Can I do this for you?", text: "From your calendar, mail and contacts. Nothing goes out before you approve it.", lines: [KDSheetLine(title: "Leo Rossi wrote: The new price list. Shall I write an answer?", action: ("Write it", {})), KDSheetLine(title: "Design review is over. Shall I write the follow-up?", action: ("Write it", {})), KDSheetLine(title: "It is Emma\u{2019}s birthday today. Shall I make a card?", action: ("Make a card", {}))], buttons: [KDSheetButton(title: "Talk it through", main: true, run: {})])
         await wait(0.7)
@@ -185,7 +195,13 @@ import AVFoundation
         do {
             let began = Date()
             var plan = KDFilmPlan.bare("good coffee, fresh beans, four quiet minutes"); plan.brand = "Oak and Rye"
-            let file = try await KDFilmMaker.shared.make(plan) { _ in }
+            // Frames are not drawn behind a locked screen. The rest does not wait for them.
+            var made: URL?, problem: Error?, over = false
+            let work = Task { @MainActor in do { made = try await KDFilmMaker.shared.make(plan) { _ in } } catch { problem = error }; over = true }
+            for _ in 0..<60 where !over { await wait(1) }
+            if !over { work.cancel(); throw KDWriterProblem.nothingToUse("not ready in 60 s, the screen may be locked") }
+            if let problem { throw problem }
+            guard let file = made else { throw KDWriterProblem.nothingToUse("no file") }
             let bytes = (try? FileManager.default.attributesOfItem(atPath: file.path)[.size] as? Int) ?? 0
             note(String(format: "film %.0f s long, made in %.0f s, %d KB", plan.length, Date().timeIntervalSince(began), (bytes ?? 0) / 1024))
             try? FileManager.default.moveItem(at: file, to: URL(fileURLWithPath: folder).appendingPathComponent("51-film.mp4"))
@@ -210,10 +226,6 @@ import AVFoundation
         other = KDCard()
         other.design = "big"; other.name = "Christopher"; other.occasion = "congrats"; other.size = "status"; other.from = "All of us"
         await draw(other, "41-card-status", folder)
-        note("sentences " + check())
-        note("understood " + understood())
-        let slips = KDSpeech.cases.filter { KDSpeech.clean($0.0) != $0.1 }.map { "\($0.0) -> \(KDSpeech.clean($0.0))" }
-        note("speech " + (slips.isEmpty ? "all \(KDSpeech.cases.count) right" : "WRONG: " + slips.joined(separator: " | ")))
         finish(folder)
     }
 
@@ -367,7 +379,8 @@ import AVFoundation
         guard #available(macOS 26.0, *) else { note("hearing  needs macOS 26"); return }
         let ids = ["en-IN", "en-US"]
         note("hearing  newest model: " + (await KDNewEar.prepare(ids)).rawValue)
-        let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") && !$0.voiceTraits.contains(.isNoveltyVoice) }
+        guard await KDVoiceOut.ready(8) else { note("hearing  macOS does not give its voices, not tested"); return }
+        let voices = KDVoiceOut.voices.filter { $0.language.hasPrefix("en") && !$0.voiceTraits.contains(.isNoveltyVoice) }
         var chosen: [AVSpeechSynthesisVoice] = []
         for language in ["en-IN", "en-US", "en-GB", "en-AU"] { chosen += voices.filter { $0.language == language }.prefix(language == "en-IN" ? 2 : 1) }
         var right = 0, all = 0
@@ -424,7 +437,12 @@ import AVFoundation
     }
 
     private static func wait(_ seconds: Double) async { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) }
-    private static func note(_ line: String) { log.append(line) }
+    private static var place = ""
+    /// Every line is saved at once, so a run that is stopped still says how far it came.
+    private static func note(_ line: String) {
+        log.append(line)
+        if !place.isEmpty { try? log.joined(separator: "\n").write(toFile: place + "/log.txt", atomically: true, encoding: .utf8) }
+    }
 
     private static func save(_ view: NSView?, as name: String, in folder: String) {
         guard let view, let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else { note(name + "  no picture"); return }

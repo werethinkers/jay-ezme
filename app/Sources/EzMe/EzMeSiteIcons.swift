@@ -11,11 +11,6 @@ enum SiteIconCache {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         let dir = base.appendingPathComponent("MiniJDev/SiteIcons", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        // An older version kept the warning sign WhatsApp shows in its tab. It is fetched again, once.
-        if !UserDefaults.standard.bool(forKey: "keydoIconsFresh") {
-            UserDefaults.standard.set(true, forKey: "keydoIconsFresh")
-            try? FileManager.default.removeItem(at: dir.appendingPathComponent("web.whatsapp.com.png"))
-        }
         return dir
     }()
 
@@ -36,6 +31,14 @@ enum SiteIconCache {
         if let image = NSImage(contentsOf: file(host)) { memory[host] = image; return image }
         missing.insert(host)
         return nil
+    }
+
+    /// An older version kept the warning sign WhatsApp shows in its tab. It is fetched again, once, some seconds after KeyDo opened.
+    static func freshen() {
+        guard !UserDefaults.standard.bool(forKey: "keydoIconsFresh") else { return }
+        UserDefaults.standard.set(true, forKey: "keydoIconsFresh")
+        try? FileManager.default.removeItem(at: file("web.whatsapp.com"))
+        memory["web.whatsapp.com"] = nil
     }
 
     /// Sites that draw a count or a warning into their tab icon. The tab shows it, but it is not what the site looks like everywhere else.

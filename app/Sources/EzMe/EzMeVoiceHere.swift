@@ -197,8 +197,9 @@ private final class KDVoiceHelper: @unchecked Sendable {
 
     static func run() {
         KDEars.prepare()
+        KDVoiceOut.warm()
         KDCircle.apply()
-        Task { @MainActor in await KeyStore.settle(); KDSecrets.sweep() }
+        Task { @MainActor in await KeyStore.settle(); KDSecrets.sweep(); SiteIconCache.freshen() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
             MainActor.assumeIsolated { if KDVoiceHere.here { if KDVoiceOut.kind == "here" { KDVoiceHere.shared.wake() } } else if KDVoiceHere.able, KDVoiceOut.kind != "natural" { KDVoiceHere.shared.fetch(quietly: true) } }
         }

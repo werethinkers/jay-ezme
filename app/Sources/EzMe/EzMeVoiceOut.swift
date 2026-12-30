@@ -50,20 +50,37 @@ enum KDHello {
         let chosen = UserDefaults.standard.string(forKey: key) ?? ""
         return chosen.isEmpty ? (KDVoiceHere.here ? "here" : "mac") : chosen
     }
-    private let mac = AVSpeechSynthesizer()
+    /// Apple's voices. macOS can take long to answer about them, or not answer at all while the screen is locked, so they are fetched in the background
+    /// and nothing on the main thread ever waits for them.
+    private var mac: AVSpeechSynthesizer?
+    private(set) static var voices: [AVSpeechSynthesisVoice] = []
+    private static var asked = false
+    static func warm() {
+        guard !asked else { return }
+        asked = true
+        DispatchQueue.global(qos: .utility).async {
+            let list = AVSpeechSynthesisVoice.speechVoices(), maker = AVSpeechSynthesizer()
+            DispatchQueue.main.async { MainActor.assumeIsolated { KDVoiceOut.voices = list; maker.delegate = KDVoiceOut.shared; KDVoiceOut.shared.mac = maker } }
+        }
+    }
+    /// Waits for them, but only so long.
+    static func ready(_ seconds: Double) async -> Bool {
+        warm()
+        let end = Date().addingTimeInterval(seconds)
+        while shared.mac == nil, Date() < end { try? await Task.sleep(nanoseconds: 100_000_000) }
+        return shared.mac != nil
+    }
     private var player: AVAudioPlayer?
     private var done: CheckedContinuation<Void, Never>?
     private var turn = 0
     private var working = false
 
-    override init() { super.init(); mac.delegate = self }
-
-    var speaking: Bool { working || mac.isSpeaking || player?.isPlaying == true }
+    var speaking: Bool { working || mac?.isSpeaking == true || player?.isPlaying == true }
 
     func stop() {
         turn += 1
         working = false
-        mac.stopSpeaking(at: .immediate)
+        if mac?.isSpeaking == true { mac?.stopSpeaking(at: .immediate) }
         player?.stop()
         player = nil
         finished()
@@ -106,18 +123,23 @@ enum KDHello {
         return started
     }
     private func plain(_ text: String) async {
+        let mine = turn
+        guard await Self.ready(4), let mac, mine == turn else { return }
         let said = AVSpeechUtterance(string: text)
         said.voice = Self.best(for: text)
         said.rate = AVSpeechUtteranceDefaultSpeechRate * 1.02
+        // When macOS never says that it is done, KeyDo goes on by itself.
+        let limit = Task { @MainActor in try? await Task.sleep(nanoseconds: UInt64((6 + Double(text.count) / 8) * 1_000_000_000)); if !Task.isCancelled, mine == self.turn { self.stop() } }
         await withCheckedContinuation { (next: CheckedContinuation<Void, Never>) in done = next; mac.speak(said) }
+        limit.cancel()
     }
 
     /// The best installed voice for the language of the words. Novelty voices are left out.
     static func best(for text: String) -> AVSpeechSynthesisVoice? {
-        let own = AVSpeechSynthesisVoice.currentLanguageCode(), guess = NSLinguisticTagger.dominantLanguage(for: text) ?? String(own.prefix(2))
+        let own = Locale.preferredLanguages.first ?? "en-US", guess = NSLinguisticTagger.dominantLanguage(for: text) ?? String(own.prefix(2))
         let language = own.hasPrefix(guess) ? own : guess
-        let all = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix(language) && !$0.voiceTraits.contains(.isNoveltyVoice) }
-        return all.max { $0.quality.rawValue < $1.quality.rawValue } ?? AVSpeechSynthesisVoice(language: own)
+        let all = voices.filter { $0.language.hasPrefix(language) && !$0.voiceTraits.contains(.isNoveltyVoice) }
+        return all.max { $0.quality.rawValue < $1.quality.rawValue } ?? voices.first { $0.language == own }
     }
     /// True when this Mac only has the small built-in voice, so a better one is worth a download.
     static var plain: Bool { (best(for: "Good morning, this is your day.")?.quality ?? .default) == .default }

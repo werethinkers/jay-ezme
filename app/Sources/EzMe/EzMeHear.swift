@@ -42,9 +42,25 @@ enum KDEars {
 
     @MainActor static func open(names: [String], heard: @escaping @Sendable (String) -> Void, ended: @escaping @Sendable () -> Void) async -> KDEar? {
         guard #available(macOS 26.0, *) else { return nil }
-        let made = await KDNewEar.make(languages(chosen: chosen), names: names, heard: heard, ended: ended)
+        // Apple's newest model is used when it answers at once. When it does not, the older listener does the work, and nobody waits.
+        let ids = languages(chosen: chosen)
+        let made = await within(2.5, Task { await KDNewEar.make(ids, names: names, heard: heard, ended: ended) })
         state = made == nil ? (state == .ready ? .missing : state) : .ready
         return made
+    }
+
+    private final class Once: @unchecked Sendable {
+        private let lock = NSLock()
+        private var used = false
+        func first() -> Bool { lock.lock(); defer { lock.unlock() }; if used { return false }; used = true; return true }
+    }
+    @available(macOS 26.0, *)
+    private static func within(_ seconds: Double, _ work: Task<KDNewEar?, Never>) async -> KDNewEar? {
+        await withCheckedContinuation { (next: CheckedContinuation<KDNewEar?, Never>) in
+            let once = Once()
+            Task { let made = await work.value; if once.first() { next.resume(returning: made) } else { made?.cancel() } }
+            Task { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); if once.first() { work.cancel(); next.resume(returning: nil) } }
+        }
     }
 
     // MARK: Two listeners, one sentence

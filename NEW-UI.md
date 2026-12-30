@@ -45,7 +45,7 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `Resources/Cards/` | The drawing code for cards, posters and invoices (JavaScript, no network) |
 | `EzMeShots.swift`, `app/tests/mac-page-shots.sh` | Draws every page and checks the spoken commands |
 
-## State on 30 December 2026
+## State on 31 December 2026
 
 Checked by the machine on every build: 100 pages in light and dark, 308 spoken sentences, 16 speech tests with four English voices.
 Tried by hand on a Mac: the greeting and brief with Gmail, Zerva connected, WhatsApp linked and its page repairing itself, copied keys hidden.
@@ -55,6 +55,8 @@ Not finished:
 - WhatsApp: linking works. Pictures did not get into the hidden page in the first real test; the way they are handed over was rewritten
   after that. Press Settings, Accounts, Check once on your Mac: it tries words and picture and sends nothing.
 - Read my screen and Circle to search were only checked by the automatic tests.
+- macOS does not hand out its voices behind a locked screen. KeyDo no longer waits for them (`KDVoiceOut.warm`), and the test run
+  skips the speech and film steps then.
 - WhatsApp's and Gemini's web pages are used for the owner's own work. Read their terms before this goes to customers.
 - The app still shows the old yearly price. Payments are not set up.
 - For sale it needs a Developer ID certificate and notarization. Until then macOS asks for "Open Anyway" once.

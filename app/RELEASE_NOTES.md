@@ -18,6 +18,7 @@
 - **"Should I write a reply?"** One line when somebody writes on WhatsApp or Gmail. Settings, General: calm, normal, often, or off.
 - **More Zerva.** Ads in four looks, hooks and captions, campaigns, a content calendar and video prompts. The price is shown before every press. A copied Zerva key connects with one press.
 - **WhatsApp sends pictures and words out of sight.** The hidden page stays awake, a picture has three ways in, and right before Send is pressed the words are compared with what you approved. "Check" in Accounts now tries both and says how far it came; it sends nothing.
+- **KeyDo no longer freezes when the Mac's voices do not answer.** macOS can keep an app waiting for its list of voices, for example behind a locked screen, and KeyDo then stood still before its window appeared. Voices are now fetched in the background, speaking has a time limit, and listening falls back to the older listener after two and a half seconds.
 - **A cleaner brief.** The same mail once, no expired codes and no adverts.
 - **The brief comes at once.** It no longer waits for the Mac's calendar question, it finds your Gmail right after KeyDo opened, and "give me my morning brief" said to the goal question is done, not saved as a goal.
 - **Copied keys are covered.** A key inside any copied text shows as "Zerva key, hidden" in every list.
