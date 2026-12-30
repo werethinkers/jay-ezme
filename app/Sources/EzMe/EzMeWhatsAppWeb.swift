@@ -13,7 +13,8 @@ import ApplicationServices
 
     private lazy var web: WKWebView = {
         let setup = WKWebViewConfiguration()
-        setup.websiteDataStore = .default()
+        // The picture tests run beside the real KeyDo and must never touch its WhatsApp.
+        setup.websiteDataStore = KDShots.on ? .nonPersistent() : .default()
         let page = WKWebView(frame: NSRect(x: 0, y: 0, width: 1100, height: 760), configuration: setup)
         page.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15"
         page.navigationDelegate = self
@@ -86,12 +87,32 @@ import ApplicationServices
     return 'stuck';
     """
 
+    /// WhatsApp's own loading picture, with how far it is. Empty when the page shows anything else, or without internet.
+    private static let splash = """
+    if (!navigator.onLine || document.querySelector('#side, #pane-side, canvas')) return '';
+    const text = document.body ? document.body.innerText : '', bar = document.querySelector('progress');
+    return text.length < 400 && (bar || /end-to-end encrypted/i.test(text)) ? 'at ' + (bar ? bar.value : '') + ' ' + text : '';
+    """
+    /// Throws away what WhatsApp kept in KeyDo's browser and opens it fresh. The code has to be scanned once more after it.
+    private func mend() async {
+        web.loadHTMLString("", baseURL: nil)
+        try? await Task.sleep(nanoseconds: 500_000_000)
+        await KDAddress.clear("web.whatsapp.com")
+        UserDefaults.standard.set(false, forKey: Self.linkedKey)
+        web.load(URLRequest(url: Self.front))
+        try? await Task.sleep(nanoseconds: 900_000_000)
+    }
+    private static let front = URL(string: "https://web.whatsapp.com")!
+
     private func wait(_ seconds: Double) async -> String {
         let end = Date().addingTimeInterval(seconds)
-        var seen = "wait"
+        var seen = "wait", mark = "", since = Date()
         while Date() < end {
             seen = await ask(Self.state)
             if seen == "chat" || seen == "nochat" || seen == "link" { return seen }
+            // The loading picture that does not move is not worth the whole wait.
+            let now = await ask(Self.splash)
+            if now != mark { mark = now; since = Date() } else if !now.isEmpty, now != "error", Date().timeIntervalSince(since) > 14 { return "stuck" }
             try? await Task.sleep(nanoseconds: 350_000_000)
         }
         return seen
@@ -128,9 +149,14 @@ import ApplicationServices
         guard !busy else { return .notReady }
         busy = true
         defer { busy = false; hide() }
-        if let problem = await fill(number, text, picture).0 {
+        let filled = await fill(number, text, picture)
+        if let problem = filled.0 {
+            if problem == .noChat { return .noChat }
             // The page did not get ready. WhatsApp itself is on many Macs and can do the same, in sight for a moment.
-            return problem == .noChat ? .noChat : await Self.throughApp(number, text: text, picture: picture) ?? problem
+            if let done = await Self.throughApp(number, text: text, picture: picture), done != .notReady { return done }
+            guard filled.1 == "stuck" else { return problem }
+            // Nothing went out. The page is put right now, so the next try works or shows the code to scan.
+            return await home() == "home" ? .notReady : .needsLink
         }
         switch await ask(Self.hands + Self.send) {
         case "none": return await Self.throughApp(number, text: text, picture: picture) ?? .notReady
@@ -148,7 +174,7 @@ import ApplicationServices
         busy = true
         defer { busy = false; hide() }
         let place = await home()
-        guard place == "home" else { return place == "link" ? "not linked" : "WhatsApp did not open" }
+        guard place == "home" else { return place == "link" ? "not linked, press Link" : place == "stuck" ? "WhatsApp is stuck, press Open" : "WhatsApp did not open" }
         let me = await mine()
         guard !me.isEmpty else { return "own number not found" }
         let filled = await fill(me, "KeyDo test", picture)
@@ -156,7 +182,7 @@ import ApplicationServices
         let found = await ask(Self.hands + "let at = null; for (let i = 0; i < 30 && !(at = button()); i++) await nap(150); return at ? 'send button found' : 'no send button';")
         // The page is loaded again, which throws the unsent message away.
         _ = await ask(Self.hands + "if (!caption()) clear(); await nap(200); return 'ok';")
-        web.load(URLRequest(url: URL(string: "https://web.whatsapp.com")!))
+        web.load(URLRequest(url: Self.front))
         return filled.1 + ", " + found
     }
     /// The number this WhatsApp belongs to, as WhatsApp's page keeps it.
@@ -214,11 +240,23 @@ import ApplicationServices
     struct Line: Codable, Equatable { var mine: Bool; var text: String }
 
     /// The page with the list of chats. "home", or what is in the way.
-    private func home() async -> String {
-        window.setFrameOrigin(NSPoint(x: -20000, y: -20000))
-        window.orderFrontRegardless()
-        if web.url?.host != "web.whatsapp.com" { web.load(URLRequest(url: URL(string: "https://web.whatsapp.com")!)) }
-        for _ in 0..<80 {
+    private func home(shown: Bool = false) async -> String {
+        if !shown {
+            window.setFrameOrigin(NSPoint(x: -20000, y: -20000))
+            window.orderFrontRegardless()
+        }
+        if web.url?.host != "web.whatsapp.com" { web.load(URLRequest(url: Self.front)) }
+        let end = Date().addingTimeInterval(100)
+        var mark = "", since = Date(), again = shown && !Self.linked, mended = false
+        while Date() < end {
+            // Stuck on its loading picture: opened again first. When that does not help and no phone is linked, it starts fresh.
+            // A linked phone is never thrown out without a yes.
+            let now = await ask(Self.splash)
+            if now != mark { mark = now; since = Date() } else if !now.isEmpty, now != "error", Date().timeIntervalSince(since) > (shown ? 9 : 16) {
+                if !again { again = true; web.reload(); try? await Task.sleep(nanoseconds: 900_000_000) } else if !Self.linked, !mended { mended = true; await mend() } else { return "stuck" }
+                mark = ""
+                since = Date()
+            }
             let ready = await ask("if (document.querySelector('#pane-side [role=\"row\"], #pane-side [role=\"listitem\"]')) return 'home'; if (document.querySelector('canvas[aria-label], [data-ref] canvas') || /link with phone number/i.test(document.body.innerText)) return 'link'; return 'wait';")
             if ready == "home" || ready == "link" { UserDefaults.standard.set(ready == "home", forKey: Self.linkedKey); return ready }
             try? await Task.sleep(nanoseconds: 400_000_000)
@@ -325,9 +363,37 @@ import ApplicationServices
         window.styleMask = [.titled, .closable]
         window.setContentSize(NSSize(width: 1000, height: 720))
         window.center()
-        if web.url == nil { web.load(URLRequest(url: URL(string: "https://web.whatsapp.com")!)) }
+        if web.url == nil || web.url?.host != "web.whatsapp.com" { web.load(URLRequest(url: Self.front)) }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
+        guard !busy else { return }
+        busy = true
+        Task { @MainActor in
+            defer { busy = false }
+            let before = Self.linked
+            var place = await home(shown: true)
+            if place == "stuck", window.isVisible {
+                let ask = NSAlert()
+                ask.messageText = "WhatsApp is stuck"
+                ask.informativeText = "KeyDo can open it fresh. You then scan the code with your phone once more. Your chats stay on your phone."
+                ask.addButton(withTitle: "Open it fresh")
+                ask.addButton(withTitle: "Not now")
+                guard ask.runModal() == .alertFirstButtonReturn else { return }
+                await mend()
+                place = await home(shown: true)
+            }
+            // The code is on the screen. As soon as the chats appear the phone is linked and the window has done its work.
+            while window.isVisible, window.frame.minX > -10000, place == "link" {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                if await ask("return document.querySelector('#pane-side [role=\"row\"], #pane-side [role=\"listitem\"]') ? 'home' : '';") == "home" { place = "home" }
+            }
+            guard place == "home" else { return }
+            UserDefaults.standard.set(true, forKey: Self.linkedKey)
+            if !before {
+                window.orderOut(nil)
+                PillCenter.shared.done("WhatsApp is linked")
+            }
+        }
     }
 }
 

@@ -81,13 +81,19 @@ import WebKit
             lines += KDTimers.shared.items.prefix(2).map { KDSheetLine(lead: KDFacts.clock($0.end), title: $0.title, line: "Reminder") }
             if let tip = KDHabits.shared.tips().first { lines.append(KDSheetLine(lead: "Tip", title: tip.title, line: tip.line)) }
             if !may { lines.append(KDSheetLine(lead: "Setup", title: "Let KeyDo see your calendar", line: "System Settings, Privacy, Calendars", action: ("Open", { KDDay.openSettings() }))) }
-            if gmail == nil, mail.items.isEmpty { lines.append(KDSheetLine(lead: "Setup", title: "Let KeyDo see your mail", line: "Sign in to Gmail once in KeyDo\u{2019}s browser", action: ("Sign in", { KDSheet.shared.close(); KDAccount.open("https://mail.google.com") }))) }
+            let signed = gmail == nil && mail.items.isEmpty ? await KDAccount.has("gmail") : false
+            if gmail == nil, mail.items.isEmpty, !signed { lines.append(KDSheetLine(lead: "Setup", title: "Let KeyDo see your mail", line: "Sign in to Gmail once in KeyDo\u{2019}s browser", action: ("Sign in", { KDSheet.shared.close(); KDAccount.open("https://mail.google.com") }))) }
             let free = meetings.isEmpty ? (may ? "Nothing on the calendar today." : "") : "\(meetings.count) meeting" + (meetings.count == 1 ? "" : "s") + ", the first at " + KDFacts.clock(meetings[0].start) + "."
             let opening = [KDFacts.answer("date") + ".", free, unread.isEmpty ? "" : "\(unread.count) unread mail" + (unread.count == 1 ? "" : "s") + " that look important."].filter { !$0.isEmpty }.joined(separator: " ")
             let spoken = KDHello.opening(Date(), name: KDMe.name) + ". This is your " + KDHello.part(Date()) + " brief. " + opening + " " + meetings.prefix(5).map { KDFacts.clock($0.start) + ", " + $0.title + "." }.joined(separator: " ")
             let news = opening + " " + meetings.prefix(5).map { KDFacts.clock($0.start) + ", " + $0.title + "." }.joined(separator: " ") + (unread.isEmpty ? "" : " " + unread.prefix(3).map { $0.sender + " wrote about " + $0.subject + "." }.joined(separator: " "))
             KDSheet.shared.show(KDHello.opening(Date(), name: KDMe.name), text: opening + (day.focus.isEmpty ? "" : "\nToday\u{2019}s one thing: " + day.focus), lines: lines, ask: day.focus.isEmpty ? "What is the one thing that must get done today?" : "", answered: { day.setFocus($0); PillCenter.shared.done("Set for today") },
                                 buttons: [KDSheetButton(title: "Read it to me", main: true, stays: true, run: { KDSheet.shared.say(spoken) }), KDSheetButton(title: "What should I do for you?", run: { KDAssistant.shared.help() })] + (KDAssistant.shared.adOffer().map { ad in [KDSheetButton(title: "Make an ad", run: ad.run)] } ?? []))
+            // Gmail is signed in but keeps its quick list closed, as work and school accounts do: the inbox is read and joins the window.
+            if signed { Task { @MainActor in
+                let late = KDMailSense.real((await KDGmail.shared.inbox(12) ?? []).map { $0.asBrief }).filter { $0.unread }
+                if !late.isEmpty { KDSheet.shared.add(late.prefix(3).map { KDSheetLine(lead: "Mail", title: $0.subject.isEmpty ? "(no subject)" : $0.subject, line: $0.sender) }, to: KDHello.opening(Date(), name: KDMe.name)) }
+            } }
             guard loud else { return }
             await hello.value
             guard KDSheet.shared.on else { return }

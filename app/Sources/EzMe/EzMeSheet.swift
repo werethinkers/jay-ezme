@@ -43,6 +43,18 @@ struct KDSheetLine: Identifiable {
     }()
     var view: NSView? { window.contentView }
 
+    /// Lines that came later, for the window that is still open.
+    func add(_ more: [KDSheetLine], to title: String) {
+        guard on, self.title == title else { return }
+        withAnimation(.easeOut(duration: 0.16)) { lines += more }
+        guard let room = window.screen?.visibleFrame else { return }
+        var frame = window.frame
+        let tall = min(frame.height + CGFloat(more.count) * 62, min(700, room.height - 40))
+        frame.origin.y = max(room.minY + 20, frame.origin.y - (tall - frame.height) / 2)
+        frame.size.height = tall
+        window.setFrame(frame, display: true, animate: false)
+    }
+
     func show(_ title: String, text: String = "", lines: [KDSheetLine] = [], image: NSImage? = nil, film: URL? = nil, ask question: String = "", answered: ((String) -> Void)? = nil, buttons: [KDSheetButton] = []) {
         self.title = title
         self.text = text

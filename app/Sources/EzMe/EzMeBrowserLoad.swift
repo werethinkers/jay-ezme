@@ -110,3 +110,37 @@ extension EzMeBrowserSafety {
         }
     }
 }
+
+/// What was typed in the address bar: a website, or words to search for.
+enum KDAddress {
+    static func target(_ typed: String) -> String {
+        let text = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return "" }
+        if text.contains("://") { return text }
+        let place = text.split(separator: "/", maxSplits: 1).first.map(String.init) ?? text
+        let name = place.split(separator: ":").first.map(String.init) ?? place
+        let site = !text.contains(" ") && (name == "localhost" || (name.contains(".") && !name.hasPrefix(".") && !name.hasSuffix(".")))
+        if site { return "https://" + text }
+        var link = URLComponents(string: "https://www.google.com/search")
+        link?.queryItems = [URLQueryItem(name: "q", value: text)]
+        return link?.url?.absoluteString ?? ""
+    }
+    /// A site that no longer opens is most often stuck on what it kept on this Mac. This takes that away, for one site, after a yes.
+    @MainActor static func repair(_ host: String, then: @escaping () -> Void) {
+        let ask = NSAlert()
+        ask.messageText = "Repair " + host + "?"
+        ask.informativeText = "KeyDo clears what " + host + " stored in this browser and opens it fresh. You may have to sign in there again. Other websites stay as they are."
+        ask.addButton(withTitle: "Repair")
+        ask.addButton(withTitle: "Cancel")
+        guard ask.runModal() == .alertFirstButtonReturn else { return }
+        Task { @MainActor in
+            await clear(host)
+            then()
+        }
+    }
+    @MainActor static func clear(_ host: String) async {
+        let kinds = WKWebsiteDataStore.allWebsiteDataTypes(), store = WKWebsiteDataStore.default()
+        let kept = await store.dataRecords(ofTypes: kinds).filter { let name = $0.displayName.lowercased(); return host.lowercased() == name || host.lowercased().hasSuffix("." + name) }
+        await store.removeData(ofTypes: kinds, for: kept)
+    }
+}

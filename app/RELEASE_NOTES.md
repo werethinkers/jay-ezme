@@ -6,6 +6,9 @@
 - **It asks before it sends.** "Should I send this to Papa?" with the exact picture or words. Say "send it" or press Send it. "Change it" opens the poster again with a Send button.
 - **"Send it" means the one you changed.** The poster or card in its window, as it looks now. Before, an older picture could go out.
 - **WhatsApp sends again.** The Send button is found in every language and KeyDo checks that the message really left the box. If WhatsApp's page does not let it, the WhatsApp app on the Mac does it. Accounts has Check (sends nothing) and Send me a test.
+- **WhatsApp repairs itself.** WhatsApp's page could hang on its loading picture for ever, because what it had stored in KeyDo was broken, and then nothing was ever sent. KeyDo now notices, opens it again and, when no phone is linked, starts it fresh and shows the code. A linked phone is never thrown out without asking. The window closes by itself once the phone is linked.
+- **Browser: Home, search and repair.** Home always goes home. Words in the address bar are searched. A site opened from the start page gets its own tab. "Repair this website" in the menu clears what one stuck site stored.
+- **Do it.** The button on Today changes from Speak to Do it as soon as something is typed.
 - **A natural voice, free.** KeyDo's own voice runs on this Mac without internet. 129 MB, fetched once. Six voices, 31 languages. ElevenLabs, Google and OpenAI voices work with your own key.
 - **It answers.** Without an AI key KeyDo no longer stays silent: it uses Apple Intelligence, or your own Gemini page in the background, or a free Google key that it picks up when you copy it. Spoken questions are answered aloud.
 - **Pictures in the background.** "Make a picture of a red bicycle" works while you do something else, and the picture is copied when it is done.

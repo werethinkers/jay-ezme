@@ -630,8 +630,9 @@ enum KDCatalog {
                 Button { words = "" } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.onCoral).frame(width: 30, height: 30).contentShape(Rectangle()) }
                     .buttonStyle(.kdPress).help("Clear").accessibilityLabel("Clear")
             }
-            Button { typing = false; NSApp.keyWindow?.makeFirstResponder(nil); KDTalk.shared.toggle() } label: {
-                Label("Speak", systemImage: "mic.fill").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.onCoral).padding(.horizontal, 20).frame(height: 46).background(Butter.coral, in: Capsule()).contentShape(Capsule())
+            // With words in the box the button does them. Empty, it listens.
+            Button { if query.isEmpty { typing = false; NSApp.keyWindow?.makeFirstResponder(nil); KDTalk.shared.toggle() } else { submit() } } label: {
+                Label(query.isEmpty ? "Speak" : "Do it", systemImage: query.isEmpty ? "mic.fill" : "arrow.right").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.onCoral).padding(.horizontal, 20).frame(height: 46).background(Butter.coral, in: Capsule()).contentShape(Capsule())
             }
             .buttonStyle(.kdPress)
         }

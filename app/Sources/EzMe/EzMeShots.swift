@@ -350,6 +350,9 @@ import AVFoundation
         check(KDAssistant.greets("open", last: now.timeIntervalSince1970 - 4000, now: now) && !KDAssistant.greets("open", last: now.timeIntervalSince1970 - 60, now: now) && !KDAssistant.greets("off", last: 0, now: now) && KDAssistant.greets("day", last: now.timeIntervalSince1970 - 90_000, now: now), "greeting")
         check(KDCircle.area([CGPoint(x: 100, y: 100), CGPoint(x: 300, y: 220)], in: CGSize(width: 1000, height: 800)) == CGRect(x: 94, y: 94, width: 212, height: 132) && KDCircle.area([], in: CGSize(width: 10, height: 10)) == nil && (KDCircle.area([CGPoint(x: 5, y: 5)], in: CGSize(width: 1000, height: 800))?.width ?? 0) > 100, "circle")
         check(KDEyes.split("You are reading a mail.\n> Reply to Leo\n> Add the date").1 == ["Reply to Leo", "Add the date"], "next steps")
+        for (typed, wanted) in [("example.com", "https://example.com"), ("red shoes", "https://www.google.com/search?q=red%20shoes"), ("weather", "https://www.google.com/search?q=weather"), ("localhost:3000", "https://localhost:3000"), ("http://a.co/x", "http://a.co/x"), ("bbc.co.uk/news", "https://bbc.co.uk/news"), ("  ", "")] {
+            check(KDAddress.target(typed) == wanted, "address " + typed + ": " + KDAddress.target(typed))
+        }
         check(KDVoiceHere.sentences("Hi. Good morning, Clara. You have two meetings.").first == "Hi. Good morning, Clara." && KDVoiceHere.speakable("Sale \u{00B7} 50% \u{1F389} https://a.co/x") == "Sale , 50 percent a link", "speaking: " + KDVoiceHere.speakable("Sale \u{00B7} 50% \u{1F389} https://a.co/x"))
         return wrong.isEmpty ? "all \(does.count * 2 + leaves.count + 59) right" : "WRONG: " + wrong.joined(separator: " | ")
     }
