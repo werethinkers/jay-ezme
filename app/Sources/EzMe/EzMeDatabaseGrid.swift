@@ -118,7 +118,7 @@ struct DBGridCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 if renaming {
                     TextField("Name", text: $draft)
-                        .textFieldStyle(.roundedBorder).font(ZervaFonts.text(13, .semibold))
+                        .textFieldStyle(.kdField).font(ZervaFonts.text(13, .semibold))
                         .focused($focused)
                         .onSubmit { finishRename(save: true) }
                         .onExitCommand { finishRename(save: false) }
@@ -138,7 +138,7 @@ struct DBGridCard: View {
             }
             .padding(10).frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 14))
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 14))
         .clipShape(RoundedRectangle(cornerRadius: 14))
         .overlay(RoundedRectangle(cornerRadius: 14).stroke(isSelected ? Butter.coral : Color.secondary.opacity(0.22), lineWidth: isSelected ? 2 : 1))
         .shadow(color: .black.opacity(hovering ? 0.14 : 0.05), radius: hovering ? 8 : 3, y: 2)
@@ -153,17 +153,17 @@ struct DBGridCard: View {
     @ViewBuilder private var preview: some View {
         if record.kind == "contact" {
             ZStack {
-                Color(nsColor: .textBackgroundColor)
+                Butter.field
                 if let photo = record.photo, let image = NSImage(contentsOfFile: photo) {
                     Image(nsImage: image).resizable().scaledToFill().frame(width: 96, height: 96).clipShape(Circle())
                 } else {
                     Circle().fill(Butter.butter).frame(width: 96, height: 96)
-                        .overlay(Text(initials).font(ZervaFonts.text(34, .semibold)).foregroundStyle(Butter.coral))
+                        .overlay(Text(initials).font(ZervaFonts.text(34, .semibold)).foregroundStyle(Butter.burnt))
                 }
             }
         } else if record.kind == "link" {
             ZStack {
-                Color(nsColor: .textBackgroundColor)
+                Butter.field
                 VStack(spacing: 8) {
                     WebsiteIcon(url: record.value, title: record.title, size: 56)
                     Text(URL(string: record.value)?.host ?? "").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
@@ -171,7 +171,7 @@ struct DBGridCard: View {
             }
         } else if missing {
             ZStack {
-                Color(nsColor: .textBackgroundColor)
+                Butter.field
                 Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 34)).foregroundStyle(Butter.burnt)
             }
         } else {

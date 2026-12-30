@@ -275,7 +275,7 @@ struct RecentFilesView: View {
             dailyTask
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
-                TextField("Search by name, tag, purpose or place", text: $search).textFieldStyle(.roundedBorder)
+                TextField("Search by name, tag, purpose or place", text: $search).textFieldStyle(.kdField)
                 Picker("", selection: $days) { Text("1 day").tag(1); Text("3 days").tag(3); Text("7 days").tag(7); Text("30 days").tag(30) }.frame(width: 100).labelsHidden()
                 Button { store.scanMac(days: days) } label: { Label(store.scanning ? "Looking\u{2026}" : "Find files from this Mac", systemImage: "arrow.clockwise") }
                     .buttonStyle(.kdProminent).tint(Butter.coralInk).disabled(store.scanning)
@@ -388,7 +388,7 @@ struct RecentFilesView: View {
             }
             if editing == file.id {
                 VStack(alignment: .leading, spacing: 6) {
-                    TextField("What is this file for? (for example: GST filing for Izzhaar)", text: Binding(get: { file.purpose }, set: { store.setPurpose(file.id, $0) })).textFieldStyle(.roundedBorder)
+                    TextField("What is this file for? (for example: GST filing for Izzhaar)", text: Binding(get: { file.purpose }, set: { store.setPurpose(file.id, $0) })).textFieldStyle(.kdField)
                     HStack(spacing: 5) {
                         ForEach(Self.suggested, id: \.self) { tag in
                             let on = file.tags.contains(tag)
@@ -397,7 +397,7 @@ struct RecentFilesView: View {
                                     .background(on ? Butter.coralInk.opacity(0.3) : Color.secondary.opacity(0.12), in: Capsule())
                             }.buttonStyle(.kdPress)
                         }
-                        TextField("New tag", text: $newTag).textFieldStyle(.roundedBorder).frame(width: 110)
+                        TextField("New tag", text: $newTag).textFieldStyle(.kdField).frame(width: 110)
                             .onSubmit {
                                 let tag = newTag.trimmingCharacters(in: .whitespacesAndNewlines)
                                 if !tag.isEmpty, !file.tags.contains(tag) { store.setTags(file.id, file.tags + [tag]) }
@@ -407,7 +407,7 @@ struct RecentFilesView: View {
                 }
             }
         }
-        .padding(10).background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
+        .padding(10).background(Butter.surface, in: RoundedRectangle(cornerRadius: 10))
         .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.secondary.opacity(0.2)))
     }
 

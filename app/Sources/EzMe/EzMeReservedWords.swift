@@ -77,11 +77,11 @@ struct ReservedWordsSettings: View {
             Text("Words like send, play, call, show or make are used by voice and typed commands, and so are pronouns such as I, me, he, she. A shortcut that is only one of them would clash. Add a suffix such as .pic, .phone or .mobile to use the word anyway (send.pic). Punctuation in a shortcut is also not allowed.")
                 .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             HStack {
-                TextField("Add words, separated by commas or spaces", text: $newWords).textFieldStyle(.roundedBorder).onSubmit { add() }
+                TextField("Add words, separated by commas or spaces", text: $newWords).textFieldStyle(.kdField).onSubmit { add() }
                 Button("Add") { add() }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(newWords.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             HStack {
-                TextField("Search the list", text: $filter).textFieldStyle(.roundedBorder).frame(maxWidth: 220)
+                TextField("Search the list", text: $filter).textFieldStyle(.kdField).frame(maxWidth: 220)
                 Text("\(words.count) words").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                 Spacer()
                 Button("Reset to the standard list") { ReservedShortcutWords.reset(); words = ReservedShortcutWords.list() }.buttonStyle(.kdBordered)
@@ -95,7 +95,7 @@ struct ReservedWordsSettings: View {
                                 .buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Allow “\(word)” as a shortcut")
                         }
                         .padding(.horizontal, 8).padding(.vertical, 4)
-                        .background(Butter.coral.opacity(0.10), in: Capsule())
+                        .background(Butter.tile, in: Capsule())
                     }
                 }
             }

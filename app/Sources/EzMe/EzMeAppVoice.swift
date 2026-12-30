@@ -95,12 +95,12 @@ struct AppVoiceCommandBox: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: "waveform.badge.mic").foregroundStyle(Butter.coral)
+                Image(systemName: "waveform.badge.mic").foregroundStyle(Butter.burnt)
                 Text("Voice command").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.cocoa)
                 Text("Say it to open this app. Up to three words.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             HStack(spacing: 6) {
-                TextField("For example: bill maker", text: $phrase).textFieldStyle(.roundedBorder).controlSize(.small).onSubmit { commit() }
+                TextField("For example: bill maker", text: $phrase).textFieldStyle(.kdField).controlSize(.small).onSubmit { commit() }
                 Button("Save") { commit() }.controlSize(.small).buttonStyle(.kdProminent).tint(Butter.coral)
                 Button { toggleRecord() } label: { Image(systemName: recorder.recording ? "stop.circle.fill" : "mic.circle.fill") }
                     .buttonStyle(.kdBordered).controlSize(.small).tint(recorder.recording ? .red : Butter.coral).help(recorder.recording ? "Stop recording" : "Record yourself saying it (up to 8 seconds)")

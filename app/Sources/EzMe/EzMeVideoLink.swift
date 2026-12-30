@@ -198,7 +198,7 @@ struct VideoLinkBar: View {
             HStack(spacing: 8) {
                 Image(systemName: "link").foregroundStyle(Butter.inkMuted)
                 TextField("Paste a video link · YouTube, Vimeo, Instagram or a direct .mp4", text: $link)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.kdField)
                     .onSubmit { fetch() }
                 if busy { ProgressView().controlSize(.small) }
                 Button { fetch() } label: { Text(busy ? "Fetching…" : "Open link") }

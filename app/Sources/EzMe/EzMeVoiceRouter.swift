@@ -75,7 +75,7 @@ enum VoiceRouter {
         ("API configuration", ["api configuration", "api keys", "api setup"]),
         ("Live & dynamic", ["live and dynamic", "live dynamic", "live values"]),
         ("Sound & media", ["sound and media", "sound media", "media files"]),
-        ("Shortcut ideas", ["shortcut ideas", "ideas"]),
+        ("Shortcut ideas", ["shortcut ideas", "ideas", "ready shortcuts"]),
         ("Apps & links", ["apps and links", "apps links", "web links"]),
         ("Desktop apps", ["desktop apps", "mac apps"]),
         ("User guide", ["user guide", "help guide", "guide", "help"]),
@@ -122,7 +122,7 @@ enum VoiceRouter {
             return .url("https://" + core)
         }
 
-        // "collection rohit" opens that collection only.
+        // "collection emma" opens that collection only.
         if core.hasPrefix("collection ") || core.hasPrefix("collections ") {
             let name = core.split(separator: " ", maxSplits: 1).last.map(String.init) ?? ""
             let hit = collections.map { ($0, score(name, $0)) }.filter { $0.1 >= 70 }.max { $0.1 < $1.1 }

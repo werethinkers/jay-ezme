@@ -46,14 +46,14 @@ struct RecentRenameSheet: View {
                 Spacer()
                 Button("Cancel") { dismiss() }.buttonStyle(.kdBordered)
             }
-            if single { TextField("New name (leave empty to keep it)", text: $fullName).textFieldStyle(.roundedBorder) }
+            if single { TextField("New name (leave empty to keep it)", text: $fullName).textFieldStyle(.kdField) }
             HStack {
-                TextField("Add at the start", text: $prefix).textFieldStyle(.roundedBorder)
-                TextField("Add at the end", text: $suffix).textFieldStyle(.roundedBorder)
+                TextField("Add at the start", text: $prefix).textFieldStyle(.kdField)
+                TextField("Add at the end", text: $suffix).textFieldStyle(.kdField)
             }
             HStack {
-                TextField("Find", text: $find).textFieldStyle(.roundedBorder)
-                TextField("Replace with", text: $replace).textFieldStyle(.roundedBorder)
+                TextField("Find", text: $find).textFieldStyle(.kdField)
+                TextField("Replace with", text: $replace).textFieldStyle(.kdField)
             }
             HStack(spacing: 12) {
                 Picker("Letters", selection: $letterCase) {

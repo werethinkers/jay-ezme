@@ -121,13 +121,13 @@ struct DesignFieldRow: View {
                 }
                 if let category = field.category, !category.isEmpty {
                     Text(category).font(ZervaFonts.text(9, .semibold)).foregroundStyle(Butter.cocoa.opacity(0.8))
-                        .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Butter.honey.opacity(0.35)))
+                        .padding(.horizontal, 6).padding(.vertical, 2).background(Capsule().fill(Butter.tile))
                 }
             }
             switch field.kind {
             case .text:
                 HStack(spacing: 6) {
-                    TextField(fallback.isEmpty ? (field.dataType == .text ? field.label : field.dataType.example) : fallback, text: $text).textFieldStyle(.roundedBorder)
+                    TextField(fallback.isEmpty ? (field.dataType == .text ? field.label : field.dataType.example) : fallback, text: $text).textFieldStyle(.kdField)
                         .accessibilityLabel(field.label).help(field.label)
                         .onSubmit { tidy() }
                         .overlay(RoundedRectangle(cornerRadius: 6).stroke(needsValue && text.trimmingCharacters(in: .whitespaces).isEmpty ? Color.red.opacity(0.55) : (field.dataType.check(text).ok ? Color.clear : Color.red.opacity(0.7)), lineWidth: 1))
@@ -149,7 +149,7 @@ struct DesignFieldRow: View {
             case .image:
                 VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 6) {
-                        TextField(field.label + " (media name, words about it, or a file)", text: $text).textFieldStyle(.roundedBorder)
+                        TextField(field.label + " (media name, words about it, or a file)", text: $text).textFieldStyle(.kdField)
                             .accessibilityLabel(field.label).help(field.label)
                             .onSubmit {
                                 if celebrationMedia(text, clips: AppDesignContext.shared.clips) == nil, let found = MediaFinder.best(text, in: field.collection) { text = found.key }
@@ -262,8 +262,6 @@ struct AppDesignRunView: View {
             }
         }
         .background(Butter.butter)
-        .environment(\.colorScheme, .light)
-        .preferredColorScheme(.light)
         .onAppear {
             LiveData.prefetch()
             DesignTemplates.ensure(designID)
@@ -312,7 +310,7 @@ struct AppDesignRunView: View {
             values[field.key] = text
             message = "Put that in \(field.label)."
         } else {
-            message = "I did not catch a field name. Say the field name first, like \u{201C}\(fields.first?.label ?? "name") Rahul\u{201D}."
+            message = "I did not catch a field name. Say the field name first, like \u{201C}\(fields.first?.label ?? "name") Emma\u{201D}."
         }
     }
 
@@ -320,13 +318,13 @@ struct AppDesignRunView: View {
         HStack(spacing: 12) {
             if let logo = keyDoIconImage() {
                 Image(nsImage: logo).resizable().scaledToFit().frame(width: 40, height: 40)
-                    .padding(4).background(RoundedRectangle(cornerRadius: 11).fill(Color(red: 0.973, green: 0.937, blue: 0.882)))
+                    .padding(4).background(RoundedRectangle(cornerRadius: 11).fill(Butter.tile))
             } else {
-                Image(systemName: format.symbol).font(KeyDoType.title).foregroundStyle(.white)
+                Image(systemName: format.symbol).font(KeyDoType.title).foregroundStyle(Butter.onCoral)
                     .frame(width: 44, height: 44).background(Butter.coral, in: RoundedRectangle(cornerRadius: 12))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(design?.appTitle ?? design?.name ?? "App").font(KeyDoType.title).foregroundStyle(Color(red: 0.114, green: 0.125, blue: 0.133))
+                Text(design?.appTitle ?? design?.name ?? "App").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                 Text("Fill what you like and press Make. Anything left empty uses the last value or a ready one, and you get \(format.title).")
                     .font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.75))
             }
@@ -335,7 +333,7 @@ struct AppDesignRunView: View {
             if let onClose { Button("Close") { onClose() }.buttonStyle(.kdBordered).tint(Butter.cocoa) }
         }
         .padding(.horizontal, 18).padding(.vertical, 12)
-        .background(Color(red: 0.973, green: 0.937, blue: 0.882))
+        .background(Butter.cream)
     }
 
     private var form: some View {
@@ -343,7 +341,7 @@ struct AppDesignRunView: View {
             VStack(alignment: .leading, spacing: 8) {
                 DesignVoiceBar(guide: guide, voice: guide.voice)
                 Label("Say it in one go (optional)", systemImage: "sparkles").font(ZervaFonts.text(12, .bold)).foregroundStyle(FormVoiceInk.main)
-                TextEditor(text: $prompt).font(ZervaFonts.text(13)).frame(height: 64).padding(4)
+                TextEditor(text: $prompt).scrollContentBackground(.hidden).font(ZervaFonts.text(13)).frame(height: 64).padding(4)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.honey, lineWidth: 1))
                 HStack {
                     Button { fillFromPrompt() } label: { Label(aiBusy ? "Reading\u{2026}" : "Fill the form from this", systemImage: "wand.and.stars") }
@@ -545,7 +543,7 @@ struct PublishedAppsStrip: View {
                         let format = DesignDynamic.format(design)
                         Button { running = design.id } label: {
                             HStack(spacing: 10) {
-                                Image(systemName: format.symbol).foregroundStyle(.white).frame(width: 34, height: 34).background(Butter.coral, in: RoundedRectangle(cornerRadius: 9))
+                                Image(systemName: format.symbol).foregroundStyle(Butter.onCoral).frame(width: 34, height: 34).background(Butter.coral, in: RoundedRectangle(cornerRadius: 9))
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(design.appTitle ?? design.name).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                                     Text(format.title).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted)
@@ -628,7 +626,7 @@ enum StarterLayouts {
                 slot("from", .text, cx: 0.5, cy: 0.95, w: 0.6, h: 0.05, content: "With love, {{from}}", color: "#7A6F8F")
             ]
             TemplateStore.shared.save(page)
-            design.variables = ["occasion": "Birthday", "name": "Rahul", "message": "Wishing you a day full of joy and a year full of success.", "from": "Priya"]
+            design.variables = ["occasion": "Birthday", "name": "Emma", "message": "Wishing you a day full of joy and a year full of success.", "from": "Sofia"]
             design.outputFormat = DesignFormat.gif.rawValue
             design.appTitle = "Greeting maker"
             store.save(design)
@@ -653,7 +651,7 @@ enum StarterLayouts {
                 "{{party1}}: ______________________        {{party2}}: ______________________"
             ]
             guard var design = store.newFromDocument(name: "NDA / agreement", paragraphs: clauses) else { return nil }
-            design.variables = ["date": "{=TODAY()}", "party1": "Acme Pvt Ltd", "address1": "Mumbai, India", "party2": "Beta LLP", "address2": "Pune, India",
+            design.variables = ["date": "{=TODAY()}", "party1": "Acme Inc.", "address1": "New York, NY", "party2": "Beta Ltd", "address2": "Austin, TX",
                                 "purpose": "a possible business partnership", "term": "two years", "survival": "three years", "jurisdiction": "India"]
             design.outputFormat = DesignFormat.pdf.rawValue
             design.appTitle = "NDA generator"
@@ -676,7 +674,7 @@ enum StarterLayouts {
             page.slots = slots
             TemplateStore.shared.save(page)
             var variables = ["catalogtitle": "Our Catalog", "company": "Your company"]
-            for number in 1...6 { variables["product\(number)"] = "Product \(number)"; variables["price\(number)"] = "\u{20B9}499" }
+            for number in 1...6 { variables["product\(number)"] = "Product \(number)"; variables["price\(number)"] = "$19" }
             design.variables = variables
             design.outputFormat = DesignFormat.pdf.rawValue
             design.appTitle = "Catalog maker"
@@ -700,7 +698,7 @@ struct LaunchBox: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
                 Image(systemName: "magnifyingglass").foregroundStyle(Butter.inkMuted)
-                TextField("Say or type: $app, @person, or \u{201C}make a greeting for Rahul\u{201D}", text: $text)
+                TextField("Say or type: $app, @person, or \u{201C}make a greeting for Emma\u{201D}", text: $text)
                     .textFieldStyle(.plain)
                     .accessibilityLabel("Find an app or person")
                     .onSubmit { go() }
@@ -717,7 +715,7 @@ struct LaunchBox: View {
                     ForEach(items) { item in
                         Button { AppLauncher.shared.act(item); text = ""; items = [] } label: {
                             HStack(spacing: 8) {
-                                Image(systemName: item.symbol).foregroundStyle(Butter.coral).frame(width: 18)
+                                Image(systemName: item.symbol).foregroundStyle(Butter.burnt).frame(width: 18)
                                 Text(item.title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                                 Text(item.subtitle).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                                 Spacer()

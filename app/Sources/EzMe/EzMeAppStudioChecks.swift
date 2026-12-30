@@ -129,7 +129,6 @@ struct VoiceCommandListView: View {
         }
         .frame(width: 760, height: 560)
         .background(Butter.butter)
-        .environment(\.colorScheme, .light)
         .id(refresh)
     }
 
@@ -157,7 +156,7 @@ struct VoiceCommandListView: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, 10).frame(minHeight: 46)
-        .background(bad ? Color(red: 0.99, green: 0.90, blue: 0.88) : Butter.surface, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
+        .background(bad ? Butter.blush : Butter.surface, in: RoundedRectangle(cornerRadius: 11, style: .continuous))
     }
 
     private func save(_ entry: AppStudioVoice.Entry) {

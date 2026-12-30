@@ -136,7 +136,7 @@ struct ButterTourButton: View {
         .padding(24).frame(width: 640)
         .font(ZervaFonts.text(14))
         .background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        
         .onDisappear { seen = KeyDoTour.versionKey }
     }
 

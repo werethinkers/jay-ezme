@@ -85,7 +85,7 @@ struct WishBackgroundFitSheet: View {
                 Spacer()
                 Toggle("Keep original size", isOn: $keepSize).toggleStyle(.checkbox).font(ZervaFonts.text(12))
                 if !keepSize {
-                    TextField("Width", text: $widthText).textFieldStyle(.roundedBorder).frame(width: 74)
+                    TextField("Width", text: $widthText).textFieldStyle(.kdField).frame(width: 74)
                     Text("px wide \u{2192} \(Int(outputSize.width)) \u{00D7} \(Int(outputSize.height))").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
                 }
             }

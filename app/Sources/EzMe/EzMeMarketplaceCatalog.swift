@@ -172,10 +172,17 @@ enum MarketplaceCatalog {
 
     @MainActor static func isInstalled(_ pack: CatalogPack, in db: DB) -> Bool {
         if pack.live != nil { return db.clips.contains { $0.group == pack.group } }
-        return pack.items.allSatisfy { item in
-            let key = trigger(item, group: pack.group)
-            return db.clips.contains { $0.key.caseInsensitiveCompare(key) == .orderedSame }
-        }
+        let have = keys(in: db)
+        return pack.items.allSatisfy { have.contains(trigger($0, group: pack.group).lowercased()) }
+    }
+
+    @MainActor private static var known: (count: Int, last: UUID?, at: Date, keys: Set<String>)?
+    /// Every shortcut key once, in lower case. Kept for a moment, because a page asks for it many times while it is drawn.
+    @MainActor static func keys(in db: DB) -> Set<String> {
+        if let known, known.count == db.clips.count, known.last == db.clips.last?.id, Date().timeIntervalSince(known.at) < 0.5 { return known.keys }
+        let keys = Set(db.clips.map { $0.key.lowercased() })
+        known = (db.clips.count, db.clips.last?.id, Date(), keys)
+        return keys
     }
 
     /// Adds the items as shortcuts. With replace, shortcuts that already exist in this collection are updated in place (used by Refresh).
@@ -313,13 +320,13 @@ struct MarketplaceCatalogSection: View {
     private var shown: [CatalogPack] {
         MarketplaceCatalog.allPacks.filter { pack in
             let categoryMatch = category == "All" || category.caseInsensitiveCompare(pack.category) == .orderedSame
-            let words = pack.items.map { $0.name + " " + $0.key }.joined(separator: " ")
-            let searchMatch = search.isEmpty || pack.title.localizedCaseInsensitiveContains(search) || pack.blurb.localizedCaseInsensitiveContains(search) || words.localizedCaseInsensitiveContains(search)
-            return categoryMatch && searchMatch
+            guard categoryMatch, !search.isEmpty else { return categoryMatch }
+            return pack.title.localizedCaseInsensitiveContains(search) || pack.blurb.localizedCaseInsensitiveContains(search) || pack.items.contains { ($0.name + " " + $0.key).localizedCaseInsensitiveContains(search) }
         }
     }
 
     var body: some View {
+        let shown = shown
         if shown.isEmpty {
             EmptyView()
         } else {
@@ -346,7 +353,7 @@ struct MarketplaceCatalogSection: View {
             HStack {
                 Text(pack.preview).font(ZervaFonts.text(20))
                     .frame(width: 58, height: 58)
-                    .background(Butter.coral.opacity(0.10), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .background(Butter.tile, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 Spacer()
                 Text(isLive ? "LIVE" : "FREE").font(ZervaFonts.text(11.5, .bold)).foregroundStyle(isLive ? Butter.coralInk : Butter.leaf)
                     .padding(.horizontal, 10).padding(.vertical, 6)

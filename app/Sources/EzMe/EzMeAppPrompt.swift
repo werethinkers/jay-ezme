@@ -1,4 +1,4 @@
-// One prompt for every app. Type or say what you want ("Send Diwali greetings to Rohit", "write an invoice reminder")
+// One prompt for every app. Type or say what you want ("Send birthday wishes to Emma", "write an invoice reminder")
 // and KeyDo finds the app: one you built, a Wish Studio app, or an Ezyourlife app. Several fit: your own apps first
 // (they cost no credits), then the cheapest Ezyourlife app, then the first match. The other matches stay one tap away.
 import SwiftUI
@@ -20,7 +20,7 @@ struct AppPromptChoice: Identifiable, Hashable {
 
 struct AppPromptPlan {
     var choices: [AppPromptChoice] = []
-    /// The sentence turned into an app command such as `diwali-Rohit`, when one of your apps matched.
+    /// The sentence turned into an app command such as `diwali-Emma`, when one of your apps matched.
     var command: String? = nil
     var complete = false
     var primary: AppPromptChoice? { choices.first }
@@ -115,7 +115,7 @@ struct AppPromptBar: View {
     private func go(autoVoice: Bool = false) {
         analyse()
         guard let choice = ordered.first else {
-            status = "No app matched. Try “Send Diwali greetings to Rohit”, or browse the apps below."
+            status = "No app matched. Try “Send birthday wishes to Emma”, or browse the apps below."
             return
         }
         switch choice.kind {
@@ -146,8 +146,8 @@ struct AppPromptBar: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 10) {
-                Image(systemName: "sparkles").foregroundStyle(Butter.coral)
-                TextField("Say or type what you want, for example “Send Diwali greetings to Rohit”", text: $text, axis: .vertical)
+                Image(systemName: "sparkles").foregroundStyle(Butter.burnt)
+                TextField("Say or type what you want, for example “Send birthday wishes to Emma”", text: $text, axis: .vertical)
                     .textFieldStyle(.plain).font(.system(size: 15)).lineLimit(1...3)
                     .focused($focused)
                     .onSubmit { go() }
@@ -163,7 +163,7 @@ struct AppPromptBar: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
             .background(Butter.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(focused ? Butter.coral : Butter.coral.opacity(0.25), lineWidth: focused ? 2 : 1))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(focused ? Butter.cocoa : Butter.panelLine, lineWidth: focused ? 1.5 : 1))
             if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 if ordered.isEmpty {
                     Label("No app found for this yet. Keep typing, or browse below.", systemImage: "questionmark.circle").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
@@ -178,7 +178,7 @@ struct AppPromptBar: View {
                                     Text(choice.detail).font(ZervaFonts.text(10.5)).foregroundStyle(Butter.inkMuted)
                                 }
                                 .padding(.horizontal, 10).padding(.vertical, 5)
-                                .background(index == 0 ? Butter.coral.opacity(0.14) : Color.white.opacity(0.85), in: Capsule())
+                                .background(index == 0 ? Butter.blush : Butter.surface, in: Capsule())
                                 .overlay(Capsule().stroke(Butter.coral.opacity(index == 0 ? 0.5 : 0.18)))
                             }
                             .buttonStyle(.kdPress)
@@ -190,9 +190,6 @@ struct AppPromptBar: View {
             if !status.isEmpty { Label(status, systemImage: "info.circle.fill").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa) }
             else if text.isEmpty { Text("Works with your apps, Wish Studio apps and Ezyourlife apps. Use =date for today's date.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
         }
-        .padding(14)
-        .background(Butter.cream.opacity(0.62), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Butter.coral.opacity(0.16)))
         .task { await Ezyourlife.shared.refreshCatalogue() }
         .onReceive(NotificationCenter.default.publisher(for: .ezmeBuilderGenerationFinished)) { note in
             working = false

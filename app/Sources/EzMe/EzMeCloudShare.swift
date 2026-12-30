@@ -268,6 +268,8 @@ final class EzMeCloudShare: ObservableObject {
 
     /// Tells the person about files that are waiting. New ones are announced once; `force` repeats the reminder for the old ones.
     private func remind(force: Bool) {
+        // New things are announced once. The half-hourly repeat is only for people who want it.
+        if force, KDQuiet.on { return }
         let pending = waiting.filter { isDownloaded($0) || force || !announced.contains($0.id) }
         let fresh = force ? pending : pending.filter { !announced.contains($0.id) }
         guard !fresh.isEmpty else { return }
@@ -378,7 +380,6 @@ struct CloudShareView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Cloud Share").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
                 Text("Put a file in your cloud once. Your other devices remind you to save it, with its #tags and shortcut.")
                     .font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa)
             }
@@ -403,7 +404,7 @@ struct CloudShareView: View {
 
     private var emptyState: some View {
         VStack(spacing: 8) {
-            Image(systemName: "icloud.and.arrow.up").font(.system(size: 34)).foregroundStyle(Butter.coral)
+            Image(systemName: "icloud.and.arrow.up").font(.system(size: 34)).foregroundStyle(Butter.burnt)
             Text(share.items.isEmpty ? "Nothing shared yet. Drop a file here or press Add a file." : "No match.")
                 .font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa)
         }
@@ -421,7 +422,7 @@ private struct CloudShareRow: View {
     var body: some View {
         let saved = share.isSaved(item)
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: item.symbol).font(.system(size: 22)).foregroundStyle(Butter.coral).frame(width: 34)
+            Image(systemName: item.symbol).font(.system(size: 22)).foregroundStyle(Butter.burnt).frame(width: 34)
             VStack(alignment: .leading, spacing: 5) {
                 Text(item.title).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
                 if !item.tags.isEmpty {
@@ -437,7 +438,7 @@ private struct CloudShareRow: View {
                 if !item.note.isEmpty { Text(item.note).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa) }
                 if editingTags {
                     HStack {
-                        TextField("#tag #tag", text: $tagText).textFieldStyle(.roundedBorder).frame(maxWidth: 280)
+                        TextField("#tag #tag", text: $tagText).textFieldStyle(.kdField).frame(maxWidth: 280)
                         Button("Done") { share.updateTags(item, tagsText: tagText); editingTags = false }.buttonStyle(.kdBordered)
                     }
                 }
@@ -513,7 +514,7 @@ private struct CloudShareAddSheet: View {
     private func field(_ label: String, text: Binding<String>, prompt: String) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(label).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
-            TextField(prompt, text: text).textFieldStyle(.roundedBorder)
+            TextField(prompt, text: text).textFieldStyle(.kdField)
         }
     }
 

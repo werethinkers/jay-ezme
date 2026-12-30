@@ -33,8 +33,7 @@ struct KDSegmentedPicker<Value: Hashable>: View {
             }
         }
         .padding(3)
-        .background(Capsule().fill(Butter.honey.opacity(0.6)))
-        .overlay(Capsule().stroke(Butter.cocoa.opacity(0.10), lineWidth: 0.5))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Butter.tile))
         .fixedSize()
         .opacity(enabled ? 1 : 0.5)
         .accessibilityElement(children: .contain)
@@ -51,16 +50,14 @@ struct KDSegmentedPicker<Value: Hashable>: View {
                     Image(systemName: icon).font(.system(size: 12, weight: .semibold))
                 }
                 if !option.title.isEmpty {
-                    Text(option.title).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
+                    Text(option.title).font(ZervaFonts.text(13, .semibold)).lineLimit(1)
                 }
             }
-            .foregroundStyle(Butter.cocoa.opacity(chosen ? 1 : 0.7))
-            .padding(.horizontal, option.title.isEmpty ? 11 : 14).padding(.vertical, 5)
+            .foregroundStyle(chosen ? Butter.chosenInk : Butter.cocoa)
+            .padding(.horizontal, option.title.isEmpty ? 11 : 14).padding(.vertical, 7)
             .background {
                 if chosen {
-                    Capsule().fill(Butter.surface)
-                        .overlay(Capsule().stroke(Butter.coral.opacity(0.55), lineWidth: 1))
-                        .shadow(color: Color.black.opacity(0.14), radius: 2.5, y: 1)
+                    RoundedRectangle(cornerRadius: 9, style: .continuous).fill(Butter.chosen)
                         .matchedGeometryEffect(id: "kdSegmentPill", in: pillNS)
                 }
             }
@@ -192,10 +189,8 @@ struct KDPageIn: ViewModifier {
     func body(content: Content) -> some View {
         content
             .opacity(shown || reduceMotion ? 1 : 0)
-            .offset(y: shown || reduceMotion ? 0 : 12)
-            .scaleEffect(shown || reduceMotion ? 1 : 0.985, anchor: .top)
             .onAppear {
-                if reduceMotion { shown = true } else { withAnimation(Animation.spring(response: 0.42, dampingFraction: 0.86)) { shown = true } }
+                if reduceMotion { shown = true } else { withAnimation(.easeOut(duration: 0.14)) { shown = true } }
             }
     }
 }

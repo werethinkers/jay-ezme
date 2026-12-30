@@ -456,12 +456,12 @@ struct PhotoChooser: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Button { if let picked = PhotoCanvas.choose(title) { pick(picked.image, picked.name) } } label: {
-                    Label(name.isEmpty ? "From this Mac" : "Change", systemImage: "photo.badge.plus")
-                }.buttonStyle(.kdBordered)
-                Button { showLibrary = true } label: { Label("Library", systemImage: "photo.stack") }.buttonStyle(.kdBordered)
+                    Text(name.isEmpty ? "Choose" : "Change")
+                }.buttonStyle(.kdBordered).fixedSize().help("Choose a picture on this Mac")
+                Button { showLibrary = true } label: { Text("Library") }.buttonStyle(.kdBordered).fixedSize()
                 Button { if let image = PhotoCanvas.pasted() { pick(image, "Pasted picture") } else { notice = "There is no picture on the clipboard. Copy one first." } } label: {
-                    Label("Paste", systemImage: "doc.on.clipboard")
-                }.buttonStyle(.kdBordered).help("Use the picture you copied")
+                    Text("Paste")
+                }.buttonStyle(.kdBordered).fixedSize().help("Use the picture you copied")
             }
             if !notice.isEmpty { Text(notice).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt) }
             Text(name.isEmpty ? "No picture yet" : name).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
@@ -506,7 +506,7 @@ struct PhotoCollageApp: View {
 
     var body: some View {
         PhotoAppShell(symbol: "square.grid.2x2.fill", title: "Photo Collage", subtitle: "Put the front, back, top, left or right views of one thing on one sheet.",
-                      preview: CollageMaker.make(items: items, layout: layout, background: NSColor(background), showLabels: showLabels, scale: 0.3),
+                      preview: items.isEmpty ? nil : CollageMaker.make(items: items, layout: layout, background: NSColor(background), showLabels: showLabels, scale: 0.3),
                       ready: !items.isEmpty, suggestedName: "collage",
                       make: { CollageMaker.make(items: items, layout: layout, background: NSColor(background), showLabels: showLabels, scale: 1) }) {
             PhotoStep(number: 1, title: "Add your views (up to four)") {
@@ -584,9 +584,9 @@ struct LogoOnBackgroundApp: View {
                         }
                     }
                 }
-                HStack { Text("Size").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); KDSlider(value: $size, in: 0.05...0.8) }
-                HStack { Text("See-through").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); KDSlider(value: $opacity, in: 0.2...1) }
-                HStack { Text("Gap").font(ZervaFonts.text(11.5)).frame(width: 60, alignment: .leading); KDSlider(value: $margin, in: 0...0.15) }
+                HStack { Text("Size").font(ZervaFonts.text(11.5)).lineLimit(1).frame(width: 78, alignment: .leading); KDSlider(value: $size, in: 0.05...0.8) }
+                HStack { Text("See-through").font(ZervaFonts.text(11.5)).lineLimit(1).frame(width: 78, alignment: .leading); KDSlider(value: $opacity, in: 0.2...1) }
+                HStack { Text("Gap").font(ZervaFonts.text(11.5)).lineLimit(1).frame(width: 78, alignment: .leading); KDSlider(value: $margin, in: 0...0.15) }
             }
         }
     }
@@ -612,7 +612,7 @@ struct BollywoodRetroApp: View {
             PhotoStep(number: 2, title: "Pick the look") {
                 Picker("", selection: $look) { ForEach(0..<RetroMaker.looks.count, id: \.self) { Text(RetroMaker.looks[$0]).tag($0) } }
                     .labelsHidden().pickerStyle(.segmented)
-                TextField("Film title (optional)", text: $title).textFieldStyle(.roundedBorder)
+                TextField("Film title (optional)", text: $title).textFieldStyle(.kdField)
                 Toggle("White film border", isOn: $frame)
             }
         }

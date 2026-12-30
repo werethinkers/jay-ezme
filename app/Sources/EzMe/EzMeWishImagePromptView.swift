@@ -234,8 +234,8 @@ struct ImagePromptView: View {
                  ? "A sample gift box is showing. Upload a picture, or drop one on the stage, and KeyDo draws its line art."
                  : "This is the line art of your picture. Turn it and tilt the camera.")
                 .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
-            TextField("What is it? For example brass diya gift box", text: $state.productName).textFieldStyle(.roundedBorder)
-            TextField("Material or finish, for example matte brass", text: $state.productMaterial).textFieldStyle(.roundedBorder)
+            TextField("What is it? For example brass diya gift box", text: $state.productName).textFieldStyle(.kdField)
+            TextField("Material or finish, for example matte brass", text: $state.productMaterial).textFieldStyle(.kdField)
             if state.productImage != nil {
                 HStack(spacing: 8) {
                     Text("Line detail").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
@@ -315,7 +315,7 @@ struct ImagePromptView: View {
                     .font(ZervaFonts.text(11.5)).foregroundStyle(WishLightTheme.muted)
             }
             TextField("Add your own words, for example holding a red umbrella", text: $state.s.extra)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.kdField)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
                 IPPill(title: "Copy prompt", emoji: "\u{1F4CB}", on: true) { state.copyPrompt() }
                 IPPill(title: state.busy ? "Thinking\u{2026}" : "Enhance with AI", emoji: "\u{2728}", on: false) {

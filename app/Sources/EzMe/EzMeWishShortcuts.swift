@@ -58,7 +58,7 @@ struct WishShortcutsMenu<Label: View>: View {
     var body: some View {
         Button { open = true } label: { label() }
             .buttonStyle(.kdPress)
-            .popover(isPresented: $open, arrowEdge: .bottom) { Group { chooser }.environment(\.colorScheme, .light) }
+            .popover(isPresented: $open, arrowEdge: .bottom) { Group { chooser } }
     }
 
     private var chooser: some View {
@@ -135,13 +135,13 @@ struct WishShortcutRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 TextField("Shortcut from \(collection), like " + (WishPick.clips(in: collection).first.map { WishShortcutLayer.typedKey($0) } ?? "ss1"), text: $text)
-                    .textFieldStyle(.roundedBorder).accessibilityLabel(title)
+                    .textFieldStyle(.kdField).accessibilityLabel(title)
                     .onSubmit { if chosen == nil, let best = PickerRank.clips(text, in: collection, limit: 1).first { text = WishShortcutLayer.typedKey(best) } }
                 Button { open = true } label: { Label("Choose", systemImage: "list.bullet.rectangle") }
                     .buttonStyle(.kdBordered).controlSize(.small)
                     .popover(isPresented: $open, arrowEdge: .bottom) { Group {
                         WishListView(collection: collection) { clip in text = WishShortcutLayer.typedKey(clip); open = false }.frame(width: 380, height: 420)
-                    }.environment(\.colorScheme, .light) }
+                    } }
             }
             if let chosen {
                 HStack(alignment: .top, spacing: 6) {

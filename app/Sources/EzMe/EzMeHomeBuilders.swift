@@ -31,7 +31,7 @@ struct HomeBuildersStrip: View {
                 ForEach(HomeBuilders.all, id: \.name) { item in
                     Button { open(item.name) } label: {
                         HStack(spacing: 10) {
-                            Image(systemName: item.symbol).font(.title2).foregroundStyle(Butter.coral).frame(width: 30)
+                            Image(systemName: item.symbol).font(.title2).foregroundStyle(Butter.burnt).frame(width: 30)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(builderDisplayName(item.name)).font(ZervaFonts.text(14, .semibold))
                                 Text(item.line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(2).multilineTextAlignment(.leading)
@@ -40,7 +40,7 @@ struct HomeBuildersStrip: View {
                         }
                         .padding(12)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Butter.coral.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+                        .background(Butter.tile, in: RoundedRectangle(cornerRadius: 12))
                     }
                     .buttonStyle(.kdPress)
                     .help("Open \(builderDisplayName(item.name)). You can also say “open \(builderDisplayName(item.name).lowercased())”.")

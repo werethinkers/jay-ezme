@@ -268,7 +268,7 @@ struct PageScanPanel: View {
             if makeShortcut {
                 HStack(spacing: 8) {
                     Text("\\").font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(Butter.inkMuted)
-                    TextField("shortcut, e.g. github", text: $shortcut).textFieldStyle(.roundedBorder)
+                    TextField("shortcut, e.g. github", text: $shortcut).textFieldStyle(.kdField)
                     Text(".web").font(.system(size: 12, weight: .bold, design: .monospaced)).foregroundStyle(Butter.inkMuted)
                 }
                 if !keys.isEmpty {

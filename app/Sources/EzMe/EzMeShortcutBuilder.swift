@@ -25,17 +25,9 @@ struct ShortcutBuilderHost: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 12) {
-                Image(systemName: "square.stack.3d.up.fill").font(.system(size: 15, weight: .medium)).foregroundStyle(Butter.coral)
-                    .frame(width: 32, height: 32).background(Butter.coral.opacity(0.12), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text("Shortcut Builder").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
-                    Text("Research a topic, import what you already have, or remember people and things.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa.opacity(0.55))
-                }
-                Spacer()
                 KDSegmentedPicker(selection: $mode, options: [KDSegmentOption(value: "ai", title: "Research with AI", icon: nil), KDSegmentOption(value: "simple", title: "Quick import", icon: nil), KDSegmentOption(value: "memory", title: "People & things", icon: nil)]).labelsHidden().frame(minWidth: 400)
             }
-            .padding(.horizontal, 18).padding(.vertical, 10)
-            Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5)
+            .padding(.bottom, 10)
             if mode == "ai" {
                 AICollectionBuilderView(attachmentDirectory: attachmentDirectory, onSave: onSave, onPublish: onPublish)
             } else if mode == "simple" {
@@ -162,7 +154,7 @@ struct MemoryBuilderView: View {
     private var main: some View {
         VStack(alignment: .leading, spacing: 16) {
             VStack(alignment: .leading, spacing: 5) {
-                Text("START WITH WHAT YOU KNOW").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(Butter.coral)
+                Text("START WITH WHAT YOU KNOW").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(Butter.burnt)
                 Text("Shortcut Builder").font(ZervaFonts.text(28, .semibold)).tracking(-0.5)
                 Text("Put a person or a property in four parts: who or what it is, a picture, what came before and what is true now. The name becomes the shortcut.")
                     .font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
@@ -174,7 +166,7 @@ struct MemoryBuilderView: View {
                 }
                 HStack(spacing: 8) {
                     Text("Shortcut Category").font(ZervaFonts.text(12, .semibold))
-                    TextField("People", text: $category).textFieldStyle(.roundedBorder).frame(maxWidth: 220)
+                    TextField("People", text: $category).textFieldStyle(.kdField).frame(maxWidth: 220)
                     Menu {
                         ForEach(categoryChoices, id: \.self) { name in Button(name) { category = name } }
                     } label: { Text("Existing") }.menuStyle(.borderlessButton).fixedSize()
@@ -190,7 +182,7 @@ struct MemoryBuilderView: View {
                                 Text(MemoryPattern.parts(for: kind)[index]).font(ZervaFonts.text(12.5, .semibold))
                                 Text(MemoryPattern.blurbs(for: kind)[index]).font(ZervaFonts.text(10)).opacity(0.65)
                             }
-                            .foregroundStyle(part == index ? Color.white : Butter.cocoa)
+                            .foregroundStyle(part == index ? Butter.onCoral : Butter.cocoa)
                             .frame(maxWidth: .infinity).padding(.vertical, 7)
                             .background(RoundedRectangle(cornerRadius: 8).fill(part == index ? Butter.coral : Butter.cocoa.opacity(0.05)))
                         }.buttonStyle(.kdPress)
@@ -206,7 +198,7 @@ struct MemoryBuilderView: View {
             card("", "Already have the details?") {
                 Text("Paste notes with Name, Pic, Past and Present on each line. Leave a blank line between people. Nothing is added until you review it.")
                     .font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.6))
-                TextEditor(text: $notes).font(ZervaFonts.text(12.5)).frame(height: 96).padding(6)
+                TextEditor(text: $notes).scrollContentBackground(.hidden).font(ZervaFonts.text(12.5)).frame(height: 96).padding(6)
                     .background(RoundedRectangle(cornerRadius: 8).fill(Butter.surface))
                     .overlay(RoundedRectangle(cornerRadius: 8).stroke(Butter.cocoa.opacity(0.12), lineWidth: 0.5))
                 HStack {
@@ -216,15 +208,15 @@ struct MemoryBuilderView: View {
             }
             card("", "Start with a familiar source") { sources }
             card("", "Contacts or a file (VCF, CSV)") {
-                Text("Create one shortcut per detail from a contacts export. For example rahul.name, rahul.mobile, rahul.email.").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.6))
+                Text("Create one shortcut per detail from a contacts export. For example emma.name, emma.mobile, emma.email.").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.6))
                 EzAttachmentImportCard { clips, name in onSave(clips, name) }
             }
             HStack(spacing: 6) {
-                Text("\u{2727}").foregroundStyle(Butter.coral)
+                Text("\u{2727}").foregroundStyle(Butter.burnt)
                 Text("A shortcut should feel like a thought: you remember the name, KeyDo supplies the endings (.past, .present) and keeps what came before separate from what is true now.")
                     .font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.7)).fixedSize(horizontal: false, vertical: true)
             }
-            .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Butter.coral.opacity(0.07)))
+            .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Butter.tile))
             footer
         }
     }
@@ -241,7 +233,7 @@ struct MemoryBuilderView: View {
             if category == "People" || category == "Property & things" { category = title }
         } label: {
             HStack(spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(on ? Color.white : Butter.coral)
+                Image(systemName: symbol).font(.system(size: 16)).foregroundStyle(on ? Butter.onCoral : Butter.coral)
                     .frame(width: 36, height: 36).background(RoundedRectangle(cornerRadius: 9).fill(on ? Butter.coral : Butter.coral.opacity(0.12)))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Butter.cocoa)
@@ -260,13 +252,13 @@ struct MemoryBuilderView: View {
         case 0:
             VStack(alignment: .leading, spacing: 8) {
                 labelled(kind == "People" ? "Name" : "Name of the thing") {
-                    TextField(kind == "People" ? "e.g. Rahul Mehta" : "e.g. Jaipur shop", text: $draft.name)
+                    TextField(kind == "People" ? "e.g. Emma Brooks" : "e.g. Lisbon shop", text: $draft.name)
                         .onChange(of: draft.name) { _, value in if !shortcutEdited { draft.shortcut = MemoryPattern.slug(value) } }
                 }
                 labelled("Shortcut") {
                     HStack(spacing: 4) {
                         Text("/").foregroundStyle(Butter.cocoa.opacity(0.5))
-                        TextField("rahul", text: $draft.shortcut).onChange(of: draft.shortcut) { _, _ in if draft.shortcut != MemoryPattern.slug(draft.name) { shortcutEdited = true } }
+                        TextField("emma", text: $draft.shortcut).onChange(of: draft.shortcut) { _, _ in if draft.shortcut != MemoryPattern.slug(draft.name) { shortcutEdited = true } }
                     }
                 }
                 Text("A name is enough to begin. The shortcut follows the name, and you can change it.").font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.55))
@@ -292,21 +284,21 @@ struct MemoryBuilderView: View {
         case 2:
             labelled("Past: what came before") { TextField("e.g. Met in college, helped me start my first shop", text: $draft.past, axis: .vertical).lineLimit(3...6) }
         default:
-            labelled("Present: what is true now") { TextField("e.g. Runs a gift store in Jaipur, birthday in March", text: $draft.present, axis: .vertical).lineLimit(3...6) }
+            labelled("Present: what is true now") { TextField("e.g. Runs a gift store in Lisbon, birthday in March", text: $draft.present, axis: .vertical).lineLimit(3...6) }
         }
     }
 
     private func labelled<C: View>(_ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 5) {
             Text(title).font(ZervaFonts.text(12, .semibold))
-            content().textFieldStyle(.roundedBorder)
+            content().textFieldStyle(.kdField)
         }
     }
 
     private func card<C: View>(_ step: String, _ title: String, @ViewBuilder _ content: () -> C) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 8) {
-                if !step.isEmpty { Text(step).font(ZervaFonts.text(11, .semibold)).foregroundStyle(.white).frame(width: 20, height: 20).background(Circle().fill(Butter.coral)) }
+                if !step.isEmpty { Text(step).font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.onCoral).frame(width: 20, height: 20).background(Circle().fill(Butter.coral)) }
                 Text(title).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
             }
             content()
@@ -326,7 +318,7 @@ struct MemoryBuilderView: View {
             FlowChips(tools: people + places, added: added, onTap: useSource)
             Text("Every connector").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.cocoa.opacity(0.6)).padding(.top, 4)
             FlowChips(tools: ConnectorCatalogue.tools, added: added, onTap: useSource)
-            Text("Contact sources (Google Contacts, Zoho Contacts, Zoho CRM) import through your Mac's Contacts or an export file. Other sources open in the KeyDo browser: copy the details into the notes box above and organise them. Signing in to a provider directly needs its developer key, which is not set up yet.")
+            Text("Contact sources (Google Contacts, Zoho Contacts, Zoho CRM) import through your Mac's Contacts or an export file. Other sources open in your browser: copy the details into the notes box above and organise them. Signing in to a provider directly needs its developer key, which is not set up yet.")
                 .font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.55)).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -349,15 +341,15 @@ struct MemoryBuilderView: View {
                 let shown = allEntries
                 if shown.isEmpty {
                     Text("EXAMPLE").font(ZervaFonts.text(9.5, .semibold)).tracking(0.8).foregroundStyle(Butter.cocoa.opacity(0.45))
-                    row(MemoryEntry(name: "Rahul Mehta", shortcut: "rahul", past: "Met in college, helped me start my first shop", present: "Runs a gift store in Jaipur"))
-                    row(MemoryEntry(name: "Meera Shah", shortcut: "meera", past: "Neighbour in Pune", present: "Teaches music; birthday in March"))
+                    row(MemoryEntry(name: "Emma Brooks", shortcut: "emma", past: "Met in college, helped me start my first shop", present: "Runs a gift store in Lisbon"))
+                    row(MemoryEntry(name: "Olivia Bennett", shortcut: "olivia", past: "Neighbour in Austin", present: "Teaches music; birthday in March"))
                 } else {
                     ForEach(shown) { row($0) }
                 }
             }
             Divider()
             Text("Try the pattern").font(ZervaFonts.text(12, .semibold))
-            TextField("Type a pattern to see what it will recall", text: $tryText).textFieldStyle(.roundedBorder)
+            TextField("Type a pattern to see what it will recall", text: $tryText).textFieldStyle(.kdField)
             let hits = recall(tryText)
             if !tryText.isEmpty {
                 if hits.isEmpty { Text("Nothing matches yet.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa.opacity(0.55)) }
@@ -374,8 +366,8 @@ struct MemoryBuilderView: View {
     private func row(_ e: MemoryEntry) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
-                Text("/" + (e.shortcut.isEmpty ? MemoryPattern.slug(e.name) : e.shortcut)).font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundStyle(Butter.coral)
-                    .padding(.horizontal, 7).padding(.vertical, 3).background(Butter.coral.opacity(0.1), in: Capsule())
+                Text("/" + (e.shortcut.isEmpty ? MemoryPattern.slug(e.name) : e.shortcut)).font(.system(size: 11, weight: .bold, design: .monospaced)).foregroundStyle(Butter.burnt)
+                    .padding(.horizontal, 7).padding(.vertical, 3).background(Butter.tile, in: Capsule())
                 Text(e.name).font(ZervaFonts.text(12.5, .semibold)).lineLimit(1)
                 if !e.source.isEmpty { Text(e.source).font(ZervaFonts.text(10)).foregroundStyle(Butter.cocoa.opacity(0.5)) }
             }
@@ -421,12 +413,12 @@ struct MemoryBuilderView: View {
                     ForEach($entries) { $e in
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
-                                TextField("Name", text: $e.name).textFieldStyle(.roundedBorder)
-                                HStack(spacing: 2) { Text("/"); TextField("short", text: $e.shortcut).textFieldStyle(.roundedBorder) }.frame(width: 140)
+                                TextField("Name", text: $e.name).textFieldStyle(.kdField)
+                                HStack(spacing: 2) { Text("/"); TextField("short", text: $e.shortcut).textFieldStyle(.kdField) }.frame(width: 140)
                                 Button { entries.removeAll { $0.id == e.id } } label: { Image(systemName: "minus.circle") }.buttonStyle(.kdPress)
                             }
-                            TextField("Past", text: $e.past).textFieldStyle(.roundedBorder)
-                            TextField("Present", text: $e.present).textFieldStyle(.roundedBorder)
+                            TextField("Past", text: $e.past).textFieldStyle(.kdField)
+                            TextField("Present", text: $e.present).textFieldStyle(.kdField)
                         }
                         .padding(10).background(RoundedRectangle(cornerRadius: 8).fill(Butter.cocoa.opacity(0.04)))
                     }
@@ -443,7 +435,7 @@ struct MemoryBuilderView: View {
     // MARK: Actions
 
     private func fillExample() {
-        draft = MemoryEntry(name: "Rahul Mehta", shortcut: "rahul", pic: "", past: "Met in college, helped me start my first shop", present: "Runs a gift store in Jaipur", source: "")
+        draft = MemoryEntry(name: "Emma Brooks", shortcut: "emma", pic: "", past: "Met in college, helped me start my first shop", present: "Runs a gift store in Lisbon", source: "")
         shortcutEdited = false; part = 0
     }
 
@@ -525,7 +517,7 @@ private struct FlowChips: View {
             ForEach(tools) { tool in
                 Button { onTap(tool) } label: {
                     HStack(spacing: 6) {
-                        Image(systemName: tool.symbol).font(.system(size: 11)).foregroundStyle(Butter.coral)
+                        Image(systemName: tool.symbol).font(.system(size: 11)).foregroundStyle(Butter.burnt)
                         VStack(alignment: .leading, spacing: 0) {
                             Text(tool.name).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                             Text(tool.provider).font(ZervaFonts.text(9.5)).foregroundStyle(Butter.cocoa.opacity(0.5))
@@ -562,7 +554,7 @@ struct QuickImportView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("QUICK IMPORT").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(Butter.coral)
+                    Text("QUICK IMPORT").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(Butter.burnt)
                     Text("Turn what you already have into shortcuts").font(ZervaFonts.text(26, .semibold)).tracking(-0.4)
                     Text("Pick where your data is. KeyDo reads all of it and makes shortcuts for every person and detail. You review them before anything is saved.")
                         .font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
@@ -570,7 +562,7 @@ struct QuickImportView: View {
                 HStack(spacing: 6) {
                     ForEach(Array(["Pick a source", "Review", "Create"].enumerated()), id: \.offset) { at, label in
                         HStack(spacing: 5) {
-                            Text("\(at + 1)").font(ZervaFonts.text(10.5, .semibold)).foregroundStyle(.white).frame(width: 18, height: 18).background(Circle().fill(at == 0 || route != nil ? Butter.coral : Butter.cocoa.opacity(0.25)))
+                            Text("\(at + 1)").font(ZervaFonts.text(10.5, .semibold)).foregroundStyle(at == 0 || route != nil ? Butter.onCoral : Butter.cocoa).frame(width: 18, height: 18).background(Circle().fill(at == 0 || route != nil ? Butter.coral : Butter.cocoa.opacity(0.25)))
                             Text(label).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa.opacity(0.75))
                         }
                         if at < 2 { Rectangle().fill(Butter.cocoa.opacity(0.15)).frame(width: 24, height: 1) }
@@ -580,7 +572,7 @@ struct QuickImportView: View {
                     ForEach(tiles, id: \.id) { tile in
                         Button { route = nil; DispatchQueue.main.async { route = tile.id } } label: {
                             HStack(alignment: .top, spacing: 11) {
-                                Image(systemName: tile.symbol).font(.system(size: 17)).foregroundStyle(route == tile.id ? Color.white : Butter.coral)
+                                Image(systemName: tile.symbol).font(.system(size: 17)).foregroundStyle(route == tile.id ? Butter.onCoral : Butter.coral)
                                     .frame(width: 38, height: 38).background(RoundedRectangle(cornerRadius: 9).fill(route == tile.id ? Butter.coral : Butter.coral.opacity(0.12)))
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(tile.title).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Butter.cocoa)
@@ -598,11 +590,11 @@ struct QuickImportView: View {
                     EzAttachmentImportCard(onCreate: { clips, name in onSave(clips, name) }, autoStart: route == "mac" ? "mac" : (route == "list" ? nil : "file"), preset: route == "list" ? "other" : "contacts").id(route)
                 }
                 HStack(spacing: 6) {
-                    Image(systemName: "pencil.and.list.clipboard").foregroundStyle(Butter.coral)
+                    Image(systemName: "pencil.and.list.clipboard").foregroundStyle(Butter.burnt)
                     Text("Nothing to import? Type or paste notes about a person or a property.").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.7))
                     Button("Open People & things") { openMemory() }.controlSize(.small)
                 }
-                .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Butter.coral.opacity(0.07)))
+                .padding(12).background(RoundedRectangle(cornerRadius: 10).fill(Butter.tile))
             }
             .padding(24).frame(maxWidth: 820, alignment: .leading).frame(maxWidth: .infinity)
         }

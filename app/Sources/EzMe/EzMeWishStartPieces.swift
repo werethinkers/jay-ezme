@@ -78,7 +78,7 @@ struct WishWordsCard: View {
 
     private func load() {
         let d = UserDefaults.standard
-        example = d.string(forKey: "wishExample." + appID) ?? "Rohit"
+        example = d.string(forKey: "wishExample." + appID) ?? "Emma"
         sender = d.string(forKey: "wishSender." + appID) ?? "From Jay Jain & Family"
         extras = WishStyleStore.extras(appID)
     }

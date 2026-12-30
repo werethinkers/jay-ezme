@@ -48,22 +48,20 @@ enum WZ {
     static let key = Butter.darkKey
     static var light: Bool { !Butter.isDark }
     static var scheme: ColorScheme { light ? .light : .dark }
-    static var bg: Color { light ? Color(red: 0.976, green: 0.969, blue: 0.953) : Zerva.bg }
-    static var panel: Color { light ? Color(red: 1, green: 0.996, blue: 0.98) : Zerva.panel }
-    static var panel2: Color { light ? Color(red: 0.957, green: 0.937, blue: 0.910) : Zerva.panel2 }
-    static var line: Color { light ? Color(red: 0.906, green: 0.878, blue: 0.843) : Zerva.line }
-    static var text: Color { light ? Color(red: 0.149, green: 0.133, blue: 0.122) : Zerva.text }
-    static var muted: Color { light ? Color(red: 0.396, green: 0.373, blue: 0.345) : Zerva.muted }
-    static var accent: Color { light ? Color(red: 0.663, green: 0.251, blue: 0.176) : Zerva.accent }
+    static var bg: Color { Butter.butter }
+    static var panel: Color { Butter.surface }
+    static var panel2: Color { Butter.tile }
+    static var line: Color { Butter.honey }
+    static var text: Color { Butter.cocoa }
+    static var muted: Color { Butter.inkMuted }
+    static let accent = Butter.pair(0xBC3F17, 0xFF835C)
     /// Text and icons placed on an accent-coloured button.
-    static var ink: Color { light ? .white : Zerva.ink }
-    static var gradient: LinearGradient {
-        light ? LinearGradient(colors: [Color(red: 0.76, green: 0.32, blue: 0.23), Color(red: 0.663, green: 0.251, blue: 0.176)], startPoint: .topLeading, endPoint: .bottomTrailing) : Zerva.gradient
-    }
-    static var stage: Color { light ? Color(red: 0.949, green: 0.929, blue: 0.902) : Color(red: 0.055, green: 0.055, blue: 0.065) }
-    static var green: Color { light ? Color(red: 0.227, green: 0.396, blue: 0.306) : Color(red: 0.56, green: 0.83, blue: 0.66) }
-    /// The royal accent: warm gold, used for hairlines and small headings.
-    static var gold: Color { light ? Color(red: 0.72, green: 0.53, blue: 0.16) : Color(red: 0.85, green: 0.69, blue: 0.40) }
+    static let ink = Butter.pair(0xFFFFFF, 0x1D2022)
+    static var gradient: LinearGradient { LinearGradient(colors: [accent, accent], startPoint: .top, endPoint: .bottom) }
+    static var stage: Color { Butter.butter }
+    static let green = Butter.pair(0x3A654E, 0x8FD4A8)
+    /// Hairlines and small headings.
+    static var gold: Color { Butter.inkMuted }
     static var goldLine: LinearGradient { LinearGradient(colors: [gold.opacity(0.55), gold.opacity(0.12), gold.opacity(0.45)], startPoint: .topLeading, endPoint: .bottomTrailing) }
     static let cardRadius: CGFloat = 22
     static let bigRadius: CGFloat = 28

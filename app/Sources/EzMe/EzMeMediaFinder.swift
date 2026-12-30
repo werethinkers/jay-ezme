@@ -150,7 +150,7 @@ struct MediaChooserList: View {
                                 MediaClipThumb(clip: clip)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(clip.name.isEmpty ? clip.key : clip.name).font(ZervaFonts.text(12, .semibold)).lineLimit(1)
-                                    Text(clip.key).font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.coral)
+                                    Text(clip.key).font(ZervaFonts.text(10, .bold)).foregroundStyle(Butter.burnt)
                                     if !mediaDescription(clip).isEmpty { Text(mediaDescription(clip)).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).lineLimit(2) }
                                 }
                                 Spacer()

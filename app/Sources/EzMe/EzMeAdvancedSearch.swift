@@ -228,6 +228,6 @@ struct AdvancedSearchView: View {
             HStack { Text("Quick search sends only your words and the domain to a search engine. Deep search reads the site directly; only short excerpts go to your AI, when on.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted); Spacer(); Button("Close") { close() } }
         }
         .padding(16).background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        
     }
 }

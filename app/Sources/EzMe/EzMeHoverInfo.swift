@@ -31,7 +31,7 @@ struct HoverInfoPopover: ViewModifier {
                         Text(detail).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
                     }
                     if !footnote.isEmpty {
-                        Label(footnote, systemImage: symbol).font(ZervaFonts.text(11.5, .bold)).foregroundStyle(Butter.coral)
+                        Label(footnote, systemImage: symbol).font(ZervaFonts.text(11.5, .bold)).foregroundStyle(Butter.burnt)
                     }
                 }
                 .padding(14)

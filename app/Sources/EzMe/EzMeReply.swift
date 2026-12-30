@@ -39,7 +39,10 @@ enum BusinessReply {
         let value = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/\\ ")).lowercased()
         guard value == "reply" || value.hasPrefix("reply-") || value.hasPrefix("reply.") else { return nil }
         let suffix = String(value.dropFirst(5)).trimmingCharacters(in: CharacterSet(charactersIn: "-."))
-        return styles[suffix]
+        if let known = styles[suffix] { return known }
+        // A word that is not in the list, such as \reply-funny, is used as the tone itself.
+        let word = suffix.replacingOccurrences(of: "-", with: " ")
+        return Style(label: word.prefix(1).uppercased() + word.dropFirst(), guidance: "The tone is: \(word.prefix(40)). Natural words, nothing exaggerated.")
     }
 
     static func prompt(context: String, style: Style) -> String {

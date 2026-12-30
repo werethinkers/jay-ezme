@@ -256,6 +256,6 @@ struct SmartFindView: View {
             HStack { Text("The page text goes to your AI model only when you press a button with Smart (AI) on.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted); Spacer(); Button("Close") { close() } }
         }
         .padding(16).background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        
     }
 }

@@ -38,8 +38,7 @@ private let learnLessons: [LearnLesson] = [
         target: "Apps & links", targetTitle: "Open Apps & links"),
     LearnLesson(id: "connectors", title: "Bring in the tools around you", summary: "Google, Zoho and any web tool you use.", symbol: "puzzlepiece.extension",
         steps: ["Open Setup > Connectors. Google tools and Zoho tools (CRM, Contacts and more) are listed.",
-                "Add your own: give it a name and its web address. It shows in your list and opens in the KeyDo browser, where you are already signed in.",
-                "Pages you open in the KeyDo browser can be saved as shortcuts.",
+                "Add your own: give it a name and its web address. It shows in your list and opens in your browser, where you are already signed in.",
                 "Two-way sync (reading CRM contacts straight into a collection) needs a sign-in key from each provider. That is a separate step, and KeyDo will say so instead of pretending a link is a sync."],
         target: "Connectors", targetTitle: "Open Connectors"),
     LearnLesson(id: "voice", title: "Say it instead of typing it", summary: "Voice works in the popup, in previews and in Wish Studio.", symbol: "mic",
@@ -61,7 +60,7 @@ struct LearnView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("LEARN").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(Butter.coral)
+                    Text("LEARN").font(ZervaFonts.text(10.5, .semibold)).tracking(0.9).foregroundStyle(Butter.burnt)
                     Text("Make everything around you a shortcut").font(ZervaFonts.text(26, .semibold))
                     Text("Anything you repeat, look up or keep a list of can become a short word or a collection. Follow these seven small lessons, in any order.")
                         .font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
@@ -99,7 +98,7 @@ struct LearnView: View {
                 VStack(alignment: .leading, spacing: 8) {
                     ForEach(Array(lesson.steps.enumerated()), id: \.offset) { at, step in
                         HStack(alignment: .top, spacing: 8) {
-                            Text("\(at + 1)").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.coral).frame(width: 16)
+                            Text("\(at + 1)").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.burnt).frame(width: 16)
                             Text(step).font(ZervaFonts.text(13)).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true)
                         }
                     }

@@ -1,7 +1,7 @@
 // EzMeAppStudio.swift
 // App Studio: make a small app in three steps and call it three ways.
-//   1. Keyboard command:  \hbd-Rohit-3  is the app word, then any name, then the design number (1 to 4).
-//   2. Voice command:     "Happy birthday Rohit, design three".
+//   1. Keyboard command:  \hbd-Emma-3  is the app word, then any name, then the design number (1 to 4).
+//   2. Voice command:     "Happy birthday Emma, design three".
 //   3. Result design:     words, font, colours, a logo, a watermark and a sign-off. The result is made on this Mac.
 // "Where it works" can limit an app to the shortcuts of one category. The cards are the ones from Card designs.
 import SwiftUI
@@ -21,7 +21,7 @@ enum AppStudioScope {
 
     private static let numberWords: [String: String] = ["one": "1", "two": "2", "three": "3", "four": "4", "first": "1", "second": "2", "third": "3", "fourth": "4"]
 
-    /// "Rohit, design three" becomes ("Rohit", "3"). Without a design the number is empty.
+    /// "Emma, design three" becomes ("Emma", "3"). Without a design the number is empty.
     static func splitDesign(_ spoken: String) -> (name: String, design: String) {
         let words = spoken.split(whereSeparator: { $0.isWhitespace }).map(String.init)
         guard words.count >= 2, let last = words.last?.trimmingCharacters(in: CharacterSet(charactersIn: ".,!?")).lowercased() else { return (spoken, "") }
@@ -57,7 +57,7 @@ struct AppStudioView: View {
     @ObservedObject private var store = CardTemplateStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var selected = "birthday"
-    @State private var previewName = "Rohit"
+    @State private var previewName = "Emma"
     @State private var design = 1
     @State private var tab = "Message"
     @State private var preview: NSImage?
@@ -112,7 +112,6 @@ struct AppStudioView: View {
         }
         .frame(width: 1100, height: 760)
         .background(Butter.butter)
-        .environment(\.colorScheme, .light)
         .onDisappear { finish(close: false) }
         .task(id: renderKey) { await render() }
         .sheet(isPresented: $showVoiceList) { VoiceCommandListView() }
@@ -274,7 +273,7 @@ struct AppStudioView: View {
         let app = CardTemplateStore.appName(for: card)
         let phrase = (card.voice ?? "").isEmpty ? (BuilderPhrases.phrases(for: app).first ?? "make \(card.name.lowercased()) for") : card.voice ?? ""
         return VStack(alignment: .leading, spacing: 10) {
-            Text("\u{201C}\(phrase.prefix(1).uppercased() + phrase.dropFirst()) \(previewName.isEmpty ? "Rohit" : previewName), design three\u{201D}")
+            Text("\u{201C}\(phrase.prefix(1).uppercased() + phrase.dropFirst()) \(previewName.isEmpty ? "Emma" : previewName), design three\u{201D}")
                 .font(ZervaFonts.text(17)).foregroundStyle(Butter.cocoa)
                 .padding(.horizontal, 12).frame(maxWidth: .infinity, minHeight: 42, alignment: .leading)
                 .background(Butter.cream, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
@@ -464,7 +463,7 @@ struct AppStudioView: View {
 
     private func chip(_ text: String) -> some View {
         Text(text).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).padding(.horizontal, 10).frame(height: 26)
-            .background(Butter.coral.opacity(0.14), in: Capsule())
+            .background(Butter.tile, in: Capsule())
     }
 
     private func field(_ title: String, _ text: Binding<String>) -> some View {

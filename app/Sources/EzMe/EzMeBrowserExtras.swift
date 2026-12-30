@@ -308,7 +308,7 @@ struct BrowserHomeFolders: View {
                     withAnimation(.easeInOut(duration: 0.15)) { if open { expanded.remove(folder) } else { expanded.insert(folder) } }
                 } label: {
                     HStack(spacing: 8) {
-                        Image(systemName: open ? "folder.fill" : "folder").foregroundStyle(Butter.coral).frame(width: 20)
+                        Image(systemName: open ? "folder.fill" : "folder").foregroundStyle(Butter.burnt).frame(width: 20)
                         Text(folder).font(ZervaFonts.text(14, .semibold)).lineLimit(1)
                         Text("\(links.count)").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted).padding(.horizontal, 6).padding(.vertical, 1).background(Color.secondary.opacity(0.12), in: Capsule())
                         Spacer(minLength: 0)
@@ -339,7 +339,7 @@ struct BrowserHomeFolders: View {
         Button { state.newTab(site.url) } label: {
             HStack(spacing: 10) {
                 WebsiteIcon(url: site.url, title: site.title, size: 22).frame(width: 34, height: 34)
-                    .background(Butter.coral.opacity(0.10), in: RoundedRectangle(cornerRadius: 9))
+                    .background(Butter.tile, in: RoundedRectangle(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(site.title).font(ZervaFonts.text(13, .semibold)).lineLimit(1)
                     Text(SiteIconCache.host(site.url) ?? site.url).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
@@ -348,7 +348,7 @@ struct BrowserHomeFolders: View {
             }
             .padding(9).frame(maxWidth: .infinity, alignment: .leading)
             .background(.background, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.coral.opacity(0.15)))
+            .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey))
         }
         .buttonStyle(.kdPress)
         .contextMenu {
@@ -415,8 +415,8 @@ struct BrowserHomeFolders: View {
     private var addLinkSheet: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Add a link to \(addTo ?? "")").font(ZervaFonts.text(17, .bold))
-            TextField("Name (optional)", text: $linkTitle).textFieldStyle(.roundedBorder)
-            TextField("Website address", text: $linkURL).textFieldStyle(.roundedBorder)
+            TextField("Name (optional)", text: $linkTitle).textFieldStyle(.kdField)
+            TextField("Website address", text: $linkURL).textFieldStyle(.kdField)
             HStack {
                 Spacer()
                 Button("Cancel") { addTo = nil }

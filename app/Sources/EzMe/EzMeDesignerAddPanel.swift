@@ -14,7 +14,7 @@ struct DesignerAddPanel: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack {
                 TextField("Say or type: two variables string and date, one picture", text: $spoken)
-                    .textFieldStyle(.roundedBorder).onSubmit { addSpoken(spoken) }
+                    .textFieldStyle(.kdField).onSubmit { addSpoken(spoken) }
                 Button("Add") { addSpoken(spoken) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                 VoiceDictationButton(onTranscript: { said in addSpoken(said) })
             }

@@ -57,7 +57,7 @@ extension DesignCommands {
             }
         }
         if let first = missing.first { return "No media called \u{201C}\(first)\u{201D} yet. Tap Add image to pick one." }
-        return parsed.isEmpty ? "Nothing heard. Say a box name and its value, like \u{201C}name Rahul\u{201D}." : ""
+        return parsed.isEmpty ? "Nothing heard. Say a box name and its value, like \u{201C}name Emma\u{201D}." : ""
     }
 }
 
@@ -71,7 +71,7 @@ struct PopupImageField: View {
         let found = PopupMedia.resolve(typed, collection: collection) != nil
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                TextField("Media shortcut name (optional)", text: $text).textFieldStyle(.roundedBorder)
+                TextField("Media shortcut name (optional)", text: $text).textFieldStyle(.kdField)
                 Button { if let path = PopupMedia.choose() { text = path } } label: { Label("Add image", systemImage: "photo.badge.plus") }
                     .controlSize(.small)
                 if !typed.isEmpty {

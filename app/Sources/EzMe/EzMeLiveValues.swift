@@ -175,13 +175,19 @@ enum LiveValues {
 
     /// Replaces every live token in `source`. Tokens that are not live values are left exactly as typed.
     static func expand(_ source: String, clipboard: String? = nil) -> String {
-        guard source.contains("{{"), let regex = try? NSRegularExpression(pattern: #"\{\{([^}]+)\}\}"#) else { return source }
+        // Both ways of writing are filled in: {{date}} and {=TODAY()}. The starter shortcuts use the second one.
+        let first = fill(#"\{\{([^}]+)\}\}"#, "{{", source) { resolve($0, clipboard: clipboard) }
+        return fill(#"\{(=[^{}]+)\}"#, "{=", first) { formula($0) }
+    }
+
+    private static func fill(_ pattern: String, _ mark: String, _ source: String, _ value: (String) -> String?) -> String {
+        guard source.contains(mark), let regex = try? NSRegularExpression(pattern: pattern) else { return source }
         let ns = source as NSString
         var result = source
         for match in regex.matches(in: source, range: NSRange(location: 0, length: ns.length)).reversed() {
             let inner = ns.substring(with: match.range(at: 1))
-            guard let value = resolve(inner, clipboard: clipboard) else { continue }
-            result = (result as NSString).replacingCharacters(in: match.range, with: value)
+            guard let made = value(inner) else { continue }
+            result = (result as NSString).replacingCharacters(in: match.range, with: made)
         }
         return result
     }
@@ -222,39 +228,93 @@ extension LiveValues {
     ]
 }
 
-/// The list of live values shown in the Library and in Settings. Tap the copy button, or pass `onPick` to insert.
+/// The live values, each shown as what it gives right now. A press copies its code, or hands it to `onPick`.
 struct LiveValuesList: View {
     var onPick: ((String) -> Void)? = nil
+    @State private var words = ""
+    @State private var copied = ""
+
+    private static let titles: [(title: String, tokens: [String])] = [
+        ("Now", ["{{date}}", "{{time}}", "{{datetime}}", "{{weekday}}", "{{day}}", "{{month}}", "{{year}}", "{{week}}"]),
+        ("Before and after", ["{{date+1}}", "{{date-1}}", "{{date+7}}", "{{weekday+1}}", "{{month+1}}", "{{year+1}}", "{{time+1}}"]),
+        ("Around the world", ["{{worldclock:London}}", "{{worldclock:New York}}", "{{worldclock:Asia/Kolkata}}", "{{worldclock:Tokyo}}"]),
+        ("Clever ones", ["{{greeting}}", "{{clipboard}}", "{{=AGE(\"15/08/1990\")}}", "{{=COUNTDOWN(\"15/08/1990\")}}", "{{=ORDINAL(21)}}", "{{=TEXT(Date,\"dddd, d mmmm\")}}", "{{=INR(1234567)}}"]),
+        ("For computers", ["{{hour}}", "{{minute}}", "{{second}}", "{{timestamp}}", "{{unix}}", "{{uuid}}"]),
+    ]
+
+    private func items(_ tokens: [String]) -> [LiveValueInfo] {
+        let parts = words.lowercased().split(separator: " ")
+        return tokens.compactMap { token in LiveValues.catalog.first { $0.token == token } }.filter { item in
+            let text = (item.summary + " " + item.token).lowercased()
+            return parts.allSatisfy { text.contains($0) }
+        }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            ForEach(LiveValues.groups, id: \.self) { group in
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(group).font(ZervaFonts.text(11.5, .bold)).foregroundStyle(Butter.inkMuted)
-                    ForEach(LiveValues.catalog.filter { $0.group == group }) { item in
-                        HStack(alignment: .firstTextBaseline, spacing: 10) {
-                            Text(item.token)
-                                .font(.system(.callout, design: .monospaced))
-                                .textSelection(.enabled)
-                            Text(item.summary).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
-                            Spacer(minLength: 0)
-                            Button {
-                                if let onPick { onPick(item.token) } else {
-                                    NSPasteboard.general.clearContents()
-                                    NSPasteboard.general.setString(item.token, forType: .string)
+        VStack(alignment: .leading, spacing: 22) {
+            TextField("Find a date, a time or a city", text: $words).textFieldStyle(.kdField).frame(maxWidth: 420)
+            // Once a second is enough, and only while this is on screen.
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                VStack(alignment: .leading, spacing: 24) {
+                    ForEach(Self.titles, id: \.title) { group in
+                        let found = items(group.tokens)
+                        if !found.isEmpty {
+                            VStack(alignment: .leading, spacing: 8) {
+                                Text(group.title).font(ZervaFonts.display(20)).tracking(-0.6).foregroundStyle(Butter.cocoa)
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 10)], alignment: .leading, spacing: 10) {
+                                    ForEach(found) { item in LiveValueTile(item: item, done: copied == item.token) { press(item.token) } }
                                 }
-                            } label: {
-                                Image(systemName: onPick == nil ? "doc.on.doc" : "plus.circle")
                             }
-                            .buttonStyle(.kdPress)
-                            .help(onPick == nil ? "Copy \(item.token)" : "Insert \(item.token)")
                         }
                     }
                 }
             }
-            Text("These are the same live values WishStudio uses. In WishStudio write =Date+1; in a shortcut or AppBuilder template write {{date+1}}. Anything WishStudio can calculate also works after an equals sign, like {{=INR(5000)}}.")
-                .font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
+            Text("Put a code in any shortcut and it is worked out each time you use it. Anything WishStudio can calculate works after an equals sign too, like {{=INR(5000)}}.")
+                .font(ZervaFonts.text(12.5)).foregroundStyle(Butter.inkMuted).frame(maxWidth: 620, alignment: .leading)
         }
-        .padding(6)
+        .padding(.vertical, 6)
+    }
+
+    private func press(_ token: String) {
+        if let onPick { onPick(token) } else {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setString(token, forType: .string)
+        }
+        copied = token
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { if copied == token { copied = "" } }
+    }
+}
+
+private struct LiveValueTile: View {
+    var item: LiveValueInfo
+    var done: Bool
+    var action: () -> Void
+    @State private var hovering = false
+
+    private var value: String {
+        // What was copied is private and can be long, so the tile says so instead of showing it.
+        if item.token == "{{clipboard}}" { return "Your last copy" }
+        if item.token == "{{uuid}}" { return "A new one each time" }
+        return LiveValues.expand(item.token)
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text(value).font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa).monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    Image(systemName: done ? "checkmark" : "doc.on.doc").font(.system(size: 12, weight: .semibold)).foregroundStyle(done ? Butter.burnt : Butter.inkMuted).opacity(done || hovering ? 1 : 0)
+                }
+                Text(item.summary).font(ZervaFonts.text(12.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
+                Text(item.token).font(.system(size: 11.5, design: .monospaced)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.middle)
+            }
+            .padding(.horizontal, 14).frame(maxWidth: .infinity, alignment: .leading).frame(height: 78)
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(hovering ? Butter.cocoa.opacity(0.45) : Color.clear, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.kdPress).onHover { hovering = $0 }
+        .help("Copy " + item.token).accessibilityLabel(item.summary + ", " + value)
     }
 }

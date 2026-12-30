@@ -33,8 +33,8 @@ struct TagManagerSheet: View {
             Text("Tags are shared by Recent Files and Database Organizer records. Renaming or deleting a tag here changes it everywhere those are kept. Shortcut tags are not included yet.")
                 .font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
             HStack {
-                TextField("Search tags", text: $search).textFieldStyle(.roundedBorder)
-                TextField("New tag", text: $newTag).textFieldStyle(.roundedBorder).frame(width: 140).onSubmit { addTag() }
+                TextField("Search tags", text: $search).textFieldStyle(.kdField)
+                TextField("New tag", text: $newTag).textFieldStyle(.kdField).frame(width: 140).onSubmit { addTag() }
                 Button("Add") { addTag() }.buttonStyle(.kdBordered)
             }
             ScrollView {
@@ -51,7 +51,7 @@ struct TagManagerSheet: View {
         let isDefault = KeyDoTags.defaults.contains { $0.caseInsensitiveCompare(tag) == .orderedSame }
         return HStack(spacing: 8) {
             if renaming == tag {
-                TextField("New name", text: $draft).textFieldStyle(.roundedBorder).onSubmit { applyRename(tag) }
+                TextField("New name", text: $draft).textFieldStyle(.kdField).onSubmit { applyRename(tag) }
                 Button("Save") { applyRename(tag) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                 Button("Cancel") { renaming = nil }.buttonStyle(.kdBordered).controlSize(.small)
             } else {
@@ -64,7 +64,7 @@ struct TagManagerSheet: View {
                 }
             }
         }
-        .padding(8).background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+        .padding(8).background(Butter.surface, in: RoundedRectangle(cornerRadius: 8))
     }
 
     private func addTag() {

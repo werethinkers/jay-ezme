@@ -249,7 +249,7 @@ struct WishLayerProperties: View {
                 if kind != .function && kind != .logo && kind != .shortcuts { modeSwitch(slot) }
                 Text(explanation(slot)).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
                 labelled("Name") {
-                    TextField("name", text: $nameDraft).textFieldStyle(.roundedBorder).onSubmit { rename() }
+                    TextField("name", text: $nameDraft).textFieldStyle(.kdField).onSubmit { rename() }
                 }
                 valueEditor(slot)
                 if (kind == .variable || kind == .collection || kind == .shortcuts || (kind == .image && kind.isDynamic(slot))) {
@@ -357,17 +357,17 @@ struct WishLayerProperties: View {
             labelled("Saved text") {
                 TextField("Your text", text: Binding(get: { slot.content ?? slot.sample }, set: { value in
                     if let i = index { template.slots[i].content = value; template.slots[i].sample = value }
-                })).textFieldStyle(.roundedBorder)
+                })).textFieldStyle(.kdField)
             }
         case .variable:
             labelled("Example shown while designing") {
-                TextField("Rohit", text: Binding(get: { slot.sample }, set: { value in
+                TextField("Emma", text: Binding(get: { slot.sample }, set: { value in
                     if let i = index { template.slots[i].sample = value; setPlaceholder(slot.key, value) }
-                })).textFieldStyle(.roundedBorder)
+                })).textFieldStyle(.kdField)
             }
         case .collection:
             labelled("Options, separated by commas") {
-                TextField("Option A, Option B", text: $optionsDraft).textFieldStyle(.roundedBorder).onSubmit { applyOptions() }
+                TextField("Option A, Option B", text: $optionsDraft).textFieldStyle(.kdField).onSubmit { applyOptions() }
                 Button("Save options") { applyOptions() }.buttonStyle(SimpleQuietMini())
             }
         case .shortcuts:

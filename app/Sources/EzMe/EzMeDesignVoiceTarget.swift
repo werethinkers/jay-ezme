@@ -36,7 +36,7 @@ enum DesignVoiceTarget {
         return nil
     }
 
-    /// "change name to Rahul", "title says Happy Birthday", "photo ss10": puts a value into the named box.
+    /// "change name to Emma", "title says Happy Birthday", "photo ss10": puts a value into the named box.
     static func setAction(_ hit: Hit) -> DesignAction? {
         let words = NSRegularExpression.escapedPattern(for: spoken(hit.slot.key)).replacingOccurrences(of: "\\ ", with: "\\s+")
         let pattern = "(?:^|\\b)(?:(?:change|set|make|update|write|put|type|edit)\\s+)?(?:the\\s+)?" + words

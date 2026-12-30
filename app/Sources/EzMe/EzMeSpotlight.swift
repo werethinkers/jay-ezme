@@ -50,10 +50,13 @@ struct SpotlightResults: View {
     private var visibleGroups: [(title: String, icon: String)] {
         Self.groups.filter { g in entries.contains(where: { $0.group == g.title }) || (g.title == "Shortcuts" && (search.isLoading || !search.isExhausted)) }
     }
-    /// Apps run something when chosen, so they are shown in blue instead of the usual brown, with an APP tag.
-    static let appColor = Color(red: 0.20, green: 0.36, blue: 0.86)
+    /// Apps run something when chosen, so they carry a small App tag.
     static func isApp(_ entry: SpotlightEntry) -> Bool { ["AppBuilder cards", "Ezyourlife apps", "Mac apps"].contains(entry.group) }
-    private func items(_ group: String) -> [SpotlightEntry] { entries.filter { $0.group == group } }
+    private func items(_ group: String) -> [SpotlightEntry] {
+        if group == "Best matches" { return entries.filter { $0.group == group } }
+        // A result that is already under Best matches is not repeated below.
+        return entries.filter { entry in entry.group == group && !entries.contains(where: { $0.id == "rec-" + entry.id }) }
+    }
     private var navigable: [SpotlightEntry] { Self.groups.flatMap { g in closed.contains(g.title) ? [] : items(g.title) } }
     private var current: SpotlightEntry? { navigable.first(where: { $0.id == selected }) ?? navigable.first }
 
@@ -67,9 +70,7 @@ struct SpotlightResults: View {
             }
             footer
         }
-        .background(Color(nsColor: .windowBackgroundColor).overlay(Butter.cream.opacity(0.7)))
-        .overlay(RoundedRectangle(cornerRadius: 14).stroke(Butter.honey, lineWidth: 1.2))
-        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .background(Butter.surface)
         .onAppear { search.hasSpotlight = true }
         .onDisappear { search.hasSpotlight = false }
         .onReceive(NotificationCenter.default.publisher(for: .miniJRunSelected)) { _ in current?.run() }
@@ -112,7 +113,7 @@ struct SpotlightResults: View {
         let isClosed = closed.contains(g.title)
         VStack(alignment: .leading, spacing: 2) {
             Button {
-                withAnimation(.easeInOut(duration: 0.16)) {
+                withAnimation(.easeOut(duration: 0.12)) {
                     if isClosed { closed.remove(g.title) } else { closed.insert(g.title) }
                 }
             } label: {
@@ -120,14 +121,12 @@ struct SpotlightResults: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 9, weight: .bold))
                         .rotationEffect(.degrees(isClosed ? 0 : 90))
-                    Image(systemName: g.icon).font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.coral)
-                    Text(g.title.uppercased()).font(ZervaFonts.text(10.5, .bold)).tracking(0.8)
+                    Text(g.title).font(ZervaFonts.text(12.5, .semibold))
                     Spacer()
-                    Text("\(rows.count)").font(ZervaFonts.text(10.5, .semibold))
-                        .padding(.horizontal, 7).padding(.vertical, 1).background(Butter.honey.opacity(0.7), in: Capsule())
+                    Text("\(rows.count)").font(ZervaFonts.text(12.5, .medium))
                 }
-                .foregroundStyle(Butter.cocoa.opacity(0.8))
-                .padding(.horizontal, 8).padding(.vertical, 6)
+                .foregroundStyle(Butter.inkMuted)
+                .padding(.horizontal, 10).padding(.vertical, 6)
                 .contentShape(Rectangle())
             }
             .buttonStyle(.kdPress)
@@ -143,54 +142,53 @@ struct SpotlightResults: View {
         }
     }
 
-    private func tile(_ entry: SpotlightEntry, size: CGFloat) -> some View {
+    private func tile(_ entry: SpotlightEntry, size: CGFloat, dark: Bool = false) -> some View {
         Group {
             if let path = entry.iconPath, let image = EzMeImageCache.load(contentsOfFile: path) {
                 Image(nsImage: image).resizable().scaledToFill()
             } else {
-                Image(systemName: entry.symbol).font(.system(size: size * 0.46, weight: .medium)).foregroundStyle(Butter.coral)
+                Image(systemName: entry.symbol).font(.system(size: size * 0.42, weight: .medium)).foregroundStyle(dark ? Butter.chosenInk : Butter.cocoa)
             }
         }
         .frame(width: size, height: size)
-        .background(Butter.butter)
-        .clipShape(RoundedRectangle(cornerRadius: size * 0.28))
+        .background(dark ? Butter.chosen : Butter.tile)
+        .clipShape(RoundedRectangle(cornerRadius: size * 0.24, style: .continuous))
     }
 
     private func row(_ entry: SpotlightEntry) -> some View {
         let isCurrent = entry.id == current?.id
         return HStack(spacing: 6) {
             Button { entry.run() } label: {
-                HStack(spacing: 10) {
-                    tile(entry, size: 30)
+                HStack(spacing: 12) {
+                    tile(entry, size: 38, dark: isCurrent)
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 5) {
-                            Text(entry.title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Self.isApp(entry) ? Self.appColor : Butter.cocoa).lineLimit(1)
-                            if Self.isApp(entry) { Text("APP").font(ZervaFonts.text(8.5, .semibold)).foregroundStyle(.white).padding(.horizontal, 5).padding(.vertical, 1).background(Self.appColor, in: Capsule()) }
+                            Text(entry.title).font(ZervaFonts.text(14.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                            if Self.isApp(entry) { Text("App").font(ZervaFonts.text(11, .semibold)).foregroundStyle(Butter.inkMuted).padding(.horizontal, 6).padding(.vertical, 1).background(Butter.honey, in: RoundedRectangle(cornerRadius: 5, style: .continuous)) }
                         }
                         if !entry.hint.isEmpty {
-                            Text(entry.hint).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.cocoa.opacity(0.6)).lineLimit(1)
+                            Text(entry.hint).font(ZervaFonts.text(12.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                         }
                     }
                     Spacer(minLength: 6)
                     if let key = entry.keyLabel {
-                        Text(key).font(.system(size: 10.5, design: .monospaced)).foregroundStyle(Butter.cocoa.opacity(0.75)).lineLimit(1)
-                            .padding(.horizontal, 6).padding(.vertical, 2).background(Butter.honey.opacity(0.7), in: RoundedRectangle(cornerRadius: 5))
+                        Text(key).font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                     }
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.kdPress)
-            if let clip = entry.clip {
+            if isCurrent, let clip = entry.clip {
                 Button { onCopyKey(clip) } label: {
-                    Image(systemName: "doc.on.doc").font(.system(size: 11, weight: .semibold)).foregroundStyle(Butter.coral)
-                        .frame(width: 26, height: 26).background(Butter.honey.opacity(0.6), in: Circle())
+                    Image(systemName: "doc.on.doc").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa)
+                        .frame(width: 30, height: 30).background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 }
                 .buttonStyle(.kdPress)
                 .help("Copy shortcode")
             }
         }
-        .padding(.horizontal, 9).padding(.vertical, 6)
-        .background(isCurrent ? Butter.honey.opacity(0.75) : Color.clear, in: RoundedRectangle(cornerRadius: 10))
+        .padding(.horizontal, 8).padding(.vertical, 7)
+        .background(isCurrent ? Butter.tile : Color.clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .id(entry.id)
         .onHover { inside in
             if inside && Date().timeIntervalSince(lastKeyMove) > 0.4 { selected = entry.id }
@@ -199,24 +197,24 @@ struct SpotlightResults: View {
 
     private func preview(_ entry: SpotlightEntry) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            tile(entry, size: 46)
-            Text(entry.title).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(2).padding(.top, 12)
-            Text(entry.detail).font(ZervaFonts.text(12.5)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(9).padding(.top, 4)
+            Text(entry.title).font(ZervaFonts.text(17, .bold)).tracking(-0.3).foregroundStyle(Butter.cocoa).lineLimit(2)
+            Text(entry.detail).font(ZervaFonts.text(14)).lineSpacing(3).foregroundStyle(Butter.cocoa).lineLimit(9)
+                .frame(maxWidth: .infinity, alignment: .leading).padding(14)
+                .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).padding(.top, 12)
             Spacer(minLength: 8)
             HStack {
-                Text(entry.badge).font(ZervaFonts.text(10, .semibold)).foregroundStyle(Butter.cocoa.opacity(0.7)).lineLimit(1)
+                Text(entry.badge.capitalized).font(ZervaFonts.text(12, .medium)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                 Spacer(minLength: 8)
                 if let key = entry.keyLabel {
-                    Text(key).font(.system(size: 10.5, design: .monospaced)).lineLimit(1).truncationMode(.middle).padding(.horizontal, 6).padding(.vertical, 2)
-                        .background(Butter.cream, in: RoundedRectangle(cornerRadius: 5)).overlay(RoundedRectangle(cornerRadius: 5).stroke(Butter.honey))
+                    Text(key).font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
                 }
             }
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 6) {
                     Button(entry.clip == nil ? "Open" : "Paste") { entry.run() }
-                        .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
+                        .buttonStyle(.kdProminent)
                     if let clip = entry.clip {
-                        Button("Edit") { onEdit(clip) }.buttonStyle(.kdBordered).controlSize(.small)
+                        Button("Edit") { onEdit(clip) }.buttonStyle(.kdBordered)
                     }
                 }
                 if let clip = entry.clip {
@@ -227,10 +225,9 @@ struct SpotlightResults: View {
             .padding(.top, 10)
         }
         .padding(16)
-        .frame(width: 236)
+        .frame(width: 270)
         .frame(maxHeight: .infinity, alignment: .topLeading)
-        .background(Butter.honey.opacity(0.35))
-        .overlay(alignment: .leading) { Rectangle().fill(Butter.honey).frame(width: 1) }
+        .background(Butter.butter)
     }
 
     private var footer: some View {
@@ -240,11 +237,11 @@ struct SpotlightResults: View {
             footerRow(keys: ["\u{2191}\u{2193} move", "\u{21B5} run", "esc close"], tip: nil, showManage: true)
             footerRow(keys: [], tip: nil, showManage: true)
         }
-        .font(ZervaFonts.text(11.5))
-        .foregroundStyle(Butter.cocoa.opacity(0.65))
+        .font(ZervaFonts.text(12.5))
+        .foregroundStyle(Butter.inkMuted)
         .padding(.horizontal, 14).padding(.vertical, 8)
         .frame(maxWidth: .infinity)
-        .background(Color(nsColor: .windowBackgroundColor).overlay(Butter.cream))
+        .background(Butter.surface)
         .overlay(alignment: .top) { Rectangle().fill(Butter.honey).frame(height: 1) }
     }
 
@@ -255,7 +252,7 @@ struct SpotlightResults: View {
             Spacer(minLength: 12)
             Text(search.isLoading ? "\(entries.count) results \u{00B7} searching\u{2026}" : "\(entries.count) results").lineLimit(1).fixedSize()
             if showManage {
-                Button("Manage all", action: onManage).buttonStyle(.kdPress).foregroundStyle(Butter.coral).fontWeight(.semibold).lineLimit(1).fixedSize()
+                Button("Manage all", action: onManage).buttonStyle(.kdPress).foregroundStyle(Butter.cocoa).fontWeight(.semibold).lineLimit(1).fixedSize()
             }
         }
     }

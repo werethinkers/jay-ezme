@@ -1,10 +1,10 @@
 // Spoken forms for collections, shortcuts and live functions in the popup.
 //
 //   "hashtag birthday"            pick the collection called Birthday (or search a shortcut with that name)
-//   "hash media files rahul"      collection Media files, then search "rahul" inside it
+//   "hash media files emma"      collection Media files, then search "emma" inside it
 //   "run collection birthday"     same as the hashtag form
-//   "run shortcut rahul address"  find that shortcut and paste it
-//   "run rahul address"           the same, when no app has that name
+//   "run shortcut emma address"  find that shortcut and paste it
+//   "run emma address"           the same, when no app has that name
 //   "insert function date"        paste today's date ("insert date" works too)
 //   "all collections"             search everywhere again
 import Foundation

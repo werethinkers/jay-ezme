@@ -231,7 +231,6 @@ struct FinderPreviewSheet: View {
         }
         .frame(minWidth: 480, maxWidth: .infinity, minHeight: 360, maxHeight: .infinity)
         .background(Butter.cream)
-        .environment(\.colorScheme, .light)
         .onChange(of: voice.errorMessage) { _, message in if !message.isEmpty, voice.phase != .off { KeyDoVoice.shared.stop() } }
         .onAppear { registerVoice() }
         .onDisappear { KeyDoVoice.shared.screenVoice = nil; if voice.phase != .off { KeyDoVoice.shared.stop() } }
@@ -243,7 +242,7 @@ struct FinderPreviewSheet: View {
             PreviewBarButton(symbol: "chevron.right", help: "Next", enabled: hasNext && !renaming) { go(1) }
             Text(urls.isEmpty ? "" : "\(index + 1) of \(urls.count)").font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).frame(minWidth: 52, alignment: .leading)
             if renaming, let url = current {
-                TextField("File name", text: $newName).textFieldStyle(.roundedBorder).frame(maxWidth: 300).focused($nameFocused).onSubmit { commit() }
+                TextField("File name", text: $newName).textFieldStyle(.kdField).frame(maxWidth: 300).focused($nameFocused).onSubmit { commit() }
                 if !url.pathExtension.isEmpty { Text("." + url.pathExtension).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted) }
                 Button("Save") { commit() }.buttonStyle(.kdProminent).controlSize(.small)
                 Button("Cancel") { renaming = false; error = "" }.controlSize(.small)
@@ -320,7 +319,6 @@ final class FinderPreviewWindow: NSObject, NSWindowDelegate {
                            backing: .buffered, defer: false)
         win.contentViewController = controller
         win.title = "Preview"
-        win.appearance = NSAppearance(named: .aqua)
         win.minSize = NSSize(width: 480, height: 360)
         win.isReleasedWhenClosed = false
         win.isMovableByWindowBackground = true

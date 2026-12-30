@@ -270,7 +270,7 @@ struct LibraryGridCard: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(displayTrigger(clip.key))
                     .font(.system(.caption, design: .monospaced).weight(.semibold))
-                    .foregroundStyle(Butter.coral).lineLimit(1)
+                    .foregroundStyle(Butter.burnt).lineLimit(1)
                 Text(clip.name.isEmpty ? "Untitled" : clip.name)
                     .font(ZervaFonts.text(14, .semibold)).lineLimit(1)
                 TagStrip(tags: clip.tags ?? []).lineLimit(1)
@@ -281,7 +281,7 @@ struct LibraryGridCard: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 160 + 74)
-        .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 12))
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12))
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(isSelected ? Butter.coral : Color.secondary.opacity(hovering ? 0.34 : 0.16), lineWidth: isSelected ? 2 : 1))
         .shadow(color: .black.opacity(hovering ? 0.12 : 0.04), radius: hovering ? 7 : 2, y: 2)
@@ -582,7 +582,7 @@ struct QuickLookThumbnailView: View {
 
     var body: some View {
         ZStack {
-            Color(nsColor: .textBackgroundColor)
+            Butter.field
             if let image = image {
                 Image(nsImage: image).resizable().scaledToFit().padding(10)
             } else {
@@ -648,7 +648,7 @@ struct LinkPreviewTile: View {
     var body: some View {
         ZStack(alignment: .bottomLeading) {
             if let image = info?.image {
-                Color(nsColor: .textBackgroundColor)
+                Butter.field
                 Image(nsImage: image).resizable().scaledToFill()
             } else {
                 LinearGradient(colors: [Color.indigo.opacity(0.28), Butter.teal.opacity(0.12)], startPoint: .topLeading, endPoint: .bottomTrailing)
@@ -807,7 +807,7 @@ struct LibraryMediaViewer: View {
         VStack(spacing: 0) {
             HStack(spacing: 10) {
                 if renaming, !items.isEmpty {
-                    TextField("File name", text: $newName).textFieldStyle(.roundedBorder).frame(maxWidth: 320).onSubmit { commitRename() }
+                    TextField("File name", text: $newName).textFieldStyle(.kdField).frame(maxWidth: 320).onSubmit { commitRename() }
                     Text("." + URL(fileURLWithPath: items[index].path).pathExtension).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
                     Button("Save") { commitRename() }.buttonStyle(.kdProminent)
                     Button("Cancel") { renaming = false; renameError = "" }
@@ -1030,7 +1030,7 @@ struct LibraryMediaViewer: View {
                     }
                     .buttonStyle(.kdBordered).controlSize(.small).disabled(option.key.caseInsensitiveCompare(current) == .orderedSame)
                 }
-                TextField("or type one", text: $shortcutText).textFieldStyle(.roundedBorder).frame(width: 130).font(ZervaFonts.text(11.5))
+                TextField("or type one", text: $shortcutText).textFieldStyle(.kdField).frame(width: 130).font(ZervaFonts.text(11.5))
                     .onSubmit { let base = ShortcutNaming.slug(shortcutText); if !base.isEmpty { applyShortcut(ShortcutNaming.build(base, pattern: pattern, taken: shortcutTaken())); shortcutText = "" } }
                 Spacer()
             }

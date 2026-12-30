@@ -249,9 +249,9 @@ struct EzMeFindAnythingCard: View {
                             HStack(spacing: 12) {
                                 Text("\\" + clip.key.drop(while: { $0 == "/" || $0 == "\\" }))
                                     .font(.system(.body, design: .monospaced).bold())
-                                    .foregroundStyle(Butter.coral)
+                                    .foregroundStyle(Butter.burnt)
                                     .padding(.horizontal, 8).padding(.vertical, 4)
-                                    .background(Butter.honey.opacity(0.5), in: RoundedRectangle(cornerRadius: 6))
+                                    .background(Butter.tile, in: RoundedRectangle(cornerRadius: 6))
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(clip.name).font(ZervaFonts.text(14, .semibold)).foregroundStyle(.primary)
                                     Text(clip.text.replacingOccurrences(of: "\n", with: " ")).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
@@ -301,7 +301,7 @@ struct EzMeFindAnythingCard: View {
             }
         }
         .padding(22)
-        .background(Butter.honey.opacity(0.45), in: RoundedRectangle(cornerRadius: 18))
+        .background(Butter.tile, in: RoundedRectangle(cornerRadius: 18))
     }
 }
 
@@ -322,7 +322,7 @@ struct EzMeMapCard: View {
                 ForEach(areas, id: \.0) { area in
                     Button { go(area.1) } label: {
                         VStack(alignment: .leading, spacing: 6) {
-                            Image(systemName: area.2).font(.title2).foregroundStyle(Butter.coral)
+                            Image(systemName: area.2).font(.title2).foregroundStyle(Butter.burnt)
                             Text(area.0).font(ZervaFonts.text(14, .semibold)).foregroundStyle(.primary)
                             Text(area.3).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                         }
@@ -337,7 +337,7 @@ struct EzMeMapCard: View {
             }
             ButterAccordion("The naming rule", subtitle: "How shortcut names are made", icon: "lightbulb") {
             HStack(alignment: .top, spacing: 10) {
-                Image(systemName: "lightbulb.fill").foregroundStyle(Butter.coral)
+                Image(systemName: "lightbulb.fill").foregroundStyle(Butter.burnt)
                 VStack(alignment: .leading, spacing: 3) {
                     Text("The naming rule").font(ZervaFonts.text(13, .bold))
                     Text("Every shortcut is its key words joined, with short forms: “80's picture” is \\80spic, “email signature” is \\mailsig, “thank you note” is \\thxnote. Forgot one? Type \\ and describe it.")
@@ -365,10 +365,10 @@ enum EzMeNavigation {
         Area(title: "CREATE", items: [
             Item(id: "AppDesigner", title: "AppDesigner", hint: "Design apps by voice. Upload a bill, NDA or agreement, fill its boxes with variables, shortcuts, media and functions, then release it."),
             Item(id: "AppBuilder", title: "AppBuilder", hint: "Make your own mini app. Say what it does and get a PDF or a picture."),
-            Item(id: "WishStudio", title: "WishStudio", hint: "Make birthday, Diwali and anniversary cards and infographics. Say a command to change them."),
+            Item(id: "WishStudio", title: "WishStudio", hint: "Make birthday, holiday and anniversary cards and infographics. Say a command to change them."),
             Item(id: "Ez Studio", title: "Ez Tools", hint: "Draw and fix pictures, resize media, edit video and more."),
             Item(id: "Ask KeyDo", title: "Ask KeyDo", hint: "Say what you want to do. KeyDo shows which app helps, what each app does, and how to use it with pictures."),
-            Item(id: "Shortcut ideas", title: "Ideas", hint: "Ready-made shortcuts. Pick one to keep it."),
+            Item(id: "Shortcut ideas", title: "Ready shortcuts", hint: "Replies, notes and prompts to add."),
             Item(id: "Marketplace", title: "Marketplace", hint: "Get or share shortcut packs with other people."),
             Item(id: "Ezyourlife apps", title: "Ezyourlife apps", hint: "Little AI helpers from ezyourlife.com. Pick one, fill the boxes, press Run."),
         ]),
@@ -413,9 +413,9 @@ struct EzMeTriggerSuggestion: View {
         VStack(alignment: .leading, spacing: 4) {
             if !name.trimmingCharacters(in: .whitespaces).isEmpty {
                 HStack(spacing: 8) {
-                    Image(systemName: "sparkles").foregroundStyle(Butter.coral)
+                    Image(systemName: "sparkles").foregroundStyle(Butter.burnt)
                     Text("Suggested:").foregroundStyle(Butter.inkMuted)
-                    Text(suggestion).font(.system(.body, design: .monospaced).bold()).foregroundStyle(Butter.coral)
+                    Text(suggestion).font(.system(.body, design: .monospaced).bold()).foregroundStyle(Butter.burnt)
                     if key != suggestion { Button("Use") { key = suggestion; lastAuto = suggestion }.controlSize(.small) }
                     Spacer()
                 }

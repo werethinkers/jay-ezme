@@ -230,8 +230,8 @@ enum KeyDoEnhance {
             KDSegmentedPicker(selection: $settings.size, options: EnhanceSettings.sizes.map { KDSegmentOption(value: $0, title: "\($0)", icon: nil) }).labelsHidden()
             Text(sizeNote).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             Divider()
-            TextField("Shortcut code", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
-            TextField("Displayed name", text: $name).textFieldStyle(.roundedBorder)
+            TextField("Shortcut code", text: $code).textFieldStyle(.kdField).font(.system(size: 13, design: .monospaced))
+            TextField("Displayed name", text: $name).textFieldStyle(.kdField)
             KDSegmentedPicker(selection: $saveTo, options: [KDSegmentOption(value: "Save as shortcut", title: "Save as shortcut", icon: nil), KDSegmentOption(value: "Save to Desktop", title: "Save to Desktop", icon: nil)]).labelsHidden()
             if isGifSource {
                 KDSegmentedPicker(selection: $gifOutput, options: [KDSegmentOption(value: "GIF", title: "Keep as GIF", icon: nil), KDSegmentOption(value: "MP4 video", title: "Make an MP4", icon: nil)]).labelsHidden()

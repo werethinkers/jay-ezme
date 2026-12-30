@@ -1,5 +1,106 @@
 # KeyDo 5.20
 
+**New look (trial on arinjay-new-ui)**
+
+- **It hears you better.** On macOS 26 KeyDo listens with Apple's newest speech model on this Mac, next to the older one that can be given names. Your own name was never handed to the microphone before; now it comes first. Settings, Voice, Teach it: say your name three times and KeyDo knows every way your Mac hears it.
+- **It asks before it sends.** "Should I send this to Papa?" with the exact picture or words. Say "send it" or press Send it. "Change it" opens the poster again with a Send button.
+- **"Send it" means the one you changed.** The poster or card in its window, as it looks now. Before, an older picture could go out.
+- **WhatsApp sends again.** The Send button is found in every language and KeyDo checks that the message really left the box. If WhatsApp's page does not let it, the WhatsApp app on the Mac does it. Accounts has Check (sends nothing) and Send me a test.
+- **WhatsApp repairs itself.** WhatsApp's page could hang on its loading picture for ever, because what it had stored in KeyDo was broken, and then nothing was ever sent. KeyDo now notices, opens it again and, when no phone is linked, starts it fresh and shows the code. A linked phone is never thrown out without asking. The window closes by itself once the phone is linked.
+- **Browser: Home, search and repair.** Home always goes home. Words in the address bar are searched. A site opened from the start page gets its own tab. "Repair this website" in the menu clears what one stuck site stored.
+- **Do it.** The button on Today changes from Speak to Do it as soon as something is typed.
+- **A natural voice, free.** KeyDo's own voice runs on this Mac without internet. 129 MB, fetched once. Six voices, 31 languages. ElevenLabs, Google and OpenAI voices work with your own key.
+- **It answers.** Without an AI key KeyDo no longer stays silent: it uses Apple Intelligence, or your own Gemini page in the background, or a free Google key that it picks up when you copy it. Spoken questions are answered aloud.
+- **Pictures in the background.** "Make a picture of a red bicycle" works while you do something else, and the picture is copied when it is done.
+- **Good morning.** When you open KeyDo it greets you, reads your brief and asks: should I make an ad for you? Every time, once a day, or off.
+- **Read my screen.** "What's on my screen?" One look, only when you ask. It says what matters and offers the next steps. "Reply to this" writes the answer.
+- **Circle to search.** Control Command E, or the island. Draw around anything: search, explain, translate, copy.
+- **"Should I write a reply?"** One line when somebody writes on WhatsApp or Gmail. Settings, General: calm, normal, often, or off.
+- **More Zerva.** Ads in four looks, hooks and captions, campaigns, a content calendar and video prompts. The price is shown before every press. A copied Zerva key connects with one press.
+- **WhatsApp sends pictures and words out of sight.** The hidden page stays awake, a picture has three ways in, and right before Send is pressed the words are compared with what you approved. "Check" in Accounts now tries both and says how far it came; it sends nothing.
+- **KeyDo no longer freezes when the Mac's voices do not answer.** macOS can keep an app waiting for its list of voices, for example behind a locked screen, and KeyDo then stood still before its window appeared. Voices are now fetched in the background, speaking has a time limit, and listening falls back to the older listener after two and a half seconds.
+- **A cleaner brief.** The same mail once, no expired codes and no adverts.
+- **The brief comes at once.** It no longer waits for the Mac's calendar question, it finds your Gmail right after KeyDo opened, and "give me my morning brief" said to the goal question is done, not saved as a goal.
+- **Copied keys are covered.** A key inside any copied text shows as "Zerva key, hidden" in every list.
+- **Keys are kept out of the clipboard list.** A copied key for Zerva, Google, OpenAI, Claude or ElevenLabs is offered for use and then forgotten.
+- **Today is a new page.** Your day in one picture, one box, one question with a yes, and tiles that show the real posters and cards.
+- **The browser.** One clean bar, a line while a page loads, a clear message when it does not open, and a page that stops working comes back by itself. "Ask this page" sums it up.
+- The key tap, the 60 second release and the watchdog were not changed for any of this. Checked again. Circle to search uses a normal Mac hot key, not the key tap.
+- **Make it and send it, in one sentence.** "Make a poster for yourshop.com summer sale and send it to Papa." KeyDo reads the website, draws the poster and sends it on WhatsApp without opening anything. Four seconds to stop it.
+- **Zerva, inside KeyDo.** "Make an ad for my coffee shop." Shows the price in credits, starts after one press, and brings the video when it is ready. Needs a Zerva key (Creator plan or higher), kept in the Keychain.
+- **Ezyourlife by voice.** "Use Ezyourlife to write a quotation." Finds the app, shows its price, fills it in and runs it.
+- **Accounts.** One page for Gmail, WhatsApp, Instagram, LinkedIn, X, Facebook, Threads, TikTok, YouTube, Zerva and Ezyourlife, and for what KeyDo may do on the Mac. You sign in on the site's own page; KeyDo never sees a password.
+- **Gmail from the web.** The brief, "read my last mails" and "who should I reply to" use Gmail when you are signed in to it in KeyDo's browser. Apple Mail is no longer needed.
+- **Answers, written for you.** "Reply to the email from Leo", "reply to Emma on WhatsApp". KeyDo reads the message, writes the answer and waits. Change it as often as you like. It goes out only after Approve and send, and never with an empty [ ] left in it.
+- **WhatsApp messages and calls.** "Read my WhatsApp messages", "call Papa on WhatsApp", "video call Emma on WhatsApp". A plain "call Emma" asks: WhatsApp, FaceTime or iPhone.
+- **Talk to KeyDo.** "Let's talk": it says good morning, asks for your one thing, offers what it can take over, and answers aloud. "What can you do for me today?" shows it all on one page.
+- **It asks if it can help.** One quiet line, at most four times a day: a mail to answer, a follow-up after a meeting, a birthday card. Settings, General turns it off.
+- **Carousels.** "Make a carousel about better coffee": up to seven slides in the poster designs, in your brand's colours.
+- **Brand card.** "Make a brand card for yourshop.com": your logo, colours, line and address on one picture.
+- **A better voice.** The best voice your Mac has, or a natural one with your own Google or OpenAI key. It knows your name.
+- **Every language your Mac can listen in,** in Settings, Voice, or say "switch to Spanish". Commands work in English and Hindi; other languages are typed, and answered in a talk.
+- **The browser is playful.** Floating toys by day and by night, a new line each time, and a box that also takes commands. The two pictures were made with Google Nano Banana 3.
+- Not tried by hand by the maker of this change: Zerva with a real key, a real Gmail or WhatsApp account, calls, and the natural voices. Gmail and WhatsApp are read from their web pages, which can change without notice; then KeyDo says so and sends nothing.
+- The key tap, the 60 second release and the watchdog were not changed for any of this.
+- **KeyDo is an assistant now.** Hold `\` or fn and ask. It works in the background and brings the result in one small window. "What do I have tomorrow", "read my last five mails", "who should I reply to", "note buy milk", "what's today's date".
+- **Morning brief.** One quiet line the first time you use the Mac in the morning. Press it to see meetings and important mail, and to answer one question: what must get done today? It can read the brief to you.
+- **Meetings.** A word ten minutes before, and at five minutes the link, with a choice of browser. From the Mac's own calendar, so Google and Outlook accounts added to the Mac are in it. Read on this Mac only.
+- **WhatsApp without leaving your work.** "Send this poster to Emma on WhatsApp", "tell Leo on WhatsApp that I am late". Linked once with your phone. A new person is confirmed the first time, and every message can be stopped for four seconds. It uses the WhatsApp Web page, which WhatsApp does not offer for automatic use and may change or limit.
+- **E-mail and posts** are written and opened ready. You press Send or Post.
+- **Pictures in the background.** "Make an image of a red bicycle". Needs a Google or OpenAI key; it no longer opens Image Studio.
+- **Motion films.** "Make a motion graphics video about coffee": a vertical film with moving words and drawings, made on this Mac at no cost. A button takes the words on to Zerva.
+- **Brands.** Paste a website once. KeyDo takes the name, the logo and the colours, and posters and films come out in that brand. "Make a poster for Oak and Rye summer sale on 29 September at Hall 4" finds the day and the place too.
+- **It learns names.** Correct a name KeyDo typed and it is right from then on. Only the box KeyDo typed in is looked at, for half a minute, never a password box, and only the one word is kept. Or say: "when I say aringey, write Arinjay".
+- **Dates work in shortcuts.** `\today`, "7 days from now" and every other shortcut written with `{=TODAY()}` pasted its own code. Now it pastes the date.
+- **"Open Claude"** opens the app itself.
+- **The browser** has a new start page: the time, one search box, your sites and your next meeting.
+- **AppBuilder** is one list and one button.
+- **Fewer tools.** Bollywood 80s, Challenge, What you copy, Contacts and tables, and Stay awake left the Tools page. "Keep my Mac awake" still works by voice.
+- The key tap, the 60 second release and the watchdog were not changed for any of this. The new window takes keys only while it is the window in use.
+- Not tried by hand by the maker of this change: real WhatsApp sending, a real calendar and mailbox, picture keys, and the microphone.
+- **KeyDo stays out of your way.** A new switch, on from the start: Settings, General, "Don't interrupt me". Nothing opens unless you call it. No questions when KeyDo starts, no notice repeated every half hour, no question in the middle of copying (text for adults is simply not kept). The small bar waits until you rest the pointer on it, and stays off full-screen films, games and slides. Copying twice by accident no longer opens the clipboard window: use Control Command C, or switch the old way on in Settings, Keyboard.
+- **Every greeting card opens where you type.** Not only birthdays. Type `\xmas-Emma`, `\thanks-Leo`, `\eid-Amira`, `\newyear-Sofia`, `\wedding-Mia-and-Noah` or `\card-Name` in any app. The window now has a menu with 36 occasions, your name, and a line for your own words. Your own shortcut with the same name still comes first.
+- Nine more occasions in the new card designs: Ganesh Chaturthi, Navratri, Durga Puja, Dussehra, Makar Sankranti, Pongal, Onam, Baisakhi and Janmashtami. The old festival apps open the new window too.
+- **62 ready shortcuts.** Tools, Ready shortcuts: replies, meetings, selling, money, customers, everyday, posts, AI prompts and study. Read them, add one, or add a whole group. Before there were three.
+- **AI keys by provider.** One box for OpenAI, one for Google, one for Anthropic, because one key opens all of a provider's models. Before, the same key was asked for four times.
+- **Ask KeyDo** starts with nine things to press instead of an empty page. **WishStudio** shows its greetings as short tiles, and the Ezyourlife box follows KeyDo's colours.
+- **AppBuilder, sorted.** Your own apps first, then Money, Letters and papers, Messages and posts. Greeting cards moved out of the list, because Cards has them.
+- **A crash fixed.** The invoice window could keep growing until KeyDo closed. KeyDo's small windows now keep the size they are given.
+- Keyboard safety checked for these changes: the key tap, the 60 second release and the watchdog were not changed. The card window takes keys only while it is the window in use.
+- **Dark mode is new.** Softer greys, no white blocks, and every page, field and button follows the switch at once. Before, half the text stayed black after switching.
+- **Popup.** Type `\` in any app and a very small list opens right at the cursor: five lines at most. Where an app hides its cursor, the list opens on the island. It now also works after KeyDo's window was closed. Before, closing the window switched the popup off.
+- **Cards over any app.** Type `\hbd-Emma`, or say "birthday card for Emma", in WhatsApp, Mail or anywhere. A small card opens right there. The left and right arrows change the design, the dots change the colours, and Return pastes it. KeyDo's window stays closed.
+- **Dictation puts itself right.** Say "Meet at 5 PM, no, make it 4 PM" and KeyDo types "Meet at 4 PM". It works for times, days, dates, amounts and names. "Type what I said" brings your exact words back. A message such as "please change it to 4 PM" is left alone.
+- **Points and lines by voice.** "Make points milk, eggs and bread", "next point", "new line", "new paragraph". "Um" is left out.
+- **Posters in a second.** Say "make a poster for summer" or type `\poster-summer` in any app. Six designs, drawn on this Mac with no AI and no internet. Change the design, colours and words right there, then Return pastes it.
+- **Ready posters and your own.** Summer Sale, Winter Sale, New Year Party, Coffee Morning, Live Music and more are one press away. "Your own" lets you choose the paper, the colour and a photo. Letters are always the dark or the light ink, whichever can be read.
+- **Invoices, made again.** Say "invoice for Harbor and Pine for 3 logos at 200 dollars each with 10 percent tax" or type `\invoice-Name`. Four layouts, the sums done for you, your details and the number kept for next time. It pastes as a real A4 PDF.
+- The poster and invoice window takes keys only while it is the window in use. The key tap was not changed for it.
+- **WhatsApp and other chat apps.** KeyDo now sends its key presses one at a time and waits for the app, so letters and pictures no longer get lost. Not yet tried in WhatsApp by the maker of this change.
+- **Shortcuts in groups.** Favourites, My details, Messages, Dates and sums, Pictures and files, sorted by themselves. Press a heading to close a group; the filter menu can use your own folders instead.
+- **`\reply` works again.** It gave up 20 seconds after you copied the message, needed an OpenAI key, and only said so inside KeyDo. Now a copy is good for ten minutes, any AI key works, and with no key Apple's own model on this Mac writes it (macOS 26 with Apple Intelligence on). Every step shows on the island. Any tone works: `\reply-funny`. `\r` and `\paste.friendly` got the same repair. The key tap was not changed.
+- **The browser is back.** Open it from Tools, by voice, or with Shift Command N. Links open in a new window, this window, a side panel, or your usual browser: choose in the browser's menu.
+- Marketplace looks through your shortcuts once, not once for every pack. This matters with a large collection.
+- **Used last.** Tools keeps the last five you opened at the top.
+- **Tools, organised again.** Cards, Poster, Invoice and Browser are shown as they look, with the words that open them in any app. Under them are four short lists. Point at a line to see what to type for it. Your six favourites are on Today.
+- **Live values** show what they give right now, in groups, with a search. Press one to copy its code. The doubles are gone.
+- **Talking.** Hold `\` or fn, talk, let go. Or press either one twice and talk hands free: one more press stops it, and so does a pause. Escape forgets it.
+- **Commands work.** "Make an app", "make a birthday card for Emma", "make an invoice", "draw a red car", "open clipboard", "18 percent of 2400". A command is done; anything else is typed where the cursor is. After a command you can press "Type it instead".
+- **Better matching.** KeyDo tells the microphone your names first, reads the sound a second time when the Mac's own recogniser fails, and matches names by sound. When two names sound alike it asks which one, and never guesses.
+- **Island.** A small bar that always stays in sight, at the bottom of the screen. Settings, Island moves it to the top or onto the notch.
+- **Tools, made simple.** Four groups: Write, Make, Find and Every day. Tools that do the same kind of job are tabs inside one page.
+- **Cards, drawn again.** Eight original ideas, and the name changes the picture: a calendar with the day in red, a marker drawing (or your photo with a crown), a name too big for the card, a letter on its fourth try, a candle in a pretzel, one bird with a hat, a report, and a tree with one more ring. New lines for friends, partners, parents, children and colleagues. "Another" draws it again.
+- **International.** Example names, places, prices and phone numbers are no longer from one country. New occasions: graduation, new home, Valentine's Day, Mother's Day, Father's Day, Easter, Halloween, Thanksgiving, Hanukkah and Lunar New Year. New bills use the money sign of your own country. Hindi is still there where people use it.
+- **New helpers, by typing or speaking.** "Remind me in 20 minutes to call home", "12 km in miles", "time in London", "days until 15 March", "pick a colour", "copy text from screen", "keep my Mac awake".
+- **Image Studio** has looks and shapes to choose from, and works without a key: it opens ChatGPT with your words filled in.
+- **Prompt Builder** is one box, the checked prompt beside it, and one Send bar that is always in view.
+- **No sign-in needed.** KeyDo opens straight away and keeps everything on this Mac.
+- The window has no title strip any more. Shortcuts, Clipboard and Settings are a list on the left and one thing at a time on the right.
+- **Faster.** Opening a tool no longer builds the last tool first. AppDesigner no longer freezes while it makes its ready designs.
+- Keyboard safety checked. In this change one line was added to the key tap: while KeyDo listens hands free it notices `\`, stops listening, and lets the key through. No new key is ever kept back. KeyDo takes a key only while its popup is open; the small bar never counts as open. fn and Escape are only watched. The 60 second release and the watchdog are unchanged.
+- The small card window takes keys only while it is the window in use. The key tap was not changed for it.
+- Not tried on screen by the maker of this change: talking into a real microphone, and typing `\` in other apps.
+
 **Video Editor: add music or replace the sound**
 - In **Cut** and in **Join clips** there is now a **Sound** choice: Keep original, Add music (the original sound stays, the music plays under it), Replace sound (original removed) or No sound.
 - Choose any audio file (a video file works too). Set the music volume. Music shorter than the video repeats; longer music stops where the video ends.
@@ -384,7 +485,7 @@
 - **It learns.** Each pick is counted per kind of item; the ones you use most move to the top, and the panel says what you usually do ("You usually: Open the link"). Nothing leaves your Mac.
 - **Tasks from what you copy.** The panel has a task line already filled in from the item (for example "Read example.com", "Call +91…"); press + to add it. Tasks are listed at the top of the Clipboard page with check boxes.
 - **Summarize, Translate, Rewrite, Explain code** send the copied text into the Prompt Builder, ready to send to an AI site.
-- **WhatsApp in the Prompt Builder.** A small box under the prompt: type a saved code such as **wa-Jay** and press Return. KeyDo copies the message, opens WhatsApp on that chat and puts the message in its box; press Send in WhatsApp. Say **"send to WhatsApp Jay"** and it does the same by voice. The person icon beside the box saves chats: a code (Jay), a name and a number with country code (+919993055511), or a group's invite link. A person opens straight to their chat with the text written; a group opens from its invite link and the message is copied for you to paste. KeyDo does not press Send for you.
+- **WhatsApp in the Prompt Builder.** A small box under the prompt: type a saved code such as **wa-Jay** and press Return. KeyDo copies the message, opens WhatsApp on that chat and puts the message in its box; press Send in WhatsApp. Say **"send to WhatsApp Jay"** and it does the same by voice. The person icon beside the box saves chats: a code (Jay), a name and a number with country code (+919876543210), or a group's invite link. A person opens straight to their chat with the text written; a group opens from its invite link and the message is copied for you to paste. KeyDo does not press Send for you.
 - Saved WhatsApp chats also show as wa- buttons in the Clipboard Next actions panel, to send a copied text, or a copied picture (pasted with Command V).
 - Keyboard safety checked: new screens and buttons only; the key tap, popup and the existing voice modes are unchanged. The one voice change only removes the words "send to WhatsApp <saved code>" from the prompt and acts on a saved chat.
 

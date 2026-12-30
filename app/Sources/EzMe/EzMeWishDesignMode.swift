@@ -219,7 +219,7 @@ struct WishChooseBackground: View {
             }
             .padding(22)
         }
-        .sheet(isPresented: $showIdeas) { Group { BackgroundIdeasSheet(appName: model.app.name) }.environment(\.colorScheme, .light) }
+        .sheet(isPresented: $showIdeas) { Group { BackgroundIdeasSheet(appName: model.app.name) } }
     }
 
     private func link(_ design: AppDesign?) {

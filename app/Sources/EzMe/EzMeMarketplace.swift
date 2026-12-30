@@ -209,13 +209,13 @@ struct KeyDoStoreView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            Image(systemName: "storefront.fill").font(.title3).foregroundStyle(Butter.coral)
+            Image(systemName: "storefront.fill").font(.title3).foregroundStyle(Butter.burnt)
             VStack(alignment: .leading, spacing: 1) {
                 Text("Template Marketplace").font(ZervaFonts.text(14, .semibold))
                 Text("\(mgr.packs.count) packs • Install in one click • Publish your own").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
             Spacer()
-            TextField("Search packs…", text: $mgr.searchText).textFieldStyle(.roundedBorder).frame(width: 180)
+            TextField("Search packs…", text: $mgr.searchText).textFieldStyle(.kdField).frame(width: 180)
             Button { showPublish = true } label: { Label("Publish a pack", systemImage: "plus") }
                 .buttonStyle(.kdBordered).controlSize(.small)
                 .disabled(!sub.canUse(.marketplace))
@@ -329,13 +329,13 @@ struct PublishPackView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 14) {
                         Text("Pack details").font(ZervaFonts.text(13, .semibold))
-                        TextField("Pack title (e.g. Sales Starter Kit)", text: $title).textFieldStyle(.roundedBorder)
-                        TextField("Description — what does this pack do?", text: $description, axis: .vertical).textFieldStyle(.roundedBorder).lineLimit(3...5)
+                        TextField("Pack title (e.g. Sales Starter Kit)", text: $title).textFieldStyle(.kdField)
+                        TextField("Description — what does this pack do?", text: $description, axis: .vertical).textFieldStyle(.kdField).lineLimit(3...5)
                         Picker("Category", selection: $category) {
                             ForEach(["general","sales","support","hr","developer","business","finance","creative","personal","student"], id: \.self) { Text($0.capitalized).tag($0) }
                         }.pickerStyle(.menu)
                         Text("Shortcut keys to include (from your library)").font(ZervaFonts.text(11.5, .semibold))
-                        TextField("e.g. sig, inv, thanks, fu1 (comma-separated)", text: $shortcutKeys).textFieldStyle(.roundedBorder)
+                        TextField("e.g. sig, inv, thanks, fu1 (comma-separated)", text: $shortcutKeys).textFieldStyle(.kdField)
                         if let err = error { Text(err).font(ZervaFonts.text(11.5)).foregroundStyle(.red) }
                         if success { Label("Published! It's live in the Marketplace.", systemImage: "checkmark.circle.fill").foregroundStyle(Butter.leaf).font(ZervaFonts.text(13.5)) }
                     }

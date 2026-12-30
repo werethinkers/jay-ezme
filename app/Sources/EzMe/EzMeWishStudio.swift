@@ -20,12 +20,12 @@ enum WishTheme {
     static let swatches = ["#EC6AA8", "#D63B3B", "#F28A2E", "#F2C230", "#3FA66A", "#3B6FD6", "#7B52B8", "#1A1A1A", "#FFFFFF", "#8B5A2B"]
 }
 enum WishLightTheme {
-    static let accent = Color(wishHex: "#A9402D")
-    static let accentSoft = Color(wishHex: "#F8E7E0")
-    static let page = Color(wishHex: "#F9F7F3")
-    static let line = Color(wishHex: "#E7E0D7")
-    static let ink = Color(wishHex: "#26221F")
-    static let muted = Color(wishHex: "#655F58")
+    static let accent = Butter.burnt
+    static let accentSoft = Butter.blush
+    static let page = Butter.cream
+    static let line = Butter.honey
+    static let ink = Butter.cocoa
+    static let muted = Butter.inkMuted
     static let swatches = ["#EC6AA8", "#D63B3B", "#F28A2E", "#F2C230", "#3FA66A", "#3B6FD6", "#7B52B8", "#1A1A1A", "#FFFFFF", "#8B5A2B"]
 }
 
@@ -881,7 +881,7 @@ final class WishStudioModel: ObservableObject {
         case .builder:
             return builder.hints
         case .gifting:
-            return ["black leather box", "trio", "jar 2 octagon crystal with chocolates", "golden beads filling", "gold flowers", "show unboxing", "card to Priya from Rahul", "place order"]
+            return ["black leather box", "trio", "jar 2 octagon crystal with chocolates", "golden beads filling", "gold flowers", "show unboxing", "card to Sofia from Emma", "place order"]
         case .imagePrompt:
             return imagePrompt.hints
         case .app:
@@ -1051,10 +1051,10 @@ struct WishStudioWorkspace: View {
     var body: some View {
         VStack(spacing: 0) {
             WishHeader(model: model, store: model.store).id(lightLook).layoutPriority(1)
-                .sheet(isPresented: $model.showCreateChoice) { Group { WishCreateChoiceSheet(model: model, store: model.store) }.environment(\.colorScheme, .light) }
-            Divider().overlay(WishTheme.line)
+                .sheet(isPresented: $model.showCreateChoice) { Group { WishCreateChoiceSheet(model: model, store: model.store) } }
+            if model.page != .home { Divider().overlay(WishTheme.line) }
             content.id(lightLook).frame(minHeight: 0, maxHeight: .infinity).clipped()
-            if !model.designMode || model.simple {
+            if model.page != .home, !model.designMode || model.simple {
                 Divider().overlay(WishTheme.line)
                 WishCommandBar(model: model, voice: model.voice).id(lightLook).layoutPriority(1)
             }
@@ -1062,7 +1062,7 @@ struct WishStudioWorkspace: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
         .background(WishTheme.page)
-        .environment(\.colorScheme, WZ.scheme)
+        
         .tint(WishTheme.accent)
         .foregroundStyle(WishTheme.ink)
         .modifier(WishNewRequestModifier(model: model))
@@ -1094,13 +1094,13 @@ struct WishStudioWorkspace: View {
             WishHomeView(model: model, store: model.store)
         case .builder:
             WishBuilderView(model: model, store: model.store, builder: model.builder)
-                .foregroundStyle(WishLightTheme.ink).background(WishLightTheme.page).environment(\.colorScheme, .light)
+                .foregroundStyle(WishLightTheme.ink).background(WishLightTheme.page)
         case .gifting:
             GiftingView(state: model.gifting)
-                .foregroundStyle(WishLightTheme.ink).background(WishLightTheme.page).environment(\.colorScheme, .light)
+                .foregroundStyle(WishLightTheme.ink).background(WishLightTheme.page)
         case .imagePrompt:
             ImagePromptView(state: model.imagePrompt)
-                .foregroundStyle(WishLightTheme.ink).background(WishLightTheme.page).environment(\.colorScheme, .light)
+                .foregroundStyle(WishLightTheme.ink).background(WishLightTheme.page)
         case .app:
             WishStudioView(model: model, store: model.store)
         }
@@ -1371,27 +1371,16 @@ struct WishHeader: View {
                 WishThemeToggle()
             }
             .padding(.horizontal, 16).padding(.vertical, 6)
-            .overlay(alignment: .bottom) { Rectangle().fill(Butter.coral.opacity(0.12)).frame(height: 1) }
+            .overlay(alignment: .bottom) { Rectangle().fill(Butter.tile).frame(height: 1) }
         } else {
             tabs
         }
     }
 
     private var home: some View {
-        HStack(spacing: 14) {
-            Image(systemName: "party.popper.fill")
-                .font(ZervaFonts.text(24))
-                .foregroundStyle(Color.white)
-                .frame(width: 48, height: 48)
-                .background(RoundedRectangle(cornerRadius: 14).fill(LinearGradient(colors: [Butter.coral.opacity(0.9), Butter.rose.opacity(0.8), Butter.coral.opacity(0.7)], startPoint: .topLeading, endPoint: .bottomTrailing)))
-            VStack(alignment: .leading, spacing: 3) {
-                Text("WishStudio").font(KeyDoType.title)
-                Text("Greetings and infographics that open like a web page, with photos, GIFs and video.")
-                    .font(ZervaFonts.text(13))
-                    .foregroundStyle(WishTheme.muted)
-            }
+        HStack(spacing: 10) {
+            Text("Greetings as web pages").font(ZervaFonts.display(32)).tracking(-1.1).foregroundStyle(Butter.cocoa).lineLimit(1)
             Spacer()
-            WishThemeToggle()
             Button { showCards = true } label: { Label("App Studio", systemImage: "paintpalette") }
                 .buttonStyle(.kdBordered).tint(Butter.coral)
             Button {
@@ -1402,7 +1391,7 @@ struct WishHeader: View {
             .buttonStyle(.kdProminent)
             .tint(Butter.coral)
         }
-        .padding(18)
+        .padding(.horizontal, 28).padding(.vertical, 10)
         .sheet(isPresented: $showCards) { AppStudioView() }
     }
 
@@ -1431,7 +1420,7 @@ struct WishHeader: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 5)
         .background(LinearGradient(colors: [WZ.panel, WZ.bg], startPoint: .leading, endPoint: .trailing))
-        .overlay(alignment: .bottom) { Rectangle().fill(Butter.coral.opacity(0.12)).frame(height: 1) }
+        .overlay(alignment: .bottom) { Rectangle().fill(Butter.tile).frame(height: 1) }
     }
 
     // Same size, colours and layout as an AppBuilder tab.
@@ -1522,6 +1511,7 @@ struct WishHomeView: View {
     @ObservedObject var model: WishStudioModel
     @ObservedObject var store: WishStore
     @State private var framingApp: String?
+    @State private var pointedAt: String?
 
     private func chooseCover(_ item: WishApp) {
         let panel = NSOpenPanel()
@@ -1550,33 +1540,15 @@ struct WishHomeView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 26) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("CHOOSE AN APP TO GET STARTED").font(ZervaFonts.display(34)).tracking(0.5)
-                    Text("Each app is a small web page you fill in, restyle and save as a template. Or describe a new one and WishBuilder makes it.")
-                        .foregroundStyle(WishTheme.muted)
-                        .frame(maxWidth: 780, alignment: .leading)
+                KDCardsBand { NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": KDPlaces.cards]) }
+                let pictured = store.apps.filter { $0.coverFile != nil }, plain = store.apps.filter { $0.coverFile == nil }
+                if !pictured.isEmpty {
+                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 236, maximum: 300), spacing: 16)], alignment: .leading, spacing: 16) { ForEach(pictured) { item in appCard(item) } }
                 }
-                ZervaShowcase(items: store.apps.map { item in
-                    ZervaShowcaseItem(id: item.id, title: item.name, label: item.kind.title,
-                                      coverPath: item.coverFile.flatMap { store.mediaURL($0)?.path } ?? "",
-                                      framing: item.coverFraming ?? WishFraming(),
-                                      sample: ZervaSamples.card(for: item.name), symbol: item.artwork,
-                                      open: { model.openApp(item.id) },
-                                      hasCover: item.coverFile != nil,
-                                      choose: { chooseCover(item) },
-                                      create: { WishCoverArt.create(for: item, store: store) },
-                                      openFraming: { framingApp = item.id },
-                                      remove: { removeCover(item) })
-                }, createAll: {
-                    for item in store.apps where item.coverFile == nil { WishCoverArt.create(for: item, store: store) }
-                })
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 236, maximum: 300), spacing: 16)], alignment: .leading, spacing: 16) {
-                    ForEach(store.apps) { item in
-                        appCard(item)
-                    }
-                    giftingCard
-                    imagePromptCard
-                    builderCard
+                section("Greetings") { ForEach(plain) { item in appTile(item) } }
+                section("Studios") {
+                    KDAppTile(title: "Gifting", line: "Design a gift box and turn it around", word: "Box, jars, filling, flowers", symbol: "gift", picture: "") { model.openGifting() }
+                    KDAppTile(title: "Image Prompt Writer", line: "Pose a figure and get the words for it", word: "Camera, light, place", symbol: "figure.walk", picture: "") { model.openImagePrompt() }
                 }
                 if !store.templates.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
@@ -1589,7 +1561,7 @@ struct WishHomeView: View {
                     }
                 }
             }
-            .padding(26)
+            .padding(.horizontal, 28).padding(.top, 4).padding(.bottom, 26)
             .frame(maxWidth: 1260, alignment: .leading)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1605,8 +1577,24 @@ struct WishHomeView: View {
                     .padding(20).frame(width: 520).foregroundStyle(WZ.text)
                 }
             }
-            .background(WZ.bg).environment(\.colorScheme, WZ.scheme)
+            .background(WZ.bg)
         }
+    }
+
+    private func section<Tiles: View>(_ title: String, @ViewBuilder tiles: () -> Tiles) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(ZervaFonts.text(18, .bold)).tracking(-0.4).foregroundStyle(Butter.cocoa).accessibilityAddTraits(.isHeader)
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 262), spacing: 10)], alignment: .leading, spacing: 10) { tiles() }
+        }
+    }
+
+    private func appTile(_ item: WishApp) -> some View {
+        KDAppTile(title: item.name, line: item.tagline.isEmpty ? item.prompt : item.tagline, word: item.kind.title, symbol: item.artwork, picture: "") { model.openApp(item.id) }
+            .contextMenu {
+                Button("Duplicate") { if let id = store.duplicateApp(item.id) { model.status = "Made a copy: \(store.app(id: id)?.name ?? "")." } }
+                Button("Rename\u{2026}") { model.askRename(item) }
+                Button("Delete\u{2026}", role: .destructive) { model.deleteCandidate = item }
+            }
     }
 
     private func appCard(_ item: WishApp) -> some View {
@@ -1626,79 +1614,21 @@ struct WishHomeView: View {
             showsCredits: false,
             badge: "WISH"
         )
-        .environment(\.colorScheme, .light).foregroundStyle(Butter.cocoa)
+        .foregroundStyle(Butter.cocoa)
         .overlay(alignment: .topTrailing) {
             Button { model.deleteCandidate = item } label: {
                 Image(systemName: "trash").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Color.white)
                     .frame(width: 26, height: 26).background(Color.black.opacity(0.55), in: Circle())
             }
             .buttonStyle(.kdPress).padding(8).help("Delete this app")
+            .opacity(pointedAt == item.id ? 1 : 0)
         }
+        .onHover { inside in if inside { pointedAt = item.id } else if pointedAt == item.id { pointedAt = nil } }
         .contextMenu {
             Button("Duplicate") { if let id = store.duplicateApp(item.id) { model.status = "Made a copy: \(store.app(id: id)?.name ?? "")." } }
             Button("Rename\u{2026}") { model.askRename(item) }
             Button("Delete\u{2026}", role: .destructive) { model.deleteCandidate = item }
         }
-    }
-
-    private var giftingCard: some View {
-        AppGalleryCard(
-            title: "Gifting",
-            description: "One fixed-size VYBES box in wood, metal, leather, rubber or PU. Change the finish, the jar shapes and materials, what is inside, the filling and the lid flowers by voice. Drawn to scale, with a card, unboxing and order.",
-            sample: "",
-            category: "Gifting",
-            icon: "gift.fill",
-            iconPath: "",
-            coverPath: "",
-            credits: "",
-            colors: [Color(wishHex: "#7A1F3D"), Color(wishHex: "#D4A84A"), Color(wishHex: "#F2C9D2")],
-            action: { model.openGifting() },
-            coverFraming: WishFraming(),
-            showsCredits: false,
-            badge: "WISH"
-        )
-        .environment(\.colorScheme, .light).foregroundStyle(Butter.cocoa)
-    }
-
-    private var imagePromptCard: some View {
-        AppGalleryCard(
-            title: "Image Prompt Writer",
-            description: "Play with a line-art person or your own product: turn it 360 degrees, change the camera angle, lens, light and place, and the image prompt rewrites itself. Ten ready scenes, each a GIF. Upload a product PNG to get its line art and prompt.",
-            sample: "",
-            category: "Image Prompt Writer",
-            icon: "figure.walk",
-            iconPath: "",
-            coverPath: "",
-            credits: "",
-            colors: [Color(wishHex: "#EC6AA8"), Color(wishHex: "#3B8FD6"), Color(wishHex: "#F2C230")],
-            action: { model.openImagePrompt() },
-            coverFraming: WishFraming(),
-            showsCredits: false,
-            badge: "WISH"
-        )
-        .environment(\.colorScheme, .light).foregroundStyle(Butter.cocoa)
-    }
-
-    private var builderCard: some View {
-        Button {
-            model.showCreateChoice = true
-        } label: {
-            VStack(spacing: 10) {
-                Image(systemName: "wand.and.stars")
-                    .font(ZervaFonts.text(34))
-                    .foregroundStyle(WishTheme.accent)
-                Text("Create an app").font(ZervaFonts.text(16, .semibold))
-                Text("Describe it in a prompt, start blank, or duplicate an app you already have.")
-                    .font(ZervaFonts.text(12))
-                    .foregroundStyle(WishTheme.muted)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(20)
-            .frame(maxWidth: .infinity, minHeight: 262)
-            .background(RoundedRectangle(cornerRadius: 16).fill(WishTheme.accentSoft.opacity(0.5)))
-            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(WishTheme.accent.opacity(0.6), style: StrokeStyle(lineWidth: 1.4, dash: [6, 4])))
-        }
-        .buttonStyle(.kdPress)
     }
 
     private func templateCard(_ template: WishTemplate) -> some View {
@@ -1783,14 +1713,14 @@ struct WishStudioView: View {
                     model.objectWillChange.send()
                 }
             })
-        }.environment(\.colorScheme, .light) }
+        } }
         .sheet(item: Binding(get: { redesignID.map { DesignSheetID(id: $0) } }, set: { redesignID = $0?.id })) { item in Group {
             VStack(spacing: 0) {
                 HStack { Spacer(); Button("Done") { redesignID = nil; model.objectWillChange.send() }.buttonStyle(.kdProminent).tint(Butter.coral) }.padding(12)
                 AppDesignerView(openID: item.id.isEmpty ? nil : item.id)
             }
             .frame(minWidth: 1100, minHeight: 760)
-        }.environment(\.colorScheme, .light) }
+        } }
     }
 
     private var preview: some View {
@@ -1972,7 +1902,7 @@ struct WishFieldEditor: View {
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishTheme.line, lineWidth: 1))
             } else {
                 TextField(field.placeholder.isEmpty ? label : field.placeholder, text: binding)
-                    .textFieldStyle(.roundedBorder)
+                    .textFieldStyle(.kdField)
                     .focused($focused)
             }
             if field.type == .list {
@@ -2390,7 +2320,7 @@ struct WishTemplatesTab: View {
             }
 
             WishAccordion(id: "save", title: "Save this look", symbol: "square.and.arrow.down", summary: "Keep the colours, lettering and layout", open: $open) {
-                TextField("Template name, like Soft pink family", text: $name).textFieldStyle(.roundedBorder)
+                TextField("Template name, like Soft pink family", text: $name).textFieldStyle(.kdField)
                 Toggle("Also keep my text", isOn: $includeText).toggleStyle(.checkbox).font(ZervaFonts.text(12))
                 Button {
                     model.saveTemplate(name: name, includeText: includeText)
@@ -2488,7 +2418,7 @@ struct WishCommandBar: View {
                 .controlSize(.small)
                 HStack(spacing: 8) {
                     TextField(model.commandPlaceholder, text: fieldText)
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.kdField)
                         .onSubmit { model.handleTranscript(model.commandText) }
                     Button("Apply") { model.handleTranscript(model.commandText) }
                         .buttonStyle(.kdProminent)

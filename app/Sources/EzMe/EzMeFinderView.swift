@@ -140,7 +140,6 @@ struct FinderView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Butter.butter)
-        .environment(\.colorScheme, .light)
         .tint(Butter.coralInk)
         .foregroundStyle(Butter.cocoa)
         .overlay(alignment: .topTrailing) {
@@ -462,7 +461,7 @@ struct FinderView: View {
                 Text(entry.name).font(ZervaFonts.text(12, .medium)).lineLimit(2).multilineTextAlignment(.center)
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(selected ? Butter.coralInk : Color.clear, in: RoundedRectangle(cornerRadius: 6))
-                    .foregroundStyle(selected ? Color.white : Butter.cocoa)
+                    .foregroundStyle(selected ? Butter.chosenInk : Butter.cocoa)
                     .frame(width: side + 20)
                     .contentShape(Rectangle())
                     .onTapGesture(count: 2) { beginRename(entry.url) }
@@ -503,7 +502,7 @@ struct FinderView: View {
 
     @ViewBuilder private func lockBadge(_ url: URL) -> some View {
         if model.isProtected(url) {
-            Image(systemName: "lock.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(.white)
+            Image(systemName: "lock.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.chosenInk)
                 .frame(width: 18, height: 18).background(Circle().fill(Butter.coralInk))
         }
     }

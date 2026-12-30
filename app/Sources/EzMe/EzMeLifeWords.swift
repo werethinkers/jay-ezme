@@ -18,9 +18,9 @@ final class LifeWords: ObservableObject {
     static let storeKey = "keydoLifeWords"
     static let categories = ["People and family", "Drivers and vendors", "Places", "Activities", "Websites and apps", "Reels and creators", "Other"]
     static let examples: [String: String] = [
-        "People and family": "Rahul, Priya, Mummy, Sharma ji",
-        "Drivers and vendors": "Raju driver, Anand electrician, Gupta sweets",
-        "Places": "Indore, office, Vijay Nagar",
+        "People and family": "Emma, Sofia, Mum, Grandpa Joe",
+        "Drivers and vendors": "Sam driver, Ben electrician, Lucia bakery",
+        "Places": "Lisbon, office, Baker Street",
         "Activities": "yoga, cricket, invoice, meeting",
         "Websites and apps": "ezyourlife.com, Zoho, Amazon",
         "Reels and creators": "instagram reels, travel reel, cooking",
@@ -176,7 +176,7 @@ struct LifeWordsSheet: View {
         }
         .padding(20).frame(width: 620)
         .background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        
     }
 }
 
@@ -317,7 +317,7 @@ struct ClipboardDashboardView: View {
         let names = entry.wordIDs.compactMap { words.word($0)?.word }
         return HStack(alignment: .top, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(entry.isImage ? "Picture" : String(entry.text.prefix(90)).replacingOccurrences(of: "\n", with: " ")).font(KeyDoType.body).foregroundStyle(Butter.cocoa).lineLimit(1)
+                Text(entry.isImage ? "Picture" : String(KDSecrets.shown(entry.text).prefix(90)).replacingOccurrences(of: "\n", with: " ")).font(KeyDoType.body).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Text([entry.app, ClipContext.period(of: entry.date), entry.date.formatted(date: .abbreviated, time: .shortened)].filter { !$0.isEmpty }.joined(separator: " \u{00B7} "))
                     .font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                 if !names.isEmpty { Text("Words: " + names.joined(separator: ", ")).font(KeyDoType.caption).foregroundStyle(Butter.coralInk) }
@@ -328,7 +328,7 @@ struct ClipboardDashboardView: View {
                     if let key = store.addShortcut(entry) { notice = "Shortcut \(key) saved." } else { notice = "Could not save the shortcut." }
                 }.buttonStyle(.kdBordered).help("Make a shortcut named from your word")
             }
-            Button { store.copy(entry) } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.kdPress).foregroundStyle(Butter.coral).help("Copy again")
+            Button { store.copy(entry) } label: { Image(systemName: "doc.on.doc") }.buttonStyle(.kdPress).foregroundStyle(Butter.burnt).help("Copy again")
         }
         .padding(10).background(Butter.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
@@ -340,11 +340,10 @@ struct ClipboardDashboardView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    Text("Clipboard dashboard").font(KeyDoType.title).foregroundStyle(Butter.cocoa)
+                    Text("What you copy, where and when. Use the filters to see a pattern.").font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted)
                     Spacer()
                     Button { showWords = true } label: { Label("My words", systemImage: "text.book.closed") }.buttonStyle(.kdBordered)
                 }
-                Text("What you copy, where, when and with which of your words. Use the filters to see a pattern.").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
                 HStack(spacing: 10) {
                     tile("Saved in clipboard", store.openEntries.count)
                     tile("Today", store.openEntries.filter { $0.date >= today }.count)
@@ -364,7 +363,7 @@ struct ClipboardDashboardView: View {
                     bars("By my word", counts(list.flatMap { $0.wordIDs.compactMap { words.word($0)?.word } }))
                 }
                 learned
-                if !notice.isEmpty { Text(notice).font(KeyDoType.small).foregroundStyle(Butter.coral) }
+                if !notice.isEmpty { Text(notice).font(KeyDoType.small).foregroundStyle(Butter.burnt) }
                 Text("Latest matches").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
                 ForEach(list.prefix(40)) { row($0) }
             }
@@ -384,7 +383,7 @@ struct ClipboardDashboardLinks: View {
     private func link(_ title: String, _ detail: String, _ symbol: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(spacing: 10) {
-                Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Butter.coral).frame(width: 28)
+                Image(systemName: symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Butter.burnt).frame(width: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
                     Text(detail).font(KeyDoType.small).foregroundStyle(Butter.inkMuted)

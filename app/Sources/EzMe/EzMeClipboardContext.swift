@@ -55,6 +55,8 @@ enum ClipAdult {
     /// Asks once. The answer is remembered; true means keep saving such items.
     @MainActor static func allowed() -> Bool {
         if let choice = UserDefaults.standard.string(forKey: choiceKey) { return choice == "keep" }
+        // Nobody is stopped in the middle of copying to be asked. Such text is simply not kept until the person decides.
+        if KDQuiet.on { return false }
         let alert = NSAlert()
         alert.messageText = "This looks like adult content"
         alert.informativeText = "KeyDo noticed copied text that may be adult content. Keep saving items like this in Clipboard history? You are asked only once. KeyDo only checks words in text, not pictures."

@@ -62,7 +62,6 @@ private func editorExport(_ session: AVAssetExportSession, to url: URL) async th
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 14) {
-                Text("Video Editor").font(KeyDoType.title)
                 KDSegmentedPicker(selection: $mode, options: [KDSegmentOption(value: "Cut", title: "Cut", icon: nil), KDSegmentOption(value: "Join clips", title: "Join clips", icon: nil), KDSegmentOption(value: "Filters", title: "Filters", icon: nil), KDSegmentOption(value: "Enhance", title: "Enhance", icon: nil), KDSegmentOption(value: "Watermark", title: "Watermark", icon: nil)]).labelsHidden().frame(minWidth: 520)
                 Spacer()
             }
@@ -217,9 +216,9 @@ private enum JoinStills {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Name your joined video").font(ZervaFonts.text(14, .semibold))
                 Text("Shortcut code").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
-                TextField("joined", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 14, weight: .semibold, design: .monospaced))
+                TextField("joined", text: $code).textFieldStyle(.kdField).font(.system(size: 14, weight: .semibold, design: .monospaced))
                 Text("Displayed name").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
-                TextField("Name", text: $name).textFieldStyle(.roundedBorder)
+                TextField("Name", text: $name).textFieldStyle(.kdField)
                 Text("Video size").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
                 Picker("", selection: $outputSize) { ForEach(Self.sizes, id: \.0) { Text($0.0).tag($0.0) } }.labelsHidden()
                 KDSegmentedPicker(selection: $saveTo, options: [KDSegmentOption(value: "Save as shortcut", title: "Shortcut", icon: nil), KDSegmentOption(value: "Save to Desktop", title: "Desktop file", icon: nil)], label: "Save as")
@@ -240,11 +239,11 @@ private enum JoinStills {
     private func row(_ index: Int, _ item: JoinItem) -> some View {
         HStack(spacing: 10) {
             Text("\(index + 1)").font(ZervaFonts.text(12, .bold)).frame(width: 24, height: 24)
-                .background(Butter.coral.opacity(0.18), in: Circle())
-            Image(systemName: item.kind == .video ? "play.rectangle.fill" : (item.kind == .picture ? "photo" : "textformat")).foregroundStyle(Butter.coral)
+                .background(Butter.tile, in: Circle())
+            Image(systemName: item.kind == .video ? "play.rectangle.fill" : (item.kind == .picture ? "photo" : "textformat")).foregroundStyle(Butter.burnt)
             VStack(alignment: .leading, spacing: 2) {
                 if item.kind == .title {
-                    TextField("Title", text: binding(item.id, \.text)).textFieldStyle(.roundedBorder)
+                    TextField("Title", text: binding(item.id, \.text)).textFieldStyle(.kdField)
                 } else {
                     Text(item.url?.lastPathComponent ?? "").font(ZervaFonts.text(13, .semibold)).lineLimit(1).truncationMode(.middle)
                 }
@@ -701,8 +700,8 @@ private enum PrismSamples {
             HStack(spacing: 10) {
                 Label("Hold to compare", systemImage: "square.split.2x1")
                     .font(ZervaFonts.text(13, .semibold)).padding(.horizontal, 14).padding(.vertical, 8)
-                    .background(comparing ? Butter.coral.opacity(0.25) : Color(nsColor: .controlBackgroundColor), in: Capsule())
-                    .overlay(Capsule().stroke(Butter.coral.opacity(0.5)))
+                    .background(comparing ? Butter.coral.opacity(0.25) : Butter.surface, in: Capsule())
+                    .overlay(Capsule().stroke(Butter.honey))
                     .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, pressing: { comparing = $0 }, perform: {})
                     .help("Press and hold to see the original")
                 Button { fullScreen = true } label: { Label("Full screen", systemImage: "arrow.up.left.and.arrow.down.right") }.buttonStyle(.kdBordered)
@@ -747,14 +746,14 @@ private enum PrismSamples {
 
     private var inspector: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(filter.category.uppercased()).font(ZervaFonts.text(10, .heavy)).foregroundStyle(Butter.coral)
+            Text(filter.category.uppercased()).font(ZervaFonts.text(10, .heavy)).foregroundStyle(Butter.burnt)
             Text(filter.name).font(ZervaFonts.text(24, .bold))
             Text(filter.tagline).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
             Divider()
             HStack {
                 Text(filter.parameter).font(ZervaFonts.text(13, .semibold))
                 Spacer()
-                Text(filter.readout(amount)).font(.system(size: 15, weight: .bold, design: .monospaced)).foregroundStyle(Butter.coral)
+                Text(filter.readout(amount)).font(.system(size: 15, weight: .bold, design: .monospaced)).foregroundStyle(Butter.burnt)
             }
             KDSlider(value: Binding(get: { amount }, set: { amounts[selected] = $0 }), in: filter.range).tint(Butter.coral)
             HStack(spacing: 6) {
@@ -765,16 +764,16 @@ private enum PrismSamples {
                     }.buttonStyle(.kdBordered).controlSize(.small)
                 }
                 Spacer()
-                Button("Reset") { amounts[selected] = filter.start }.buttonStyle(.kdPress).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.coral)
+                Button("Reset") { amounts[selected] = filter.start }.buttonStyle(.kdPress).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt)
             }
             Text("CSS filter").font(ZervaFonts.text(11.5, .semibold)).foregroundStyle(Butter.inkMuted)
             Text("filter: \(filter.css(amount));").font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(nsColor: .controlBackgroundColor), in: RoundedRectangle(cornerRadius: 8))
+                .background(Butter.surface, in: RoundedRectangle(cornerRadius: 8))
             Divider()
             Text("Save").font(ZervaFonts.text(14, .semibold))
-            TextField("Shortcut code", text: $code).textFieldStyle(.roundedBorder).font(.system(size: 13, design: .monospaced))
-            TextField("Displayed name", text: $name).textFieldStyle(.roundedBorder)
+            TextField("Shortcut code", text: $code).textFieldStyle(.kdField).font(.system(size: 13, design: .monospaced))
+            TextField("Displayed name", text: $name).textFieldStyle(.kdField)
             KDSegmentedPicker(selection: $saveTo, options: [KDSegmentOption(value: "Save as shortcut", title: "Shortcut", icon: nil), KDSegmentOption(value: "Save to Desktop", title: "Desktop file", icon: nil)]).labelsHidden()
             Button { Task { await save() } } label: { Label(busy ? "Saving\u{2026}" : (isVideoSource ? "Export filtered video" : "Export picture"), systemImage: "square.and.arrow.down") }
                 .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.large).disabled(busy || base == nil)

@@ -136,6 +136,8 @@ enum AppBlueprintMaker {
 /// Two steps in one window. First say or type what the app makes (keep talking, it all adds up, then say "create").
 /// Then KeyDo asks for each detail the new app needs, one box at a time, by voice or typing, and can make the first result.
 struct QuickCreateAppSheet: View {
+    /// What was said or typed before this opened, such as "water tracker".
+    var draft = ""
     let onClose: () -> Void
     let onCreated: (String) -> Void
 
@@ -160,6 +162,7 @@ struct QuickCreateAppSheet: View {
         }
         .padding(22)
         .frame(width: 580)
+        .onAppear { if request.isEmpty { request = draft } }
         .onDisappear { voice.stop() }
     }
 
@@ -181,9 +184,9 @@ struct QuickCreateAppSheet: View {
             }
             TextField("Example: Send an NDA to a client", text: $request, axis: .vertical)
                 .lineLimit(2...5)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.kdField)
             if voice.isListening {
-                Text(voice.heard.isEmpty ? "Listening. Keep talking, then say \u{201C}create\u{201D}." : voice.heard).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.coral)
+                Text(voice.heard.isEmpty ? "Listening. Keep talking, then say \u{201C}create\u{201D}." : voice.heard).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt)
             }
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 6) {
@@ -278,10 +281,10 @@ struct QuickCreateAppSheet: View {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(Array(blueprint.variables.enumerated()), id: \.offset) { position, label in
                     HStack(spacing: 10) {
-                        Text(position == step ? "\u{25B6}" : " ").foregroundStyle(Butter.coral).frame(width: 14)
+                        Text(position == step ? "\u{25B6}" : " ").foregroundStyle(Butter.burnt).frame(width: 14)
                         Text(label).font(ZervaFonts.text(13, .semibold)).frame(width: 120, alignment: .leading)
                         TextField(position == step ? "Say or type the \(label.lowercased())" : "", text: answerBinding(position))
-                            .textFieldStyle(.roundedBorder)
+                            .textFieldStyle(.kdField)
                             .focused($focused, equals: position)
                     }
                     .padding(6)
@@ -290,7 +293,7 @@ struct QuickCreateAppSheet: View {
             }
             .onChange(of: focused) { newValue in if let newValue { step = newValue } }
             if voice.isListening {
-                Text(voice.heard.isEmpty ? "Listening for \(currentLabel(blueprint).lowercased())\u{2026}" : voice.heard).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.coral)
+                Text(voice.heard.isEmpty ? "Listening for \(currentLabel(blueprint).lowercased())\u{2026}" : voice.heard).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.burnt)
             }
             HStack {
                 Button(voice.isListening ? "Stop talking" : "Answer by voice", systemImage: voice.isListening ? "stop.circle.fill" : "mic.fill") {

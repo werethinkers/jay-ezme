@@ -10,7 +10,7 @@ struct WAContact: Codable, Identifiable, Equatable {
     /// The short word after wa-, such as "jay" for wa-Jay.
     var code: String
     var name: String = ""
-    /// Phone number with country code, digits only (919993055511).
+    /// Phone number with country code, digits only (14155550134).
     var number: String = ""
     /// Invite link of a group (https://chat.whatsapp.com/...). Groups cannot be opened by name, only by their invite link.
     var groupLink: String = ""
@@ -292,13 +292,13 @@ struct WhatsAppSendBox: View {
                 ForEach(contacts) { contact in
                     Button { command = "wa-" + contact.code; send() } label: { Label((contact.name.isEmpty ? contact.code : contact.name) + "  (wa-\(contact.code))", systemImage: contact.isGroup ? "person.3.fill" : "person.fill") }
                 }
-            } label: { Image(systemName: "chevron.down.circle").font(.system(size: 15)).foregroundStyle(Butter.coral) }
+            } label: { Image(systemName: "chevron.down.circle").font(.system(size: 15)).foregroundStyle(Butter.burnt) }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Saved WhatsApp chats and groups")
             Button { send() } label: {
                 Image(systemName: "paperplane.fill").font(.system(size: 12, weight: .bold)).foregroundStyle(Color(red: 0.1, green: 0.08, blue: 0.07))
                     .frame(width: 30, height: 28).background(Circle().fill(Color(red: 0.14, green: 0.7, blue: 0.4)))
             }.buttonStyle(.kdPress).help("Copy the message and open WhatsApp on this chat. With no code, WhatsApp opens and you choose the chat.")
-            Button { managing = true } label: { Image(systemName: "person.crop.circle.badge.plus").font(.system(size: 15)).foregroundStyle(Butter.coral) }
+            Button { managing = true } label: { Image(systemName: "person.crop.circle.badge.plus").font(.system(size: 15)).foregroundStyle(Butter.burnt) }
                 .buttonStyle(.kdPress).help("Save a person or a group with a short code")
             Spacer(minLength: 0)
         }
@@ -369,19 +369,19 @@ struct WhatsAppManagerSheet: View {
             HStack(spacing: 8) {
                 field("Code, e.g. Jay", $code, 120)
                 field("Name (optional)", $name, 160)
-                field("Number with country code, +919993055511", $number, 260)
+                field("Number with country code, +14155550134", $number, 260)
             }
             HStack(spacing: 8) {
                 field("Or a group invite link, https://chat.whatsapp.com/\u{2026}", $link, 420)
                 Button { add() } label: { Label("Save", systemImage: "plus") }.buttonStyle(.kdProminent).tint(Butter.coral)
                     .disabled(WhatsAppBook.normal(code).isEmpty || (WhatsAppBook.digits(number).count < 8 && link.trimmingCharacters(in: .whitespaces).isEmpty))
             }
-            if !message.isEmpty { Text(message).font(KeyDoType.small).foregroundStyle(Butter.coral) }
+            if !message.isEmpty { Text(message).font(KeyDoType.small).foregroundStyle(Butter.burnt) }
             Text("A person opens their own chat with the message already written. A group can only be opened from its invite link (in WhatsApp: group info, Invite via link), and its message is copied for you to paste.")
                 .font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
         }
         .padding(20).frame(width: 720).background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        
     }
 
     private func field(_ placeholder: String, _ value: Binding<String>, _ width: CGFloat) -> some View {

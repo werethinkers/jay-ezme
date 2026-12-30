@@ -27,8 +27,8 @@ struct WishCreateChoiceSheet: View {
             case "prompt":
                 Text("Say what you want, for example \u{201C}anniversary card for my wife, warm and romantic\u{201D}. KeyDo copies the app you choose as the template and changes the name, heading and sign-off to match.")
                     .font(ZervaFonts.text(13.5)).foregroundStyle(WishLightTheme.muted)
-                TextEditor(text: $prompt).font(ZervaFonts.text(13)).frame(height: 90).padding(6)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color(nsColor: .textBackgroundColor)))
+                TextEditor(text: $prompt).scrollContentBackground(.hidden).font(ZervaFonts.text(13)).frame(height: 90).padding(6)
+                    .background(RoundedRectangle(cornerRadius: 8).fill(Butter.field))
                     .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line))
                 Picker("Template app", selection: $baseID) {
                     Text("None, start fresh").tag("")
@@ -47,7 +47,7 @@ struct WishCreateChoiceSheet: View {
             default:
                 Text("Start an empty app and set it up in four simple steps: Prompt, Design, Activate, Use.")
                     .font(ZervaFonts.text(13.5)).foregroundStyle(WishLightTheme.muted)
-                TextField("App name, for example Happy Onam", text: $blankName).textFieldStyle(.roundedBorder)
+                TextField("App name, for example Happy Onam", text: $blankName).textFieldStyle(.kdField)
                     .onSubmit { createBlank() }
                 Button { createBlank() } label: { Label("Create app", systemImage: "plus") }
                     .buttonStyle(.kdProminent).tint(Butter.coral)

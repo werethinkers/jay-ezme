@@ -1,6 +1,6 @@
 // Every AppDesigner app keeps at least three templates (looks) of the same form.
 //   temp1 is the default. temp2, temp3 and so on are the others; tempr picks one at random.
-//   Template names have at most 6 letters. Typing \hbd-rahul-temp2 (or a template's own name) makes that look.
+//   Template names have at most 6 letters. Typing \hbd-emma-temp2 (or a template's own name) makes that look.
 // Also here: the last values typed into an app, so an app always has something to fill in and never stops to ask.
 import SwiftUI
 import AppKit
@@ -41,7 +41,7 @@ struct DesignVariant: Codable, Identifiable, Hashable {
         if said == "tempr" || said == "random" || said == "rand" { return all.randomElement() }
         if let named = all.first(where: { $0.name.lowercased() == said }) { return named }
         if said.hasPrefix("temp"), let number = Int(said.dropFirst(4)), number >= 1, number <= all.count { return all[number - 1] }
-        // A bare number is the template number (\hbd-Rohit-3 is the third template), unless the app takes numbers as values.
+        // A bare number is the template number (\hbd-Emma-3 is the third template), unless the app takes numbers as values.
         if let number = Int(said), number >= 1, number <= all.count, !takesNumbers(design) { return all[number - 1] }
         return nil
     }
@@ -123,6 +123,15 @@ struct DesignVariant: Codable, Identifiable, Hashable {
         }
         design.variants = variants
         store.save(design)
+    }
+
+    /// Makes the missing looks one design at a time, so opening AppDesigner never freezes the app.
+    static func ensureCalmly() async {
+        for design in AppDesignStore.shared.designs {
+            if Task.isCancelled { return }
+            ensure(design.id)
+            try? await Task.sleep(nanoseconds: 60_000_000)
+        }
     }
 
     static func ensureAll() {
@@ -290,8 +299,8 @@ struct DesignTemplateBar: View {
                         Text(item.name + (item.isDefault ? " \u{2605}" : ""))
                             .font(ZervaFonts.text(12, .semibold))
                             .padding(.horizontal, 10).padding(.vertical, 4)
-                            .foregroundStyle(item.id == current.id ? Color.white : Butter.cocoa)
-                            .background(Capsule().fill(item.id == current.id ? Butter.coral : Color.white))
+                            .foregroundStyle(item.id == current.id ? Butter.onCoral : Butter.cocoa)
+                            .background(Capsule().fill(item.id == current.id ? Butter.coral : Butter.surface))
                             .overlay(Capsule().stroke(Butter.honey, lineWidth: 1))
                     }
                     .buttonStyle(.kdPress)
@@ -303,7 +312,7 @@ struct DesignTemplateBar: View {
                     .buttonStyle(.kdBordered).controlSize(.small).help("Save a copy of this template to keep the old one as it is")
                 Spacer()
                 Text("Name").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted)
-                TextField("6 letters", text: $nameText).textFieldStyle(.roundedBorder).frame(width: 84)
+                TextField("6 letters", text: $nameText).textFieldStyle(.kdField).frame(width: 84)
                     .onSubmit { commitName(current) }
                     .onChange(of: nameText) { _, value in if value.count > DesignTemplates.maxNameLength { nameText = String(value.prefix(DesignTemplates.maxNameLength)) } }
                 if !current.isDefault {

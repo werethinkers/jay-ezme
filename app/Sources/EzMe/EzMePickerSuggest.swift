@@ -117,7 +117,7 @@ struct PickerSuggestionRow: View {
             HStack(alignment: .center, spacing: 8) {
                 if let clip, SourceMedia.hasMedia(clip) { MediaClipThumb(clip: clip).frame(width: 34, height: 34) }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.coral).lineLimit(1)
+                    Text(title).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.burnt).lineLimit(1)
                     if !detail.isEmpty { Text(detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa).lineLimit(1) }
                 }
                 Spacer(minLength: 0)
@@ -153,7 +153,7 @@ struct RecordChooserRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
-                TextField(field.label + " (type a few letters)", text: $text).textFieldStyle(.roundedBorder)
+                TextField(field.label + " (type a few letters)", text: $text).textFieldStyle(.kdField)
                     .accessibilityLabel(field.label).help(field.label)
                     .onSubmit { if current == nil, let best = PickerRank.records(text, in: collection, limit: 1).first { text = best.alias.isEmpty ? best.name : best.alias } }
                 Button { open = true } label: { Label("Choose", systemImage: "list.bullet") }.buttonStyle(.kdBordered).controlSize(.small)

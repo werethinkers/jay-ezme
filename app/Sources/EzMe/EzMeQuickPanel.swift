@@ -20,7 +20,8 @@ extension Notification.Name {
     private static var lastCount = NSPasteboard.general.changeCount
     private static var changedAt = Date.distantPast
     private static var timer: Timer?
-    static let limit: TimeInterval = 20
+    /// Ten minutes: long enough to read a message and think, short enough that an old copy is not answered by mistake.
+    static let limit: TimeInterval = 600
 
     static func start() {
         guard timer == nil else { return }
@@ -92,19 +93,14 @@ enum QuickReply {
             model.hint = "Copied \(Int(ClipboardAge.seconds))s ago. Copy it again, then say reply"
             return
         }
-        // Replies always use OpenAI's economical model (GPT-4.1 mini), whatever model is chosen elsewhere.
-        let profile = CollectionAIModelProfile.starter
-        guard let apiKey = KeyStore.load(account: profile.keyAccount), !apiKey.isEmpty else {
-            model.hint = "Add your OpenAI key to write replies"
-            return
-        }
+        // The low-cost starter model is used first, then any other key, then Apple's model on this Mac.
         model.working = true
         model.hint = "Writing a \(style.label.lowercased()) reply\u{2026}"
         CursorBubble.show("Writing a \(style.label.lowercased()) reply\u{2026}", working: true)
         Task { @MainActor in
             defer { model.working = false }
             do {
-                let result = try await SharedAIClient.generate(profile: profile, key: apiKey, prompt: BusinessReply.prompt(context: String(source.prefix(12000)), style: style), maxTokens: 1200)
+                let result = try await KDWriter.write(BusinessReply.prompt(context: String(source.prefix(7000)), style: style), maxTokens: 1200, cheap: true)
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !result.isEmpty else { model.hint = "The reply came back empty"; CursorBubble.show("The reply came back empty", working: false, hideAfter: 3); return }
                 NSPasteboard.general.clearContents()
@@ -117,8 +113,8 @@ enum QuickReply {
                     CursorBubble.show("Reply copied. Press \u{2318}V to paste", working: false, hideAfter: 5)
                 }
             } catch {
-                model.hint = "Reply failed"
-                CursorBubble.show("Reply failed. Try again", working: false, hideAfter: 3)
+                model.hint = error.localizedDescription
+                CursorBubble.show(error.localizedDescription, working: false, hideAfter: 5)
             }
         }
     }
@@ -273,7 +269,6 @@ struct QuickPanelView: View {
         .frame(width: 360, height: 226)
         .background(Butter.butter, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Butter.honey, lineWidth: 1))
-        .environment(\.colorScheme, .light)
         .onChange(of: voice.phase) { _, phase in
             if phase == .off { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { if KeyDoVoice.shared.phase == .off { close() } } }
         }
@@ -388,7 +383,7 @@ struct QuickPanelView: View {
 
     private func setupButton(_ title: String, _ symbol: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Label(title, systemImage: symbol).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Color.white)
+            Label(title, systemImage: symbol).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Butter.chosenInk)
                 .frame(maxWidth: .infinity, minHeight: 36).background(Butter.coralInk, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .buttonStyle(.plain)
@@ -425,7 +420,7 @@ struct QuickPanelView: View {
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: item.symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.coralInk).frame(width: 24, height: 24)
-                    .background(Butter.coral.opacity(0.14), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .background(Butter.tile, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
                 Text(item.title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -483,7 +478,7 @@ struct QuickRunListener: View {
         model.text = text
         model.working = working
         if panel == nil {
-            let host = NSHostingView(rootView: BubbleView(model: model))
+            let host = KDStillView(NSHostingView(rootView: BubbleView(model: model)))
             let made = NSPanel(contentRect: NSRect(x: 0, y: 0, width: 300, height: 40), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
             made.contentView = host
             made.isOpaque = false
@@ -565,7 +560,6 @@ struct QuickRunListener: View {
             .padding(.horizontal, 12).frame(height: 34)
             .background(Butter.cream, in: Capsule())
             .overlay(Capsule().stroke(Butter.coral, lineWidth: 1.5))
-            .environment(\.colorScheme, .light)
             .fixedSize()
         }
     }

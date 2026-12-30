@@ -2,6 +2,29 @@
 
 KeyDo was called EzMe until 2026-11-12. These rules cover the name, logo, icon and colours. They are taken from the logo files supplied by Vijay Jain (`keydo-logo.png`, `keydo-icon.png`). The logo was replaced on 2026-11-14: the "do" in the word is coral, the rest charcoal.
 
+## Trial look on `arinjay-new-ui` (28 December 2026)
+
+This branch tries a new look inside the Mac app. It replaces "Look since 5.20" below for this branch only; the brand files in this folder, the website and the iPhone app are unchanged. The new mark has not had a trademark check.
+
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `cocoa` | #1D2022 charcoal | #EDEFF1 | text and icons |
+| `butter` | #E9EDEF mist | #17191D | the window |
+| `cream` | #F6F8F9 | #1D2024 | bars, sheets, side lists |
+| `surface` | #FFFFFF | #23272C | cards, the popup |
+| `field` / `fieldLine` | #FFFFFF / #BFC6CB | #1A1D21 / #434A52 | what you type in (`.kdField`, `.kdTextBox`) |
+| `tile` | #E9EDEF | #2E3339 | quiet tiles on a card |
+| `honey` | #D5DADE | #363B42 | thin lines |
+| `inkMuted` | #4A5157 slate | #AAB1B8 | second line of text |
+| `coral` | #FC774D | #FF835C | the one main button, always with `onCoral` charcoal text |
+| `burnt` | #BC3F17 | #FFB79E | small accents in text and icons |
+| `chosen` / `chosenInk` | #1D2022 / white | #454C55 / white | the chosen tab, row or item |
+| `deep` | #1D2022 | #0E1012 | the dock and dark panels, with white text |
+
+Every token is made with `Butter.pair(light, dark)` and is resolved when it is drawn, so a colour can never be left behind when the look changes. Do not force a page to `.light`, and do not write `Butter.isDark ? a : b` for a colour: add a pair. Tools have one quiet colour for each job (`KDJobColor`).
+
+Font: Instrument Sans (SIL Open Font License, `Resources/Fonts/InstrumentSans-OFL.txt`) through `ZervaFonts` and `KeyDoType`. Corners: 10 to 12 for buttons and tiles, 14 for rows, 18 for panels and the popup. The popup opens with no animation; everything else moves in about 0.15 seconds. The mark is drawn by `KDMark` in `EzMeNewLook.swift`.
+
 ## Name
 
 - Write it **KeyDo**: capital K, capital D, one word. The logo itself uses lowercase "keydo"; that is a drawing, not the spelling for text.

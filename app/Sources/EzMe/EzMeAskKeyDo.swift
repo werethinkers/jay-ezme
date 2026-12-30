@@ -32,7 +32,7 @@ enum KeyDoTopics {
         KeyDoTopic(title: "Font Creator", line: "Upload a picture of a letter and get a whole A to Z font. 20 ready fonts included, usable in Wish Studio and every design.", keywords: ["font", "fonts", "letters", "alphabet", "typeface", "lettering", "name style", "font creator"], section: "AppBuilder", app: "Font Creator"),
         KeyDoTopic(title: "Bollywood 80s", line: "Give any picture a warm, grainy 80s Bollywood film poster look.", keywords: ["bollywood", "80s", "retro", "vintage", "film", "poster look", "old style"], section: "AppBuilder", app: "Bollywood 80s"),
         KeyDoTopic(title: "Template Designer", line: "Design picture templates with text boxes, logos and fonts.", keywords: ["template", "design", "text box", "font", "layout", "canvas"], section: "AppBuilder", app: "Template Designer"),
-        KeyDoTopic(title: "WishStudio", line: "Make birthday, Diwali, anniversary and other wish cards. Type a command such as hbd-Rahul to get a card.", keywords: ["wish", "birthday", "hbd", "anniversary", "hwa", "diwali", "festival", "greeting", "card", "invitation", "gift", "gifting"], section: "WishStudio"),
+        KeyDoTopic(title: "WishStudio", line: "Make birthday, anniversary, holiday and other wish cards. Type a command such as hbd-Emma to get a card.", keywords: ["wish", "birthday", "hbd", "anniversary", "hwa", "diwali", "festival", "greeting", "card", "invitation", "gift", "gifting"], section: "WishStudio"),
         KeyDoTopic(title: "Ez Studio", line: "Ez Tools: draw and fix pictures with AI, resize media, edit video and more.", keywords: ["ez tools", "tools", "draw", "ai picture", "generate image", "fix picture", "edit picture", "ai image"], section: "Ez Studio"),
         KeyDoTopic(title: "Marketplace", line: "Get or share shortcut packs with other people.", keywords: ["marketplace", "pack", "share", "sell", "buy", "download pack"], section: "Marketplace"),
         KeyDoTopic(title: "Browser", line: "A web browser inside KeyDo with tabs and a side panel for AI sites.", keywords: ["browser", "website", "web", "google", "tabs", "side panel", "open site"], section: "Browser"),
@@ -75,18 +75,34 @@ struct KeyDoAskCard: View {
 
     @State private var text = ""
     @State private var turns: [Turn] = []
+    private static let ideas: [(words: String, symbol: String)] = [
+        ("Make a birthday card", "birthday.cake"), ("Rename my files", "folder"), ("Put my logo on a photo", "photo"), ("Write a prompt for AI", "sparkle"),
+        ("Save text I type often", "keyboard"), ("Make an app for my work", "square.grid.2x2"), ("Join pictures on one sheet", "square.grid.2x2.fill"), ("Edit a video", "film"), ("Add my AI key", "key"),
+    ]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Image(systemName: "bubble.left.and.text.bubble.right.fill").foregroundStyle(Butter.coral)
-                Text("Ask KeyDo").font(KeyDoType.section)
-                Text("Say what you want to do. KeyDo shows which app helps and opens it.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
-            }
+            Text("Say what you want to do. KeyDo shows which tool helps and opens it.").font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa)
             HStack(spacing: 8) {
                 TextField("For example: make a birthday card, rename files, add my logo to a photo", text: $text)
-                    .textFieldStyle(.roundedBorder).onSubmit { ask() }
+                    .textFieldStyle(.kdField).onSubmit { ask() }
                 Button("Ask") { ask() }.buttonStyle(.kdProminent).tint(Butter.coral).disabled(text.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+            if turns.isEmpty {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 10)], spacing: 10) {
+                    ForEach(Self.ideas, id: \.words) { idea in
+                        Button { text = idea.words; ask() } label: {
+                            HStack(spacing: 12) {
+                                KDToolIcon(symbol: idea.symbol, job: "Create", size: 38)
+                                Text(idea.words).font(ZervaFonts.text(14.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
+                                Spacer(minLength: 0)
+                            }
+                            .padding(10).background(Butter.butter, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.kdPress)
+                    }
+                }
+                .padding(.top, 8)
             }
             ForEach(turns.suffix(3)) { turn in
                 VStack(alignment: .leading, spacing: 6) {
@@ -101,13 +117,13 @@ struct KeyDoAskCard: View {
                             Spacer()
                             Button("Open") { KeyDoTopics.open(topic) }.buttonStyle(.kdBordered).controlSize(.small)
                         }
-                        .padding(8).background(Butter.coral.opacity(0.07), in: RoundedRectangle(cornerRadius: 8))
+                        .padding(8).background(Butter.tile, in: RoundedRectangle(cornerRadius: 8))
                     }
                 }
             }
         }
-        .padding(14)
-        .background(Butter.cream.opacity(0.7), in: RoundedRectangle(cornerRadius: 14))
+        .padding(20)
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private func ask() {
@@ -166,7 +182,7 @@ struct KeyDoFeatureGuide: View {
                     if let steps = KeyDoHowTo.steps[topic.title] {
                         ForEach(Array(steps.enumerated()), id: \.offset) { index, step in
                             HStack(alignment: .top, spacing: 8) {
-                                Text("\(index + 1)").font(ZervaFonts.text(11.5, .bold)).foregroundStyle(.white).frame(width: 20, height: 20).background(Butter.coral, in: Circle())
+                                Text("\(index + 1)").font(ZervaFonts.text(11.5, .bold)).foregroundStyle(Butter.onCoral).frame(width: 20, height: 20).background(Butter.coral, in: Circle())
                                 Text(step).font(ZervaFonts.text(13.5))
                             }
                         }
@@ -213,7 +229,6 @@ struct KeyDoChatPage: View {
                 KeyDoFeatureGuide()
             default:
                 KeyDoAskCard()
-                Text("Try: \u{201C}make a birthday card\u{201D}, \u{201C}rename my files\u{201D}, \u{201C}put my logo on a photo\u{201D}, \u{201C}where are my credits\u{201D}.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             }
         }
         .frame(maxWidth: 980, alignment: .leading)

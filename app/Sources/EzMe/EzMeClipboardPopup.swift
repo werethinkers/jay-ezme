@@ -25,11 +25,11 @@ enum KeyDoClipboardHotKey {
         }, 1, &spec, nil, &handler)
         let id = EventHotKeyID(signature: OSType(0x4B44_4342), id: 1)
         RegisterEventHotKey(UInt32(kVK_ANSI_C), UInt32(controlKey | cmdKey), id, GetApplicationEventTarget(), 0, &ref)
-        // Press Command-C twice quickly: the first copies as always, the second opens the clipboard window.
+        // Off unless chosen in Settings, because copying twice by accident is common. Press Command-C twice quickly: the first copies as always, the second opens the clipboard window.
         // A global monitor only listens. It cannot swallow or change a key, so typing and copying are never blocked.
         if doubleCopyMonitor == nil {
             doubleCopyMonitor = NSEvent.addGlobalMonitorForEvents(matching: .keyDown) { event in
-                guard !event.isARepeat, event.keyCode == UInt16(kVK_ANSI_C),
+                guard KDQuiet.doubleCopy, !event.isARepeat, event.keyCode == UInt16(kVK_ANSI_C),
                       event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command else { return }
                 let now = Date()
                 let quick = now.timeIntervalSince(lastCopy) < 0.45
@@ -79,7 +79,7 @@ private final class ClipboardKeyPanel: NSPanel {
         p.hasShadow = true
         p.isMovableByWindowBackground = true
         p.delegate = self
-        p.contentView = NSHostingView(rootView: ClipboardPopupView(choose: { [weak self] entry in self?.paste(entry) }, close: { [weak self] in self?.close() }).keyDoThemed())
+        p.contentView = KDStillView(NSHostingView(rootView: ClipboardPopupView(choose: { [weak self] entry in self?.paste(entry) }, close: { [weak self] in self?.close() }).keyDoThemed()))
         let mouse = NSEvent.mouseLocation
         let screen = NSScreen.screens.first(where: { $0.frame.contains(mouse) }) ?? NSScreen.main
         let visible = screen?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1200, height: 800)
@@ -101,16 +101,7 @@ private final class ClipboardKeyPanel: NSPanel {
         let app = returnApp
         close()
         guard AXIsProcessTrusted() else { return } // Without that permission it is copied; the person presses Command V.
-        app?.activate(options: [])
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-            let source = CGEventSource(stateID: .hidSystemState)
-            let down = CGEvent(keyboardEventSource: source, virtualKey: UInt16(kVK_ANSI_V), keyDown: true)
-            down?.flags = .maskCommand
-            down?.post(tap: .cghidEventTap)
-            let up = CGEvent(keyboardEventSource: source, virtualKey: UInt16(kVK_ANSI_V), keyDown: false)
-            up?.flags = .maskCommand
-            up?.post(tap: .cghidEventTap)
-        }
+        if let app { KDKeys.paste(into: app) }
     }
 }
 
@@ -136,10 +127,10 @@ struct ClipboardRowLabel: View {
                 Image(systemName: entry.isLink ? "link" : "text.alignleft").foregroundStyle(fgMuted).frame(width: 18)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(!entry.title.isEmpty ? entry.title : (entry.isImage ? "Image" : entry.text.trimmingCharacters(in: .whitespacesAndNewlines)))
+                Text(!entry.title.isEmpty ? entry.title : (entry.isImage ? "Image" : KDSecrets.shown(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))))
                     .font(entry.title.isEmpty ? KeyDoType.body : KeyDoType.rowTitle).foregroundStyle(fg).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading)
                 if !entry.title.isEmpty && !entry.isImage {
-                    Text(entry.text.trimmingCharacters(in: .whitespacesAndNewlines)).font(KeyDoType.small).foregroundStyle(fgMuted).lineLimit(1)
+                    Text(KDSecrets.shown(entry.text.trimmingCharacters(in: .whitespacesAndNewlines))).font(KeyDoType.small).foregroundStyle(fgMuted).lineLimit(1)
                 }
                 Text((entry.app.isEmpty ? "" : entry.app + " \u{00B7} ") + entry.date.formatted(.relative(presentation: .named)) + "  \u{00B7}  " + displayTrigger(KeyDoClipboard.shared.suggestedShortcut(for: entry)))
                     .font(KeyDoType.caption).foregroundStyle(fgMuted)

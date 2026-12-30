@@ -69,7 +69,8 @@ final class EzMeCloud: ObservableObject {
     }
 
     init() {
-        if let raw = KeyStore.load(account: Self.sessionAccount), let data = raw.data(using: .utf8),
+        // Without an account server there is no session to look for, so the Keychain is left alone and the app opens at once.
+        if KeyDoServer.isSet, let raw = KeyStore.load(account: Self.sessionAccount), let data = raw.data(using: .utf8),
            let saved = try? JSONDecoder().decode(EzMeCloudSession.self, from: data) {
             session = saved
         }
@@ -77,6 +78,13 @@ final class EzMeCloud: ObservableObject {
 
     var isSignedIn: Bool { session != nil }
     var email: String { session?.email ?? "" }
+
+    nonisolated static func profileDirectoryPath(identity: String) -> URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("MiniJ", isDirectory: true)
+            .appendingPathComponent("Profiles", isDirectory: true)
+            .appendingPathComponent(ezmeProfileSlug(identity), isDirectory: true)
+    }
 
     static func profileDirectory(identity: String) -> URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -841,7 +849,7 @@ struct EzMeCloudOTPView: View {
             TextField("6-digit code", text: $code)
                 .font(.system(size: 32, weight: .semibold, design: .monospaced))
                 .multilineTextAlignment(.center)
-                .textFieldStyle(.roundedBorder)
+                .textFieldStyle(.kdField)
                 .frame(width: 200)
                 .onChange(of: code) { v in if v.count > 6 { code = String(v.prefix(6)) } }
             Button(action: { cloud.verifyEmailOTP(code: code, onSignedIn: onSignedIn) }) {
@@ -867,10 +875,10 @@ struct EzMeCloudOTPView: View {
 struct EzMeCloudSignInView: View {
     @ObservedObject var cloud: EzMeCloud
     var onSignedIn: (String) -> Void
+    var onLocal: () -> Void = {}
     @State private var email = ""
     @State private var password = ""
     @State private var creating = false
-
     @State private var showPassword = false
 
     private func submit() { cloud.signIn(email: email, password: password, create: creating, onSignedIn: onSignedIn) }
@@ -879,72 +887,88 @@ struct EzMeCloudSignInView: View {
         if let otpEmail = cloud.pendingOTPEmail {
             EzMeCloudOTPView(cloud: cloud, email: otpEmail, onSignedIn: onSignedIn)
         } else {
-        VStack(spacing: 18) {
-            Spacer()
-            if let logo = ezMeBrandImage() {
-                Image(nsImage: logo).resizable().scaledToFit().frame(width: 150, height: 100)
-            }
-            Text("Welcome to KeyDo").font(ZervaFonts.text(30, .semibold))
-            Text("Sign in to use your shortcuts, collections and media on every Mac.")
-                .font(ZervaFonts.text(17, .semibold)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center).frame(maxWidth: 460)
-            KDSegmentedPicker(selection: $creating, options: [KDSegmentOption(value: false, title: "Sign in", icon: nil), KDSegmentOption(value: true, title: "Create account", icon: nil)]).frame(minWidth: 280).labelsHidden()
-            VStack(spacing: 10) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Username (your email)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
-                    TextField("you@example.com", text: $email).textFieldStyle(.roundedBorder).textContentType(.username).onSubmit(submit)
-                }
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Password").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted)
-                    ZStack(alignment: .trailing) {
-                        Group {
-                            if showPassword {
-                                TextField(creating ? "At least 8 characters" : "Your password", text: $password)
-                            } else {
-                                SecureField(creating ? "At least 8 characters" : "Your password", text: $password)
-                            }
-                        }
-                        .textFieldStyle(.roundedBorder).textContentType(.password).onSubmit(submit)
-                        Button { showPassword.toggle() } label: {
-                            Image(systemName: showPassword ? "eye.slash.fill" : "eye.fill")
-                                .font(.system(size: 13)).foregroundStyle(Butter.inkMuted).frame(width: 28, height: 22).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.kdPress).padding(.trailing, 4)
-                        .help(showPassword ? "Hide password" : "Show password")
+            ScrollView {
+                VStack(spacing: 22) {
+                    KDMark(size: 64)
+                    VStack(spacing: 8) {
+                        Text("Welcome to KeyDo").font(ZervaFonts.display(38)).tracking(-1.4).foregroundStyle(Butter.cocoa)
+                        Text("Type, speak, create and find, in any app on your Mac.").font(ZervaFonts.text(16)).foregroundStyle(Butter.inkMuted)
                     }
+                    Button(action: onLocal) {
+                        Text("Start using KeyDo").frame(width: 300, height: 24)
+                    }
+                    .buttonStyle(.kdProminent).controlSize(.large).keyboardShortcut(KeyDoServer.isSet ? nil : .defaultAction)
+                    Text("No account needed. Everything stays on this Mac.").font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted)
+                    if KeyDoServer.isSet { account }
                 }
+                .padding(.vertical, 48).padding(.horizontal, 28)
+                .frame(maxWidth: .infinity)
             }
-            .frame(width: 320)
-            Button(action: submit) {
-                Text(creating ? "Create account" : "Sign in").font(ZervaFonts.text(14, .semibold)).frame(width: 280, height: 26)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Butter.butter)
+        }
+    }
+
+    /// Only for people who want the same shortcuts on a second Mac.
+    private var account: some View {
+        VStack(spacing: 14) {
+            Text("Use KeyDo on more than one Mac").font(ZervaFonts.text(17, .bold)).foregroundStyle(Butter.cocoa)
+            HStack(spacing: 4) {
+                choice("Sign in", on: !creating) { creating = false }
+                choice("Create account", on: creating) { creating = true }
             }
-            .buttonStyle(.kdProminent).controlSize(.large)
-            .disabled(cloud.isWorking || email.isEmpty || password.isEmpty)
+            field("Email") { TextField("you@example.com", text: $email).textContentType(.username) }
+            field("Password") {
+                HStack(spacing: 6) {
+                    if showPassword { TextField(creating ? "At least 8 characters" : "Your password", text: $password) }
+                    else { SecureField(creating ? "At least 8 characters" : "Your password", text: $password) }
+                    Button { showPassword.toggle() } label: {
+                        Image(systemName: showPassword ? "eye.slash" : "eye").font(.system(size: 13, weight: .medium)).foregroundStyle(Butter.inkMuted)
+                            .frame(width: 26, height: 26).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.kdPress).help(showPassword ? "Hide password" : "Show password")
+                }
+                .textContentType(.password)
+            }
+            Button(action: submit) { Text(creating ? "Create account" : "Sign in").frame(maxWidth: .infinity).frame(height: 20) }
+                .buttonStyle(.kdBordered).controlSize(.large).disabled(cloud.isWorking || email.isEmpty || password.isEmpty)
             if !creating {
-                Button("Forgot password?") { cloud.sendPasswordReset(email: email) }.buttonStyle(.link).font(ZervaFonts.text(11.5))
+                Button("Forgot password?") { cloud.sendPasswordReset(email: email) }.buttonStyle(.kdPress).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.inkMuted)
             }
-            HStack(spacing: 10) {
-                Rectangle().fill(.secondary.opacity(0.25)).frame(height: 1)
-                Text("or").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
-                Rectangle().fill(.secondary.opacity(0.25)).frame(height: 1)
-            }
-            .frame(width: 320)
+            Rectangle().fill(Butter.honey).frame(height: 1)
             KeyDoOAuthButtons(cloud: cloud, onSignedIn: onSignedIn)
             if cloud.isWorking {
-                HStack(spacing: 8) { ProgressView().controlSize(.small); Text(cloud.status).foregroundStyle(Butter.inkMuted) }
+                HStack(spacing: 8) { ProgressView().controlSize(.small); Text(cloud.status).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted) }
             } else if !cloud.status.isEmpty {
-                Text(cloud.status).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center).frame(maxWidth: 460)
+                Text(cloud.status).font(ZervaFonts.text(13.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center)
             }
             if let error = cloud.lastError {
-                Label(error, systemImage: "exclamationmark.triangle.fill").foregroundStyle(Butter.burnt).frame(maxWidth: 460)
+                Label(error, systemImage: "exclamationmark.triangle.fill").font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.burnt).multilineTextAlignment(.center)
             }
-            Spacer()
-            Text("Everything you save, including your AI keys, lives in your private KeyDo cloud account. When you sign out, KeyDo removes it from this Mac.")
-                .font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).multilineTextAlignment(.center).frame(maxWidth: 520).padding(.bottom, 24)
         }
-        .padding(28)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(LinearGradient(colors: [Butter.teal.opacity(0.04), Butter.plum.opacity(0.05)], startPoint: .topLeading, endPoint: .bottomTrailing))
-        } // end else (OTP pending)
+        .padding(22).frame(width: 380)
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .padding(.top, 14)
+    }
+
+    private func choice(_ title: String, on: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title).font(ZervaFonts.text(14, .semibold)).foregroundStyle(on ? Butter.chosenInk : Butter.cocoa)
+                .frame(maxWidth: .infinity).frame(height: 36)
+                .background(on ? Butter.chosen : Butter.tile, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        }
+        .buttonStyle(.kdPress).accessibilityAddTraits(on ? .isSelected : [])
+    }
+
+    private func field<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(title).font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
+            content()
+                .textFieldStyle(.plain).font(ZervaFonts.text(15)).foregroundStyle(Butter.cocoa).onSubmit(submit)
+                .padding(.horizontal, 12).frame(height: 40)
+                .background(Butter.surface, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).stroke(Butter.cocoa.opacity(0.45), lineWidth: 1))
+        }
     }
 }
 

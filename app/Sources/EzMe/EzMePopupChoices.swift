@@ -25,7 +25,7 @@ struct TemplateStrip: View {
                                 if let image = choice.image {
                                     Image(nsImage: image).resizable().interpolation(.medium).scaledToFit().padding(3)
                                 } else if choice.token == "tempr" {
-                                    Image(systemName: "dice.fill").font(.system(size: 22)).foregroundStyle(Butter.coral)
+                                    Image(systemName: "dice.fill").font(.system(size: 22)).foregroundStyle(Butter.burnt)
                                 } else {
                                     ProgressView().controlSize(.small)
                                 }

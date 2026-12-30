@@ -74,7 +74,7 @@ import SwiftUI
         return nil
     }
 
-    /// A shortcut key said somewhere in a sentence ("send ss10 to Rahul"). Spaces are ignored so "s s 10" works.
+    /// A shortcut key said somewhere in a sentence ("send ss10 to Emma"). Spaces are ignored so "s s 10" works.
     static func spotted(in sentence: String, collection: String) -> Clip? {
         let collapsed = plain(sentence)
         let all = clips(in: collection).filter { plain($0.key).count >= 3 && plain($0.key).contains(where: { $0.isNumber }) }
@@ -103,13 +103,13 @@ struct WishChooserRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 6) {
                 TextField(field.label + " (type a few letters, a shortcut like ss10, or a number)", text: $text)
-                    .textFieldStyle(.roundedBorder).accessibilityLabel(field.label).help(field.label)
+                    .textFieldStyle(.kdField).accessibilityLabel(field.label).help(field.label)
                     .onSubmit { if !settled, let best = PickerRank.clips(text, in: collection, limit: 1).first { text = best.key } }
                 Button { open = true } label: { Label("Choose", systemImage: "list.bullet.rectangle") }
                     .buttonStyle(.kdBordered).controlSize(.small)
                     .popover(isPresented: $open, arrowEdge: .bottom) { Group {
                         WishListView(collection: collection) { clip in text = clip.key; open = false }.frame(width: 380, height: 420)
-                    }.environment(\.colorScheme, .light) }
+                    } }
             }
             if !settled && !text.trimmingCharacters(in: .whitespaces).isEmpty {
                 let near = PickerRank.clips(text, in: collection, limit: 5)
@@ -127,7 +127,7 @@ struct WishChooserRow: View {
                 HStack(alignment: .top, spacing: 6) {
                     Image(systemName: "checkmark.circle.fill").foregroundStyle(Butter.leaf)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(WishShortcutLayer.typedKey(chosen)).font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.coral)
+                        Text(WishShortcutLayer.typedKey(chosen)).font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.burnt)
                         Text(chosen.text).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).lineLimit(4)
                     }
                 }
@@ -164,7 +164,7 @@ struct WishListView: View {
                         ForEach(shown, id: \.id) { clip in
                             Button { onPick(clip) } label: {
                                 VStack(alignment: .leading, spacing: 2) {
-                                    Text(WishShortcutLayer.typedKey(clip)).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.coral)
+                                    Text(WishShortcutLayer.typedKey(clip)).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.burnt)
                                     Text(clip.text).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa).lineLimit(3).multilineTextAlignment(.leading)
                                 }
                                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)

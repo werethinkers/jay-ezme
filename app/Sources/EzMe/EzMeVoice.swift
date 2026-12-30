@@ -203,6 +203,16 @@ final class KeyDoVoice: ObservableObject {
         return saved.isEmpty ? Locale.current.identifier : saved
     }
 
+    /// Names the microphone should expect: saved shortcuts, tools and the usual commands.
+    var names: [String] {
+        // Names come first: a person's name is what a microphone gets wrong most.
+        let own = (appHandlers?.vocabulary() ?? []).filter { $0.contains(" ") || $0.first?.isUppercase == true }
+        let learned = Array(KDNames.all.values.prefix(20)) + KDBrands.all.prefix(6).map { $0.name }
+        // The person's own name before everything else, alone and the way it is said.
+        let me = KDMe.name.isEmpty ? [] : [KDMe.name, "I am " + KDMe.name]
+        return Array((me + ["KeyDo", "WhatsApp", "make a poster"] + KDEars.people + learned + own.prefix(50) + KDCatalog.all.map { $0.title }).prefix(100))
+    }
+
     // MARK: Wiring
     private var popupHandlers: Handlers?
     private var appHandlers: Handlers?
@@ -499,8 +509,13 @@ final class KeyDoVoice: ObservableObject {
             }
             scheduleProcess(text)
         }
-        if error != nil, result?.isFinal != true {
+        if let error, result?.isFinal != true {
             debounce?.cancel()
+            // Speech recognition needs Dictation, which is a separate switch in System Settings. Say so at once instead of retrying.
+            if Self.dictationIsOff(error) {
+                fail("Turn on Dictation in System Settings \u{2192} Keyboard, then press the microphone again.")
+                return
+            }
             if sinkActive { sinkText = partial; commitSentence(restart: false) }
             else if !partial.isEmpty { process(partial, final: true) }
             quickFailures = Date().timeIntervalSince(lastStart) < 2 ? quickFailures + 1 : 0
@@ -511,6 +526,11 @@ final class KeyDoVoice: ObservableObject {
             }
             recycle(after: 0.4)
         }
+    }
+
+    nonisolated static func dictationIsOff(_ error: Error) -> Bool {
+        let problem = error as NSError
+        return (problem.domain == "kLSRErrorDomain" && problem.code == 201) || problem.localizedDescription.contains("Dictation are disabled")
     }
 
     /// If the microphone stops delivering sound while listening (a device change, another app took it), start again by itself.
@@ -654,8 +674,12 @@ final class KeyDoVoice: ObservableObject {
         handlers?.search(phrase)
         // At the app level, "open the browser" or "go to dashboard" happens straight away.
         let liveCommand = context == .app && KeyDoLive.looksLikeCommand(phraseWords)
-        if context == .app, let first = phraseWords.first, first == "open" || first == "go" || liveCommand,
-           phraseWords.count >= (liveCommand ? 1 : 2), !["to", "the", "my", "a"].contains(phraseWords.last ?? "") {
+        // Anything else you say in KeyDo is acted on too, after a slightly longer pause, unless the words are going into a text box.
+        let typing = (NSApp.keyWindow?.firstResponder as? NSTextView)?.isEditable == true
+        let first = phraseWords.first ?? ""
+        let direct = first == "open" || first == "go" || liveCommand
+        if context == .app, direct || !typing,
+           phraseWords.count >= (liveCommand || !direct ? 1 : 2), !["to", "the", "my", "a", "for", "of", "and"].contains(phraseWords.last ?? "") {
             // Act as soon as the sentence is complete, not on its second word: wait a short beat for more words,
             // so "open wish" is never run while you are still saying "open wish studio".
             openTask?.cancel()
@@ -664,12 +688,12 @@ final class KeyDoVoice: ObservableObject {
                 // A sentence that ends on "and" or "then" has another command coming: give it time.
                 let tail = captured.split(separator: " ").last.map(String.init) ?? ""
                 let more = ["and", "then", "that", "afterwards", "also"].contains(tail)
-                try? await Task.sleep(nanoseconds: more ? 1_800_000_000 : (liveCommand ? 900_000_000 : 650_000_000))
+                try? await Task.sleep(nanoseconds: more ? 1_800_000_000 : (liveCommand ? 900_000_000 : (direct ? 650_000_000 : 1_250_000_000)))
                 guard !Task.isCancelled, let self, self.phrase == captured else { return }
                 self.phraseWords = []
                 self.phrase = ""
                 self.handlers?.search("")
-                self.say(liveCommand ? "Got it" : "Opening \u{201C}\(captured.replacingOccurrences(of: "open ", with: ""))\u{201D}", sound: .enter)
+                self.say(direct && !liveCommand ? "Opening \u{201C}\(captured.replacingOccurrences(of: "open ", with: ""))\u{201D}" : "Got it", sound: .enter)
                 self.handlers?.open(captured)
             }
         }
@@ -878,7 +902,7 @@ struct VoiceControlBar: View {
             }
         }
         .padding(.horizontal, 10).padding(.vertical, 8)
-        .background(Butter.coral.opacity(0.07), in: RoundedRectangle(cornerRadius: 12))
+        .background(Butter.tile, in: RoundedRectangle(cornerRadius: 12))
         .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.coral.opacity(voice.phase == .listening ? 0.45 : 0.2)))
         .animation(.easeInOut(duration: 0.18), value: voice.phase)
     }
@@ -906,6 +930,7 @@ struct VoiceSettingsPanel: View {
     @AppStorage(VoiceKeys.doubleBackslash) private var doubleBackslash = true
     @AppStorage(VoiceKeys.sounds) private var sounds = true
     @AppStorage(VoiceKeys.locale) private var locale = ""
+    @AppStorage(PillLook.key) private var pill = true
 
     private let languages: [(String, String)] = [("", "Same as this Mac"), ("en-IN", "English (India)"), ("en-US", "English (US)"), ("en-GB", "English (UK)"), ("hi-IN", "Hindi")]
     private let commands: [(String, String)] = [
@@ -917,12 +942,14 @@ struct VoiceSettingsPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: "waveform.badge.mic").foregroundStyle(Butter.coral)
+                Image(systemName: "waveform.badge.mic").foregroundStyle(Butter.burnt)
                 Text("Voice settings").font(ZervaFonts.text(13, .semibold))
                 Spacer()
             }
             toggle("Keep listening after a shortcut is pasted", "The microphone stays on in the background. Say “open popup” to bring the popup back.", $continuous)
             toggle("Press \\ twice to start voice", "A quick double backslash starts listening. Turn this off if you type \\\\ in code or file paths.", $doubleBackslash)
+            toggle("Dynamic Island", "Shows matches and your voice over any app. Turn it off to use the big popup.", $pill)
+                .onChange(of: pill) { _, _ in PillCenter.shared.placeChanged() }
             toggle("Sound cues", "A short sound when listening starts, pauses, stops or when you say enter.", $sounds)
             HStack {
                 Text("Language").font(ZervaFonts.text(12, .medium))
@@ -950,8 +977,8 @@ struct VoiceSettingsPanel: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Butter.coral.opacity(0.06), in: RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.coral.opacity(0.22)))
+        .background(Butter.tile, in: RoundedRectangle(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Butter.honey))
     }
 
     private func toggle(_ title: String, _ detail: String, _ binding: Binding<Bool>) -> some View {
@@ -1118,7 +1145,7 @@ struct VoiceSearchAssistant: View {
             ZStack(alignment: .bottomTrailing) {
                 KeyDoVoiceIcon(kind: .one, size: 58, active: listening || form.active)
                 if paused {
-                    Image(systemName: "pause.fill").font(.system(size: 9, weight: .semibold)).foregroundStyle(.white)
+                    Image(systemName: "pause.fill").font(.system(size: 9, weight: .semibold)).foregroundStyle(Butter.onCoral)
                         .frame(width: 20, height: 20).background(Circle().fill(Butter.coral)).overlay(Circle().stroke(.white, lineWidth: 1.5))
                         .offset(x: 4, y: 4)
                 }
@@ -1134,7 +1161,7 @@ struct VoiceSearchAssistant: View {
     private var card: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: "waveform.badge.mic").foregroundStyle(Butter.coral)
+                Image(systemName: "waveform.badge.mic").foregroundStyle(Butter.burnt)
                 Text("Voice commands").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
                 Spacer()
                 Button { withAnimation { expanded = false } } label: {
@@ -1161,7 +1188,7 @@ struct VoiceSearchAssistant: View {
                     Text("Search · \(model.query)")
                         .font(ZervaFonts.text(13, .semibold)).lineLimit(2)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(9).background(Butter.coral.opacity(0.08), in: RoundedRectangle(cornerRadius: 9))
+                        .padding(9).background(Butter.tile, in: RoundedRectangle(cornerRadius: 9))
                 }
                 results
                 if let collection = model.matchingCollection {
@@ -1193,7 +1220,7 @@ struct VoiceSearchAssistant: View {
         .padding(13)
         .frame(width: 340, alignment: .leading)
         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 17))
-        .overlay(RoundedRectangle(cornerRadius: 17).stroke(Butter.coral.opacity(0.2)))
+        .overlay(RoundedRectangle(cornerRadius: 17).stroke(Butter.honey))
         .shadow(color: .black.opacity(0.16), radius: 14, y: 6)
         .transition(.move(edge: .bottom).combined(with: .opacity))
     }
@@ -1206,13 +1233,13 @@ struct VoiceSearchAssistant: View {
                         ForEach(Array(model.matches.enumerated()), id: \.element.id) { index, clip in
                             Button { model.selected = index; model.open(clip) } label: {
                                 HStack(spacing: 8) {
-                                    Image(systemName: clip.files.isEmpty ? "text.alignleft" : "paperclip").foregroundStyle(Butter.coral).frame(width: 16)
+                                    Image(systemName: clip.files.isEmpty ? "text.alignleft" : "paperclip").foregroundStyle(Butter.burnt).frame(width: 16)
                                     VStack(alignment: .leading, spacing: 1) {
                                         Text(clip.key.hasPrefix("/") ? "\\" + clip.key.dropFirst() : clip.key).font(.system(.caption, design: .monospaced).bold()).lineLimit(1)
                                         Text(clip.name + " · " + clip.allGroups.joined(separator: ", ")).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1)
                                     }
                                     Spacer(minLength: 0)
-                                    if index == model.selected { Text("enter").font(ZervaFonts.text(9, .bold)).foregroundStyle(Butter.coral) }
+                                    if index == model.selected { Text("enter").font(ZervaFonts.text(9, .bold)).foregroundStyle(Butter.burnt) }
                                 }
                                 .padding(.horizontal, 8).padding(.vertical, 6)
                                 .background(index == model.selected ? Butter.coral.opacity(0.14) : Color.clear, in: RoundedRectangle(cornerRadius: 8))

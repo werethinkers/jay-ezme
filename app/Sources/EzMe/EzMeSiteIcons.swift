@@ -33,6 +33,17 @@ enum SiteIconCache {
         return nil
     }
 
+    /// An older version kept the warning sign WhatsApp shows in its tab. It is fetched again, once, some seconds after KeyDo opened.
+    static func freshen() {
+        guard !UserDefaults.standard.bool(forKey: "keydoIconsFresh") else { return }
+        UserDefaults.standard.set(true, forKey: "keydoIconsFresh")
+        try? FileManager.default.removeItem(at: file("web.whatsapp.com"))
+        memory["web.whatsapp.com"] = nil
+    }
+
+    /// Sites that draw a count or a warning into their tab icon. The tab shows it, but it is not what the site looks like everywhere else.
+    static func changes(_ urlString: String) -> Bool { ["web.whatsapp.com", "mail.google.com", "calendar.google.com", "web.telegram.org"].contains(host(urlString) ?? "") }
+
     /// Remembers the icon. Incognito and Private Mode keep it in memory only.
     static func store(_ image: NSImage, urlString: String, persist: Bool) {
         guard let host = host(urlString) else { return }
@@ -58,7 +69,7 @@ struct SiteIconView: View {
         } else {
             Text(String(title.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
                 .font(ZervaFonts.text(size * 0.62, .heavy))
-                .foregroundStyle(selected ? .white : Butter.coral)
+                .foregroundStyle(selected ? Butter.onCoral : Butter.coral)
                 .frame(width: size, height: size)
                 .background(selected ? Butter.coral : Butter.coral.opacity(0.16), in: RoundedRectangle(cornerRadius: size * 0.26))
         }

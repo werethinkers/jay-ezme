@@ -62,7 +62,7 @@ struct ClipboardRowTools: View {
         HStack(spacing: 6) {
             if renaming {
                 TextField("Name", text: $draft)
-                    .textFieldStyle(.roundedBorder).font(KeyDoType.small).frame(width: 140).focused($focused)
+                    .textFieldStyle(.kdField).font(KeyDoType.small).frame(width: 140).focused($focused)
                     .onSubmit { finish() }
                     .onChange(of: focused) { _, now in if !now { finish() } }
                     .onAppear { focused = true }

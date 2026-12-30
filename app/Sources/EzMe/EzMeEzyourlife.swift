@@ -29,7 +29,8 @@ enum EzyConfig {
 /// Ezyourlife's sticker-sheet palette (Ezyourlife Design System tokens).
 enum EzyColor {
     static let cream = Color(red: 1.0, green: 0.973, blue: 0.922)
-    static let ink = Color(red: 0.071, green: 0.071, blue: 0.071)
+    /// Black on the bright stickers (they are always drawn in the light look), pale on a dark page.
+    static let ink = Butter.pair(0x121212, 0xEDEFF1)
     static let sand = Color(red: 0.957, green: 0.922, blue: 0.863)
     static let pink = Color(red: 1.0, green: 0.561, blue: 0.914)
     static let sun = Color(red: 1.0, green: 0.784, blue: 0.0)
@@ -37,7 +38,7 @@ enum EzyColor {
     static let sky = Color(red: 0.561, green: 0.706, blue: 1.0)
     static let lime = Color(red: 0.745, green: 0.957, blue: 0.204)
     static let coral = Color(red: 1.0, green: 0.506, blue: 0.341)
-    static let muted = Color(red: 0.29, green: 0.29, blue: 0.29)
+    static let muted = Butter.pair(0x4A4A4A, 0xAAB1B8)
     static func goal(_ name: String?) -> Color {
         switch name { case "pink": pink; case "sun": sun; case "teal": teal; case "sky": sky; case "lime": lime; default: coral }
     }
@@ -58,9 +59,9 @@ struct EzyBlock: ViewModifier {
     }
 }
 extension View {
-    /// Ezyourlife screens always use the light sticker-sheet look, whatever the Mac's appearance is.
+    /// The page follows KeyDo's look. Only the stickers (ezyBlock) are always light.
     func ezyLight() -> some View {
-        self.environment(\.colorScheme, .light).foregroundStyle(EzyColor.ink).tint(EzyColor.ink)
+        self.foregroundStyle(EzyColor.ink).tint(EzyColor.ink)
     }
     func ezyBlock(_ fill: Color = .white, radius: CGFloat = 14, shadow: CGFloat = 3) -> some View { modifier(EzyBlock(fill: fill, radius: radius, shadow: shadow)) }
 }
@@ -237,6 +238,8 @@ enum EzyLink {
     private var loadingCatalogue = false
 
     var isConnected: Bool { !(apiKey ?? "").isEmpty }
+    /// The key could not be read while KeyDo was opening: look again when a page that needs it is shown.
+    func readKeyAgain() { if apiKey == nil, !KeyStore.launching { apiKey = KeyStore.load(account: EzyConfig.keyAccount) } }
 
     init() {
         apiKey = KeyStore.load(account: EzyConfig.keyAccount)
@@ -335,7 +338,7 @@ enum EzyLink {
         categories = Array(Set(apps.map { EzyCategory(name: $0.category, goal_color: $0.goal_color) })).sorted { $0.name < $1.name }
     }
 
-    func refreshCatalogue(force: Bool = false) async {
+    func refreshCatalogue(force: Bool = false) async { readKeyAgain();
         guard !loadingCatalogue else { return }
         if !force, let attrs = try? FileManager.default.attributesOfItem(atPath: cacheURL.path),
            let date = attrs[.modificationDate] as? Date, Date().timeIntervalSince(date) < 6 * 3600, !catalogue.isEmpty { return }
@@ -722,7 +725,7 @@ struct EzyFieldsForm: View {
                 TextEditor(text: binding).font(ZervaFonts.text(13)).frame(minHeight: 54).padding(4).ezyBlock(.white, radius: 10, shadow: 0)
                     .focused($focusedKey, equals: f.key)
             } else {
-                TextField(f.placeholder ?? "", text: binding).textFieldStyle(.roundedBorder)
+                TextField(f.placeholder ?? "", text: binding).textFieldStyle(.kdField)
                     .focused($focusedKey, equals: f.key)
             }
             if let help = f.help { Text(help).font(ZervaFonts.text(11)).foregroundStyle(EzyColor.muted) }
@@ -740,18 +743,19 @@ struct EzyConnectCard: View {
     @State private var manualKey = ""
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Connect your Ezyourlife account").font(ZervaFonts.text(16, .bold))
+            Text("Connect your Ezyourlife account").font(ZervaFonts.text(19, .bold)).foregroundStyle(Butter.cocoa)
             Text("Use Ezyourlife apps, PromptMaster and your shortcuts in KeyDo. Runs use the same credits as ezyourlife.com, only when an app gives a result.")
-                .font(ZervaFonts.text(13)).foregroundStyle(EzyColor.muted).fixedSize(horizontal: false, vertical: true)
+                .font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             HStack {
-                Button(api.isConnecting ? "Opening…" : "Connect Ezyourlife") { api.connect() }.buttonStyle(EzyButtonStyle()).disabled(api.isConnecting)
-                Text("or paste a key:").font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted)
-                SecureField("ezy_live_…", text: $manualKey).textFieldStyle(.roundedBorder).frame(maxWidth: 220)
-                Button("Use key") { api.useKey(manualKey); manualKey = "" }.disabled(manualKey.isEmpty)
+                Button(api.isConnecting ? "Opening…" : "Connect Ezyourlife") { api.connect() }.buttonStyle(.kdProminent).disabled(api.isConnecting)
+                Text("or paste a key:").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
+                SecureField("ezy_live_…", text: $manualKey).textFieldStyle(.kdField).frame(maxWidth: 220)
+                Button("Use key") { api.useKey(manualKey); manualKey = "" }.buttonStyle(.kdBordered).disabled(manualKey.isEmpty)
             }
-            if !api.status.isEmpty { Text(api.status).font(ZervaFonts.text(11.5)).foregroundStyle(EzyColor.muted) }
+            if !api.status.isEmpty { Text(api.status).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted) }
         }
-        .padding(16).ezyBlock(EzyColor.sun, radius: 16, shadow: 4)
+        .padding(20).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 }
 
@@ -777,7 +781,7 @@ struct EzyResultView: View {
                 }
                 if model.detail != nil {
                     HStack {
-                        TextField("Change something: shorter, in Hindi, add a discount…", text: $model.refineText).textFieldStyle(.roundedBorder)
+                        TextField("Change something: shorter, in Hindi, add a discount…", text: $model.refineText).textFieldStyle(.kdField)
                         Button("Refine") { Task { await model.refine() } }.disabled(model.refineText.isEmpty || model.busy)
                     }
                 }
@@ -1048,8 +1052,7 @@ struct EzyAppsView: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Ezyourlife apps").font(ZervaFonts.text(26, .semibold))
-                    Text("\(api.catalogue.filter { $0.runnable }.count) apps you can run from KeyDo. Pick one, fill the boxes, and paste or save the result.")
+                    Text(api.catalogue.isEmpty ? "Pick an app, fill the boxes, and paste or save the result." : "\(api.catalogue.filter { $0.runnable }.count) apps. Pick one, fill the boxes, and paste or save the result.")
                         .font(ZervaFonts.text(13)).foregroundStyle(EzyColor.muted)
                 }
                 Spacer()
@@ -1057,7 +1060,7 @@ struct EzyAppsView: View {
                 Button("Refresh") { Task { await api.refreshCatalogue(force: true); await api.refreshWallet() } }
             }
             if !api.isConnected { EzyConnectCard() }
-            TextField("Search apps: letter, invoice, photo, post, rent…", text: $query).textFieldStyle(.roundedBorder).font(ZervaFonts.text(14))
+            TextField("Search apps: letter, invoice, photo, post, rent…", text: $query).textFieldStyle(.kdField).font(ZervaFonts.text(14))
             HStack(spacing: 6) {
                 Image(systemName: "ellipsis.circle").foregroundStyle(EzyColor.muted)
                 Text(lookNote.isEmpty ? "Click an app to open it. Use the ··· on a card to add a cover picture, GIF or video, or change its icon." : lookNote)
@@ -1110,7 +1113,7 @@ struct EzyAppsView: View {
 
     func chip(_ title: String, color: Color, on: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Text(title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(on && color == EzyColor.ink ? EzyColor.cream : EzyColor.ink)
+            Text(title).font(ZervaFonts.text(12, .semibold)).foregroundStyle(on ? (color == EzyColor.ink ? Butter.pair(0xFFFFFF, 0x121212) : Color(red: 0.071, green: 0.071, blue: 0.071)) : EzyColor.ink)
                 .padding(.horizontal, 10).padding(.vertical, 4)
                 .background(Capsule().fill(on ? color : color.opacity(color == EzyColor.ink ? 0.0 : 0.35)))
                 .overlay(Capsule().stroke(EzyColor.ink, lineWidth: on ? 2 : 1))

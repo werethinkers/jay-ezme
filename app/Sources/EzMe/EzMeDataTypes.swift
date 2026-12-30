@@ -47,7 +47,7 @@ enum DesignDataType: String, CaseIterable, Identifiable {
         case .currency: return "1,25,000"
         case .date: return "14 Feb 2027"
         case .time: return "5:30 PM"
-        case .phone: return "98765 43210"
+        case .phone: return "555 0134"
         case .email: return "name@example.com"
         case .link: return "example.com"
         }
@@ -144,7 +144,7 @@ enum DesignDataType: String, CaseIterable, Identifiable {
         case .phone:
             let digits = text.filter { $0.isNumber }
             guard (7...15).contains(digits.count), text.allSatisfy({ $0.isNumber || " +-()".contains($0) }) else {
-                return Check(ok: false, clean: raw, message: "A phone number, like 98765 43210")
+                return Check(ok: false, clean: raw, message: "A phone number, like 555 0134")
             }
             if digits.count == 10 { return Check(ok: true, clean: "\(digits.prefix(5)) \(digits.suffix(5))", message: "") }
             if text.hasPrefix("+"), digits.count == 12, digits.hasPrefix("91") { return Check(ok: true, clean: "+91 \(digits.dropFirst(2).prefix(5)) \(digits.suffix(5))", message: "") }

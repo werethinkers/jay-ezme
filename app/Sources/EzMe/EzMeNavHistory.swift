@@ -17,7 +17,9 @@ import SwiftUI
 
     static func title(_ section: String) -> String {
         switch section {
-        case "Dashboard": return "Home"
+        case "Dashboard": return "Today"
+        case "KeyDo Tools": return "Tools"
+        case "My shortcuts": return "Shortcuts"
         case "WishStudio": return "Wish Studio"
         case "AppDesigner": return "App Designer"
         case "AppBuilder": return "AppBuilder"

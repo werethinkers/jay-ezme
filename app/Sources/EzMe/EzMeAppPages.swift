@@ -62,7 +62,7 @@ struct EzCoverFramingSheet: View {
                 .frame(height: 164)
                 .frame(maxWidth: .infinity)
                 .clipShape(RoundedRectangle(cornerRadius: 16))
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Butter.coral.opacity(0.3), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Butter.honey, lineWidth: 1))
             Text("This is the size of the card on the home page.").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted)
             WishFramingControls(framing: $framing, isVideo: EzMediaKind.isVideo(path), url: URL(fileURLWithPath: path), startsOpen: true)
         }

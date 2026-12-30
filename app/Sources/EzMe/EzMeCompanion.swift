@@ -26,7 +26,7 @@ struct CompanionCursorView: View {
     var body: some View {
         HStack(spacing: 8) {
             ZStack {
-                Circle().fill(Butter.coral.opacity(0.25))
+                Circle().fill(Butter.tile)
                     .frame(width: model.pulse ? 44 : 26, height: model.pulse ? 44 : 26)
                     .animation(.easeOut(duration: 0.6), value: model.pulse)
                 Circle().fill(Butter.coral).frame(width: 20, height: 20)

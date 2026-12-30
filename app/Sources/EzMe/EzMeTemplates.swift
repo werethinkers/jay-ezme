@@ -282,6 +282,9 @@ enum TemplateLogos {
     @Published private(set) var templates: [ImageTemplate] = []
     let directory: URL
     private var pictureCache: [String: NSImage] = [:]
+    private var smallCache: [String: (page: ImageTemplate, image: NSImage)] = [:]
+    /// Pictures are written one after another on a quiet queue, so making or changing a page never holds up the window.
+    private let disk = DispatchQueue(label: "keydo.templates", qos: .utility)
 
     init() {
         let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
@@ -289,6 +292,34 @@ enum TemplateLogos {
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         try? FileManager.default.createDirectory(at: logoDirectory, withIntermediateDirectories: true)
         load()
+        let disk = self.disk
+        NotificationCenter.default.addObserver(forName: NSApplication.willTerminateNotification, object: nil, queue: .main) { _ in disk.sync {} }
+    }
+
+    /// Writes a picture in the background. Until the file is there, the picture in memory stands in for it.
+    private func write(_ image: NSImage, to files: [String], keep: Bool) {
+        guard let cg = TemplateImages.cgImage(image) else {
+            if let data = TemplateImages.png(image) { for file in files { try? data.write(to: url(file), options: .atomic) } }
+            return
+        }
+        let targets = files.map { url($0) }, main = files.first ?? ""
+        if !main.isEmpty { pictureCache[main] = image }
+        disk.async {
+            if let data = NSBitmapImageRep(cgImage: cg).representation(using: .png, properties: [:]) {
+                for target in targets { try? data.write(to: target, options: .atomic) }
+            }
+            if !keep { DispatchQueue.main.async { MainActor.assumeIsolated { TemplateStore.shared.forget(main, ifStill: image) } } }
+        }
+    }
+    private func forget(_ file: String, ifStill image: NSImage) { if pictureCache[file] === image { pictureCache[file] = nil } }
+
+    /// A small drawing of a page with its sample text, kept until the page changes.
+    func small(_ page: ImageTemplate) -> NSImage? {
+        if let known = smallCache[page.id], known.page == page { return known.image }
+        guard let base = picture(page.file) else { return nil }
+        let image = TemplateRenderer.render(page, base: base, texts: nil, images: [:], useSamples: true, maxSide: 500) ?? base
+        smallCache[page.id] = (page, image)
+        return image
     }
 
     private var indexURL: URL { directory.appendingPathComponent("templates.json") }
@@ -343,13 +374,23 @@ enum TemplateLogos {
     }
 
     func blank(name: String, width: Int, height: Int, colorHex: String = "#FFFFFF") -> ImageTemplate? {
-        let size = NSSize(width: width, height: height)
-        let image = NSImage(size: size)
-        image.lockFocus()
+        // Twice the size, for a sharp result, up to the same limit as an added picture.
+        let scale = min(2, 3200 / CGFloat(max(width, height, 1)))
+        let wide = Int((CGFloat(width) * scale).rounded()), high = Int((CGFloat(height) * scale).rounded())
+        guard wide > 0, high > 0, let rep = TemplateImages.bitmap(width: wide, height: high), let context = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = context
         NSColor(templateHex: colorHex).setFill()
-        NSRect(origin: .zero, size: size).fill()
-        image.unlockFocus()
-        return create(from: image, name: name)
+        NSRect(x: 0, y: 0, width: wide, height: high).fill()
+        NSGraphicsContext.restoreGraphicsState()
+        let image = NSImage(size: NSSize(width: wide, height: high))
+        image.addRepresentation(rep)
+        let id = UUID().uuidString
+        let template = ImageTemplate(id: id, name: name, file: id + ".png", originalFile: id + "-original.png", pixelWidth: wide, pixelHeight: high)
+        write(image, to: [template.file, template.originalFile], keep: false)
+        templates.append(template)
+        persist()
+        return template
     }
 
     func save(_ template: ImageTemplate) {
@@ -359,37 +400,45 @@ enum TemplateLogos {
 
     /// Writes a new picture for the template (after text was erased) and keeps the original for "Start again".
     func setPicture(_ image: NSImage, for template: ImageTemplate) {
-        guard let data = TemplateImages.png(image) else { return }
-        try? data.write(to: url(template.file), options: .atomic)
-        pictureCache[template.file] = image
+        write(image, to: [template.file], keep: true)
+        smallCache[template.id] = nil
         objectWillChange.send()
     }
 
     /// Makes a new uploaded picture the one "Start again" returns to.
     func setOriginal(_ image: NSImage, for template: ImageTemplate) {
         guard let data = TemplateImages.png(image) else { return }
-        try? data.write(to: url(template.originalFile), options: .atomic)
+        let target = url(template.originalFile)
+        disk.async { try? data.write(to: target, options: .atomic) }
     }
 
-    func original(for template: ImageTemplate) -> NSImage? { NSImage(contentsOf: url(template.originalFile)) }
+    func original(for template: ImageTemplate) -> NSImage? { disk.sync {}; return NSImage(contentsOf: url(template.originalFile)) }
 
     func delete(_ id: String) {
         guard let template = template(id: id) else { return }
-        try? FileManager.default.removeItem(at: url(template.file))
-        try? FileManager.default.removeItem(at: url(template.originalFile))
+        let files = [url(template.file), url(template.originalFile)]
+        disk.async { for file in files { try? FileManager.default.removeItem(at: file) } }
         pictureCache[template.file] = nil
+        smallCache[template.id] = nil
         templates.removeAll { $0.id == id }
         persist()
     }
 
     @discardableResult func duplicate(_ id: String) -> ImageTemplate? {
-        guard var copy = template(id: id), let picture = picture(copy.file) else { return nil }
-        guard let made = create(from: picture, name: copy.name + " copy") else { return nil }
-        copy.id = made.id
-        copy.file = made.file
-        copy.originalFile = made.originalFile
-        copy.name = made.name
+        guard var copy = template(id: id), let image = picture(copy.file) else { return nil }
+        // The same picture under a new name: the file is copied, not drawn and packed again.
+        let from = url(copy.file), fresh = UUID().uuidString
+        copy.id = fresh
+        copy.file = fresh + ".png"
+        copy.originalFile = fresh + "-original.png"
+        copy.name += " copy"
         copy.created = Date()
+        let targets = [url(copy.file), url(copy.originalFile)], file = copy.file
+        pictureCache[file] = image
+        disk.async {
+            for target in targets { try? FileManager.default.copyItem(at: from, to: target) }
+            DispatchQueue.main.async { MainActor.assumeIsolated { TemplateStore.shared.forget(file, ifStill: image) } }
+        }
         save(copy)
         return copy
     }

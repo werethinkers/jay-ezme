@@ -165,7 +165,7 @@ enum WishDrafter {
         ]
         if lower.contains("venue") || lower.contains("where") || lower.contains("स्थान") {
             fields.append(field("venue", "Venue", "स्थान", .text, "At our place", universal: true))
-            questions.append(WishQuestion(id: "t-venue", kind: .text, fieldKey: "venue", ask: "Where is it?", askHi: "यह कहाँ है?", placeholder: "Hotel Grand, Indore"))
+            questions.append(WishQuestion(id: "t-venue", kind: .text, fieldKey: "venue", ask: "Where is it?", askHi: "यह कहाँ है?", placeholder: "Hotel Grand, Lisbon"))
         }
         if lower.contains(" time") || lower.contains("o'clock") || lower.contains("समय") {
             fields.append(field("time", "Time", "समय", .text, "=Time", universal: true))
@@ -173,14 +173,14 @@ enum WishDrafter {
         }
         if lower.contains("phone") || lower.contains("call") || lower.contains("contact") || lower.contains("फ़ोन") {
             fields.append(field("phone", "Phone", "फ़ोन", .text, "", universal: true))
-            questions.append(WishQuestion(id: "t-phone", kind: .text, fieldKey: "phone", ask: "Which phone number should it show?", askHi: "कौन सा फ़ोन नंबर दिखाना है?", placeholder: "98765 43210"))
+            questions.append(WishQuestion(id: "t-phone", kind: .text, fieldKey: "phone", ask: "Which phone number should it show?", askHi: "कौन सा फ़ोन नंबर दिखाना है?", placeholder: "555 0134"))
         }
         app.fields = fields
 
         // Questions for what the description did not say
         var asked: [WishQuestion] = []
         if recipient == nil {
-            asked.append(WishQuestion(id: "t-name", kind: .text, fieldKey: "name", ask: "Who is this for?", askHi: "यह किसके लिए है?", placeholder: "Rahul"))
+            asked.append(WishQuestion(id: "t-name", kind: .text, fieldKey: "name", ask: "Who is this for?", askHi: "यह किसके लिए है?", placeholder: "Emma"))
         }
         if quoted == nil {
             asked.append(WishQuestion(id: "t-message", kind: .text, fieldKey: "message", ask: "Anything you want to say? Leave it blank for a warm default.", askHi: "कुछ खास लिखना है? खाली छोड़ें तो एक अच्छा संदेश लग जाएगा।", placeholder: "Wishing you the happiest year yet", longAnswer: true))
@@ -225,8 +225,8 @@ final class WishBuilderState: ObservableObject {
 
     static let examples: [String] = [
         "A Holi greeting for my team with a colourful message",
-        "Rakhi card for my brother Rahul from Priya",
-        "Anniversary card for Priya and Rahul",
+        "Birthday card for my brother Leo from Sofia",
+        "Anniversary card for Sofia and Leo",
         "Infographic of our plan: Plan, Build, Launch, Grow",
         "Wedding invitation for tomorrow, venue and time",
         "आज के लिए जन्मदिन कार्ड",
@@ -238,9 +238,9 @@ final class WishBuilderState: ObservableObject {
         }
         switch stage {
         case .describe:
-            return ["a Holi greeting for my team", "rakhi card for my brother Rahul", "infographic of 4 steps", "build"]
+            return ["a Holi greeting for my team", "birthday card for my brother Leo", "infographic of 4 steps", "build"]
         case .questions:
-            return ["name is Priya", "from Rahul", "message Wishing you joy", "date =Date+7", "skip", "preview"]
+            return ["name is Sofia", "from Emma", "message Wishing you joy", "date =Date+7", "skip", "preview"]
         case .preview:
             return ["create app", "back"]
         }
@@ -250,7 +250,7 @@ final class WishBuilderState: ObservableObject {
         if mode == .edit { return "Say or type, like \u{201C}add field venue\u{201D} or \u{201C}go to Function\u{201D}" }
         switch stage {
         case .describe: return "Describe the app you want, then say \u{201C}build\u{201D}"
-        case .questions: return "Answer a question, like \u{201C}name is Priya\u{201D}, or say \u{201C}preview\u{201D}"
+        case .questions: return "Answer a question, like \u{201C}name is Sofia\u{201D}, or say \u{201C}preview\u{201D}"
         case .preview: return "Say \u{201C}create app\u{201D} when you are happy"
         }
     }
@@ -397,7 +397,7 @@ final class WishBuilderState: ObservableObject {
             model.status = "Names will come from \(collection)."
             return
         }
-        // "name is Priya", "from Rahul", "date =Date+7" ...
+        // "name is Sofia", "from Emma", "date =Date+7" ...
         let env = WishCommandEnvironment(app: current.app, apps: [], designs: [], chips: [])
         for command in WishCommandParser.parse(text, env: env) {
             if case .setField(let key, let value) = command.action,
@@ -553,7 +553,7 @@ struct WishCreateView: View {
                     .background(RoundedRectangle(cornerRadius: 12).fill(WishLightTheme.page))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(WishLightTheme.line, lineWidth: 1))
                 if builder.prompt.isEmpty {
-                    Text("For example: a Rakhi card for my brother Rahul from Priya")
+                    Text("For example: a Birthday card for my brother Leo from Sofia")
                         .font(ZervaFonts.text(15))
                         .foregroundStyle(WishLightTheme.muted.opacity(0.7))
                         .padding(.horizontal, 14)
@@ -636,7 +636,7 @@ struct WishCreateView: View {
                         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(WishLightTheme.line, lineWidth: 1))
                 } else {
                     TextField(question.placeholder, text: Binding(get: { question.answer }, set: { builder.setAnswer(question.id, $0) }))
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.kdField)
                 }
             case .collection:
                 Picker("", selection: Binding(get: { question.answer }, set: { builder.setAnswer(question.id, $0) })) {
@@ -667,7 +667,7 @@ struct WishCreateView: View {
                 VStack(alignment: .leading, spacing: 5) {
                     Text("App name").font(ZervaFonts.text(12, .semibold))
                     TextField("Name", text: Binding(get: { builder.draft?.app.name ?? "" }, set: { builder.draft?.app.name = $0 }))
-                        .textFieldStyle(.roundedBorder)
+                        .textFieldStyle(.kdField)
                         .frame(maxWidth: 360)
                 }
                 VStack(alignment: .leading, spacing: 5) {

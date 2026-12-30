@@ -304,8 +304,6 @@ struct MyDatabaseView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            header
-            Divider()
             if let viewerURL {
                 DocumentViewerView(url: viewerURL, onClose: { self.viewerURL = nil }).id(viewerURL)
             } else if tab == "Finder" {
@@ -334,7 +332,6 @@ struct MyDatabaseView: View {
             }
         }
         .background(Butter.butter)
-        .environment(\.colorScheme, .light)
         .tint(Butter.coralInk)
         .foregroundStyle(Butter.cocoa)
         .onReceive(NotificationCenter.default.publisher(for: .keydoOpenDocumentViewer)) { note in
@@ -406,14 +403,6 @@ struct MyDatabaseView: View {
     }
 
     private var currentCollection: String { collectionFilter == "All collections" ? "General" : collectionFilter }
-
-    private var header: some View {
-        KeyDoSlimHeader(symbol: "folder.fill", title: "My Files",
-                        subtitle: "Browse every folder on your Mac like Finder, and organize, search and analyze your files, contacts, links and tables. Open PDF and Word documents with notes and highlights.",
-                        eyebrow: "Your personal library") {
-            Text("\(store.records.count) saved \u{00B7} \(store.tables.count) tables")
-        }
-    }
 
     /// Recent Files used to hide in the tab row, so the Organizer says where it is.
     private var recentFilesBanner: some View {
@@ -779,8 +768,8 @@ struct MyDatabaseView: View {
             Text("Paste links").font(ZervaFonts.text(17, .bold))
             Text("One link per line. To name a link, write the name, then a | sign, then the link. Example: Our site | ezyourlife.com")
                 .font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted)
-            TextEditor(text: $pasteText).font(ZervaFonts.text(13)).frame(minWidth: 460, minHeight: 220)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
+            TextEditor(text: $pasteText).scrollContentBackground(.hidden).font(ZervaFonts.text(13)).frame(minWidth: 460, minHeight: 220)
+                .kdTextBox()
             HStack {
                 Spacer()
                 Button("Cancel") { showPasteLinks = false }
@@ -849,9 +838,9 @@ struct MyDatabaseView: View {
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Button { store.save(); openTableID = nil } label: { Label("All tables", systemImage: "chevron.left") }.buttonStyle(.kdBordered)
-                TextField("Table name", text: Binding(get: { table.name }, set: { store.renameTable(table.id, to: $0) })).textFieldStyle(.roundedBorder).frame(maxWidth: 260)
+                TextField("Table name", text: Binding(get: { table.name }, set: { store.renameTable(table.id, to: $0) })).textFieldStyle(.kdField).frame(maxWidth: 260)
                 Button { store.addRow(table: table.id); page = max(0, (table.rows.count) / pageSize) } label: { Label("Add row", systemImage: "plus") }.buttonStyle(.kdBordered)
-                TextField("New column", text: $newColumnName).textFieldStyle(.roundedBorder).frame(width: 130)
+                TextField("New column", text: $newColumnName).textFieldStyle(.kdField).frame(width: 130)
                 Button {
                     let name = newColumnName.trimmingCharacters(in: .whitespaces)
                     if !name.isEmpty { store.addColumn(table: table.id, name: name); newColumnName = "" }
@@ -876,7 +865,7 @@ struct MyDatabaseView: View {
                                 TextField("", text: Binding(
                                     get: { row < table.rows.count && column < table.rows[row].count ? table.rows[row][column] : "" },
                                     set: { store.setCell(table: table.id, row: row, column: column, value: $0) }))
-                                    .textFieldStyle(.roundedBorder).frame(width: 170)
+                                    .textFieldStyle(.kdField).frame(width: 170)
                             }
                         }
                     }
@@ -998,7 +987,7 @@ struct DBRecordEditor: View {
             }
             HStack {
                 Text("Collection").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted).frame(width: 90, alignment: .leading)
-                TextField("General", text: $record.collection).textFieldStyle(.roundedBorder)
+                TextField("General", text: $record.collection).textFieldStyle(.kdField)
                 Menu {
                     ForEach(collections, id: \.self) { name in Button(name) { record.collection = name } }
                 } label: { Image(systemName: "chevron.down.circle") }.menuStyle(.borderlessButton).frame(width: 30)
@@ -1006,7 +995,7 @@ struct DBRecordEditor: View {
             field("Tags", $record.tags)
             VStack(alignment: .leading, spacing: 4) {
                 Text("Notes").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
-                TextEditor(text: $record.notes).font(ZervaFonts.text(13)).frame(height: 70).overlay(RoundedRectangle(cornerRadius: 8).stroke(.quaternary))
+                TextEditor(text: $record.notes).scrollContentBackground(.hidden).font(ZervaFonts.text(13)).frame(height: 70).kdTextBox()
             }
             HStack {
                 Spacer()
@@ -1026,7 +1015,7 @@ struct DBRecordEditor: View {
     private func field(_ label: String, _ text: Binding<String>) -> some View {
         HStack {
             Text(label).font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted).frame(width: 90, alignment: .leading)
-            TextField(label, text: text).textFieldStyle(.roundedBorder)
+            TextField(label, text: text).textFieldStyle(.kdField)
         }
     }
 }
@@ -1150,13 +1139,13 @@ struct DBMakeShortcutsSheet: View {
                 .font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).fixedSize(horizontal: false, vertical: true)
             HStack {
                 Text("Collection").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted).frame(width: 80, alignment: .leading)
-                TextField("Collection name", text: $collection).textFieldStyle(.roundedBorder)
+                TextField("Collection name", text: $collection).textFieldStyle(.kdField)
             }
             HStack {
                 Text("Prefix").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted).frame(width: 80, alignment: .leading)
-                TextField("Before every code, example: acc", text: $prefix).textFieldStyle(.roundedBorder)
+                TextField("Before every code, example: acc", text: $prefix).textFieldStyle(.kdField)
                 Text("Suffix").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.inkMuted)
-                TextField("After every code, example: pmt", text: $suffix).textFieldStyle(.roundedBorder)
+                TextField("After every code, example: pmt", text: $suffix).textFieldStyle(.kdField)
             }
             if source.kind == "contact" {
                 Picker("Code from name", selection: $style) { ForEach(EzContactCodeStyle.allCases) { Text($0.title).tag($0) } }
@@ -1254,8 +1243,8 @@ struct DBBulkRenameSheet: View {
             Text("Bulk rename").font(KeyDoType.title)
             Text("One rule is applied to the names of all \(records.count) chosen rows.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
             Picker("Rule", selection: $mode) { ForEach(modes, id: \.self) { Text($0).tag($0) } }
-            if needsFind { TextField(mode.hasPrefix("Add") ? "Text to add" : "Find", text: $find).textFieldStyle(.roundedBorder) }
-            if needsReplacement { TextField("Replace with", text: $replacement).textFieldStyle(.roundedBorder) }
+            if needsFind { TextField(mode.hasPrefix("Add") ? "Text to add" : "Find", text: $find).textFieldStyle(.kdField) }
+            if needsReplacement { TextField("Replace with", text: $replacement).textFieldStyle(.kdField) }
             if hasFiles {
                 Toggle("Also rename the real files on this Mac", isOn: $renameOnDisk).toggleStyle(.checkbox)
                 Text(renameOnDisk ? "The files themselves are renamed in their folders. Their extensions stay the same." : "Only the names shown in MyDatabase change. The files on your Mac are not touched.")

@@ -302,7 +302,7 @@ struct ConnectorAPISetup: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(steps).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65)).fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                TextField("\(api.title) Client ID", text: $clientID).textFieldStyle(.roundedBorder)
+                TextField("\(api.title) Client ID", text: $clientID).textFieldStyle(.kdField)
                     .onSubmit { auth.setClientID(clientID, for: api) }
                 if api == .zoho {
                     Picker("", selection: Binding(get: { auth.zohoCentre }, set: { auth.zohoCentre = $0 })) {
@@ -319,7 +319,7 @@ struct ConnectorAPISetup: View {
                     Button(working ? "Waiting for sign-in…" : "Connect \(api.title)") { connect() }
                         .buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small).disabled(working || clientID.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
-                if !status.isEmpty { Text(status).font(ZervaFonts.text(11)).foregroundStyle(Butter.coral).lineLimit(3) }
+                if !status.isEmpty { Text(status).font(ZervaFonts.text(11)).foregroundStyle(Butter.burnt).lineLimit(3) }
             }
         }
         .onAppear { clientID = auth.clientID(api) }

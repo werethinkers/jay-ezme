@@ -135,7 +135,7 @@ struct TagEditor: View {
                         Button { toggle(tag) } label: { TagChip(tag: tag, filled: on) }.buttonStyle(.kdPress)
                             .help(on ? "Remove the tag \(tag)" : "Add the tag \(tag)")
                     }
-                    TextField("New tag", text: $draft).textFieldStyle(.roundedBorder).frame(width: 100).controlSize(.small).onSubmit { addDraft() }
+                    TextField("New tag", text: $draft).textFieldStyle(.kdField).frame(width: 100).controlSize(.small).onSubmit { addDraft() }
                     Button("Add") { addDraft() }.controlSize(.small).disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
                 .padding(.vertical, 2)

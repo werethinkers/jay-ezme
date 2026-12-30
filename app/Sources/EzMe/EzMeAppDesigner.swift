@@ -64,7 +64,7 @@ enum DesignContent {
 
     /// Works out one piece of live content.
     ///   {{name}}                    a variable
-    ///   {{@Customers/Rahul/email}}  a field of a collection item ("$name" in place of Rahul uses the variable called name)
+    ///   {{@Customers/Rahul/email}}  a field of a collection item ("$name" in place of Emma uses the variable called name)
     ///   {{shortcut:thanks}}         the text of a shortcut
     ///   {=Date+7}  or  =TODAY()     a function
     @MainActor static func resolve(_ text: String, values: [String: String], designing: Bool) -> String {
@@ -160,7 +160,7 @@ struct AppDesign: Codable, Identifiable, Hashable {
     /// png, gif, pdf, docx or html: what a published app delivers.
     var outputFormat: String? = nil
     var appTitle: String? = nil
-    /// The one word that runs the app from the backslash popup, like hbd in \\hbd-rohit.
+    /// The one word that runs the app from the backslash popup, like hbd in \\hbd-emma.
     var command: String? = nil
     var created: Date = Date()
     /// The other templates of this app (looks of the same form). The pages above are the default one.
@@ -759,7 +759,7 @@ enum DesignCommand {
         return .unknown(s)
     }
 
-    static let help = "Try: \u{201C}go to page 2\u{201D}, \u{201C}make the text pink\u{201D}, \u{201C}background black\u{201D}, \u{201C}font Georgia\u{201D}, \u{201C}add text box called amount\u{201D}, \u{201C}make it a circle\u{201D}, \u{201C}rotate 15\u{201D}, \u{201C}replace Acme Ltd with variable company\u{201D}, \u{201C}put function date\u{201D}, \u{201C}add variable company\u{201D}, \u{201C}add dropdown of Diwali wishes\u{201D}, \u{201C}add media variable photo\u{201D}, \u{201C}font size 18\u{201D}, \u{201C}output PDF\u{201D}, \u{201C}publish\u{201D}."
+    static let help = "Try: \u{201C}go to page 2\u{201D}, \u{201C}make the text pink\u{201D}, \u{201C}background black\u{201D}, \u{201C}font Georgia\u{201D}, \u{201C}add text box called amount\u{201D}, \u{201C}make it a circle\u{201D}, \u{201C}rotate 15\u{201D}, \u{201C}replace Acme Ltd with variable company\u{201D}, \u{201C}put function date\u{201D}, \u{201C}add variable company\u{201D}, \u{201C}add dropdown of birthday wishes\u{201D}, \u{201C}add media variable photo\u{201D}, \u{201C}font size 18\u{201D}, \u{201C}output PDF\u{201D}, \u{201C}publish\u{201D}."
 }
 
 // MARK: - AppDesigner screens
@@ -809,7 +809,7 @@ struct AppDesignerView: View {
 
     private var gallery: some View {
         VStack(spacing: 0) {
-            KDSegmentedPicker(selection: $tab, options: [KDSegmentOption(value: 0, title: "Designs", icon: nil), KDSegmentOption(value: 1, title: "Templates (single pictures)", icon: nil)]).labelsHidden().frame(width: 380).padding(.top, 12)
+            KDSegmentedPicker(selection: $tab, options: [KDSegmentOption(value: 0, title: "Designs", icon: nil), KDSegmentOption(value: 1, title: "Single pictures", icon: nil)]).labelsHidden().frame(width: 380).padding(.top, 12)
             if tab == 1 {
                 TemplateLibraryView(wishDirectory: wishDirectory)
             } else {
@@ -822,15 +822,15 @@ struct AppDesignerView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 BuilderHeader(symbol: "paintpalette.fill", title: "AppDesigner",
-                              subtitle: "Design apps by voice. Start from a picture, a bill, or an NDA or agreement, then put variables, shortcuts, collections, functions and media in its boxes.") {
-                    Button { WishNewRequest.ask() } label: { Label("New app", systemImage: "wand.and.stars") }
+                              subtitle: "Start from a bill, a letter or a picture. Fill it in by hand or by voice.") {
+                    Button { WishNewRequest.ask() } label: { Text("New design") }
                         .buttonStyle(.kdProminent).tint(Butter.coral)
                         .help("Make an app in Wish Studio: four simple steps.")
                 }
                 if !message.isEmpty { Text(message).font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.8)) }
                 if designs.designs.isEmpty {
                     VStack(spacing: 10) {
-                        Image(systemName: "paintpalette").font(.system(size: 40)).foregroundStyle(Butter.coral)
+                        Image(systemName: "paintpalette").font(.system(size: 40)).foregroundStyle(Butter.burnt)
                         Text("No designs yet").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                         Text("Upload an NDA, agreement, bill or frame, or start blank. Then say what to change.").font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted)
                     }
@@ -862,7 +862,19 @@ struct AppDesignerView: View {
             AppDesignRunView(designID: item.id, onClose: { runningID = nil }).frame(minWidth: 940, minHeight: 640)
         }
         .onDrop(of: [.fileURL], isTargeted: nil) { providers in dropFiles(providers) }
-        .onAppear { StarterPack.installOnce(); DesignTemplates.ensureAll() }
+        // The other looks of a design are made when it is opened, not all at once here.
+        .task { await StarterPack.installCalmly() }
+        // "Make a leave application": the design with the closest name opens.
+        .onReceive(KDHandoff.shared.$document) { words in
+            guard let words, !words.isEmpty else { return }
+            Task { @MainActor in
+                for _ in 0..<20 where designs.designs.isEmpty { try? await Task.sleep(nanoseconds: 150_000_000) }
+                KDHandoff.shared.document = nil
+                let wanted = KDMatch.split(words)
+                let best = designs.designs.map { (design: $0, score: KDMatch.score(wanted, KDMatch.split($0.appTitle ?? $0.name))) }.max { $0.score < $1.score }
+                if let best, best.score >= 0.5 { open(best.design) }
+            }
+        }
         .alert("Delete this design?", isPresented: Binding(get: { deleteID != nil }, set: { if !$0 { deleteID = nil } })) {
             Button("Delete", role: .destructive) { if let id = deleteID { designs.delete(id) }; deleteID = nil }
             Button("Cancel", role: .cancel) { deleteID = nil }
@@ -875,7 +887,7 @@ struct AppDesignerView: View {
             ZStack {
                 Rectangle().fill(Color(white: 0.94))
                 if let first, let picture = templates.basePicture(for: first) {
-                    Image(nsImage: TemplateRenderer.render(first, base: picture, texts: nil, images: [:], useSamples: true, maxSide: 500) ?? picture)
+                    Image(nsImage: templates.small(first) ?? picture)
                         .resizable().scaledToFit().padding(6)
                 }
             }
@@ -887,7 +899,7 @@ struct AppDesignerView: View {
             .onTapGesture { open(design) }
             if renamingID == design.id {
                 HStack(spacing: 6) {
-                    TextField("App name", text: $renameText).textFieldStyle(.roundedBorder).onSubmit { saveRename(design) }
+                    TextField("App name", text: $renameText).textFieldStyle(.kdField).onSubmit { saveRename(design) }
                     Button("Save") { saveRename(design) }.buttonStyle(.kdProminent).tint(Butter.coral).controlSize(.small)
                     Button { renamingID = nil } label: { Image(systemName: "xmark") }.buttonStyle(.kdPress)
                 }
@@ -917,7 +929,7 @@ struct AppDesignerView: View {
                     Button("Delete", systemImage: "trash", role: .destructive) { deleteID = design.id }
                 } label: {
                     Image(systemName: "ellipsis").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
-                        .frame(width: 30, height: 26).background(Butter.honey.opacity(0.55), in: RoundedRectangle(cornerRadius: 8))
+                        .frame(width: 30, height: 26).background(Butter.tile, in: RoundedRectangle(cornerRadius: 8))
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 .popover(isPresented: Binding(get: { voiceID == design.id }, set: { if !$0 { voiceID = nil } })) { AppVoiceCommandBox(kind: .designer, name: design.appTitle ?? design.name).frame(width: 360).padding(8) }

@@ -1,0 +1,64 @@
+# KeyDo, new interface (branch `arinjay-new-ui`)
+
+Made from `arinjay-dev`. Nothing here releases to real users: `main`, the production database, the signing certificate and
+the release workflows are untouched. Read `DEV-BRANCH.md` for the rules and `app/RELEASE_NOTES.md` for every change.
+
+## Build and open (Apple silicon Mac, macOS 14 or later, Xcode command line tools)
+
+    ./app/build.sh && open app/build/KeyDoDev.app
+
+Press **Turn on** on the Today page and allow Accessibility. Without it KeyDo cannot type in other apps.
+Quit the real KeyDo first, or both answer the backslash key.
+
+## Where the new things are (`app/Sources/EzMe/`)
+
+| File | What it holds |
+|---|---|
+| `EzMeNewLook.swift` | Dock, Today, the list of all tools |
+| `EzMeToolsPage.swift`, `EzMePages.swift` | Tools, Shortcuts, Settings, Clipboard |
+| `EzMeMini.swift`, `EzMePill.swift` | The small list at the cursor, the island |
+| `EzMeTalk.swift`, `EzMeSpeech.swift` | Listening, spoken commands, "5 PM, no, make it 4 PM" |
+| `EzMeCards.swift`, `EzMeCardTray.swift` | Cards, and changing them over any app |
+| `EzMeMade.swift` | Posters and invoices |
+| `EzMeAide.swift` | What a sentence asks the assistant for, and the names it learned |
+| `EzMeAideRun.swift`, `EzMeSheet.swift` | Doing it, and the one window that shows results |
+| `EzMeDay.swift` | Meetings, reminders before them, the morning brief |
+| `EzMeWhatsAppWeb.swift` | Sending on WhatsApp in the background |
+| `EzMeBrand.swift`, `EzMeFilm.swift` | Brands read from a website, and motion films |
+| `EzMeAideViews.swift` | The day on Today, the Brands page, the browser's start page |
+| `EzMeAccounts.swift` | Accounts page, permissions, Zerva's API |
+| `EzMeHear.swift` | Listening with Apple's newest model next to the older one, putting names right, teaching the name |
+| `EzMeVoiceHere.swift`, `app/Sources/VoiceHelper/main.cc` | KeyDo's own voice: the model is fetched once, a small program speaks. `build.sh` compiles it and fetches ONNX Runtime with a checksum |
+| `EzMeEyes.swift` | Read my screen, reply to this, circle to search |
+| `EzMeGeminiPage.swift` | Answers and pictures from the person's own Gemini page, off until turned on. For own use: check Google's terms before this ships to customers |
+| `EzMeSecrets.swift` | Notices copied keys, offers to use them, keeps them out of the clipboard list |
+| `EzMeBrowserLoad.swift` | Loading line, clear error pages, "Ask this page" |
+| `EzMeGmail.swift` | Gmail from the web: read, answer after Approve |
+| `EzMeAssistant.swift` | "Can I do this for you?" and the spoken conversation |
+| `EzMeVoiceOut.swift` | KeyDo's voice, the greetings, the languages |
+| `EzMeCarousel.swift` | Carousels |
+| `EzMeQuiet.swift` | "Don't interrupt me": the one place that says when KeyDo may appear by itself |
+| `EzMeReadyShortcuts.swift` | The 62 ready shortcuts and their page |
+| `EzMeAIKeys.swift` | AI keys, one box for each provider |
+| `EzMeHoliday.swift` | The real day of each holiday, for the calendar card |
+| `EzMeStillWindow.swift` | Keeps small windows the size KeyDo gives them (this fixed a crash) |
+| `Resources/Cards/` | The drawing code for cards, posters and invoices (JavaScript, no network) |
+| `EzMeShots.swift`, `app/tests/mac-page-shots.sh` | Draws every page and checks the spoken commands |
+
+## State on 31 December 2026
+
+Checked by the machine on every build: 100 pages in light and dark, 308 spoken sentences, 16 speech tests with four English voices.
+Tried by hand on a Mac: the greeting and brief with Gmail, Zerva connected, WhatsApp linked and its page repairing itself, copied keys hidden.
+
+Not finished:
+
+- WhatsApp: linking works. Pictures did not get into the hidden page in the first real test; the way they are handed over was rewritten
+  after that. Press Settings, Accounts, Check once on your Mac: it tries words and picture and sends nothing.
+- Read my screen and Circle to search were only checked by the automatic tests.
+- macOS does not hand out its voices behind a locked screen. KeyDo no longer waits for them (`KDVoiceOut.warm`), and the test run
+  skips the speech and film steps then.
+- WhatsApp's and Gemini's web pages are used for the owner's own work. Read their terms before this goes to customers.
+- The app still shows the old yearly price. Payments are not set up.
+- For sale it needs a Developer ID certificate and notarization. Until then macOS asks for "Open Anyway" once.
+
+The key tap that watches the backslash key (`miniJSlashTap`) was not changed in this work.

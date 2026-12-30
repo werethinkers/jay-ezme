@@ -10,11 +10,15 @@ cd "$(dirname "$0")"
 VERSION="$(tr -d '[:space:]' < VERSION)"
 BUILD="${BUILD_NUMBER:-169}"
 OUT="${OUT_DIR:-build}"
+# A build only for the page test goes to its own folder, so the copy that is open and its permissions stay as they are.
+if [ -n "${OUT_DIR:-}" ] && [ -f ../test-only.txt ]; then OUT="$OUT_DIR/KeyDo-page-test"; mkdir -p "$OUT"; TEST_ONLY=1; fi
 APP="$OUT/EzMe.app"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
+# Test builds on a developer's own Mac can ask for the fast, finished version with this flag file (git ignores it).
+if [ -n "${OUT_DIR:-}" ] && [ -f ../fast-build-wanted.txt ]; then SWIFT_OPT="-O"; fi
 echo "Compiling KeyDo $VERSION ($BUILD)..."
 xcrun swiftc "${SWIFT_OPT:--O}" -wmo -num-threads "$(sysctl -n hw.ncpu)" -parse-as-library -swift-version 5 \
   -target arm64-apple-macos14.0 \
@@ -29,6 +33,23 @@ cp RELEASE_NOTES.md "$APP/Contents/Resources/WhatsNew.md"
 xcrun coremlcompiler compile Sources/EzMe/Resources/KeyDoSuperRes.mlpackage "$APP/Contents/Resources/"
 mkdir -p "$APP/Contents/Resources/Fonts"
 cp Sources/EzMe/Resources/Fonts/*.ttf "$APP/Contents/Resources/Fonts/"
+# The card studio (EzMeCards.swift): a small page with its own fonts, no network.
+cp -R Sources/EzMe/Resources/Cards "$APP/Contents/Resources/Cards"
+# KeyDo's own voice (EzMeVoiceHere.swift): a small program next to the app, with Microsoft's ONNX Runtime (MIT). The speech model itself is fetched once by the app.
+cp -R Sources/EzMe/Resources/Voice "$APP/Contents/Resources/Voice"
+ORT=1.22.0; ORT_SUM=cab6dcbd77e7ec775390e7b73a8939d45fec3379b017c7cb74f5b204c1a1cc07
+ORT_DIR="${KEYDO_CACHE:-$HOME/Library/Caches/KeyDoBuild}"; ORT_ZIP="$ORT_DIR/onnxruntime-osx-arm64-$ORT.tgz"
+mkdir -p "$ORT_DIR"
+[ "$(shasum -a 256 "$ORT_ZIP" 2>/dev/null | cut -d' ' -f1)" = "$ORT_SUM" ] || curl -fsSL -o "$ORT_ZIP" "https://github.com/microsoft/onnxruntime/releases/download/v$ORT/onnxruntime-osx-arm64-$ORT.tgz" || true
+if [ "$(shasum -a 256 "$ORT_ZIP" 2>/dev/null | cut -d' ' -f1)" = "$ORT_SUM" ]; then
+  tar -xzf "$ORT_ZIP" -C "$ORT_DIR" "onnxruntime-osx-arm64-$ORT/include" "onnxruntime-osx-arm64-$ORT/lib/libonnxruntime.$ORT.dylib" "onnxruntime-osx-arm64-$ORT/lib/libonnxruntime.dylib"
+  mkdir -p "$APP/Contents/Helpers"
+  cp "$ORT_DIR/onnxruntime-osx-arm64-$ORT/lib/libonnxruntime.$ORT.dylib" "$APP/Contents/Helpers/"
+  xcrun clang++ -std=c++17 -O2 -target arm64-apple-macos14.0 -isysroot "$(xcrun --show-sdk-path --sdk macosx)" -I"$ORT_DIR/onnxruntime-osx-arm64-$ORT/include" Sources/VoiceHelper/main.cc \
+    -L"$ORT_DIR/onnxruntime-osx-arm64-$ORT/lib" -lonnxruntime -Wl,-rpath,@executable_path -o "$APP/Contents/Helpers/KeyDoVoice"
+else
+  echo "WARNING: the voice engine could not be fetched. This build speaks with the Mac's own voice."
+fi
 mkdir -p "$APP/Contents/Resources/Gifting"
 cp Sources/EzMe/Resources/Gifting/*.jpg "$APP/Contents/Resources/Gifting/"
 # The installed file stays EzMe.app so existing installs update in place; Finder and the menu bar show KeyDo.
@@ -40,9 +61,12 @@ plutil -lint "$APP/Contents/Info.plist"
 
 if [ -n "${SIGN_IDENTITY:-}" ]; then
   echo "Signing with $SIGN_IDENTITY (hardened runtime)"
+  [ -d "$APP/Contents/Helpers" ] && codesign --force --timestamp --options runtime --sign "$SIGN_IDENTITY" "$APP"/Contents/Helpers/*
   codesign --force --timestamp --options runtime --entitlements "EzMe.entitlements" --sign "$SIGN_IDENTITY" "$APP"
 else
   echo "Signing ad-hoc (set SIGN_IDENTITY for a stable identity)"
+  # Without a developer identity the helper goes without the hardened runtime, or macOS would not let it load the engine next to it.
+  [ -d "$APP/Contents/Helpers" ] && codesign --force --sign - "$APP"/Contents/Helpers/*
   codesign --force --options runtime --entitlements "EzMe.entitlements" --sign - "$APP"
 fi
 codesign --verify --strict --verbose=2 "$APP"
@@ -78,4 +102,9 @@ fi
 ZIP="$OUT/EzMe-$VERSION-macOS.zip"
 rm -f "$ZIP"
 ditto -c -k --keepParent "$APP" "$ZIP"
+# A copy to send to someone, next to the repository's files (git ignores the folder). Only when asked for.
+if [ -n "${OUT_DIR:-}" ] && [ -f ../share-wanted.txt ]; then mkdir -p ../share && ditto -c -k --norsrc --noextattr --keepParent "$APP" ../share/KeyDo.zip; fi
+# A test build can also draw every page for checking (see tests/mac-page-shots.sh). Only when asked for.
+if [ -n "${OUT_DIR:-}" ] && [ -f ../shots-wanted.txt ]; then bash tests/mac-page-shots.sh "$APP" ../_shots || true; fi
+if [ -n "${TEST_ONLY:-}" ]; then echo "Test build finished"; exit 0; fi
 echo "Built $ZIP"

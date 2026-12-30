@@ -645,7 +645,6 @@ struct NewAppWizardView: View {
         }
         .frame(minWidth: 960, minHeight: 680)
         .background(Butter.cream)
-        .preferredColorScheme(.light)
         .sheet(isPresented: $showPrompt) { if let id = model.designID { DesignMoreLooksSheet(designID: id) } }
         .onAppear {
             AppDesignContext.shared.db?.restoreMissingCollections()
@@ -655,7 +654,7 @@ struct NewAppWizardView: View {
 
     private var header: some View {
         HStack(spacing: 14) {
-            Image(systemName: "wand.and.stars").font(.system(size: 20)).foregroundStyle(Butter.coral)
+            Image(systemName: "wand.and.stars").font(.system(size: 20)).foregroundStyle(Butter.burnt)
             VStack(alignment: .leading, spacing: 2) {
                 Text("New app").font(KeyDoType.section).foregroundStyle(Butter.cocoa)
                 Text("Three short steps. You see every change on the page as you make it.").font(ZervaFonts.text(12)).foregroundStyle(Butter.cocoa.opacity(0.7))
@@ -683,7 +682,7 @@ struct NewAppWizardView: View {
                     ForEach(WizardKind.allCases) { kind in
                         Button { model.start(kind) } label: {
                             VStack(spacing: 6) {
-                                Image(systemName: kind.symbol).font(.system(size: 26)).foregroundStyle(Butter.coral)
+                                Image(systemName: kind.symbol).font(.system(size: 26)).foregroundStyle(Butter.burnt)
                                 Text(kind.title).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
                                 Text(kind.detail).font(ZervaFonts.text(11)).foregroundStyle(Butter.cocoa.opacity(0.65))
                             }
@@ -761,7 +760,7 @@ struct NewAppWizardView: View {
                     Text("Say or type what you need, or just list the names").font(ZervaFonts.text(12, .bold)).foregroundStyle(Butter.cocoa)
                     HStack {
                         TextField("customer, date, amount, phone   or   two variables, two collections, one picture", text: $model.spokenSpec)
-                            .textFieldStyle(.roundedBorder).onSubmit { model.fromSpoken(model.spokenSpec); model.spokenSpec = "" }
+                            .textFieldStyle(.kdField).onSubmit { model.fromSpoken(model.spokenSpec); model.spokenSpec = "" }
                         Button("Add") { model.fromSpoken(model.spokenSpec); model.spokenSpec = "" }.buttonStyle(.kdProminent).tint(Butter.coral)
                         VoiceDictationButton(onTranscript: { said in model.fromSpoken(said) })
                     }
@@ -806,12 +805,12 @@ struct NewAppWizardView: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text("App name").font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.inkMuted)
-                        TextField("Invoice", text: $model.appName).textFieldStyle(.roundedBorder).frame(width: 240)
+                        TextField("Invoice", text: $model.appName).textFieldStyle(.kdField).frame(width: 240)
                             .onChange(of: model.appName) { _, value in if model.command.isEmpty || model.command == NewAppWizardModel.suggestCommand(model.kind.title) { model.command = NewAppWizardModel.suggestCommand(value) } }
                     }
                     VStack(alignment: .leading, spacing: 3) {
                         Text("Runs when you type  \\").font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.inkMuted)
-                        TextField("inv", text: $model.command).textFieldStyle(.roundedBorder).frame(width: 140)
+                        TextField("inv", text: $model.command).textFieldStyle(.kdField).frame(width: 140)
                     }
                 }
                 HStack(spacing: 8) {
@@ -829,7 +828,7 @@ struct NewAppWizardView: View {
                 ForEach(askable, id: \.self) { index in
                     Toggle(isOn: Binding(get: { model.elements[index].required }, set: { model.elements[index].required = $0; model.commit() })) {
                         HStack(spacing: 6) {
-                            Image(systemName: model.elements[index].kind.symbol).foregroundStyle(Butter.coral).frame(width: 18)
+                            Image(systemName: model.elements[index].kind.symbol).foregroundStyle(Butter.burnt).frame(width: 18)
                             Text(model.elements[index].kind == .collection && !model.elements[index].sub.isEmpty ? model.elements[index].sub : model.elements[index].name).font(ZervaFonts.text(13))
                             if model.elements[index].kind == .variable { Text(model.elements[index].type.title).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted) }
                         }
@@ -848,7 +847,7 @@ struct NewAppWizardView: View {
 
     private func summary(_ number: String, _ label: String, _ symbol: String) -> some View {
         VStack(spacing: 2) {
-            Image(systemName: symbol).foregroundStyle(Butter.coral)
+            Image(systemName: symbol).foregroundStyle(Butter.burnt)
             Text(number).font(KeyDoType.title).foregroundStyle(Butter.cocoa)
             Text(label).font(ZervaFonts.text(10)).foregroundStyle(Butter.cocoa.opacity(0.7)).multilineTextAlignment(.center)
         }
@@ -928,16 +927,16 @@ struct ElementEditor: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(spacing: 8) {
-                Image(systemName: element.kind.symbol).foregroundStyle(Butter.coral).frame(width: 20)
+                Image(systemName: element.kind.symbol).foregroundStyle(Butter.burnt).frame(width: 20)
                 Text(element.kind.title).font(ZervaFonts.text(11, .bold)).foregroundStyle(Butter.cocoa.opacity(0.7)).frame(width: 66, alignment: .leading)
                 if element.kind != .collection || element.sub.isEmpty {
-                    TextField("Name", text: $element.name).textFieldStyle(.roundedBorder).frame(maxWidth: 180)
+                    TextField("Name", text: $element.name).textFieldStyle(.kdField).frame(maxWidth: 180)
                         .onSubmit { element.name = element.name.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: " ", with: "_"); onChange() }
                 }
                 if !selected { Text(summary).font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).lineLimit(1).truncationMode(.tail) }
                 Spacer(minLength: 4)
                 Button(action: onDuplicate) { Image(systemName: "plus.square.on.square") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Add another like this one")
-                Button { onSelect() } label: { Image(systemName: selected ? "chevron.up" : "chevron.down") }.buttonStyle(.kdPress).foregroundStyle(Butter.coral).help(selected ? "Fold up" : "Open the details")
+                Button { onSelect() } label: { Image(systemName: selected ? "chevron.up" : "chevron.down") }.buttonStyle(.kdPress).foregroundStyle(Butter.burnt).help(selected ? "Fold up" : "Open the details")
                 Button(action: onDelete) { Image(systemName: "xmark.circle") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove this box")
             }
             .contentShape(Rectangle())
@@ -969,7 +968,7 @@ struct ElementEditor: View {
                     SearchablePick(title: "Data type", options: DesignDataType.allCases.map { $0.title }, symbol: { title in DesignDataType.allCases.first { $0.title == title }?.symbol ?? "textformat" },
                                    selection: Binding(get: { element.type.title }, set: { title in if let t = DesignDataType.allCases.first(where: { $0.title == title }) { element.type = t; onChange() } }))
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    TextField("Ready value, like " + element.type.example, text: $element.defaultValue).textFieldStyle(.roundedBorder)
+                    TextField("Ready value, like " + element.type.example, text: $element.defaultValue).textFieldStyle(.kdField)
                         .onSubmit { let check = element.type.check(element.defaultValue); if check.ok { element.defaultValue = check.clean }; onChange() }
                 }
                 if !element.defaultValue.isEmpty { DesignTypeNote(type: element.type, text: element.defaultValue) }
@@ -1003,7 +1002,7 @@ struct ElementEditor: View {
             case .function:
                 HStack(spacing: 8) {
                     TextField("Say or type it: days to event date, today plus 7", text: Binding(get: { element.formula }, set: { element.formula = $0 }))
-                        .textFieldStyle(.roundedBorder).onSubmit { element.formula = DesignFormulaSpeech.token(element.formula.replacingOccurrences(of: "{=", with: "").replacingOccurrences(of: "}", with: "")); onChange() }
+                        .textFieldStyle(.kdField).onSubmit { element.formula = DesignFormulaSpeech.token(element.formula.replacingOccurrences(of: "{=", with: "").replacingOccurrences(of: "}", with: "")); onChange() }
                     Menu {
                         DesignFunctionMenu { item in element.formula = item.token; onChange() }
                     } label: { Image(systemName: "chevron.down.circle") }.menuStyle(.borderlessButton).fixedSize()
@@ -1018,11 +1017,11 @@ struct ElementEditor: View {
                     }
                     if !element.defaultValue.isEmpty {
                         Text(URL(fileURLWithPath: element.defaultValue).lastPathComponent).font(ZervaFonts.text(10)).foregroundStyle(Butter.inkMuted).lineLimit(1)
-                        Button("Ask each time instead") { element.defaultValue = ""; element.fixed = false; onChange() }.buttonStyle(.kdPress).font(ZervaFonts.text(10)).foregroundStyle(Butter.coral)
+                        Button("Ask each time instead") { element.defaultValue = ""; element.fixed = false; onChange() }.buttonStyle(.kdPress).font(ZervaFonts.text(10)).foregroundStyle(Butter.burnt)
                     }
                 }
             case .text:
-                TextField("Words on the page", text: $element.text).textFieldStyle(.roundedBorder).onSubmit { onChange() }
+                TextField("Words on the page", text: $element.text).textFieldStyle(.kdField).onSubmit { onChange() }
             }
         }
     }

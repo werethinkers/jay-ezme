@@ -108,7 +108,7 @@ struct TextExtractView: View {
         return ZStack(alignment: .topLeading) {
             Image(nsImage: image).resizable().scaledToFit().frame(width: size.width, height: size.height)
             if let rect {
-                Rectangle().fill(Butter.coral.opacity(0.18)).overlay(Rectangle().stroke(Butter.coral, lineWidth: 2))
+                Rectangle().fill(Butter.tile).overlay(Rectangle().stroke(Butter.coral, lineWidth: 2))
                     .frame(width: rect.width, height: rect.height).offset(x: rect.minX, y: rect.minY).allowsHitTesting(false)
             }
         }
@@ -176,6 +176,6 @@ struct TextExtractView: View {
             }
         }
         .padding(16).background(Butter.cream)
-        .environment(\.colorScheme, Butter.scheme)
+        
     }
 }
