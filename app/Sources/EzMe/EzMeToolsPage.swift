@@ -106,10 +106,16 @@ struct KDToolPress: ViewModifier {
                 default: open(chosen.target)
                 }
             }
-            .popover(isPresented: Binding(get: { how != nil }, set: { if !$0 { how = nil } }), arrowEdge: .bottom) {
-                Text(how ?? "").font(ZervaFonts.text(14)).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true).frame(width: 270, alignment: .leading).padding(16)
+            // Each popover sits on its own empty layer. Stacked on the same view (with the row's own choices popover too),
+            // SwiftUI on the Mac shows only one of them, so the Timer line opened nothing.
+            .background {
+                Color.clear.popover(isPresented: Binding(get: { how != nil }, set: { if !$0 { how = nil } }), arrowEdge: .bottom) {
+                    Text(how ?? "").font(ZervaFonts.text(14)).foregroundStyle(Butter.cocoa).fixedSize(horizontal: false, vertical: true).frame(width: 270, alignment: .leading).padding(16)
+                }
             }
-            .popover(isPresented: $showTimer, arrowEdge: .bottom) { KDTimerPicker { showTimer = false } }
+            .background {
+                Color.clear.popover(isPresented: $showTimer, arrowEdge: .bottom) { KDTimerPicker { showTimer = false } }
+            }
             .sheet(isPresented: $showWords) { LifeWordsSheet(first: false, done: { showWords = false }) }
     }
 }

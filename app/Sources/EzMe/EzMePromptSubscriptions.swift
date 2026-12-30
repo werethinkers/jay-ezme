@@ -74,19 +74,39 @@ enum PromptCLI {
 
     var connected: Bool { paths[engine] != nil && signedIn.contains(engine) }
 
+    /// The last check, kept for the whole session, so the Prompt Builder does not show "Checking" again on every visit.
+    private static var lastCheck: (paths: [PromptSubscription: String], signedIn: Set<PromptSubscription>, at: Date)?
+
     func check() {
+        if let last = Self.lastCheck, Date().timeIntervalSince(last.at) < 600 {
+            paths = last.paths; signedIn = last.signedIn; checking = false
+            return
+        }
         checking = true
         Task.detached {
+            // Both apps are checked at the same time, so the wait is the slower one instead of both added up.
+            let checked = await withTaskGroup(of: (PromptSubscription, String?, Bool).self, returning: [(PromptSubscription, String?, Bool)].self) { group in
+                for item in PromptSubscription.allCases {
+                    group.addTask {
+                        guard let path = PromptCLI.locate(item.command) else { return (item, nil, false) }
+                        return (item, path, PromptCLI.run(path, item.statusArguments, input: nil, timeout: 15).code == 0)
+                    }
+                }
+                var all: [(PromptSubscription, String?, Bool)] = []
+                for await one in group { all.append(one) }
+                return all
+            }
             var found: [PromptSubscription: String] = [:]
             var ok: Set<PromptSubscription> = []
-            for item in PromptSubscription.allCases {
-                if let path = PromptCLI.locate(item.command) {
-                    found[item] = path
-                    if PromptCLI.run(path, item.statusArguments, input: nil, timeout: 15).code == 0 { ok.insert(item) }
-                }
+            for (item, path, good) in checked {
+                if let path { found[item] = path }
+                if good { ok.insert(item) }
             }
             let result = found, good = ok
-            await MainActor.run { self.paths = result; self.signedIn = good; self.checking = false }
+            await MainActor.run {
+                self.paths = result; self.signedIn = good; self.checking = false
+                Self.lastCheck = (result, good, Date())
+            }
         }
     }
 
@@ -113,7 +133,7 @@ enum PromptCLI {
             await MainActor.run {
                 self.connecting = false; self.step = ""
                 if let path { self.paths[item] = path }
-                if ok || login.code == 0 { self.signedIn.insert(item) } else { self.error = "\(item.title) was not approved. Press Connect to try again." }
+                Self.lastCheck = nil; if ok || login.code == 0 { self.signedIn.insert(item) } else { self.error = "\(item.title) was not approved. Press Connect to try again." }
             }
         }
     }
@@ -132,7 +152,7 @@ enum PromptCLI {
                 let problem = (result.err.isEmpty ? result.out : result.err).trimmingCharacters(in: .whitespacesAndNewlines)
                 let lower = problem.lowercased()
                 if lower.contains("login") || lower.contains("log in") || lower.contains("sign in") || lower.contains("auth") || lower.contains("credential") {
-                    self.signedIn.remove(item); self.error = "\(item.title) needs you to approve again. Press Connect."
+                    self.signedIn.remove(item); Self.lastCheck = nil; self.error = "\(item.title) needs you to approve again. Press Connect."
                 } else {
                     self.error = problem.isEmpty ? "\(item.title) gave no answer." : String(problem.suffix(500))
                 }
@@ -156,7 +176,11 @@ struct PromptSubscriptionCard: View {
                 KDSegmentedPicker(selection: $model.engine, options: PromptSubscription.allCases.map { KDSegmentOption(value: $0, title: "\($0.title)", icon: nil) }).labelsHidden().frame(width: 190)
             }
             if model.checking {
-                Text("Looking for \(model.engine.title)\u{2026}").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Checking for \(model.engine.title) on this Mac\u{2026}").font(KeyDoType.small).foregroundStyle(Butter.inkMuted)
+                }
+                .transition(.opacity)
             } else if model.connected {
                 HStack(spacing: 10) {
                     Button { model.ask(prompt) } label: { Label(model.busy ? "Asking\u{2026}" : "Ask \(model.engine.title)", systemImage: "paperplane.fill") }

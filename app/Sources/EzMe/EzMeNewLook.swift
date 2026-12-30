@@ -529,13 +529,18 @@ enum KDCatalog {
         .contextMenu { Button(KDPins.shared.has(tool.id) ? "Remove from favourites" : "Add to favourites") { KDPins.shared.toggle(tool.id) } }
         .onHover { hovering = $0 }
         .help(tool.line)
-        .popover(isPresented: $showHow, arrowEdge: .bottom) {
-            Text(how).font(ZervaFonts.text(14)).foregroundStyle(Butter.cocoa)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(width: 270, alignment: .leading).padding(16)
-                .background(Butter.surface)
+        // One popover per empty layer: two popovers stacked on one view can leave one of them never showing on the Mac.
+        .background {
+            Color.clear.popover(isPresented: $showHow, arrowEdge: .bottom) {
+                Text(how).font(ZervaFonts.text(14)).foregroundStyle(Butter.cocoa)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: 270, alignment: .leading).padding(16)
+                    .background(Butter.surface)
+            }
         }
-        .popover(isPresented: $showTimer, arrowEdge: .bottom) { KDTimerPicker { showTimer = false } }
+        .background {
+            Color.clear.popover(isPresented: $showTimer, arrowEdge: .bottom) { KDTimerPicker { showTimer = false } }
+        }
         .sheet(isPresented: $showWords) { LifeWordsSheet(first: false, done: { showWords = false }) }
     }
 
