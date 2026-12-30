@@ -104,7 +104,7 @@ struct KDRight: Identifiable {
             group("Messages and social") {
                 line("WhatsApp", chatNote.isEmpty ? "Send, read, answer and call. Linked with your phone." : chatNote, on: linked) {
                     HStack(spacing: 8) {
-                        if linked { Button("Check") { chatNote = "Checking, nothing is sent"; Task { @MainActor in chatNote = "Check: " + (await KDWhatsApp.shared.rehearse(picture: KDCard.folder.flatMap { NSImage(contentsOf: $0.appendingPathComponent("thumbs/poster-winter.jpg"))?.kdPNG })) } }.buttonStyle(.kdBordered) }
+                        if linked { Button("Check") { chatNote = "Checking, nothing is sent"; Task { @MainActor in chatNote = (await KDWhatsApp.shared.rehearse(picture: KDCard.folder.flatMap { NSImage(contentsOf: $0.appendingPathComponent("thumbs/poster-winter.jpg"))?.kdPNG })) } }.buttonStyle(.kdBordered) }
                         if linked { Button("Send me a test") { PillCenter.shared.say("Sending you a test"); Task { @MainActor in PillCenter.shared.say(await KDWhatsApp.shared.testMyself() == .sent ? "Sent. Look in your chat with yourself" : "It did not go out. Link WhatsApp again") } }.buttonStyle(.kdBordered) }
                         Button(linked ? "Open" : "Link") { KDWhatsApp.shared.showLink() }.buttonStyle(.kdBordered)
                     }

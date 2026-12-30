@@ -23,10 +23,11 @@ struct KDWebMail: Codable, Equatable {
         setup.websiteDataStore = .default()
         let page = WKWebView(frame: NSRect(x: 0, y: 0, width: 1200, height: 800), configuration: setup)
         page.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15"
+        KDRestingWindow.keepAwake(page)
         return page
     }()
-    private lazy var window: NSWindow = {
-        let made = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1200, height: 800), styleMask: [.borderless], backing: .buffered, defer: false)
+    private lazy var window: KDRestingWindow = {
+        let made = KDRestingWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 800), styleMask: [.borderless], backing: .buffered, defer: false)
         made.isReleasedWhenClosed = false
         made.contentView = web
         return made
@@ -55,7 +56,7 @@ struct KDWebMail: Codable, Equatable {
     func inbox(_ count: Int = 20) async -> [KDWebMail]? {
         guard !busy, await KDAccount.has("gmail") else { return nil }
         busy = true
-        window.orderFrontRegardless()
+        window.rest()
         defer { busy = false; window.orderOut(nil) }
         guard let url = URL(string: Self.site + "#inbox") else { return nil }
         web.load(URLRequest(url: url))
@@ -100,7 +101,7 @@ struct KDWebMail: Codable, Equatable {
     private func enter(_ mail: KDWebMail) async -> Bool {
         guard mail.id.range(of: "^[0-9a-f]{10,}$", options: .regularExpression) != nil, let url = URL(string: Self.site + "#inbox/" + mail.id) else { return false }
         busy = true
-        window.orderFrontRegardless()
+        window.rest()
         // Gmail keeps earlier mails hidden in its page, so every mail is opened in a fresh one.
         web.loadHTMLString("", baseURL: nil)
         try? await Task.sleep(nanoseconds: 300_000_000)

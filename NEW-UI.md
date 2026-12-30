@@ -45,8 +45,18 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `Resources/Cards/` | The drawing code for cards, posters and invoices (JavaScript, no network) |
 | `EzMeShots.swift`, `app/tests/mac-page-shots.sh` | Draws every page and checks the spoken commands |
 
-## Not finished
+## State on 30 December 2026
 
-- Pasting into WhatsApp and speaking into the microphone have not been tried by hand yet.
+Checked by the machine on every build: 100 pages in light and dark, 308 spoken sentences, 16 speech tests with four English voices.
+Tried by hand on a Mac: the greeting and brief with Gmail, Zerva connected, WhatsApp linked and its page repairing itself, copied keys hidden.
+
+Not finished:
+
+- WhatsApp: linking works. Pictures did not get into the hidden page in the first real test; the way they are handed over was rewritten
+  after that. Press Settings, Accounts, Check once on your Mac: it tries words and picture and sends nothing.
+- Read my screen and Circle to search were only checked by the automatic tests.
+- WhatsApp's and Gemini's web pages are used for the owner's own work. Read their terms before this goes to customers.
 - The app still shows the old yearly price. Payments are not set up.
-- For sale it needs a Developer ID certificate and notarization.
+- For sale it needs a Developer ID certificate and notarization. Until then macOS asks for "Open Anyway" once.
+
+The key tap that watches the backslash key (`miniJSlashTap`) was not changed in this work.

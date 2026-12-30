@@ -1226,7 +1226,7 @@ struct EzMeSavedSite:Identifiable,Codable,Equatable {
     var candidates=[URL]()
     if !href.isEmpty,let found=URL(string:href){candidates.append(found)}
     if let root=URL(string:"/favicon.ico",relativeTo:pageURL)?.absoluteURL{candidates.append(root)}
-    for candidate in candidates{if let image=await Self.fetchIcon(candidate){self?.favicons[id]=image;if let owner=self{SiteIconCache.store(image,urlString:pageURL.absoluteString,persist:!(owner.isIncognito||owner.isPrivateMode))};return}}
+    for candidate in candidates{if let image=await Self.fetchIcon(candidate){self?.favicons[id]=image;if let owner=self,!SiteIconCache.changes(pageURL.absoluteString){SiteIconCache.store(image,urlString:pageURL.absoluteString,persist:!(owner.isIncognito||owner.isPrivateMode))};return}}
    }
   }
  }

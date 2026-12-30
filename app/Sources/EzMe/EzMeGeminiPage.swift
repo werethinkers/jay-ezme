@@ -18,10 +18,11 @@ import ImagePlayground
         setup.websiteDataStore = .default()
         let page = WKWebView(frame: NSRect(x: 0, y: 0, width: 1200, height: 900), configuration: setup)
         page.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15"
+        KDRestingWindow.keepAwake(page)
         return page
     }()
-    private lazy var window: NSWindow = {
-        let made = NSWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1200, height: 900), styleMask: [.borderless], backing: .buffered, defer: false)
+    private lazy var window: KDRestingWindow = {
+        let made = KDRestingWindow(contentRect: NSRect(x: 0, y: 0, width: 1200, height: 900), styleMask: [.borderless], backing: .buffered, defer: false)
         made.isReleasedWhenClosed = false
         made.contentView = web
         return made
@@ -51,7 +52,7 @@ import ImagePlayground
 
     /// Opens a new talk and sends the words.
     private func send(_ words: String) async throws {
-        window.orderFrontRegardless()
+        window.rest()
         web.load(URLRequest(url: URL(string: Self.site)!))
         var place = "wait"
         for _ in 0..<70 {
@@ -68,6 +69,7 @@ import ImagePlayground
         const nap = ms => new Promise(k => setTimeout(k, ms));
         const box = document.querySelector('rich-textarea [contenteditable="true"], .ql-editor[contenteditable="true"], [role="textbox"][contenteditable="true"]');
         box.focus(); document.execCommand('selectAll'); document.execCommand('insertText', false, words); await nap(350);
+        if (!box.innerText.trim()) { const line = document.createElement('p'); line.textContent = words; box.replaceChildren(line); box.dispatchEvent(new Event('input', { bubbles: true })); await nap(350); }
         for (let i = 0; i < 25; i++) {
           const go = [...document.querySelectorAll('button')].find(x => !x.disabled && x.getAttribute('aria-disabled') !== 'true' && (/send/i.test(x.getAttribute('aria-label') || '') || x.classList.contains('send-button')));
           if (go) { go.click(); return 'sent'; } await nap(160);

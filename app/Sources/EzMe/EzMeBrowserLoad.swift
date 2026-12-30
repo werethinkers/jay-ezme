@@ -144,3 +144,37 @@ enum KDAddress {
         await store.removeData(ofTypes: kinds, for: kept)
     }
 }
+
+/// A page that works while the person does something else. macOS puts a page nobody can see to sleep: its clock slows down and its pictures stop moving,
+/// and then WhatsApp and Gemini never get ready. So two points of this window stay on the lowest corner of the screen, clear, above everything and letting clicks through.
+final class KDRestingWindow: NSWindow {
+    private(set) var resting = false
+    override var canBecomeKey: Bool { !resting }
+    override var canBecomeMain: Bool { !resting && super.canBecomeMain }
+    /// macOS pulls windows back onto the screen. This one may hang over the edge.
+    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { resting ? frameRect : super.constrainFrameRect(frameRect, to: screen) }
+
+    func rest() {
+        resting = true
+        alphaValue = 0.02
+        ignoresMouseEvents = true
+        hasShadow = false
+        isExcludedFromWindowsMenu = true
+        level = .statusBar
+        collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle, .fullScreenAuxiliary]
+        if let edge = (NSScreen.screens.first ?? NSScreen.main)?.frame { setFrameOrigin(NSPoint(x: edge.maxX - 2, y: edge.minY - frame.height + 2)) }
+        orderFrontRegardless()
+    }
+    /// Back to a window like any other.
+    func wake() {
+        resting = false
+        alphaValue = 1
+        ignoresMouseEvents = false
+        hasShadow = true
+        isExcludedFromWindowsMenu = false
+        level = .normal
+        collectionBehavior = [.managed]
+        center()
+    }
+    static func keepAwake(_ page: WKWebView) { page.configuration.preferences.inactiveSchedulingPolicy = .none }
+}

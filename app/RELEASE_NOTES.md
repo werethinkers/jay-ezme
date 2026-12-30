@@ -17,6 +17,8 @@
 - **Circle to search.** Control Command E, or the island. Draw around anything: search, explain, translate, copy.
 - **"Should I write a reply?"** One line when somebody writes on WhatsApp or Gmail. Settings, General: calm, normal, often, or off.
 - **More Zerva.** Ads in four looks, hooks and captions, campaigns, a content calendar and video prompts. The price is shown before every press. A copied Zerva key connects with one press.
+- **WhatsApp sends pictures and words out of sight.** The hidden page stays awake, a picture has three ways in, and right before Send is pressed the words are compared with what you approved. "Check" in Accounts now tries both and says how far it came; it sends nothing.
+- **A cleaner brief.** The same mail once, no expired codes and no adverts.
 - **The brief comes at once.** It no longer waits for the Mac's calendar question, it finds your Gmail right after KeyDo opened, and "give me my morning brief" said to the goal question is done, not saved as a goal.
 - **Copied keys are covered.** A key inside any copied text shows as "Zerva key, hidden" in every list.
 - **Keys are kept out of the clipboard list.** A copied key for Zerva, Google, OpenAI, Claude or ElevenLabs is offered for use and then forgotten.

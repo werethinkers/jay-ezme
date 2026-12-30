@@ -6,12 +6,7 @@ import SwiftUI
 import WebKit
 import ApplicationServices
 
-/// macOS pulls a window with a title bar back onto the screen. This one may rest outside it while it works, so nothing jumps up.
-private final class KDRestingWindow: NSWindow {
-    override func constrainFrameRect(_ frameRect: NSRect, to screen: NSScreen?) -> NSRect { frameRect }
-}
-
-@MainActor final class KDWhatsApp: NSObject, WKNavigationDelegate {
+@MainActor final class KDWhatsApp: NSObject, WKNavigationDelegate, WKUIDelegate {
     static let shared = KDWhatsApp()
     /// `notReady`: nothing was pressed, so another way may be tried. `changed`: it may have gone out, so nothing is tried again.
     enum Outcome: Equatable { case sent, needsLink, noChat, notReady, changed }
@@ -23,10 +18,12 @@ private final class KDRestingWindow: NSWindow {
         let page = WKWebView(frame: NSRect(x: 0, y: 0, width: 1100, height: 760), configuration: setup)
         page.customUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15"
         page.navigationDelegate = self
+        page.uiDelegate = self
+        KDRestingWindow.keepAwake(page)
         return page
     }()
-    private lazy var window: NSWindow = {
-        let made = KDRestingWindow(contentRect: NSRect(x: -20000, y: -20000, width: 1100, height: 760), styleMask: [.titled, .closable], backing: .buffered, defer: false)
+    private lazy var window: KDRestingWindow = {
+        let made = KDRestingWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 760), styleMask: [.titled, .closable], backing: .buffered, defer: false)
         made.title = "Link WhatsApp"
         made.isReleasedWhenClosed = false
         made.contentView = web
@@ -63,33 +60,79 @@ private final class KDRestingWindow: NSWindow {
       const hit = named || icon; return hit ? (hit.closest('button, [role="button"]') || hit) : null;
     };
     const press = at => { for (const kind of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) at.dispatchEvent(new (kind.startsWith('pointer') ? PointerEvent : MouseEvent)(kind, { bubbles: true, cancelable: true, view: window, button: 0 })); };
-    const put = words => { const at = box(); at.focus(); document.execCommand('insertText', false, words); };
-    const clear = () => { const at = box(); if (!at) return; at.focus(); document.execCommand('selectAll'); document.execCommand('delete'); };
-    const picture = async (data, words) => {
-      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0)), kit = () => { const made = new DataTransfer(); made.items.add(new File([bytes], 'KeyDo.png', { type: 'image/png' })); return made; };
-      const shown = async turns => { for (let i = 0; i < turns; i++) { await nap(150); if (caption() && button()) return true; } return false; };
-      let way = 'paste';
-      box().focus(); box().dispatchEvent(new ClipboardEvent('paste', { clipboardData: kit(), bubbles: true, cancelable: true }));
-      if (!(await shown(26))) {
-        way = 'attach';
-        const plus = document.querySelector('footer [data-icon*="plus"], footer [data-icon*="attach"], footer [data-icon="clip"]'); if (plus) press(plus.closest('button, [role="button"]') || plus);
-        await nap(500);
-        const file = [...document.querySelectorAll('input[type="file"]')].find(x => /image/.test(x.accept) && /video/.test(x.accept)) || document.querySelector('input[type="file"][accept*="image"]');
-        if (file) { file.files = kit().files; file.dispatchEvent(new Event('change', { bubbles: true })); }
-        if (!(await shown(30))) return 'none';
-      }
-      if (words) { caption().focus(); document.execCommand('insertText', false, words); await nap(250); }
-      return way;
+    const text = at => at ? (at.innerText || '') : '';
+    // Compared by letters and numbers only: WhatsApp draws emoji as pictures and changes spaces.
+    const bare = words => (words || '').replace(/[^\\p{L}\\p{N}]/gu, '');
+    const holds = (at, words) => !at ? false : bare(words) ? bare(text(at)) === bare(words) : !!(text(at).trim() || at.querySelector('img'));
+    // The page has no keyboard while it works out of sight, so the box is told that it is the one in use.
+    const hold = at => {
+      at.focus();
+      if (!document.hasFocus()) { at.dispatchEvent(new FocusEvent('focus')); at.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); }
+      const here = getSelection(); here.selectAllChildren(at); document.dispatchEvent(new Event('selectionchange')); return here;
     };
+    const clear = async at => {
+      if (!at || !text(at).trim()) return true;
+      hold(at); document.execCommand('delete'); await nap(150);
+      if (text(at).trim()) { hold(at); at.dispatchEvent(new InputEvent('beforeinput', { inputType: 'deleteContentBackward', bubbles: true, cancelable: true })); await nap(150); }
+      return !text(at).trim();
+    };
+    const write = async (at, words) => {
+      if (!at) return false;
+      if (holds(at, words)) return true;
+      const typed = () => document.execCommand('insertText', false, words);
+      const pasted = () => { const kit = new DataTransfer(); kit.setData('text/plain', words); at.dispatchEvent(new ClipboardEvent('paste', { clipboardData: kit, bubbles: true, cancelable: true })); };
+      const told = () => at.dispatchEvent(new InputEvent('beforeinput', { inputType: 'insertText', data: words, bubbles: true, cancelable: true }));
+      for (const way of words.includes('\\n') ? [pasted, typed, told] : [typed, pasted, told]) {
+        await clear(at); hold(at).collapseToEnd(); await nap(60); way();
+        for (let i = 0; i < 7; i++) { await nap(120); if (holds(at, words)) return true; }
+      }
+      return false;
+    };
+    // With an empty write box WhatsApp shows the microphone. A Send button then means the picture is up and waits.
+    const shown = async turns => { for (let i = 0; i < turns; i++) { await nap(150); if (button()) return true; } return false; };
+    const kit = data => { const made = new DataTransfer(); made.items.add(new File([Uint8Array.from(atob(data), c => c.charCodeAt(0))], 'KeyDo.png', { type: 'image/png' })); return made; };
+    const menu = async () => { const plus = document.querySelector('footer [data-icon*="plus"], footer [data-icon*="attach"], footer [data-icon*="clip"]'); if (plus) press(plus.closest('button, [role="button"]') || plus); await nap(600); };
     """
-    /// Presses Send and looks if the box really emptied. "none" means no button was found and nothing was pressed.
+    private static let paste = """
+    const base = box(); if (!base) return 'no box';
+    if (!(await clear(base)) || button()) return 'draft';
+    hold(base); base.dispatchEvent(new ClipboardEvent('paste', { clipboardData: kit(data), bubbles: true, cancelable: true }));
+    return (await shown(30)) ? 'ok' : 'no';
+    """
+    private static let attach = """
+    if (button()) return 'ok';
+    const files = () => [...document.querySelectorAll('input[type="file"]')], fit = () => files().find(x => /image/.test(x.accept) && /video/.test(x.accept)) || files().find(x => /image/.test(x.accept));
+    if (!fit()) await menu();
+    const file = fit(); if (!file) return 'no';
+    file.files = kit(data).files; file.dispatchEvent(new Event('change', { bubbles: true }));
+    return (await shown(30)) ? 'ok' : 'no';
+    """
+    /// Presses "Photos and videos". WhatsApp then asks for a file, and KeyDo hands over the picture instead of opening a window.
+    private static let choose = """
+    const items = () => [...document.querySelectorAll('[role="menuitem"], [role="menu"] li, li [role="button"], li, [role="button"]')].filter(x => !x.closest('#side') && !x.closest('header') && x.getClientRects().length);
+    const right = () => items().find(x => { const icon = x.querySelector('[data-icon]'); return icon && /media|image|photo|gallery/i.test(icon.getAttribute('data-icon')); }) || items().find(x => /^(photos?|fotos?|bilder|immagini|imágenes|फ़ोटो)/i.test(text(x).trim()));
+    const hit = right(); if (!hit) return 'no'; press(hit); return 'pressed';
+    """
+    /// What the page looks like when nothing worked: names of icons only, no words of any chat.
+    private static let look = """
+    const names = [...new Set([...document.querySelectorAll('footer [data-icon], [role="menu"] [data-icon], [role="menuitem"] [data-icon], li [data-icon]')].map(x => x.getAttribute('data-icon')))].slice(0, 12).join(' ');
+    return document.visibilityState + ', ' + names + ', files ' + [...document.querySelectorAll('input[type="file"]')].map(x => (x.accept || 'any').slice(0, 20)).join(' ');
+    """
+    private static let caption = """
+    const all = [...document.querySelectorAll('[contenteditable="true"]')].filter(x => !x.closest('#side') && x.getClientRects().length), own = all.filter(x => !x.closest('#main footer'));
+    return (await write((own.length ? own : all).pop(), words)) ? 'ok' : 'no';
+    """
+    /// Presses Send and looks if it really left. "none" means nothing was pressed: no button, or the box does not hold exactly what was approved.
     private static let send = """
+    if (!big && !holds(box(), words)) return 'none';
     let at = null; for (let i = 0; i < 40 && !(at = button()); i++) await nap(150);
-    const big = !!caption(), left = () => big ? !caption() : !(box()?.innerText || '').trim();
     if (!at) return 'none';
     press(at);
-    for (let i = 0; i < 30; i++) { await nap(150); if (left()) return 'gone'; }
-    return 'stuck';
+    let gone = false; for (let i = 0; i < 40 && !gone; i++) { await nap(150); gone = !button() || (!big && !text(box()).trim()); }
+    if (!gone) return 'stuck';
+    // Until WhatsApp shows its first tick, so the page never rests while a picture is still on its way.
+    for (let i = 0; i < 100; i++) { await nap(250); const last = [...document.querySelectorAll('#main .message-out')].pop(); if (last && last.querySelector('[data-icon*="check"]') && !last.querySelector('[data-icon*="msg-time"]')) break; }
+    return 'gone';
     """
 
     /// WhatsApp's own loading picture, with how far it is. Empty when the page shows anything else, or without internet.
@@ -123,13 +166,19 @@ private final class KDRestingWindow: NSWindow {
         return seen
     }
 
+    /// The picture for the moment WhatsApp asks for a file.
+    private var handing: URL?
+    func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping @MainActor @Sendable ([URL]?) -> Void) {
+        completionHandler(handing.map { [$0] })
+    }
+
     /// Opens one chat and puts the message or the picture in it. Nothing is sent yet.
     private func fill(_ number: String, _ text: String, _ picture: Data?) async -> (Outcome?, String) {
         var link = URLComponents(string: "https://web.whatsapp.com/send")
-        link?.queryItems = [URLQueryItem(name: "phone", value: number)]
+        // WhatsApp puts the words of the link in its box by itself.
+        link?.queryItems = [URLQueryItem(name: "phone", value: number)] + (picture == nil ? [URLQueryItem(name: "text", value: text)] : [])
         guard let url = link?.url else { return (.noChat, "") }
-        window.setFrameOrigin(NSPoint(x: -20000, y: -20000))
-        window.orderFrontRegardless()
+        window.rest()
         web.load(URLRequest(url: url))
         try? await Task.sleep(nanoseconds: 900_000_000)
         let place = await wait(32)
@@ -141,12 +190,31 @@ private final class KDRestingWindow: NSWindow {
         default: return (.notReady, place)
         }
         try? await Task.sleep(nanoseconds: 700_000_000)
-        if let picture {
-            let way = await ask(Self.hands + "return await picture(data, words);", ["data": picture.base64EncodedString(), "words": text])
-            return way == "paste" || way == "attach" ? (nil, way) : (.notReady, way)
+        if let picture { return await put(picture, text) }
+        let there = await ask(Self.hands + "for (let i = 0; i < 20; i++) { if (holds(box(), words)) return 'typed'; await nap(150); } return (await write(box(), words)) ? 'typed' : 'none';", ["words": text])
+        return there == "typed" ? (nil, there) : (.notReady, "text " + there)
+    }
+    /// Three ways to hand over a picture, each only when the one before did not work.
+    private func put(_ picture: Data, _ words: String) async -> (Outcome?, String) {
+        let data = ["data": picture.base64EncodedString()]
+        var way = "paste", done = await ask(Self.hands + Self.paste, data)
+        if done == "draft" { return (.notReady, "an unsent message is in that chat") }
+        if done != "ok" { way = "attach"; done = await ask(Self.hands + Self.attach, data) }
+        if done != "ok" {
+            way = "choose"
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent("KeyDo-" + UUID().uuidString + ".png")
+            if (try? picture.write(to: file)) != nil {
+                handing = file
+                if await ask(Self.hands + Self.choose) == "no" { _ = await ask(Self.hands + "await menu(); return '';"); _ = await ask(Self.hands + Self.choose) }
+                done = await ask(Self.hands + "return (await shown(34)) ? 'ok' : 'no';")
+                handing = nil
+                try? FileManager.default.removeItem(at: file)
+            }
         }
-        let put = await ask(Self.hands + "clear(); await nap(120); put(words); await nap(400); return (box()?.innerText || '').trim() ? 'typed' : 'none';", ["words": text])
-        return put == "typed" ? (nil, put) : (.notReady, put)
+        guard done == "ok" else { return (.notReady, "picture no, " + (await ask(Self.look))) }
+        guard !words.isEmpty else { return (nil, way) }
+        // Without its caption the words go out as a message of their own right after the picture.
+        return (nil, await ask(Self.hands + Self.caption, ["words": words]) == "ok" ? way : way + " apart")
     }
 
     /// `number` with its country code, digits only.
@@ -163,11 +231,12 @@ private final class KDRestingWindow: NSWindow {
             // Nothing went out. The page is put right now, so the next try works or shows the code to scan.
             return await home() == "home" ? .notReady : .needsLink
         }
-        switch await ask(Self.hands + Self.send) {
+        switch await ask(Self.hands + Self.send, ["words": text, "big": picture != nil]) {
         case "none": return await Self.throughApp(number, text: text, picture: picture) ?? .notReady
         case "gone":
-            // Let it leave this Mac before the page rests.
-            try? await Task.sleep(nanoseconds: picture == nil ? 1_500_000_000 : 4_500_000_000)
+            if filled.1.hasSuffix(" apart") {
+                guard await fill(number, text, nil).0 == nil, await ask(Self.hands + Self.send, ["words": text, "big": false]) == "gone" else { return .changed }
+            }
             return .sent
         default: return .changed
         }
@@ -182,13 +251,17 @@ private final class KDRestingWindow: NSWindow {
         guard place == "home" else { return place == "link" ? "not linked, press Link" : place == "stuck" ? "WhatsApp is stuck, press Open" : "WhatsApp did not open" }
         let me = await mine()
         guard !me.isEmpty else { return "own number not found" }
-        let filled = await fill(me, "KeyDo test", picture)
-        guard filled.0 == nil else { return "not filled: " + filled.1 }
-        let found = await ask(Self.hands + "let at = null; for (let i = 0; i < 30 && !(at = button()); i++) await nap(150); return at ? 'send button found' : 'no send button';")
-        // The page is loaded again, which throws the unsent message away.
-        _ = await ask(Self.hands + "if (!caption()) clear(); await nap(200); return 'ok';")
+        let button = Self.hands + "return (await shown(30)) ? 'yes' : 'no';"
+        var said: [String] = []
+        for one in [nil, picture] where said.isEmpty || one != nil {
+            let kind = one == nil ? "text" : "picture", filled = await fill(me, "KeyDo test", one)
+            let ready = filled.0 == nil ? await ask(button) == "yes" : false
+            said.append(ready ? kind + " ready" + (one == nil ? "" : " (" + filled.1 + ")") : kind + " failed: " + (filled.0 == nil ? "no send button" : filled.1))
+            if one == nil { _ = await ask(Self.hands + "await clear(box()); await nap(400); return '';") }
+        }
+        // The page is loaded again, which throws the unsent picture away.
         web.load(URLRequest(url: Self.front))
-        return filled.1 + ", " + found
+        return said.joined(separator: ", ") + ". Nothing was sent"
     }
     /// The number this WhatsApp belongs to, as WhatsApp's page keeps it.
     private func mine() async -> String {
@@ -246,10 +319,7 @@ private final class KDRestingWindow: NSWindow {
 
     /// The page with the list of chats. "home", or what is in the way.
     private func home(shown: Bool = false) async -> String {
-        if !shown {
-            window.setFrameOrigin(NSPoint(x: -20000, y: -20000))
-            window.orderFrontRegardless()
-        }
+        if !shown { window.rest() }
         if web.url?.host != "web.whatsapp.com" { web.load(URLRequest(url: Self.front)) }
         let end = Date().addingTimeInterval(100)
         var mark = "", since = Date(), again = shown && !Self.linked, mended = false
@@ -325,20 +395,19 @@ private final class KDRestingWindow: NSWindow {
         guard place == "home" else { return place == "link" ? .needsLink : .changed }
         guard await enter(chat) else { return .changed }
         // The name is looked at once more right before the words go in, so nothing lands in another chat.
-        let put = await ask("""
-        const head = document.querySelector('#main header'), box = document.querySelector('footer [contenteditable="true"]');
-        if (!head || !box || !head.innerText.includes(chat) || box.innerText.trim()) return 'none';
-        box.focus(); document.execCommand('insertText', false, words); await new Promise(k => setTimeout(k, 400));
-        return box.innerText.trim() ? 'ready' : 'none';
+        let put = await ask(Self.hands + """
+        const head = document.querySelector('#main header');
+        if (!head || !box() || !head.innerText.includes(chat) || text(box()).trim()) return 'none';
+        return (await write(box(), words)) ? 'ready' : 'none';
         """, ["chat": chat, "words": text])
         guard put == "ready" else { return .notReady }
-        switch await ask(Self.hands + Self.send) {
-        case "gone": try? await Task.sleep(nanoseconds: 1_200_000_000); return .sent
+        switch await ask(Self.hands + Self.send, ["words": text, "big": false]) {
+        case "gone": return .sent
         case "none": return .notReady
         default: return .changed
         }
     }
-    private func hide() { if window.frame.minX < -10000 { window.orderOut(nil) } }
+    private func hide() { if window.resting { window.orderOut(nil) } }
 
     // MARK: Calling
 
@@ -367,7 +436,7 @@ private final class KDRestingWindow: NSWindow {
     func showLink() {
         window.styleMask = [.titled, .closable]
         window.setContentSize(NSSize(width: 1000, height: 720))
-        window.center()
+        window.wake()
         if web.url == nil || web.url?.host != "web.whatsapp.com" { web.load(URLRequest(url: Self.front)) }
         NSApp.activate(ignoringOtherApps: true)
         window.makeKeyAndOrderFront(nil)
@@ -388,7 +457,7 @@ private final class KDRestingWindow: NSWindow {
                 place = await home(shown: true)
             }
             // The code is on the screen. As soon as the chats appear the phone is linked and the window has done its work.
-            while window.isVisible, window.frame.minX > -10000, place == "link" {
+            while window.isVisible, !window.resting, place == "link" {
                 try? await Task.sleep(nanoseconds: 1_200_000_000)
                 if await ask("return document.querySelector('#pane-side [role=\"row\"], #pane-side [role=\"listitem\"]') ? 'home' : '';") == "home" { place = "home" }
             }

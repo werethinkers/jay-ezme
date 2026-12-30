@@ -81,7 +81,7 @@ import WebKit
             // Gmail on the web first, when it is signed in. Apple Mail otherwise.
             let gmail = await KDGmail.shared.feed()
             let mail = gmail == nil ? await Task.detached(priority: .userInitiated) { MacMail.recent(days: 2) }.value : SourceResult<BriefMail>()
-            let meetings = day.meetings(on: 0).filter { !$0.allDay }, unread = KDMailSense.real(gmail?.map { $0.asBrief } ?? mail.items).filter { $0.unread }
+            let meetings = day.meetings(on: 0).filter { !$0.allDay }, unread = KDMailSense.worth(gmail?.map { $0.asBrief } ?? mail.items).filter { $0.unread }
             var lines = meetings.map { row($0) }
             lines += unread.prefix(4).map { KDSheetLine(lead: "Mail", title: $0.subject.isEmpty ? "(no subject)" : $0.subject, line: $0.sender) }
             lines += KDTimers.shared.items.prefix(2).map { KDSheetLine(lead: KDFacts.clock($0.end), title: $0.title, line: "Reminder") }
@@ -99,7 +99,7 @@ import WebKit
                                 buttons: [KDSheetButton(title: "Read it to me", main: true, stays: true, run: { KDSheet.shared.say(spoken) }), KDSheetButton(title: "What should I do for you?", run: { KDAssistant.shared.help() })] + (KDAssistant.shared.adOffer().map { ad in [KDSheetButton(title: "Make an ad", run: ad.run)] } ?? []))
             // Gmail is signed in but keeps its quick list closed, as work and school accounts do: the inbox is read and joins the window.
             if signed { Task { @MainActor in
-                let late = KDMailSense.real((await KDGmail.shared.inbox(12) ?? []).map { $0.asBrief }).filter { $0.unread }
+                let late = KDMailSense.worth((await KDGmail.shared.inbox(12) ?? []).map { $0.asBrief }).filter { $0.unread }
                 if !late.isEmpty { KDSheet.shared.add(late.prefix(3).map { KDSheetLine(lead: "Mail", title: $0.subject.isEmpty ? "(no subject)" : $0.subject, line: $0.sender) }, to: KDHello.opening(Date(), name: KDMe.name)) }
             } }
             guard loud else { return }
@@ -153,7 +153,7 @@ import WebKit
             }
             let list = Array(found.items.sorted { $0.date > $1.date }.prefix(count))
             let lines = list.map { mail in KDSheetLine(lead: Calendar.current.isDateInToday(mail.date) ? KDFacts.clock(mail.date) : mail.date.formatted(.dateTime.day().month(.abbreviated)), title: mail.subject.isEmpty ? "(no subject)" : mail.subject, line: mail.sender + (mail.unread ? " \u{00B7} unread" : ""), action: ("Reply", { self.compose(to: [mail.address], subject: "Re: " + mail.subject, body: "", picture: nil) })) }
-            let waiting = KDMailSense.real(list).filter { $0.unread }
+            let waiting = KDMailSense.worth(list).filter { $0.unread }
             let text = "\(list.count) mails, \(list.filter { $0.unread }.count) unread. " + (waiting.isEmpty ? "None of them look like they are waiting for you." : "Worth a look: " + waiting.prefix(3).map { $0.sender }.joined(separator: ", ") + ".")
             let plain = list.map { "From \($0.sender), \($0.unread ? "unread" : "read"): \($0.subject)" }.joined(separator: "\n")
             KDSheet.shared.show("Your last mails", text: text, lines: lines, buttons: [
@@ -765,6 +765,16 @@ import WebKit
 enum KDMailSense {
     private static let machines = ["noreply", "no-reply", "donotreply", "do-not-reply", "newsletter", "notification", "marketing", "mailer", "updates@", "news@", "info@", "hello@", "support@", "alerts@", "team@", "offers"]
     static func real(_ list: [BriefMail]) -> [BriefMail] { list.filter { mail in let from = (mail.address + " " + mail.sender).lowercased(); return !machines.contains { from.contains($0) } } }
+    /// What belongs in a brief: from a person, once, and neither a code that has long run out nor something that is only selling.
+    static func worth(_ list: [BriefMail]) -> [BriefMail] {
+        var seen = Set<String>()
+        return real(list).filter { mail in
+            let words = mail.subject.lowercased()
+            guard words.range(of: "(verification|security|login|sign-in|access) code|one[- ]time (code|password|pin)|\\botp\\b|\u{9A8C}\u{8BC1}\u{7801}", options: .regularExpression) == nil else { return false }
+            guard words.range(of: "\\d ?% off|business growth|grow your (business|sales)|limited[- ]time|last chance|free trial|webinar|flash sale|best price|special offer|with faster deliver|your shipments", options: .regularExpression) == nil else { return false }
+            return seen.insert(mail.address.lowercased() + words).inserted
+        }
+    }
     static func waiting(_ list: [BriefMail], now: Date) -> [BriefMail] {
         var seen = Set<String>()
         return real(list).filter { ($0.unread || $0.flagged) && now.timeIntervalSince($0.date) > 4 * 3600 }.sorted { $0.flagged != $1.flagged ? $0.flagged : $0.date > $1.date }.filter { seen.insert($0.address.lowercased()).inserted }
