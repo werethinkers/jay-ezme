@@ -95,14 +95,19 @@ import ApplicationServices
         ScrollView {
             VStack(spacing: 26) {
                 VStack(spacing: 8) {
-                    Text(KDHello.opening(Date(), name: KDMe.name)).font(ZervaFonts.display(64)).tracking(-2.6).foregroundStyle(Color.white).multilineTextAlignment(.center).minimumScaleFactor(0.6).lineLimit(1)
+                    Text(KDHello.opening(Date(), name: KDMe.name)).font(ZervaFonts.display(54)).tracking(-2.2).foregroundStyle(Color.white).multilineTextAlignment(.center).minimumScaleFactor(0.6).lineLimit(1)
                     Text(hello).font(ZervaFonts.text(20, .medium)).foregroundStyle(Color.white).multilineTextAlignment(.center)
                     TimelineView(.everyMinute) { now in Text(now.date.formatted(date: .omitted, time: .shortened) + "   \u{00B7}   " + line).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Color.white.opacity(0.94)).monospacedDigit().multilineTextAlignment(.center) }
                 }
                 .shadow(color: .black.opacity(0.25), radius: 6, y: 1)
                 HStack(spacing: 12) {
                     Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .semibold)).foregroundStyle(Butter.onCoral)
-                    TextField("Search, or tell KeyDo what to do", text: $words, prompt: Text("Search, or tell KeyDo what to do").foregroundColor(Butter.onCoral.opacity(0.66))).textFieldStyle(.plain).font(ZervaFonts.text(18, .medium)).foregroundStyle(Butter.onCoral).focused($typing).onSubmit(go)
+                    // The box is white in both looks, so its letters are always the dark ones, the hint included.
+                    ZStack(alignment: .leading) {
+                        if words.isEmpty { Text("Search, or tell KeyDo what to do").font(ZervaFonts.text(18, .medium)).foregroundStyle(Color(red: 0.32, green: 0.34, blue: 0.37)).lineLimit(1).allowsHitTesting(false).accessibilityHidden(true) }
+                        TextField("", text: $words).textFieldStyle(.plain).font(ZervaFonts.text(18, .medium)).foregroundStyle(Color(red: 0.09, green: 0.10, blue: 0.11)).focused($typing).onSubmit(go).accessibilityLabel("Search, or tell KeyDo what to do")
+                    }
+                    .environment(\.colorScheme, .light)
                     Button(action: go) { Image(systemName: "arrow.right").font(.system(size: 15, weight: .bold)).foregroundStyle(Butter.onCoral).frame(width: 42, height: 42).background(Butter.coral, in: Circle()) }.buttonStyle(.kdPress).accessibilityLabel("Go")
                 }
                 .padding(.leading, 20).padding(.trailing, 9).frame(height: 60).frame(maxWidth: 600)
