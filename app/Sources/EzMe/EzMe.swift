@@ -524,7 +524,7 @@ struct MainView:View {
  func exitBrowserFocus(){withAnimation(.easeInOut(duration:0.18)){browserFocus=false};if browserFocusEnteredFS{browserFocusEnteredFS=false;if let w=NSApp.keyWindow,w.styleMask.contains(.fullScreen){w.toggleFullScreen(nil)}}}
  var browserWorkspace:some View{VStack(spacing:0){if browserFocus{HStack(spacing:8){Spacer(minLength:0);browserTopIcon("house.fill","Leave full screen and go to the KeyDo home page"){exitBrowserFocus();section="Dashboard"};Button{exitBrowserFocus()}label:{Image(systemName:"arrow.down.right.and.arrow.up.left").frame(width:22,height:22)}.buttonStyle(.kdBordered).keyboardShortcut(.escape,modifiers:[]).help("Exit full screen (Esc)")}.padding(.horizontal,12).padding(.vertical,6).background(.bar);Divider()};ZStack(alignment:.topLeading){BrowserWorkspace(state:browser,showControls:$browserControlsVisible,minimal:browserFocus).frame(maxWidth:.infinity,maxHeight:.infinity).padding(browserFocus ? 0:(browserControlsVisible && !browserChromeHidden ? 10:0));if browserChromeHidden{Button{withAnimation(.easeInOut(duration:0.18)){browserChromeHidden=false;browserControlsVisible=true}}label:{Label("Show browser controls",systemImage:"eye")}.buttonStyle(.kdBordered).padding(12).background(.regularMaterial,in:Capsule()).padding(10).transition(.opacity)}}}.frame(maxWidth:.infinity,maxHeight:.infinity).background(Butter.butter).onReceive(NotificationCenter.default.publisher(for:.ezmeCaptureRequested)){note in handleCaptureRequest(note)}}
  @AppStorage("keydoBrowserToolsOpen") private var browserToolsOpen=false
- var browserTopBarExtra:AnyView?{guard section=="Browser" else{return nil};return AnyView(HStack(spacing:6){browserTopIcon(browserToolsOpen ? "chevron.up":"chevron.down",browserToolsOpen ? "Hide bookmarks and tools":"Show bookmarks and tools"){withAnimation(.easeInOut(duration:0.16)){browserToolsOpen.toggle()}};browserTopIcon("sparkle.magnifyingglass","Smart find: search this site or ask this page in plain words"){BrowserSmartFind.start(webView:browser.webViews[browser.selectedID],openTab:{url in browser.newTab(url)})};browserTopIcon("text.magnifyingglass","Advanced search: find pages of this website and open the exact link"){BrowserAdvancedSearch.start(webView:browser.webViews[browser.selectedID],openTab:{url in browser.newTab(url)})};browserMoreMenu})}
+ var browserTopBarExtra:AnyView?{guard section=="Browser" else{return nil};return AnyView(HStack(spacing:6){browserTopIcon(browserToolsOpen ? "chevron.up":"chevron.down",browserToolsOpen ? "Hide bookmarks and tools":"Show bookmarks and tools"){withAnimation(.easeInOut(duration:0.16)){browserToolsOpen.toggle()}};browserMoreMenu})}
  var browserMoreMenu:some View{Menu{Button("Open the browser in its own window"){openBrowserWindow(id:"browser")};Button("Crop screen (copies the text too)"){captureScreen()};Button("Advanced search…"){BrowserAdvancedSearch.start(webView:browser.webViews[browser.selectedID],openTab:{url in browser.newTab(url)})};Button("Smart find…"){BrowserSmartFind.start(webView:browser.webViews[browser.selectedID],openTab:{url in browser.newTab(url)})};Button("Extract text from page…"){BrowserTextExtract.start(webView:browser.webViews[browser.selectedID])};Button(TextExtractor.copyTextByDefault ? "Stop copying text with cropped pictures":"Copy text with cropped pictures"){UserDefaults.standard.set(!TextExtractor.copyTextByDefault,forKey:TextExtractor.copyTextKey)};Button(browserControlsVisible ? "Hide tabs & address bar":"Show tabs & address bar"){withAnimation(.easeInOut(duration:0.18)){browserControlsVisible.toggle()}};Button("Full screen with only the tabs and address bar"){enterBrowserFocus()};Button("Go to the KeyDo home page"){section="Dashboard"};Button("Hide all browser controls"){withAnimation(.easeInOut(duration:0.18)){browserChromeHidden=true;browserControlsVisible=false}}}label:{Image(systemName:"ellipsis").font(.system(size:12,weight:.medium)).foregroundStyle(Butter.cocoa).frame(width:26,height:26).background(Butter.cocoa.opacity(0.06),in:RoundedRectangle(cornerRadius:7,style:.continuous))}.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Browser options")}
  func browserTopIcon(_ symbol:String,_ help:String,_ action:@escaping()->Void)->some View{Button(action:action){Image(systemName:symbol).font(.system(size:12,weight:.medium)).foregroundStyle(Butter.cocoa).frame(width:26,height:26).background(Butter.cocoa.opacity(0.06),in:RoundedRectangle(cornerRadius:7,style:.continuous)).contentShape(Rectangle())}.buttonStyle(.kdPress).help(help)}
   /// Opens a website in KeyDo's own browser (a new window, this window or the side panel) or in the person's usual one, as chosen in the browser's menu. A new window is the default.
@@ -814,7 +814,7 @@ func expandTokens(_ source:String,clipboardValue:String?=nil)->String{LiveValues
  /// Words that were spoken. A command is done, the name of a shortcut is pasted, and anything else is typed where the cursor is.
  private func pillSpoken(_ said:String){
   // Names that were put right before are right from now on.
-  let text=KDNames.right(said)
+  let text=KDEars.right(said)
   let talk=KDTalk.shared,letters=talk.remove,own=talk.own,field=talk.field
   floatingPanel?.hide()
   func clean(_ then:@escaping()->Void){
@@ -1457,14 +1457,11 @@ struct BrowserWorkspace:View {
    barButton("chevron.right","Forward"){state.webViews[state.selectedID]?.goForward()}
    barButton("arrow.clockwise","Reload page"){state.webViews[state.selectedID]?.reload()}
    barButton("house","Home: your start page",active:state.selectedID==EzMeBrowserTabs.homeTabID){state.goHome()}
-   barButton("sparkle.magnifyingglass","Smart find: search this site and its subdomains, or ask this page"){BrowserSmartFind.start(webView:state.webViews[state.selectedID],openTab:{url in state.newTab(url)})};barButton("text.magnifyingglass","Advanced search: find pages of this website and open the exact link"){BrowserAdvancedSearch.start(webView:state.webViews[state.selectedID],openTab:{url in state.newTab(url)})}
    MerlinBar(text:Binding(get:{state.address==EzMeBrowserTabs.homeURL ? "":state.address},set:{state.address=$0}),placeholder:"Search or enter a website",verticalPadding:12.5,showsBadge:false).frame(minWidth:compact ? 140:240,maxWidth:.infinity).layoutPriority(2).onSubmit{state.navigate()}
    if !compact{
-    barButton("arrow.right","Go to this address"){state.navigate()}
+    if state.current?.url != EzMeBrowserTabs.homeURL{askButton}
     barButton("bookmark","Save this link with a name, tags, and collection"){showBookmarkEditor=true}
     if !state.splitEnabled,state.current?.url != EzMeBrowserTabs.homeURL{mediaMenu(state.current)}
-    barButton(magnifierEnabled ? "plus.magnifyingglass":"magnifyingglass","Page zoom \(Int((state.currentZoom*100).rounded()))% and magnifier lens"){showZoomPopover.toggle()}
-     .popover(isPresented:Binding(get:{showZoomPopover && !compact},set:{showZoomPopover=$0}),arrowEdge:.bottom){zoomPopover}
     bookmarksMenu(icon:true)
    }
    Menu{
@@ -1474,6 +1471,10 @@ struct BrowserWorkspace:View {
      Button{showZoomPopover=true}label:{Label("Page zoom and magnifier…",systemImage:"magnifyingglass")}
      bookmarksMenu(icon:false)
     }
+    if !compact{Button{showZoomPopover=true}label:{Label("Page zoom and magnifier…",systemImage:"magnifyingglass")}}
+    Button{BrowserSmartFind.start(webView:state.webViews[state.selectedID],openTab:{url in state.newTab(url)})}label:{Label("Search this website…",systemImage:"sparkle.magnifyingglass")}
+    Button{BrowserAdvancedSearch.start(webView:state.webViews[state.selectedID],openTab:{url in state.newTab(url)})}label:{Label("Find a page of this website…",systemImage:"text.magnifyingglass")}
+    Divider()
     collectionsMenu
     Button{importChromeBookmarks()}label:{Label("Import bookmarks",systemImage:"square.and.arrow.down")}
     Divider()
@@ -1483,10 +1484,12 @@ struct BrowserWorkspace:View {
     Button{toggleSplit()}label:{Label(state.splitEnabled ? "Close split view":"Split view",systemImage:"rectangle.split.2x1")}
     Button{withAnimation(.easeInOut(duration:0.18)){addressBarVisible=false}}label:{Label("Hide address bar",systemImage:"rectangle.topthird.inset.filled")}
    }label:{barIconLabel("ellipsis",active:state.isIncognito || state.isPrivateMode)}.menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("More: collections, import, incognito, private, split view")
-    .popover(isPresented:Binding(get:{showZoomPopover && compact},set:{showZoomPopover=$0}),arrowEdge:.bottom){zoomPopover}
+    .popover(isPresented:$showZoomPopover,arrowEdge:.bottom){zoomPopover}
    if compact{barButton("xmark","Hide browser panel",action:onHide)}
   }
  }
+ /// Reads the page that is open and says what matters in it, or answers a question about it.
+ private var askButton:some View{Button{KDPageAsk.start(state.webViews[state.selectedID])}label:{Label("Ask this page",systemImage:"sparkle").font(ZervaFonts.text(14,.bold)).foregroundStyle(Butter.onCoral).lineLimit(1).fixedSize().padding(.horizontal,15).frame(height:40).background(Butter.coral,in:RoundedRectangle(cornerRadius:12,style:.continuous)).contentShape(Rectangle())}.buttonStyle(.kdPress).help("Sum up this page, or ask it something")}
  private var collectionsMenu:some View{
   Menu{
    Button("All collections"){collectionFilter="All collections"}
@@ -1519,7 +1522,7 @@ struct BrowserWorkspace:View {
  }
  private var browserTools:some View{HStack(spacing:8){Image(systemName:state.isIncognito ? "eye.slash.fill":state.isPrivateMode ? "lock.fill":"star").font(.system(size:12)).foregroundStyle(state.isIncognito || state.isPrivateMode ? Butter.coral:Color.secondary).help(state.isIncognito ? "Incognito: tabs and site data are not saved":state.isPrivateMode ? "Private Mode: saved workspace is encrypted and passcode locked":"Favorites homepage: organize websites into collections and tab groups");ResearchCaptureButton(page:{state.current?.url ?? state.address});Spacer();Button{toggleSplit()}label:{Image(systemName:"rectangle.split.2x1").frame(width:22,height:20)}.buttonStyle(.kdBorderless).help(state.splitEnabled ? "Close split view":"Split view");Button{withAnimation(.easeInOut(duration:0.18)){addressBarVisible.toggle()}}label:{Image(systemName:addressBarVisible ? "rectangle.topthird.inset.filled":"rectangle.topthird.inset").frame(width:22,height:20)}.buttonStyle(.kdBorderless).help(addressBarVisible ? "Hide the address and navigation bar":"Show the address and navigation bar");Button{showControls=false}label:{Image(systemName:"rectangle.tophalf.inset.filled").frame(width:22,height:20)}.buttonStyle(.kdBorderless).help("Hide tabs and address bar")}}
  private func groupColor(_ group:String)->Color{let colors:[Color]=[Butter.coral,.blue,.green,.orange,.pink,.teal];return colors[abs(group.hashValue)%colors.count]}
- @ViewBuilder private func webPage(_ tab:EzMeBrowserTab?)->some View{if let tab,tab.url==EzMeBrowserTabs.homeURL{BrowserFavoritesHome(state:state,saved:state.saved.filter{$0.collection=="Favorites" && $0.id != EzMeBrowserTabs.homeTabID},onAddFavorite:{showBookmarkEditor=true})}else if let tab{ZStack{EzMeWebView(state:state,tab:tab).id(tab.id + (state.isIncognito ? "-incognito":state.isPrivateMode ? "-private":"-normal"));if magnifierEnabled && tab.id==state.selectedID{BrowserMagnifierLens(state:state,tabID:tab.id,lensWidth:$magnifierWidth,lensHeight:$magnifierHeight,power:$magnifierPower)}}.clipShape(RoundedRectangle(cornerRadius:10))}else{KeyDoEmptyState("Open a tab to browse",systemImage:"globe")}}
+ @ViewBuilder private func webPage(_ tab:EzMeBrowserTab?)->some View{if let tab,tab.url==EzMeBrowserTabs.homeURL{BrowserFavoritesHome(state:state,saved:state.saved.filter{$0.collection=="Favorites" && $0.id != EzMeBrowserTabs.homeTabID},onAddFavorite:{showBookmarkEditor=true})}else if let tab{ZStack(alignment:.top){EzMeWebView(state:state,tab:tab).id(tab.id + (state.isIncognito ? "-incognito":state.isPrivateMode ? "-private":"-normal"));KDPageProblem(id:tab.id){KDPageLoad.shared.began(tab.id);if let web=state.webViews[tab.id]{if web.url==nil,let url=URL(string:tab.url){web.load(URLRequest(url:url))}else{web.reload()}}};KDPageLine(id:tab.id);if magnifierEnabled && tab.id==state.selectedID{BrowserMagnifierLens(state:state,tabID:tab.id,lensWidth:$magnifierWidth,lensHeight:$magnifierHeight,power:$magnifierPower)}}.clipShape(RoundedRectangle(cornerRadius:10))}else{KeyDoEmptyState("Open a tab to browse",systemImage:"globe")}}
  private func toggleSplit(){if state.splitEnabled{state.splitEnabled=false}else{state.startSplit()}}
  private func importChromeBookmarks(){let panel=NSOpenPanel();panel.title="Import Google Chrome bookmarks";panel.message="Choose Chrome’s exported bookmarks HTML, or a Chrome profile’s Bookmarks file.";panel.allowedContentTypes=[.html,.json,.data];panel.allowsMultipleSelection=false;let chrome=FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Google/Chrome",isDirectory:true);panel.directoryURL=FileManager.default.fileExists(atPath:chrome.path) ? chrome:FileManager.default.homeDirectoryForCurrentUser;guard panel.runModal() == .OK,let file=panel.url else{return};state.importChromeFile(file)}
 }
@@ -1587,7 +1590,7 @@ struct EzMeWebView:NSViewRepresentable { @ObservedObject var state:EzMeBrowserTa
   // Switching tabs shows the page that is already loaded instead of building and reloading it.
   if let kept=state.webViews[tab.id]{kept.removeFromSuperview();kept.navigationDelegate=coordinator;kept.uiDelegate=coordinator;coordinator.lastLoaded=kept.url?.absoluteString ?? tab.url;return kept}
   let configuration=WKWebViewConfiguration();configuration.websiteDataStore=state.webDataStore;configuration.preferences.javaScriptCanOpenWindowsAutomatically=false;configuration.preferences.isElementFullscreenEnabled=true
-  configuration.applicationNameForUserAgent="Version/17.6 Safari/605.1.15"
+  configuration.applicationNameForUserAgent=EzMeBrowserSafety.engine
   let view=WKWebView(frame:.zero,configuration:configuration);view.navigationDelegate=coordinator;view.uiDelegate=coordinator
   view.allowsBackForwardNavigationGestures=true;view.allowsMagnification=true
   EzMeBrowserSafety.withRules{[weak view] list in view?.configuration.userContentController.add(list)}
@@ -1609,10 +1612,15 @@ struct EzMeWebView:NSViewRepresentable { @ObservedObject var state:EzMeBrowserTa
   func observe(_ view:WKWebView){
    observers.append(view.observe(\.url,options:[.new]){[weak self] changed,_ in MainActor.assumeIsolated{guard let self,let link=changed.url?.absoluteString else{return};self.lastLoaded=link;self.state.syncURL(self.id,url:link)}})
    observers.append(view.observe(\.title,options:[.new]){[weak self] changed,_ in MainActor.assumeIsolated{guard let self else{return};self.state.syncTitle(self.id,title:changed.title ?? "")}})
+   observers.append(view.observe(\.estimatedProgress,options:[.new]){[weak self] changed,_ in MainActor.assumeIsolated{guard let self else{return};KDPageLoad.shared.moved(self.id,changed.estimatedProgress,loading:changed.isLoading)}})
+   observers.append(view.observe(\.isLoading,options:[.new]){[weak self] changed,_ in MainActor.assumeIsolated{guard let self else{return};KDPageLoad.shared.moved(self.id,changed.estimatedProgress,loading:changed.isLoading)}})
   }
+  /// The page's own process stopped. It is loaded again, so nobody looks at a white window.
+  func webViewWebContentProcessDidTerminate(_ webView:WKWebView){if KDPageLoad.shared.mayReload(id){webView.reload()}}
+  func webView(_ webView:WKWebView,didStartProvisionalNavigation navigation:WKNavigation!){KDPageLoad.shared.began(id)}
   func webViewDidClose(_ webView:WKWebView){state.close(id)}
   func webView(_ webView:WKWebView,runOpenPanelWith parameters:WKOpenPanelParameters,initiatedByFrame frame:WKFrameInfo,completionHandler:@escaping ([URL]?)->Void){let panel=NSOpenPanel();panel.title="Choose a file to upload";panel.canChooseFiles=true;panel.canChooseDirectories=false;panel.allowsMultipleSelection=parameters.allowsMultipleSelection;panel.allowedContentTypes=[.item];panel.begin{response in completionHandler(response == .OK ? panel.urls:nil)}}
-  func webView(_ webView:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error){guard let original=upgradedFrom,(error as NSError).code != NSURLErrorCancelled else{return};upgradedFrom=nil;if let host=original.host{insecureAllowed.insert(host)};webView.load(URLRequest(url:original))}
+  func webView(_ webView:WKWebView,didFailProvisionalNavigation navigation:WKNavigation!,withError error:Error){guard let original=upgradedFrom,(error as NSError).code != NSURLErrorCancelled else{let missed=(error as NSError).userInfo[NSURLErrorFailingURLErrorKey] as? URL;KDPageLoad.shared.failed(id,error,host:missed?.host ?? "");return};upgradedFrom=nil;if let host=original.host{insecureAllowed.insert(host)};webView.load(URLRequest(url:original))}
   func webView(_ webView:WKWebView,didCommit navigation:WKNavigation!){if let link=webView.url?.absoluteString,let host=SiteIconCache.host(link){let name=webView.title ?? "";state.update(id,title:name.isEmpty ? PageNamer.hostCore(host).capitalized:name,url:link)};state.loadFavicon(for:id,webView:webView)}
  func webView(_ webView:WKWebView,didFinish navigation:WKNavigation!){upgradedFrom=nil;state.update(id,title:webView.title ?? "Web page",url:webView.url?.absoluteString ?? state.address);state.loadFavicon(for:id,webView:webView);let recentTitle=webView.title ?? "";let recentAddress=webView.url?.absoluteString ?? "";Task{@MainActor in RecentFileStore.shared.noteWeb(title:recentTitle,address:recentAddress)}}
   func webView(_ webView:WKWebView,decidePolicyFor navigationAction:WKNavigationAction,decisionHandler:@escaping (WKNavigationActionPolicy)->Void){if navigationAction.shouldPerformDownload{decisionHandler(.download);return};if navigationAction.targetFrame?.isMainFrame ?? true,let target=navigationAction.request.url,!insecureAllowed.contains(target.host ?? ""),upgradedFrom != target,let secure=EzMeBrowserSafety.httpsUpgrade(for:target){upgradedFrom=target;decisionHandler(.cancel);webView.load(URLRequest(url:secure));return};if navigationAction.navigationType == .linkActivated,navigationAction.modifierFlags.contains(.command),let target=navigationAction.request.url,["http","https"].contains(target.scheme?.lowercased() ?? ""){state.newTab(target.absoluteString);decisionHandler(.cancel);return};if navigationAction.navigationType == .linkActivated,navigationAction.targetFrame?.isMainFrame ?? true,state.shouldSendToSplit(from:id),let target=navigationAction.request.url,["http","https"].contains(target.scheme?.lowercased() ?? ""){state.openInSplit(target.absoluteString);decisionHandler(.cancel);return};decisionHandler(.allow)}
@@ -2985,6 +2993,29 @@ enum KeyStore {
   let v=(try? JSONDecoder().decode([String:String].self,from:data)) ?? [:]
   vault=v;return v
  }
+ // macOS may put a question on the screen before it gives the keys out. That can take as long as the person likes, so it never happens on the main thread:
+ // KeyDo reads the keys once in the background after it opened, and until they are there it works as if there were none.
+ private(set) static var reading=false
+ private static var refused=false
+ static func warm(){
+  lock.lock();let needed=vault==nil && !reading && !refused && !neverUsed && !launching;if needed{reading=true};lock.unlock()
+  guard needed else{return}
+  DispatchQueue.main.asyncAfter(deadline:.now()+1.6){MainActor.assumeIsolated{if reading{PillCenter.shared.say("macOS asks once for your Mac password, so KeyDo can use your saved keys. Choose Always Allow")}}}
+  DispatchQueue.global(qos:.userInitiated).async{
+   var q=query(vaultAccount);q[kSecReturnData as String]=true;q[kSecMatchLimit as String]=kSecMatchLimitOne
+   var result:CFTypeRef?
+   let status=SecItemCopyMatching(q as CFDictionary,&result)
+   lock.lock()
+   if status==errSecItemNotFound{vault=vault ?? [:]}else if status==errSecSuccess,let data=result as? Data{vault=vault ?? ((try? JSONDecoder().decode([String:String].self,from:data)) ?? [:])}else{refused=true}
+   reading=false
+   lock.unlock()
+   DispatchQueue.main.async{NotificationCenter.default.post(name:.keydoKeysReady,object:nil)}
+  }
+ }
+ /// For work that needs a key: waits until the keys are read, at most half a minute.
+ @MainActor static func settle()async{warm();for _ in 0..<150 where reading{try? await Task.sleep(nanoseconds:200_000_000)}}
+ /// True on the main thread while the keys are not read yet. Caller holds the lock.
+ private static var notYet:Bool{Thread.isMainThread && vault==nil && !launching}
  private static func writeVaultLocked(_ v:[String:String])->Bool {
   guard let data=try? JSONEncoder().encode(v) else{return false}
   let q=query(vaultAccount)
@@ -3013,7 +3044,7 @@ enum KeyStore {
  /// Every account name EzMe has saved in the Keychain (names only, no values).
  static func allAccounts()->[String]{
   lock.lock();defer{lock.unlock()}
-  if neverUsed{return []}
+  if neverUsed || notYet{return []}
   var names=Set<String>()
   if let v=vaultLocked(){for k in v.keys where !k.hasPrefix(marker){names.insert(k)}}
   let done=vault ?? [:]
@@ -3027,6 +3058,7 @@ enum KeyStore {
  static func load(account:String)->String? {
   lock.lock();defer{lock.unlock()}
   if neverUsed{return nil}
+  if notYet{DispatchQueue.main.async{warm()};return nil}
   guard var v=vaultLocked() else{return nil}
   if let x=v[account]{return x}
   if v[marker+account] != nil{if !v.keys.contains(where:{!$0.hasPrefix(marker)}){UserDefaults.standard.set(false,forKey:usedKey)};return nil}
@@ -4126,7 +4158,7 @@ final class MiniJAppDelegate:NSObject,NSApplicationDelegate {
  func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool{if flag{return true};return MainActor.assumeIsolated{guard KDMainWindow.window != nil else{return true};KDMainWindow.show();return false}}
  override init(){super.init();Self.current=self}
  var lastExternalApp:NSRunningApplication?;var typedCleared=false;var pickerActive=false;var triggerTracking=false;var imagePromptMode=false;var triggerBuffer="";var queryBuffer="";var slashTap:CFMachPort?;var slashSource:CFRunLoopSource?;var permissionTimer:Timer?;var tapFailureReported=false
- func applicationDidFinishLaunching(_ notification:Notification){ZervaFonts.register();KeyDoPaste.install();NSApp.appearance=NSAppearance(named:Butter.isDark ? .darkAqua : .aqua);MainActor.assumeIsolated{KeyDoLookSync.start();if !KDShots.on{PillPreview.startIfAsked()}};if KDShots.on{return};DispatchQueue.main.asyncAfter(deadline:.now()+4){KeyStore.launching=false};DispatchQueue.main.asyncAfter(deadline:.now()+3){MainActor.assumeIsolated{KeyDoClipboard.shared.start();KDDay.shared.start();KDHabits.shared.start();KDAssistant.shared.start()}};DispatchQueue.main.asyncAfter(deadline:.now()+1){MainActor.assumeIsolated{MoveToApplications.offerIfNeeded()}};DispatchQueue.main.asyncAfter(deadline:.now()+2){MainActor.assumeIsolated{SpeechPermission.askAtLaunch()}};DispatchQueue.main.asyncAfter(deadline:.now()+5){SiteIconStore.shared.prefetch(MyDatabaseStore.shared.records.filter{$0.kind=="link"}.map{$0.value})};NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(appActivated(_:)),name:NSWorkspace.didActivateApplicationNotification,object:nil);if AXIsProcessTrusted(){installSlashTap()}}
+ func applicationDidFinishLaunching(_ notification:Notification){ZervaFonts.register();KeyDoPaste.install();NSApp.appearance=NSAppearance(named:Butter.isDark ? .darkAqua : .aqua);MainActor.assumeIsolated{KeyDoLookSync.start();if !KDShots.on{PillPreview.startIfAsked()}};if KDShots.on{return};DispatchQueue.main.asyncAfter(deadline:.now()+4){KeyStore.launching=false};DispatchQueue.main.asyncAfter(deadline:.now()+3){MainActor.assumeIsolated{KeyDoClipboard.shared.start();KDDay.shared.start();KDHabits.shared.start();KDAssistant.shared.start();if !KDShots.on{KDWakeUp.run()}}};DispatchQueue.main.asyncAfter(deadline:.now()+1){MainActor.assumeIsolated{MoveToApplications.offerIfNeeded()}};DispatchQueue.main.asyncAfter(deadline:.now()+2){MainActor.assumeIsolated{SpeechPermission.askAtLaunch()}};DispatchQueue.main.asyncAfter(deadline:.now()+5){SiteIconStore.shared.prefetch(MyDatabaseStore.shared.records.filter{$0.kind=="link"}.map{$0.value})};NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(appActivated(_:)),name:NSWorkspace.didActivateApplicationNotification,object:nil);if AXIsProcessTrusted(){installSlashTap()}}
  func requestSlashPermission(){if AXIsProcessTrusted(){installSlashTap();return};let options=[kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String:true] as CFDictionary;_ = AXIsProcessTrustedWithOptions(options);permissionTimer=Timer.scheduledTimer(withTimeInterval:1,repeats:true){[weak self] t in guard let self=self else{return};if AXIsProcessTrusted(){t.invalidate();self.permissionTimer=nil;self.installSlashTap()}}}
  func installSlashTap(){guard slashTap==nil else{return};let mask=CGEventMask(1)<<CGEventType.keyDown.rawValue;guard let tap=CGEvent.tapCreate(tap:.cgSessionEventTap,place:.headInsertEventTap,options:.defaultTap,eventsOfInterest:mask,callback:miniJSlashTap,userInfo:Unmanaged.passUnretained(self).toOpaque())else{if !tapFailureReported{tapFailureReported=true;DispatchQueue.main.async{NotificationCenter.default.post(name:.ezmeTapFailed,object:nil)}};if permissionTimer==nil{permissionTimer=Timer.scheduledTimer(withTimeInterval:2,repeats:true){[weak self] timer in guard let self else{return};if self.slashTap != nil{timer.invalidate();self.permissionTimer=nil}else{self.installSlashTap()}}};return};permissionTimer?.invalidate();permissionTimer=nil;tapFailureReported=false;slashTap=tap;slashSource=CFMachPortCreateRunLoopSource(kCFAllocatorDefault,tap,0);if let source=slashSource{CFRunLoopAddSource(CFRunLoopGetMain(),source,.commonModes)};CGEvent.tapEnable(tap:tap,enable:true);startTapWatchdog()}
  var tapWatchdog:DispatchSourceTimer?;var tapPausedByWatchdog=false

@@ -79,6 +79,9 @@ import WebKit
     @Published private(set) var busy = false
     @Published private(set) var on = false
     private var app: NSRunningApplication?
+    /// Who it is for, when it was asked for in one sentence.
+    @Published private(set) var to = ""
+    private var mail = false
     private var more: ((KDCard) -> Void)?
     private var keys: Any?
     let page = KDCardPage(size: NSSize(width: 236, height: 295))
@@ -92,7 +95,9 @@ import WebKit
     var view: NSView? { window.contentView }
 
     /// `app` is where the card goes. `more` opens the full card page.
-    func show(_ wanted: KDCard, app: NSRunningApplication?, more: @escaping (KDCard) -> Void) {
+    func show(_ wanted: KDCard, app: NSRunningApplication?, to: String = "", mail: Bool = false, more: @escaping (KDCard) -> Void) {
+        self.to = to
+        self.mail = mail
         var next = wanted
         let store = UserDefaults.standard
         if let used = store.string(forKey: "keydoCardDesign"), next.design == KDCard().design, KDCard.designs.contains(where: { $0.id == used }) { next.design = used }
@@ -124,7 +129,7 @@ import WebKit
         let writing = window.firstResponder is NSTextView
         switch event.keyCode {
         case 53: close(); return true
-        case 36, 76: paste(); return true
+        case 36, 76: if to.isEmpty { paste() } else { send() }; return true
         case 123 where !writing: step(-1); return true
         case 124 where !writing: step(1); return true
         default: return false
@@ -138,7 +143,22 @@ import WebKit
     }
     func colour(_ tone: Int) { card.tone = tone; UserDefaults.standard.set(tone, forKey: "keydoCardTone") }
 
+    /// The card exactly as it looks now, to the person it was made for. They are asked once more before it goes.
+    func send() {
+        guard !busy, !to.isEmpty else { return }
+        busy = true
+        let wanted = card, who = to, byMail = mail
+        Task { @MainActor in
+            let data = await KDCardMaker.shared.png(wanted)
+            busy = false
+            close(back: false)
+            guard let data else { PillCenter.shared.say("The card could not be made. Try again."); return }
+            KDAideRunner.shared.send(data, who, byMail)
+        }
+    }
+
     func close(back: Bool = true) {
+        if on { KDAideRunner.shared.keep(card) }
         if let keys { NSEvent.removeMonitor(keys) }
         keys = nil
         window.ignoresMouseEvents = true
@@ -232,9 +252,9 @@ struct KDCardTrayView: View {
             }
             TextField("Your own words", text: $tray.card.message, prompt: Text("Your own words, or leave it empty").foregroundColor(PillLook.cream.opacity(0.62))).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
                 .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Button { tray.paste() } label: {
+            Button { if tray.to.isEmpty { tray.paste() } else { tray.send() } } label: {
                 HStack(spacing: 8) {
-                    Text(tray.busy ? "Making it" : "Paste card").font(ZervaFonts.text(14.5, .bold))
+                    Text(tray.busy ? "Making it" : tray.to.isEmpty ? "Paste card" : "Send to " + tray.to).font(ZervaFonts.text(14.5, .bold))
                     if !tray.busy { Image(systemName: "return").font(.system(size: 11, weight: .bold)) }
                 }
                 .foregroundStyle(Butter.onCoral).frame(maxWidth: .infinity).frame(height: 42)

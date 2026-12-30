@@ -1,14 +1,15 @@
 // EzMeWhatsAppWeb.swift
 // Sends a message or a picture on WhatsApp without leaving the app in use. It drives web.whatsapp.com in a page of its own, linked once with
-// the person's phone (WhatsApp, Settings, Linked devices). Only the person's own command starts it, one chat at a time, and every send can be stopped first.
-// WhatsApp can change its page at any time. Then nothing is sent: the chat opens in WhatsApp with the message ready.
+// the person's phone (WhatsApp, Settings, Linked devices). Only the person's own yes starts it, after they saw exactly what goes out, one chat at a time.
+// WhatsApp can change its page at any time. When the page could not even be made ready, the WhatsApp app on this Mac does it instead.
 import SwiftUI
 import WebKit
 import ApplicationServices
 
 @MainActor final class KDWhatsApp: NSObject, WKNavigationDelegate {
     static let shared = KDWhatsApp()
-    enum Outcome: Equatable { case sent, needsLink, noChat, changed }
+    /// `notReady`: nothing was pressed, so another way may be tried. `changed`: it may have gone out, so nothing is tried again.
+    enum Outcome: Equatable { case sent, needsLink, noChat, notReady, changed }
 
     private lazy var web: WKWebView = {
         let setup = WKWebViewConfiguration()
@@ -26,6 +27,9 @@ import ApplicationServices
         return made
     }()
     private var busy = false
+    /// Set once the list of chats was seen, taken back when WhatsApp asks for the phone again.
+    static let linkedKey = "keydoWhatsAppLinked"
+    static var linked: Bool { UserDefaults.standard.bool(forKey: linkedKey) }
 
     private func ask(_ script: String, _ values: [String: Any] = [:]) async -> String {
         await withCheckedContinuation { (next: CheckedContinuation<String, Never>) in
@@ -36,16 +40,50 @@ import ApplicationServices
     }
 
     private static let state = """
-    if (document.querySelector('footer [contenteditable="true"]')) return 'chat';
+    if (document.querySelector('footer [contenteditable="true"], #main [contenteditable="true"][role="textbox"]')) return 'chat';
     if (document.querySelector('[data-animate-modal-popup="true"], [role="dialog"]') && /invalid|not on whatsapp|isn.t on whatsapp/i.test(document.body.innerText)) return 'nochat';
     if (document.querySelector('canvas[aria-label], [data-ref] canvas') || /link with phone number|scan (?:the|to)|linked devices/i.test(document.body.innerText)) return 'link';
     if (document.querySelector('#side, #pane-side')) return 'home';
     return 'wait';
     """
-    private static let press = """
-    const find = () => document.querySelector('[data-icon="wds-ic-send-filled"], [data-icon="send"], [data-testid="send"], button[aria-label="Send"], [role="button"][aria-label="Send"]');
-    for (let i = 0; i < 40; i++) { const hit = find(); if (hit) { (hit.closest('button, [role="button"]') || hit).click(); return 'pressed'; } await new Promise(k => setTimeout(k, 150)); }
-    return 'none';
+    /// The write box, the Send button in any language (WhatsApp keeps the name of its icon), and a press the way a hand does it.
+    private static let hands = """
+    const nap = ms => new Promise(k => setTimeout(k, ms));
+    const box = () => document.querySelector('footer [contenteditable="true"]') || document.querySelector('#main [contenteditable="true"][role="textbox"]');
+    const caption = () => [...document.querySelectorAll('[contenteditable="true"]')].filter(x => !x.closest('footer') && !x.closest('#side') && x !== box()).pop();
+    const button = () => {
+      const icon = [...document.querySelectorAll('[data-icon]')].filter(x => /(^|-)send(-|$)/i.test(x.getAttribute('data-icon')) && x.getClientRects().length).pop();
+      const named = [...document.querySelectorAll('button, [role="button"]')].filter(x => /^(send|enviar|envoyer|senden|invia|verzenden|भेजें)$/i.test((x.getAttribute('aria-label') || '').trim()) && x.getClientRects().length).pop();
+      const hit = named || icon; return hit ? (hit.closest('button, [role="button"]') || hit) : null;
+    };
+    const press = at => { for (const kind of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) at.dispatchEvent(new (kind.startsWith('pointer') ? PointerEvent : MouseEvent)(kind, { bubbles: true, cancelable: true, view: window, button: 0 })); };
+    const put = words => { const at = box(); at.focus(); document.execCommand('insertText', false, words); };
+    const clear = () => { const at = box(); if (!at) return; at.focus(); document.execCommand('selectAll'); document.execCommand('delete'); };
+    const picture = async (data, words) => {
+      const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0)), kit = () => { const made = new DataTransfer(); made.items.add(new File([bytes], 'KeyDo.png', { type: 'image/png' })); return made; };
+      const shown = async turns => { for (let i = 0; i < turns; i++) { await nap(150); if (caption() && button()) return true; } return false; };
+      let way = 'paste';
+      box().focus(); box().dispatchEvent(new ClipboardEvent('paste', { clipboardData: kit(), bubbles: true, cancelable: true }));
+      if (!(await shown(26))) {
+        way = 'attach';
+        const plus = document.querySelector('footer [data-icon*="plus"], footer [data-icon*="attach"], footer [data-icon="clip"]'); if (plus) press(plus.closest('button, [role="button"]') || plus);
+        await nap(500);
+        const file = [...document.querySelectorAll('input[type="file"]')].find(x => /image/.test(x.accept) && /video/.test(x.accept)) || document.querySelector('input[type="file"][accept*="image"]');
+        if (file) { file.files = kit().files; file.dispatchEvent(new Event('change', { bubbles: true })); }
+        if (!(await shown(30))) return 'none';
+      }
+      if (words) { caption().focus(); document.execCommand('insertText', false, words); await nap(250); }
+      return way;
+    };
+    """
+    /// Presses Send and looks if the box really emptied. "none" means no button was found and nothing was pressed.
+    private static let send = """
+    let at = null; for (let i = 0; i < 40 && !(at = button()); i++) await nap(150);
+    const big = !!caption(), left = () => big ? !caption() : !(box()?.innerText || '').trim();
+    if (!at) return 'none';
+    press(at);
+    for (let i = 0; i < 30; i++) { await nap(150); if (left()) return 'gone'; }
+    return 'stuck';
     """
 
     private func wait(_ seconds: Double) async -> String {
@@ -59,41 +97,115 @@ import ApplicationServices
         return seen
     }
 
-    /// `number` with its country code, digits only.
-    func send(to number: String, text: String, picture: Data?) async -> Outcome {
-        guard !busy else { return .changed }
-        busy = true
-        defer { busy = false; if web.title != nil, window.frame.minX < -10000 { window.orderOut(nil) } }
+    /// Opens one chat and puts the message or the picture in it. Nothing is sent yet.
+    private func fill(_ number: String, _ text: String, _ picture: Data?) async -> (Outcome?, String) {
         var link = URLComponents(string: "https://web.whatsapp.com/send")
-        link?.queryItems = [URLQueryItem(name: "phone", value: number)] + (picture == nil ? [URLQueryItem(name: "text", value: text)] : [])
-        guard let url = link?.url else { return .noChat }
+        link?.queryItems = [URLQueryItem(name: "phone", value: number)]
+        guard let url = link?.url else { return (.noChat, "") }
         window.setFrameOrigin(NSPoint(x: -20000, y: -20000))
         window.orderFrontRegardless()
         web.load(URLRequest(url: url))
         try? await Task.sleep(nanoseconds: 900_000_000)
-        switch await wait(32) {
-        case "link": return .needsLink
-        case "nochat": return .noChat
+        let place = await wait(32)
+        if place == "chat" || place == "link" { UserDefaults.standard.set(place == "chat", forKey: Self.linkedKey) }
+        switch place {
+        case "link": return (.needsLink, place)
+        case "nochat": return (.noChat, place)
         case "chat": break
-        default: return .changed
+        default: return (.notReady, place)
         }
         try? await Task.sleep(nanoseconds: 700_000_000)
         if let picture {
-            let put = await ask("""
-            const box = document.querySelector('footer [contenteditable="true"]'); if (!box) return 'none';
-            const bytes = Uint8Array.from(atob(data), c => c.charCodeAt(0)), kit = new DataTransfer();
-            kit.items.add(new File([bytes], 'KeyDo.png', { type: 'image/png' })); box.focus();
-            box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: kit, bubbles: true, cancelable: true }));
-            for (let i = 0; i < 40; i++) { await new Promise(k => setTimeout(k, 150)); const more = [...document.querySelectorAll('[contenteditable="true"]')].filter(x => !x.closest('footer') && !x.closest('#side')); if (more.length) { if (words) { more[more.length - 1].focus(); document.execCommand('insertText', false, words); } return 'ready'; } }
-            return 'none';
-            """, ["data": picture.base64EncodedString(), "words": text])
-            guard put == "ready" else { return .changed }
+            let way = await ask(Self.hands + "return await picture(data, words);", ["data": picture.base64EncodedString(), "words": text])
+            return way == "paste" || way == "attach" ? (nil, way) : (.notReady, way)
         }
-        guard await ask(Self.press) == "pressed" else { return .changed }
-        // Let it leave this Mac before the page rests.
-        try? await Task.sleep(nanoseconds: picture == nil ? 1_800_000_000 : 5_000_000_000)
-        let left = await ask("const box = document.querySelector('footer [contenteditable=\"true\"]'); return box ? (box.innerText.trim() ? 'full' : 'empty') : 'none';")
-        return left == "empty" ? .sent : .changed
+        let put = await ask(Self.hands + "clear(); await nap(120); put(words); await nap(400); return (box()?.innerText || '').trim() ? 'typed' : 'none';", ["words": text])
+        return put == "typed" ? (nil, put) : (.notReady, put)
+    }
+
+    /// `number` with its country code, digits only.
+    func send(to number: String, text: String, picture: Data?) async -> Outcome {
+        guard !busy else { return .notReady }
+        busy = true
+        defer { busy = false; hide() }
+        if let problem = await fill(number, text, picture).0 {
+            // The page did not get ready. WhatsApp itself is on many Macs and can do the same, in sight for a moment.
+            return problem == .noChat ? .noChat : await Self.throughApp(number, text: text, picture: picture) ?? problem
+        }
+        switch await ask(Self.hands + Self.send) {
+        case "none": return await Self.throughApp(number, text: text, picture: picture) ?? .notReady
+        case "gone":
+            // Let it leave this Mac before the page rests.
+            try? await Task.sleep(nanoseconds: picture == nil ? 1_500_000_000 : 4_500_000_000)
+            return .sent
+        default: return .changed
+        }
+    }
+
+    /// Everything but the last press, in the person's own chat with themselves, and then it is taken out again. Says how far it came.
+    func rehearse(picture: Data?) async -> String {
+        guard !busy else { return "busy" }
+        busy = true
+        defer { busy = false; hide() }
+        let place = await home()
+        guard place == "home" else { return place == "link" ? "not linked" : "WhatsApp did not open" }
+        let me = await mine()
+        guard !me.isEmpty else { return "own number not found" }
+        let filled = await fill(me, "KeyDo test", picture)
+        guard filled.0 == nil else { return "not filled: " + filled.1 }
+        let found = await ask(Self.hands + "let at = null; for (let i = 0; i < 30 && !(at = button()); i++) await nap(150); return at ? 'send button found' : 'no send button';")
+        // The page is loaded again, which throws the unsent message away.
+        _ = await ask(Self.hands + "if (!caption()) clear(); await nap(200); return 'ok';")
+        web.load(URLRequest(url: URL(string: "https://web.whatsapp.com")!))
+        return filled.1 + ", " + found
+    }
+    /// The number this WhatsApp belongs to, as WhatsApp's page keeps it.
+    private func mine() async -> String {
+        let kept = await ask("return localStorage.getItem('last-wid-md') || localStorage.getItem('last-wid') || '';")
+        return String(kept.filter { $0.isNumber || $0 == ":" || $0 == "@" }.prefix { $0.isNumber })
+    }
+    /// Looks once if the phone is linked, without opening a chat. For the Accounts page.
+    func look() async { guard !busy else { return }; busy = true; defer { busy = false; hide() }; _ = await home() }
+    /// A real message to oneself. Only from the button in Accounts.
+    func testMyself() async -> Outcome {
+        guard await home() == "home" else { return .needsLink }
+        let me = await mine()
+        return me.isEmpty ? .notReady : await send(to: me, text: "Hello from KeyDo. Sending works.", picture: nil)
+    }
+
+    // MARK: Through the WhatsApp app
+
+    /// Opens the chat in WhatsApp for Mac, puts the message in and presses its Send button. Nil when that is not possible here.
+    static func throughApp(_ number: String, text: String, picture: Data?) async -> Outcome? {
+        guard let app = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "net.whatsapp.WhatsApp"), AXIsProcessTrusted() else { return nil }
+        var link = URLComponents(string: "whatsapp://send")
+        link?.queryItems = [URLQueryItem(name: "phone", value: number)] + (picture == nil ? [URLQueryItem(name: "text", value: text)] : [])
+        guard let url = link?.url else { return nil }
+        let before = NSWorkspace.shared.frontmostApplication
+        _ = try? await NSWorkspace.shared.open([url], withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
+        try? await Task.sleep(nanoseconds: 2_000_000_000)
+        guard let running = NSRunningApplication.runningApplications(withBundleIdentifier: "net.whatsapp.WhatsApp").first else { return nil }
+        if let picture {
+            NSPasteboard.general.clearContents()
+            NSPasteboard.general.setData(picture, forType: .png)
+            running.activate(options: [])
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            // The person looked away or opened something else: then nothing is pasted anywhere.
+            guard NSWorkspace.shared.frontmostApplication?.processIdentifier == running.processIdentifier else { return .notReady }
+            await withCheckedContinuation { (next: CheckedContinuation<Void, Never>) in KDKeys.paste(into: running) { next.resume() } }
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            if !text.isEmpty { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string); await withCheckedContinuation { (next: CheckedContinuation<Void, Never>) in KDKeys.paste(into: running) { next.resume() } } }
+        }
+        let id = running.processIdentifier
+        for _ in 0..<12 {
+            if await Task.detached(priority: .userInitiated, operation: { KDPress.press(id, "^send(?: message)?$") }).value {
+                try? await Task.sleep(nanoseconds: 900_000_000)
+                before?.activate(options: [])
+                return .sent
+            }
+            try? await Task.sleep(nanoseconds: 450_000_000)
+        }
+        return .notReady
     }
 
     // MARK: Reading and answering
@@ -108,7 +220,7 @@ import ApplicationServices
         if web.url?.host != "web.whatsapp.com" { web.load(URLRequest(url: URL(string: "https://web.whatsapp.com")!)) }
         for _ in 0..<80 {
             let ready = await ask("if (document.querySelector('#pane-side [role=\"row\"], #pane-side [role=\"listitem\"]')) return 'home'; if (document.querySelector('canvas[aria-label], [data-ref] canvas') || /link with phone number/i.test(document.body.innerText)) return 'link'; return 'wait';")
-            if ready == "home" || ready == "link" { return ready }
+            if ready == "home" || ready == "link" { UserDefaults.standard.set(ready == "home", forKey: Self.linkedKey); return ready }
             try? await Task.sleep(nanoseconds: 400_000_000)
         }
         return "wait"
@@ -176,9 +288,12 @@ import ApplicationServices
         box.focus(); document.execCommand('insertText', false, words); await new Promise(k => setTimeout(k, 400));
         return box.innerText.trim() ? 'ready' : 'none';
         """, ["chat": chat, "words": text])
-        guard put == "ready", await ask(Self.press) == "pressed" else { return .changed }
-        try? await Task.sleep(nanoseconds: 1_600_000_000)
-        return await ask("const box = document.querySelector('footer [contenteditable=\"true\"]'); return box && !box.innerText.trim() ? 'empty' : 'full';") == "empty" ? .sent : .changed
+        guard put == "ready" else { return .notReady }
+        switch await ask(Self.hands + Self.send) {
+        case "gone": try? await Task.sleep(nanoseconds: 1_200_000_000); return .sent
+        case "none": return .notReady
+        default: return .changed
+        }
     }
     private func hide() { if window.frame.minX < -10000 { window.orderOut(nil) } }
 

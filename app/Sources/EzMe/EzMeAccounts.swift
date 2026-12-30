@@ -70,12 +70,16 @@ struct KDRight: Identifiable {
     @State private var zerva = KDZerva.key != nil
     @State private var typed = ""
     @State private var note = ""
+    @AppStorage(KDWhatsApp.linkedKey) private var linked = false
+    @State private var chatNote = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
             group("Your own apps") {
                 line("Zerva", zerva ? (note.isEmpty ? "Say: make an ad for my coffee shop" : note) : "In Zerva: Settings, API, New key. Paste it here once.", on: zerva) {
-                    if zerva { Button("Remove") { KDZerva.forget(); zerva = false; note = "" }.buttonStyle(.kdBordered) } else {
+                    if zerva { Button("Remove") { KDZerva.forget(); zerva = false; note = "" }.buttonStyle(.kdBordered) } else if let ready = KDSecrets.waiting, ready.0.account == KDZerva.account {
+                        Button("Use the key you copied") { KDSecrets.waiting = nil; KDSecrets.use(ready.0, ready.1); DispatchQueue.main.asyncAfter(deadline: .now() + 3) { Task { await look() } } }.buttonStyle(.kdProminent)
+                    } else {
                         HStack(spacing: 8) {
                             SecureField("zrv_live_", text: $typed).textFieldStyle(.kdField).frame(width: 170).onSubmit(join)
                             Button(typed.isEmpty ? "Get a key" : "Connect") { if typed.isEmpty { NSWorkspace.shared.open(KDZerva.keysPage) } else { join() } }.buttonStyle(.kdBordered)
@@ -87,7 +91,13 @@ struct KDRight: Identifiable {
                 }
             }
             group("Messages and social") {
-                line("WhatsApp", "Send, read, answer and call. Linked with your phone.", on: false, plain: true) { Button("Link") { KDWhatsApp.shared.showLink() }.buttonStyle(.kdBordered) }
+                line("WhatsApp", chatNote.isEmpty ? "Send, read, answer and call. Linked with your phone." : chatNote, on: linked) {
+                    HStack(spacing: 8) {
+                        if linked { Button("Check") { chatNote = "Checking, nothing is sent"; Task { @MainActor in chatNote = "Check: " + (await KDWhatsApp.shared.rehearse(picture: KDCard.folder.flatMap { NSImage(contentsOf: $0.appendingPathComponent("thumbs/poster-winter.jpg"))?.kdPNG })) } }.buttonStyle(.kdBordered) }
+                        if linked { Button("Send me a test") { PillCenter.shared.say("Sending you a test"); Task { @MainActor in PillCenter.shared.say(await KDWhatsApp.shared.testMyself() == .sent ? "Sent. Look in your chat with yourself" : "It did not go out. Link WhatsApp again") } }.buttonStyle(.kdBordered) }
+                        Button(linked ? "Open" : "Link") { KDWhatsApp.shared.showLink() }.buttonStyle(.kdBordered)
+                    }
+                }
                 ForEach(KDAccount.all) { one in
                     line(one.name, one.line, on: signed.contains(one.id)) { Button(signed.contains(one.id) ? "Open" : "Sign in") { KDAccount.open(one.sign) }.buttonStyle(.kdBordered) }
                 }
@@ -98,7 +108,8 @@ struct KDRight: Identifiable {
             Text("You sign in on the site\u{2019}s own page. KeyDo never sees your passwords. Mail, messages and posts go out only after you approve them.").font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted)
         }
         .frame(maxWidth: 860, alignment: .leading).frame(maxWidth: .infinity)
-        .task { await look() }
+        .task { await look(); await KeyStore.settle(); await look(); if !linked { await KDWhatsApp.shared.look() } }
+        .onReceive(NotificationCenter.default.publisher(for: .keydoKeysReady)) { _ in Task { await look() } }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in Task { await look() } }
     }
 
@@ -217,6 +228,31 @@ enum KDZerva {
         guard (200...299).contains(code), let made else { throw KDWriterProblem.nothingToUse(((made as? [String: Any])?["error"] as? String).map { "Zerva: " + String($0.prefix(100)) } ?? "Zerva did not answer (\(code))") }
         return made
     }
+    // MARK: Words from Zerva
+
+    /// Zerva's writers cost two credits each.
+    static let scriptCost = 2
+    static func script(_ kind: String, _ idea: String, _ language: String, _ key: String) async throws -> String {
+        let made = try await call("/v1/scripts", key, body: ["tool": kind, "idea": String(idea.prefix(1500)), "language": language]) as? [String: Any]
+        guard let text = (made?["text"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { throw KDWriterProblem.empty }
+        return text
+    }
+    /// The person's newest videos, for "show my Zerva videos".
+    static func videos(_ key: String) async throws -> [[String: Any]] { try await call("/v1/videos?limit=8", key) as? [[String: Any]] ?? [] }
+
+    /// The looks an ad can have. The words are sent to Zerva with the idea.
+    static let looks: [(id: String, name: String, words: String)] = [
+        ("person", "A person talks", "Realistic, clear product shots, one person who speaks naturally to the camera like a customer, phone camera look."),
+        ("product", "Product close-ups", "Realistic close-ups of the product on a clean set, slow camera moves, soft light, natural sounds, no people talking."),
+        ("story", "A small story", "Realistic, a small everyday problem in the first two seconds, then the product solves it, warm light, a happy end."),
+        ("cartoon", "3D cartoon", "Friendly original 3D cartoon characters with their own look, bright colours, clear shapes, playful sounds."),
+    ]
+    static func prompt(_ words: String, brand: KDBrand?, look: String) -> String {
+        let style = looks.first { $0.id == look }?.words ?? looks[0].words
+        return "A short vertical video ad for: " + words + "." + (brand.map { " Brand: " + $0.name + "." + ($0.line.isEmpty ? "" : " " + $0.line) + ($0.main.isEmpty ? "" : " Brand colours #" + $0.ground + " and #" + $0.main + ".") } ?? "")
+            + " " + style + " International look, a clear first second. No invented prices or claims."
+    }
+
     static func prompt(_ words: String, brand: KDBrand?) -> String {
         "A short vertical video ad for: " + words + "." + (brand.map { " Brand: " + $0.name + "." + ($0.line.isEmpty ? "" : " " + $0.line) + ($0.main.isEmpty ? "" : " Brand colours #" + $0.ground + " and #" + $0.main + ".") } ?? "")
             + " Realistic, clear product shots, one person who speaks naturally to the camera, international look, a clear first second. No invented prices or claims."

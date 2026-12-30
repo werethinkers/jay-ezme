@@ -339,24 +339,27 @@ enum KDUnderstand {
 
 // MARK: - The microphone
 
-/// Keeps the sound of this sentence, so it can be read a second time when the Mac's own recogniser fails.
+/// Keeps the sound of this sentence, so it can be read a second time when the Mac's own recogniser fails, and hands it to every listener.
 final class KDSound: @unchecked Sendable {
     private let lock = NSLock()
     private var buffers: [AVAudioPCMBuffer] = []
     private var request: SFSpeechAudioBufferRecognitionRequest?
+    private var ear: KDEar?
 
     func begin(_ next: SFSpeechAudioBufferRecognitionRequest) { lock.lock(); buffers = []; request = next; lock.unlock() }
-    func add(_ buffer: AVAudioPCMBuffer) { lock.lock(); if buffers.count < 4000 { buffers.append(buffer) }; request?.append(buffer); lock.unlock() }
+    func add(_ buffer: AVAudioPCMBuffer) { lock.lock(); if buffers.count < 4000 { buffers.append(buffer) }; request?.append(buffer); ear?.add(buffer); lock.unlock() }
     func again(_ next: SFSpeechAudioBufferRecognitionRequest) { lock.lock(); for buffer in buffers { next.append(buffer) }; request = next; lock.unlock() }
-    func end() { lock.lock(); request?.endAudio(); request = nil; lock.unlock() }
-    func clear() { lock.lock(); buffers = []; request = nil; lock.unlock() }
+    /// The newest model needs a moment to wake up. It gets everything that was said since the start. `over` means the talking has already stopped.
+    func join(_ next: KDEar, over: Bool) { lock.lock(); for buffer in buffers { next.add(buffer) }; if !over { ear = next }; lock.unlock(); if over { next.end() } }
+    func end() { lock.lock(); request?.endAudio(); request = nil; let last = ear; ear = nil; lock.unlock(); last?.end() }
+    func clear() { lock.lock(); buffers = []; request = nil; let last = ear; ear = nil; lock.unlock(); last?.cancel() }
 }
 
 @MainActor final class KDMic {
     var onText: (String) -> Void = { _ in }
     var onLevel: (CGFloat) -> Void = { _ in }
     var onFail: (String) -> Void = { _ in }
-    private let engine = AVAudioEngine()
+    private var engine = AVAudioEngine()
     private let sound = KDSound()
     private var recogniser: SFSpeechRecognizer?
     private var task: SFSpeechRecognitionTask?
@@ -371,6 +374,11 @@ final class KDSound: @unchecked Sendable {
     private var tapped = false
     private var local = true
     private var names: [String] = []
+    /// What the newest model wrote so far, and if it is at work on this sentence.
+    private var better = ""
+    private enum Ear { case none, waking, on, over }
+    private var ear: Ear = .none
+    private var oldOver = false
     /// The Mac's own recogniser failed before, for example because its language is not downloaded. Then Apple's is asked first.
     private static var localFailed = false
 
@@ -379,6 +387,9 @@ final class KDSound: @unchecked Sendable {
         let mine = token
         text = ""
         kept = ""
+        better = ""
+        ear = .none
+        oldOver = false
         finish = nil
         self.names = names
         SpeechPermission.request { answer in
@@ -393,24 +404,21 @@ final class KDSound: @unchecked Sendable {
         }
     }
 
-    /// The language chosen in Settings, or the Mac's own. In India, Indian English when the Mac's language has no recogniser.
     private static func pick() -> SFSpeechRecognizer? {
-        var ids = [UserDefaults.standard.string(forKey: VoiceKeys.locale) ?? "", Locale.current.identifier]
-        if Locale.current.region?.identifier == "IN" { ids.append("en-IN") }
-        ids.append("en-US")
-        for id in ids where !id.isEmpty {
+        for id in KDEars.languages(chosen: KDEars.chosen) {
             if let found = SFSpeechRecognizer(locale: Locale(identifier: id)), found.isAvailable { return found }
         }
         return SFSpeechRecognizer()
     }
 
     private func begin(_ mine: Int) {
-        guard let found = Self.pick(), found.isAvailable else { fail("Speech recognition isn\u{2019}t available right now."); return }
+        let found = Self.pick()
         recogniser = found
-        local = found.supportsOnDeviceRecognition && !Self.localFailed
+        local = (found?.supportsOnDeviceRecognition ?? false) && !Self.localFailed
+        // A fresh engine each time: after the microphone was changed (headphones, a phone nearby) an old one can stay silent.
+        engine = AVAudioEngine()
         let input = engine.inputNode
-        input.removeTap(onBus: 0)
-        guard input.outputFormat(forBus: 0).sampleRate > 0 else { fail("No microphone was found."); return }
+        guard input.outputFormat(forBus: 0).sampleRate > 0, input.outputFormat(forBus: 0).channelCount > 0 else { fail("No microphone was found."); return }
         let first = request()
         sound.begin(first)
         Self.tap(input, sound) { [weak self] value in DispatchQueue.main.async { self?.push(value) } }
@@ -418,7 +426,35 @@ final class KDSound: @unchecked Sendable {
         piece = Date()
         engine.prepare()
         do { try engine.start() } catch { fail("The microphone didn\u{2019}t start. Try again."); return }
-        listen(to: first, mine)
+        wake(mine)
+        if found?.isAvailable == true { listen(to: first, mine) } else { oldOver = true }
+    }
+
+    /// The newest model joins in as soon as it is awake.
+    private func wake(_ mine: Int) {
+        ear = .waking
+        Task { @MainActor in
+            let made = await KDEars.open(names: names, heard: { [weak self] words in Task { @MainActor in self?.newer(words, mine) } }, ended: { [weak self] in Task { @MainActor in self?.earOver(mine) } })
+            guard mine == self.token else { made?.cancel(); return }
+            guard let made else {
+                ear = .none
+                if oldOver, all.isEmpty, finish == nil { fail("Speech recognition isn\u{2019}t available right now."); return }
+                settle()
+                return
+            }
+            ear = .on
+            sound.join(made, over: !tapped)
+        }
+    }
+    private func newer(_ words: String, _ mine: Int) {
+        guard mine == token else { return }
+        better = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        if !better.isEmpty { onText(all) }
+    }
+    private func earOver(_ mine: Int) {
+        guard mine == token else { return }
+        ear = .over
+        settle()
     }
 
     private func request() -> SFSpeechAudioBufferRecognitionRequest {
@@ -434,6 +470,7 @@ final class KDSound: @unchecked Sendable {
     private func listen(to request: SFSpeechAudioBufferRecognitionRequest, _ mine: Int) {
         attempt += 1
         let turn = attempt
+        oldOver = false
         task = recogniser?.recognitionTask(with: request) { [weak self] result, error in
             let words = result?.bestTranscription.formattedString, final = result?.isFinal ?? false, failed = error != nil
             Task { @MainActor in
@@ -443,16 +480,18 @@ final class KDSound: @unchecked Sendable {
                     self.text = words
                     self.onText(self.all)
                 }
-                if failed, self.all.isEmpty, self.tryAgain(mine) { return }
+                if failed, self.older.isEmpty, self.tryAgain(mine) { return }
                 // Apple ends a listener after about a minute, or after a pause. While the person still talks, the next one takes over.
-                if final || failed, self.finish == nil, self.tapped, !self.all.isEmpty { self.next(mine); return }
-                if final || failed { self.deliver() }
+                if final || failed, self.finish == nil, self.tapped, !self.older.isEmpty { self.next(mine); return }
+                if final || failed { self.oldOver = true; self.settle() }
             }
         }
     }
 
-    private var all: String { (kept + " " + text).trimmingCharacters(in: .whitespaces) }
-    private func keep() { kept = all; text = "" }
+    private var older: String { (kept + " " + text).trimmingCharacters(in: .whitespaces) }
+    /// The newer sentence, with the names the older listener knew.
+    private var all: String { KDEars.join(better, older, names: names) }
+    private func keep() { kept = older; text = "" }
 
     /// New words that do not continue the old ones: the recogniser began again after a pause.
     nonisolated static func fresh(_ new: String, after old: String) -> Bool {
@@ -474,7 +513,7 @@ final class KDSound: @unchecked Sendable {
     /// Called ten times a second while listening. In a quiet moment after 45 seconds a new listener starts.
     func beat(quiet: Bool) {
         let age = Date().timeIntervalSince(piece)
-        if finish == nil, tapped, (age > 45 && quiet) || age > 55 { next(token) }
+        if finish == nil, tapped, !oldOver, (age > 45 && quiet) || age > 55 { next(token) }
     }
 
     /// The same sound once more, read by Apple's service this time.
@@ -486,7 +525,7 @@ final class KDSound: @unchecked Sendable {
         let next = request()
         sound.again(next)
         listen(to: next, mine)
-        if finish != nil { sound.end(); giveUp(after: 4, mine) }
+        if finish != nil { next.endAudio(); giveUp(after: 4, mine) }
         return true
     }
 
@@ -512,11 +551,30 @@ final class KDSound: @unchecked Sendable {
         finish = done
         let mine = token
         Task { @MainActor [weak self] in
-            try? await Task.sleep(nanoseconds: 180_000_000)
+            // A quarter of a second more, so the end of the last word is not cut off.
+            try? await Task.sleep(nanoseconds: 240_000_000)
             guard let self, mine == self.token else { return }
             self.quiet()
             self.sound.end()
-            self.giveUp(after: self.all.isEmpty ? 2.4 : 1.2, mine)
+            self.giveUp(after: self.all.isEmpty ? 2.6 : 1.5, mine)
+            self.settle()
+        }
+    }
+
+    /// Hands the words over as soon as nobody has anything to add.
+    private func settle() {
+        guard finish != nil, !tapped else { return }
+        switch ear {
+        case .waking, .on: return
+        case .over where !better.isEmpty && !oldOver:
+            // The better sentence is there. The other one gets a blink more, for the names.
+            let mine = token
+            Task { @MainActor [weak self] in
+                try? await Task.sleep(nanoseconds: 280_000_000)
+                guard let self, mine == self.token else { return }
+                self.deliver()
+            }
+        default: if oldOver { deliver() }
         }
     }
 
@@ -534,9 +592,10 @@ final class KDSound: @unchecked Sendable {
     private func deliver() {
         guard let finish else { return }
         self.finish = nil
+        let words = all
         token += 1
         task?.cancel(); task = nil; sound.clear()
-        finish(all)
+        finish(words)
     }
     private func quiet() {
         if engine.isRunning { engine.stop() }
@@ -652,6 +711,7 @@ final class KDSound: @unchecked Sendable {
         PillCenter.shared.think()
         mic.stop { text in
             let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !clean.isEmpty { KDAssistant.spokenAt = Date() }
             if self.give(clean) { return }
             NotificationCenter.default.post(name: .keydoPillSpoken, object: nil, userInfo: ["text": clean])
             if clean.isEmpty { PillCenter.shared.say("I didn\u{2019}t hear anything. Hold \\ or fn and talk.") } else { PillCenter.shared.settleTalk() }

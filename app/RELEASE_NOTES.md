@@ -2,6 +2,22 @@
 
 **New look (trial on arinjay-new-ui)**
 
+- **It hears you better.** On macOS 26 KeyDo listens with Apple's newest speech model on this Mac, next to the older one that can be given names. Your own name was never handed to the microphone before; now it comes first. Settings, Voice, Teach it: say your name three times and KeyDo knows every way your Mac hears it.
+- **It asks before it sends.** "Should I send this to Papa?" with the exact picture or words. Say "send it" or press Send it. "Change it" opens the poster again with a Send button.
+- **"Send it" means the one you changed.** The poster or card in its window, as it looks now. Before, an older picture could go out.
+- **WhatsApp sends again.** The Send button is found in every language and KeyDo checks that the message really left the box. If WhatsApp's page does not let it, the WhatsApp app on the Mac does it. Accounts has Check (sends nothing) and Send me a test.
+- **A natural voice, free.** KeyDo's own voice runs on this Mac without internet. 129 MB, fetched once. Six voices, 31 languages. ElevenLabs, Google and OpenAI voices work with your own key.
+- **It answers.** Without an AI key KeyDo no longer stays silent: it uses Apple Intelligence, or your own Gemini page in the background, or a free Google key that it picks up when you copy it. Spoken questions are answered aloud.
+- **Pictures in the background.** "Make a picture of a red bicycle" works while you do something else, and the picture is copied when it is done.
+- **Good morning.** When you open KeyDo it greets you, reads your brief and asks: should I make an ad for you? Every time, once a day, or off.
+- **Read my screen.** "What's on my screen?" One look, only when you ask. It says what matters and offers the next steps. "Reply to this" writes the answer.
+- **Circle to search.** Control Command E, or the island. Draw around anything: search, explain, translate, copy.
+- **"Should I write a reply?"** One line when somebody writes on WhatsApp or Gmail. Settings, General: calm, normal, often, or off.
+- **More Zerva.** Ads in four looks, hooks and captions, campaigns, a content calendar and video prompts. The price is shown before every press. A copied Zerva key connects with one press.
+- **Keys are kept out of the clipboard list.** A copied key for Zerva, Google, OpenAI, Claude or ElevenLabs is offered for use and then forgotten.
+- **Today is a new page.** Your day in one picture, one box, one question with a yes, and tiles that show the real posters and cards.
+- **The browser.** One clean bar, a line while a page loads, a clear message when it does not open, and a page that stops working comes back by itself. "Ask this page" sums it up.
+- The key tap, the 60 second release and the watchdog were not changed for any of this. Checked again. Circle to search uses a normal Mac hot key, not the key tap.
 - **Make it and send it, in one sentence.** "Make a poster for yourshop.com summer sale and send it to Papa." KeyDo reads the website, draws the poster and sends it on WhatsApp without opening anything. Four seconds to stop it.
 - **Zerva, inside KeyDo.** "Make an ad for my coffee shop." Shows the price in credits, starts after one press, and brings the video when it is ready. Needs a Zerva key (Creator plan or higher), kept in the Keychain.
 - **Ezyourlife by voice.** "Use Ezyourlife to write a quotation." Finds the app, shows its price, fills it in and runs it.

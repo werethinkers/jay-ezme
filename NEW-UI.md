@@ -27,6 +27,12 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `EzMeBrand.swift`, `EzMeFilm.swift` | Brands read from a website, and motion films |
 | `EzMeAideViews.swift` | The day on Today, the Brands page, the browser's start page |
 | `EzMeAccounts.swift` | Accounts page, permissions, Zerva's API |
+| `EzMeHear.swift` | Listening with Apple's newest model next to the older one, putting names right, teaching the name |
+| `EzMeVoiceHere.swift`, `app/Sources/VoiceHelper/main.cc` | KeyDo's own voice: the model is fetched once, a small program speaks. `build.sh` compiles it and fetches ONNX Runtime with a checksum |
+| `EzMeEyes.swift` | Read my screen, reply to this, circle to search |
+| `EzMeGeminiPage.swift` | Answers and pictures from the person's own Gemini page, off until turned on. For own use: check Google's terms before this ships to customers |
+| `EzMeSecrets.swift` | Notices copied keys, offers to use them, keeps them out of the clipboard list |
+| `EzMeBrowserLoad.swift` | Loading line, clear error pages, "Ask this page" |
 | `EzMeGmail.swift` | Gmail from the web: read, answer after Approve |
 | `EzMeAssistant.swift` | "Can I do this for you?" and the spoken conversation |
 | `EzMeVoiceOut.swift` | KeyDo's voice, the greetings, the languages |

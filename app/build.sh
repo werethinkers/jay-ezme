@@ -35,6 +35,21 @@ mkdir -p "$APP/Contents/Resources/Fonts"
 cp Sources/EzMe/Resources/Fonts/*.ttf "$APP/Contents/Resources/Fonts/"
 # The card studio (EzMeCards.swift): a small page with its own fonts, no network.
 cp -R Sources/EzMe/Resources/Cards "$APP/Contents/Resources/Cards"
+# KeyDo's own voice (EzMeVoiceHere.swift): a small program next to the app, with Microsoft's ONNX Runtime (MIT). The speech model itself is fetched once by the app.
+cp -R Sources/EzMe/Resources/Voice "$APP/Contents/Resources/Voice"
+ORT=1.22.0; ORT_SUM=cab6dcbd77e7ec775390e7b73a8939d45fec3379b017c7cb74f5b204c1a1cc07
+ORT_DIR="${KEYDO_CACHE:-$HOME/Library/Caches/KeyDoBuild}"; ORT_ZIP="$ORT_DIR/onnxruntime-osx-arm64-$ORT.tgz"
+mkdir -p "$ORT_DIR"
+[ "$(shasum -a 256 "$ORT_ZIP" 2>/dev/null | cut -d' ' -f1)" = "$ORT_SUM" ] || curl -fsSL -o "$ORT_ZIP" "https://github.com/microsoft/onnxruntime/releases/download/v$ORT/onnxruntime-osx-arm64-$ORT.tgz" || true
+if [ "$(shasum -a 256 "$ORT_ZIP" 2>/dev/null | cut -d' ' -f1)" = "$ORT_SUM" ]; then
+  tar -xzf "$ORT_ZIP" -C "$ORT_DIR" "onnxruntime-osx-arm64-$ORT/include" "onnxruntime-osx-arm64-$ORT/lib/libonnxruntime.$ORT.dylib" "onnxruntime-osx-arm64-$ORT/lib/libonnxruntime.dylib"
+  mkdir -p "$APP/Contents/Helpers"
+  cp "$ORT_DIR/onnxruntime-osx-arm64-$ORT/lib/libonnxruntime.$ORT.dylib" "$APP/Contents/Helpers/"
+  xcrun clang++ -std=c++17 -O2 -target arm64-apple-macos14.0 -isysroot "$(xcrun --show-sdk-path --sdk macosx)" -I"$ORT_DIR/onnxruntime-osx-arm64-$ORT/include" Sources/VoiceHelper/main.cc \
+    -L"$ORT_DIR/onnxruntime-osx-arm64-$ORT/lib" -lonnxruntime -Wl,-rpath,@executable_path -o "$APP/Contents/Helpers/KeyDoVoice"
+else
+  echo "WARNING: the voice engine could not be fetched. This build speaks with the Mac's own voice."
+fi
 mkdir -p "$APP/Contents/Resources/Gifting"
 cp Sources/EzMe/Resources/Gifting/*.jpg "$APP/Contents/Resources/Gifting/"
 # The installed file stays EzMe.app so existing installs update in place; Finder and the menu bar show KeyDo.
@@ -46,9 +61,12 @@ plutil -lint "$APP/Contents/Info.plist"
 
 if [ -n "${SIGN_IDENTITY:-}" ]; then
   echo "Signing with $SIGN_IDENTITY (hardened runtime)"
+  [ -d "$APP/Contents/Helpers" ] && codesign --force --timestamp --options runtime --sign "$SIGN_IDENTITY" "$APP"/Contents/Helpers/*
   codesign --force --timestamp --options runtime --entitlements "EzMe.entitlements" --sign "$SIGN_IDENTITY" "$APP"
 else
   echo "Signing ad-hoc (set SIGN_IDENTITY for a stable identity)"
+  # Without a developer identity the helper goes without the hardened runtime, or macOS would not let it load the engine next to it.
+  [ -d "$APP/Contents/Helpers" ] && codesign --force --sign - "$APP"/Contents/Helpers/*
   codesign --force --options runtime --entitlements "EzMe.entitlements" --sign - "$APP"
 fi
 codesign --verify --strict --verbose=2 "$APP"

@@ -398,6 +398,9 @@ enum KDCatalog {
             KDTool(title: "Brands", line: "Your logo and colours, from your website", symbol: "seal", also: "brand logo website colours kit company", target: .page("Brands")),
             KDTool(title: "Carousel", line: "Up to seven slides from one sentence", symbol: "rectangle.stack", also: "instagram linkedin slides post swipe", target: .ask("make a carousel about ")),
             KDTool(title: "Ad with Zerva", line: "A video ad from one sentence", symbol: "video", also: "zerva ugc commercial advert video ai", target: .ask("make an ad for ")),
+            KDTool(title: "Hooks and captions", line: "First lines that stop a thumb", symbol: "text.quote", also: "zerva hook caption reels shorts tiktok instagram", target: .ask("give me hooks for ")),
+            KDTool(title: "Campaign", line: "A two-week plan for your ads", symbol: "megaphone", also: "zerva marketing campaign plan ads", target: .ask("make a campaign for ")),
+            KDTool(title: "Content calendar", line: "Thirty days of posts", symbol: "calendar.badge.plus", also: "zerva content social posts month plan", target: .ask("make a content calendar for ")),
             KDTool(title: "Motion film", line: "Moving words about anything", symbol: "play.rectangle", also: "motion graphics video animation reel zerva", target: .ask("make a motion graphics video about ")),
             KDTool(title: "Invoice", line: "A PDF you can paste", symbol: "doc.text", code: "\\invoice-Name", also: "bill payment gst tax receipt", target: .phrase("make an invoice")),
             KDTool(title: "AppDesigner", line: "Bills, agreements and forms", symbol: "doc.richtext", also: "invoice document pdf quotation letter", target: .page("AppDesigner")),
@@ -416,6 +419,8 @@ enum KDCatalog {
         ]),
         KDJob(title: "Find", symbol: "magnifyingglass", tools: [
             KDTool(title: "Clipboard", line: "Everything you copied", symbol: "doc.on.clipboard", code: "\u{2303}\u{2318}C", also: "copy paste history", target: .page("Clipboard")),
+            KDTool(title: "Read my screen", line: "Says what is happening, and what to do next", symbol: "eye", also: "explain summary what is on screen look see", target: .phrase("read my screen")),
+            KDTool(title: "Circle to search", line: "Draw around anything to ask about it", symbol: "lasso", also: "search lens translate explain copy picture circle", target: .phrase("circle to search")),
             KDTool(title: "Text from screen", line: "Copy words out of anything", symbol: "text.viewfinder", also: "ocr read picture scan screenshot", target: .phrase("copy text from screen")),
             KDTool(title: "Pick a colour", line: "Copies its code", symbol: "eyedropper", also: "color picker hex palette", target: .phrase("pick a colour")),
             KDTool(title: "Files", line: "By name or words inside", symbol: "folder", also: "finder documents recent photos face", target: .page("My Files")),
@@ -556,10 +561,13 @@ enum KDCatalog {
     var newShortcut: (String) -> Void
     @ObservedObject private var clipboard = KeyDoClipboard.shared
     @ObservedObject private var sent = KDTodayWords.shared
+    @ObservedObject private var day = KDDay.shared
     @ObservedObject private var pins = KDPins.shared
     @State private var words = ""
     @State private var hint = 0
-    @State private var hello = KDHello.line()
+    @State private var offer: KDOffer?
+    /// The question that was answered today.
+    @AppStorage("keydoAskedToday") private var asked = ""
     @FocusState private var typing: Bool
     /// Each visit shows one more thing the box can do.
     private let hints = ["Type it or say it", "What do I have tomorrow", "Make a carousel about better coffee at home", "What can you do for me today", "Make a poster for the summer sale and send it to Emma", "Tell Emma on WhatsApp that I am on my way", "Make an image of a red bicycle", "Read my last five mails", "Birthday card for Emma", "Remind me in 20 minutes to call home", "18 percent of 2400", "12 km in miles", "Time in London", "Copy text from screen"]
@@ -567,16 +575,12 @@ enum KDCatalog {
     private var query: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 30) {
-            VStack(alignment: .leading, spacing: 18) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(KDHello.opening(Date(), name: KDMe.name)).font(ZervaFonts.display(44)).tracking(-1.8).foregroundStyle(Butter.cocoa)
-                    Text(hello).font(ZervaFonts.text(18, .medium)).foregroundStyle(Butter.inkMuted)
-                }
-                panel
-                KDDayStrip(run: run)
-                waysIn
+        VStack(alignment: .leading, spacing: 26) {
+            VStack(spacing: 14) {
+                scene
+                if query.isEmpty { KDMakeRow(run: run) } else { panel }
             }
+            if query.isEmpty { favourites }
             HStack(alignment: .top, spacing: 22) {
                 shortcuts.frame(maxWidth: .infinity, alignment: .topLeading)
                 copied.frame(width: 320)
@@ -584,8 +588,93 @@ enum KDCatalog {
         }
         .frame(maxWidth: 1120, alignment: .leading)
         .frame(maxWidth: .infinity)
-        .onAppear(perform: takeWords)
+        .onAppear { takeWords(); day.refresh() }
         .onChange(of: sent.words) { _, _ in takeWords() }
+    }
+
+    /// The day in one picture: who you are, one box for everything, and one thing KeyDo would do for you now.
+    private var scene: some View {
+        VStack(spacing: 20) {
+            VStack(spacing: 6) {
+                Text(KDHello.opening(Date(), name: KDMe.name)).font(ZervaFonts.display(56)).tracking(-2.4).lineLimit(1).minimumScaleFactor(0.55)
+                TimelineView(.everyMinute) { now in Text(now.date.formatted(date: .omitted, time: .shortened) + "   \u{00B7}   " + today).font(ZervaFonts.text(16, .semibold)).monospacedDigit().lineLimit(1) }
+            }
+            .foregroundStyle(Color.white).multilineTextAlignment(.center).shadow(color: .black.opacity(0.28), radius: 7, y: 1)
+            box
+            HStack(spacing: 8) {
+                quick("Brief me", "sunrise", "brief me")
+                quick("Read my screen", "eye", "read my screen")
+                quick("Circle to search", "lasso", "circle to search")
+                quick("My messages", "bubble.left", "read my whatsapp messages")
+                quick("My mail", "envelope", "read my last mails")
+            }
+            if let offer { question(offer) }
+            if !day.focus.isEmpty { goal }
+        }
+        .padding(.horizontal, 28).padding(.top, 40).padding(.bottom, 28).frame(maxWidth: .infinity)
+        .background(KDBrowserSky())
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .task { if let next = KDAssistant.shared.adOffer(), next.id != asked { offer = next } }
+    }
+
+    private var box: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "sparkle").font(.system(size: 18, weight: .semibold)).foregroundStyle(Butter.onCoral)
+            // White in both looks, so its letters are always the dark ones, the hint included.
+            ZStack(alignment: .leading) {
+                if words.isEmpty { Text(hints[hint % hints.count]).font(ZervaFonts.text(18, .medium)).foregroundStyle(Color(red: 0.32, green: 0.34, blue: 0.37)).lineLimit(1).allowsHitTesting(false).accessibilityHidden(true) }
+                TextField("", text: $words).textFieldStyle(.plain).font(ZervaFonts.text(18, .medium)).foregroundStyle(Color(red: 0.09, green: 0.10, blue: 0.11)).focused($typing).onSubmit(submit).accessibilityLabel("Say or type what you need")
+            }
+            .environment(\.colorScheme, .light)
+            if !query.isEmpty {
+                Button { words = "" } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.onCoral).frame(width: 30, height: 30).contentShape(Rectangle()) }
+                    .buttonStyle(.kdPress).help("Clear").accessibilityLabel("Clear")
+            }
+            Button { typing = false; NSApp.keyWindow?.makeFirstResponder(nil); KDTalk.shared.toggle() } label: {
+                Label("Speak", systemImage: "mic.fill").font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.onCoral).padding(.horizontal, 20).frame(height: 46).background(Butter.coral, in: Capsule()).contentShape(Capsule())
+            }
+            .buttonStyle(.kdPress)
+        }
+        .padding(.leading, 22).padding(.trailing, 8).frame(height: 62).frame(maxWidth: 660)
+        .background(Color.white, in: Capsule()).shadow(color: .black.opacity(0.24), radius: 24, y: 11)
+        .contentShape(Capsule()).onTapGesture { typing = true }
+    }
+
+    private func quick(_ title: String, _ symbol: String, _ command: String) -> some View {
+        Button { run(command) } label: {
+            Label(title, systemImage: symbol).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Color.white).lineLimit(1).padding(.horizontal, 14).frame(height: 38)
+                .background(Color(red: 0.05, green: 0.13, blue: 0.24).opacity(0.72), in: Capsule()).contentShape(Capsule())
+        }
+        .buttonStyle(.kdPress)
+    }
+
+    /// Today's one thing: tick it off, or take it away when it was heard wrong.
+    private var goal: some View {
+        HStack(spacing: 10) {
+            Button { day.setFocus(""); PillCenter.shared.done("Done for today") } label: { Image(systemName: "circle").font(.system(size: 17, weight: .semibold)).foregroundStyle(Color.white).frame(width: 30, height: 34).contentShape(Rectangle()) }.buttonStyle(.kdPress).help("Done").accessibilityLabel("Done: " + day.focus)
+            Text(day.focus).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Color.white).lineLimit(1)
+            Button { day.setFocus("") } label: { Image(systemName: "xmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Color.white).frame(width: 30, height: 34).contentShape(Rectangle()) }.buttonStyle(.kdPress).help("Remove").accessibilityLabel("Remove today\u{2019}s one thing")
+        }
+        .padding(.horizontal, 8).background(Color(red: 0.05, green: 0.13, blue: 0.24).opacity(0.72), in: Capsule())
+    }
+
+    /// One question with a yes. "Not now" brings nothing else today.
+    private func question(_ offer: KDOffer) -> some View {
+        HStack(spacing: 14) {
+            Text(offer.ask).font(ZervaFonts.text(17, .bold)).foregroundStyle(Butter.onCoral).lineLimit(2)
+            Spacer(minLength: 10)
+            Button("Not now") { withAnimation(.easeOut(duration: 0.18)) { asked = offer.id; self.offer = nil } }.buttonStyle(.plain).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.onCoral).padding(.horizontal, 10).frame(height: 40).contentShape(Rectangle())
+            Button { asked = offer.id; self.offer = nil; offer.run() } label: { Text("Yes, " + offer.button.prefix(1).lowercased() + offer.button.dropFirst()).font(ZervaFonts.text(15, .bold)).foregroundStyle(Color.white).padding(.horizontal, 18).frame(height: 42).background(Butter.onCoral, in: Capsule()).contentShape(Capsule()) }
+                .buttonStyle(.kdPress)
+        }
+        .padding(.leading, 22).padding(.trailing, 9).frame(minHeight: 58).frame(maxWidth: 660)
+        .background(Color(red: 0.965, green: 0.761, blue: 0.110), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .transition(.scale(scale: 0.96).combined(with: .opacity))
+    }
+
+    private var today: String {
+        let next = day.today.first { !$0.allDay && $0.end > Date() }
+        return [Date().formatted(.dateTime.weekday(.wide).day().month(.wide)), next.map { "Next: " + $0.title + " at " + KDFacts.clock($0.start) } ?? ""].filter { !$0.isEmpty }.joined(separator: "   \u{00B7}   ")
     }
 
     private func takeWords() {
@@ -596,45 +685,21 @@ enum KDCatalog {
         typing = true
     }
 
-    // The one box, with the six jobs under it.
-    private var panel: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 12) {
-                KDMark(size: 36)
-                TextField(hints[hint % hints.count], text: $words)
-                    .textFieldStyle(.plain)
-                    .font(ZervaFonts.text(18, .medium))
-                    .foregroundStyle(Butter.cocoa)
-                    .focused($typing)
-                    .onSubmit(submit)
-                if !query.isEmpty {
-                    Button { words = "" } label: {
-                        Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.inkMuted).frame(width: 30, height: 30).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.kdPress).help("Clear").accessibilityLabel("Clear")
-                }
-                Button { typing = false; NSApp.keyWindow?.makeFirstResponder(nil); KDTalk.shared.toggle() } label: { Label("Speak", systemImage: "mic") }
-                    .buttonStyle(.kdProminent).controlSize(.large)
+    /// Pinned tools, one press away. The keys that work everywhere stand under them.
+    private var favourites: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 8) {
+                ForEach(pins.names.compactMap { name in KDCatalog.all.first { $0.id == name } }.prefix(6)) { tool in KDLatelyChip(tool: tool, open: open) }
+                Spacer(minLength: 0)
             }
-            .padding(.leading, 13).padding(.trailing, 11).padding(.vertical, 11)
-            .contentShape(Rectangle())
-            .onTapGesture { typing = true }
-            Rectangle().fill(Butter.honey).frame(height: 1)
-            if query.isEmpty { favourites } else { found }
+            waysIn
         }
-        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(typing ? Butter.cocoa : Butter.panelLine, lineWidth: typing ? 1.5 : 1))
-        .shadow(color: .black.opacity(0.07), radius: 18, y: 8)
     }
 
-    /// The six favourites, the same ones as on Tools.
-    private var favourites: some View {
-        let tools = pins.names.compactMap { name in KDCatalog.all.first { $0.id == name } }.prefix(6)
-        return LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 6), count: 3), spacing: 6) {
-            ForEach(Array(tools)) { tool in KDToolTile(tool: tool, open: open) }
-        }
-        .padding(9)
+    /// What fits the words in the box.
+    private var panel: some View {
+        found.background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Butter.panelLine, lineWidth: 1))
     }
 
     /// Tools and shortcuts that match what is being typed. Return takes the first one.
@@ -699,6 +764,7 @@ enum KDCatalog {
             way(["Hold", "\\"], "Talk")
             way(["Hold", "fn"], "Talk")
             way(["\u{2303}\u{2318}C"], "Clipboard")
+            way(["\u{2303}\u{2318}E"], "Circle to search")
             Spacer(minLength: 0)
         }
     }
@@ -866,3 +932,75 @@ enum KDCatalog {
 }
 
 // MARK: - Tools
+
+
+// MARK: - Things to make, shown as they look
+
+/// Six things KeyDo makes. Each tile shows the real thing, not a sign for it.
+@MainActor struct KDMakeRow: View {
+    var run: (String) -> Void
+    private let things: [(name: String, words: String, art: [String], ground: UInt32)] = [
+        ("Poster", "make a poster for the winter sale", ["poster-sale", "poster-summer"], 0xBFE0EC),
+        ("Card", "make a birthday card", ["marker", "calendar"], 0xFC774D),
+        ("Ad", "make an ad", ["poster-winter"], 0x1E2B4A),
+        ("Carousel", "", ["poster-summer", "poster-sale", "poster-winter"], 0xF6C21C),
+        ("Picture", "", ["sky"], 0xF3C9CF),
+        ("Invoice", "make an invoice", ["invoice-side", "invoice-bold"], 0xC1E3C8),
+    ]
+
+    var body: some View {
+        HStack(spacing: 12) {
+            ForEach(things, id: \.name) { one in
+                KDMakeTile(name: one.name, art: one.art, ground: one.ground) {
+                    // These two need to know what about, so the box is filled in and waits.
+                    if one.words.isEmpty { KDTodayWords.shared.words = one.name == "Carousel" ? "make a carousel about " : "make a picture of " } else { run(one.words) }
+                }
+            }
+        }
+    }
+}
+
+@MainActor private struct KDMakeTile: View {
+    var name: String
+    var art: [String]
+    var ground: UInt32
+    var action: () -> Void
+    @State private var over = false
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    private var dark: Bool { ground == 0x1E2B4A }
+    private var paint: Color { Color(red: Double((ground >> 16) & 255) / 255, green: Double((ground >> 8) & 255) / 255, blue: Double(ground & 255) / 255) }
+    private func picture(_ part: String) -> NSImage? {
+        guard let folder = KDCard.folder else { return nil }
+        return EzMeImageCache.load(contentsOfFile: folder.appendingPathComponent(part == "sky" ? "sky/day.jpg" : "thumbs/" + part + ".jpg").path)
+    }
+
+    var body: some View {
+        Button(action: action) {
+            VStack(alignment: .leading, spacing: 0) {
+                ZStack { ForEach(Array(art.enumerated()), id: \.offset) { item in if let image = picture(item.element) { piece(image, item.offset) } } }
+                    .frame(maxWidth: .infinity).frame(height: 112).clipped()
+                Text(name).font(ZervaFonts.display(21)).tracking(-0.7).foregroundStyle(dark ? Color.white : Butter.onCoral).lineLimit(1).minimumScaleFactor(0.7).padding(.horizontal, 14).frame(height: 44)
+            }
+            .frame(maxWidth: .infinity).background(paint).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(over ? Butter.cocoa : Color.clear, lineWidth: 2)).contentShape(Rectangle())
+        }
+        .buttonStyle(.kdPress).onHover { inside in withAnimation(.spring(response: 0.34, dampingFraction: 0.62)) { over = inside } }
+        .accessibilityLabel("Make: " + name)
+    }
+
+    @ViewBuilder private func piece(_ image: NSImage, _ index: Int) -> some View {
+        let lift = over && !still
+        switch name {
+        case "Ad":
+            // A film: wide, with a play sign.
+            sheet(image, 118, 78).overlay(Image(systemName: "play.fill").font(.system(size: 17, weight: .bold)).foregroundStyle(Butter.onCoral).frame(width: 42, height: 42).background(Butter.coral, in: Circle()).scaleEffect(lift ? 1.14 : 1)).offset(y: 14)
+        case "Picture": sheet(image, 116, 80).rotationEffect(.degrees(lift ? 3 : -4)).offset(y: 14)
+        case "Carousel": sheet(image, 66, 82).offset(x: CGFloat(index - 1) * (lift ? 76 : 71), y: 16)
+        default: sheet(image, 84, name == "Invoice" ? 118 : 104).rotationEffect(.degrees((index == 0 ? -7 : 6) * (lift ? 1.5 : 1))).offset(x: index == 0 ? -26 : 27, y: index == 0 ? 32 : 26)
+        }
+    }
+    private func sheet(_ image: NSImage, _ width: CGFloat, _ height: CGFloat) -> some View {
+        Image(nsImage: image).resizable().scaledToFill().frame(width: width, height: height, alignment: .top).clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous)).shadow(color: .black.opacity(0.26), radius: 6, y: 3)
+    }
+}

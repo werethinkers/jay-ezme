@@ -4,6 +4,7 @@
 // In this mode KeyDo does not listen to the keyboard, the microphone or the clipboard.
 import SwiftUI
 import AppKit
+import AVFoundation
 
 @MainActor enum KDShots {
     nonisolated static let folder: String? = {
@@ -139,6 +140,27 @@ import AppKit
         await wait(0.7)
         save(KDSheet.shared.view, as: "50-brief", in: folder)
         KDSheet.shared.close()
+        await hearing()
+        KDSheet.shared.show("Should I send this to Emma?", text: "Winter sale, up to 50% off", image: KDCard.folder.flatMap { NSImage(contentsOf: $0.appendingPathComponent("thumbs/poster-winter.jpg")) }, buttons: [KDSheetButton(title: "Send it", main: true, run: {}), KDSheetButton(title: "Change it", run: {}), KDSheetButton(title: "Don\u{2019}t send", run: {})])
+        await wait(0.7)
+        save(KDSheet.shared.view, as: "55-should-i-send", in: folder)
+        KDSheet.shared.show("Mail", text: "You are reading a mail from Leo Rossi about the new price list. He asks for an answer by Friday.", lines: ["Write an answer to Leo", "Set a reminder for Friday", "Save the price list"].map { KDSheetLine(title: $0, action: ("Do it", {})) }, ask: "Ask about this screen", buttons: [KDSheetButton(title: "Read it to me", main: true, run: {}), KDSheetButton(title: "Write a reply", run: {}), KDSheetButton(title: "Keep as a note", run: {})])
+        await wait(0.7)
+        save(KDSheet.shared.view, as: "56-my-screen", in: folder)
+        KDSheet.shared.close()
+        KDMadeTray.shared.show(.poster(KDPoster.read("Make a poster for the winter sale")), app: nil, to: "Emma")
+        await wait(1.4)
+        save(KDMadeTray.shared.view, as: "57-send-poster", in: folder)
+        // The poster that was changed is the one that "send it" means.
+        KDMadeTray.shared.poster.title = "Changed by hand"
+        let shown = await KDMadeTray.shared.made()
+        KDMadeTray.shared.close(back: false)
+        await wait(1.2)
+        let meant = await KDAideRunner.shared.thing()
+        note(shown != nil && meant != nil && abs((shown?.count ?? 0) - (meant?.count ?? 0)) < 4000 ? "send it means the changed poster" : "send it means the WRONG picture (\(shown?.count ?? 0), \(meant?.count ?? 0))")
+        let paper = NSHostingView(rootView: KDHearingView(done: {}))
+        paper.frame = NSRect(origin: .zero, size: paper.fittingSize)
+        save(paper, as: "58-teach-name", in: folder)
         note("languages \(KDLanguages.all.count): " + KDLanguages.all.map { $0.name }.joined(separator: ", "))
         note("voice " + (KDVoiceOut.best(for: "Good morning, this is your day.")?.name ?? "none") + (KDVoiceOut.plain ? ", the small one" : ", a good one"))
         KDSheet.shared.show("Can I do this for you?", text: "From your calendar, mail and contacts. Nothing goes out before you approve it.", lines: [KDSheetLine(title: "Leo Rossi wrote: The new price list. Shall I write an answer?", action: ("Write it", {})), KDSheetLine(title: "Design review is over. Shall I write the follow-up?", action: ("Write it", {})), KDSheetLine(title: "It is Emma\u{2019}s birthday today. Shall I make a card?", action: ("Make a card", {}))], buttons: [KDSheetButton(title: "Talk it through", main: true, run: {})])
@@ -266,8 +288,12 @@ import AppKit
             ("use ezyourlife to write a quotation", "ezy write a quotation"), ("Call Papa on WhatsApp", "call Papa whatsapp"), ("video call Emma on WhatsApp", "call Emma video"), ("call my mom", "call mom"), ("call Leo Rossi", "call Leo Rossi"),
             ("read my WhatsApp messages", "chats"), ("who messaged me?", "chats"), ("reply to Emma on WhatsApp", "answerchat Emma"), ("reply to my last email", "answermail "), ("reply to the email from Leo", "answermail Leo"), ("answer Sofia's mail", "answermail Sofia"),
             ("let's talk", "talk"), ("what can you do for me today?", "help"), ("switch to Spanish", "language " + (KDLanguages.find("spanish")?.id ?? "none")), ("connect my social accounts", "accounts"), ("make a poster for example.com summer sale", "brandposter"),
+            ("read my screen", "screen"), ("What's on my screen?", "screen"), ("tell me what's happening on my screen", "screen"), ("what am I looking at", "screen"), ("look at my screen and tell me what to fix", "screen tell me what to fix"), ("sum up this page", "screen"),
+            ("circle to search", "circle"), ("write a reply to this", "replyhere"), ("reply to this", "replyhere"), ("draft an answer", "replyhere"),
+            ("make an ad", "ad "), ("make a video ad for The Dutch Disc", "ad The Dutch Disc"), ("give me hooks for my bakery", "zerva hooks my bakery"), ("write captions for running shoes", "zerva hooks running shoes"), ("make a content calendar for my cafe", "zerva calendar my cafe"), ("make a campaign for the winter sale", "zerva campaign the winter sale"), ("write a video script about good coffee", "zerva prompt good coffee"),
         ]
         let leaves = [
+            "On the screen it says error", "Check this page when you can", "Look at the page I sent", "Give me a reply soon", "What is happening tomorrow", "The campaign was good", "I will write the captions later", "Make a plan for the campaign", "Reply when you can", "The screen is broken",
             "Call me later", "please call me on WhatsApp", "Call me when you are home", "I will call Emma", "Reply to me soon", "Answer the phone", "Let's talk tomorrow", "Talk to you later", "I saw your ad", "He speaks in French", "Check your messages", "call the office", "Send the poster to Leo", "The carousel looks good",
             "We can talk on WhatsApp", "Change it to Friday", "Make a poster and tell me what you think", "Call us back", "Answer my question", "Switch to the blue one", "Can we talk about the price",
             "Good morning", "Good morning Emma, how are you", "Please send me the report today", "I will be late today", "Message me when you are home", "Can we move the meeting to tomorrow", "What do you think about the price", "It's not red, it's blue", "It is not Monday, it is Tuesday",
@@ -311,7 +337,75 @@ import AppKit
         check(KDLanguages.find("Spanish", among: some, region: "MX")?.id == "es-MX" && KDLanguages.find("spanish", among: some, region: "IN")?.id == "es-ES" && KDLanguages.find("Hinglish", among: some)?.id == "hi-IN-translit" && KDLanguages.find("Friday", among: some) == nil, "languages")
         check(KDHello.opening(Calendar.current.date(bySettingHour: 9, minute: 0, second: 0, of: now) ?? now, name: "Clara") == "Good morning, Clara" && KDHello.line() != KDHello.line(), "hello")
         check(KDMailSense.split("Subject: Hello\n\nHi Leo").0 == "Hello", "mail subject")
-        return wrong.isEmpty ? "all \(does.count * 2 + leaves.count + 34) right" : "WRONG: " + wrong.joined(separator: " | ")
+        // Hearing. These are real mishearings of the name, from tests with different voices.
+        let plain = Set("i am hello hi my name is orange or in are range arrange jail make a poster for the winter sale call please buy an with jay and it engine ninja our colour ask ai arranged origin send this to on whatsapp now me did you say".split(separator: " ").map(String.init))
+        func named(_ words: String, _ sounds: [String] = []) -> String { KDEars.name("Arinjay", in: words, sounds: sounds, known: { plain.contains($0) }) }
+        for (words, right) in [("Hello, I am Aaronjay.", "Hello, I am Arinjay."), ("Call aringey now", "Call Arinjay now"), ("I am orange", "I am Arinjay"), ("Send this to Marin J on WhatsApp", "Send this to Arinjay on WhatsApp"), ("Ask Aaron J. now please", "Ask Arinjay now please"), ("Hello arrange ai make a poster", "Hello Arinjay make a poster"), ("Hello orange ai", "Hello Arinjay"), ("I am arranged", "I am arranged"), ("Hello origin", "Hello origin"), ("Hello are in jay, make a poster", "Hello Arinjay, make a poster"), ("Aaron J's poster", "Arinjay\u{2019}s poster"), ("make an orange poster", "make an orange poster"), ("Please buy an orange", "Please buy an orange"), ("our engine is broken", "our engine is broken"), ("Arinjay is here", "Arinjay is here"), ("arrange a call", "arrange a call")] { check(named(words) == right, "name: " + words + " -> " + named(words)) }
+        check(named("Hi or in jail", ["or in jail"]) == "Hi Arinjay" && named("he is in jail") == "he is in jail", "taught name")
+        check(KDEars.join("Send this to Aaron Jay please", "send this to Arinjay please", names: ["Arinjay"]) == "Send this to Arinjay please" && KDEars.join("I like the green tea", "I like Arinjay", names: ["Arinjay"]) == "I like the green tea" && KDEars.join("", "hello", names: []) == "hello", "two listeners")
+        check(KDEars.languages(chosen: "", here: Locale(identifier: "en_US@rg=inzzzz")).first == "en-IN" && KDEars.languages(chosen: "es-ES").first == "es-ES" && KDEars.languages(chosen: "", here: Locale(identifier: "de_DE")).first == "de-DE", "listening language: " + KDEars.languages(chosen: "", here: Locale(identifier: "en_US@rg=inzzzz")).joined(separator: ","))
+        // Keys. The examples are made up.
+        check(KDSecrets.kind("zrv_live_" + String(repeating: "a1", count: 12))?.name == "Zerva" && KDSecrets.kind("AIza" + String(repeating: "x", count: 35))?.account == "google" && KDSecrets.kind("my key is zrv_live_abcabcabcabc") == nil && KDSecrets.kind("sk-ant-" + String(repeating: "b", count: 40))?.account == "anthropic" && KDSecrets.kind("Meeting at five") == nil, "keys")
+        check(KDAssistant.send("send it") && KDAssistant.send("Yes") && KDAssistant.send("yes, send it") && !KDAssistant.send("send it to Leo tomorrow") && !KDAssistant.send("what") && KDAssistant.change("no, change it") && KDAssistant.change("wait"), "should I send this")
+        check(KDAssistant.greets("open", last: now.timeIntervalSince1970 - 4000, now: now) && !KDAssistant.greets("open", last: now.timeIntervalSince1970 - 60, now: now) && !KDAssistant.greets("off", last: 0, now: now) && KDAssistant.greets("day", last: now.timeIntervalSince1970 - 90_000, now: now), "greeting")
+        check(KDCircle.area([CGPoint(x: 100, y: 100), CGPoint(x: 300, y: 220)], in: CGSize(width: 1000, height: 800)) == CGRect(x: 94, y: 94, width: 212, height: 132) && KDCircle.area([], in: CGSize(width: 10, height: 10)) == nil && (KDCircle.area([CGPoint(x: 5, y: 5)], in: CGSize(width: 1000, height: 800))?.width ?? 0) > 100, "circle")
+        check(KDEyes.split("You are reading a mail.\n> Reply to Leo\n> Add the date").1 == ["Reply to Leo", "Add the date"], "next steps")
+        check(KDVoiceHere.sentences("Hi. Good morning, Clara. You have two meetings.").first == "Hi. Good morning, Clara." && KDVoiceHere.speakable("Sale \u{00B7} 50% \u{1F389} https://a.co/x") == "Sale , 50 percent a link", "speaking: " + KDVoiceHere.speakable("Sale \u{00B7} 50% \u{1F389} https://a.co/x"))
+        return wrong.isEmpty ? "all \(does.count * 2 + leaves.count + 59) right" : "WRONG: " + wrong.joined(separator: " | ")
+    }
+
+    /// Voices of this Mac read sentences into files and KeyDo writes them down again. Nothing is played and no microphone is used.
+    private static func hearing() async {
+        guard #available(macOS 26.0, *) else { note("hearing  needs macOS 26"); return }
+        let ids = ["en-IN", "en-US"]
+        note("hearing  newest model: " + (await KDNewEar.prepare(ids)).rawValue)
+        let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("en") && !$0.voiceTraits.contains(.isNoveltyVoice) }
+        var chosen: [AVSpeechSynthesisVoice] = []
+        for language in ["en-IN", "en-US", "en-GB", "en-AU"] { chosen += voices.filter { $0.language == language }.prefix(language == "en-IN" ? 2 : 1) }
+        var right = 0, all = 0
+        for voice in chosen {
+            for (words, wanted) in [("Hello, I am Arinjay.", "Arinjay"), ("Make a poster for the winter sale and send it to Emma.", "winter sale"), ("What do I have tomorrow?", "tomorrow"), ("Send this to Arinjay on WhatsApp.", "Arinjay")] {
+                let file = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("keydo-say.caf")
+                try? FileManager.default.removeItem(at: file)
+                guard await speak(words, voice, to: file) else { continue }
+                guard let raw = await KDNewEar.read(file, ids: ids) else { note("hearing  " + voice.name + ": nothing came back"); continue }
+                let text = KDEars.name("Arinjay", in: raw.trimmingCharacters(in: .whitespacesAndNewlines), known: KDEars.everyday)
+                all += 1
+                if text.localizedCaseInsensitiveContains(wanted) { right += 1 }
+                note("hearing  " + voice.name + " (" + voice.language + "): " + raw.trimmingCharacters(in: .whitespacesAndNewlines) + (text == raw.trimmingCharacters(in: .whitespacesAndNewlines) ? "" : "  =>  " + text))
+            }
+        }
+        note("hearing  \(right) of \(all) right")
+        // KeyDo's own voice, from the download to the sound. Only in the first of the two runs, because it is large.
+        guard !Butter.isDark else { return }
+        let here = KDVoiceHere.shared, began = Date()
+        here.fetch()
+        while Date().timeIntervalSince(began) < 100 { if here.state == .ready { break }; if case .failed(let why) = here.state { note("own voice  FAILED: " + why); return }; await wait(0.5) }
+        guard here.state == .ready else { note("own voice  not here after 100 s"); return }
+        note(String(format: "own voice  downloaded in %.0f s", Date().timeIntervalSince(began)))
+        for words in ["Good morning, Clara. This is your morning brief.", "You have two meetings today, the first at ten thirty. Should I make an ad for your shop?"] {
+            let start = Date()
+            guard let sound = await here.sound(words) else { note("own voice  said nothing"); continue }
+            let made = Date().timeIntervalSince(start), long = Double(sound.count - 44) / 88200
+            let file = URL(fileURLWithPath: folder ?? NSTemporaryDirectory()).appendingPathComponent("60-voice-\(words.count).wav")
+            try? sound.write(to: file)
+            note(String(format: "own voice  %.1f s of sound in %.1f s: ", long, made) + (await KDNewEar.read(file, ids: ids) ?? "not read"))
+        }
+    }
+    private static func speak(_ words: String, _ voice: AVSpeechSynthesisVoice, to file: URL) async -> Bool {
+        let said = AVSpeechUtterance(string: words), maker = AVSpeechSynthesizer()
+        said.voice = voice
+        final class Paper: @unchecked Sendable { var file: AVAudioFile?; var over = false }
+        let paper = Paper()
+        return await withCheckedContinuation { (next: CheckedContinuation<Bool, Never>) in
+            maker.write(said) { buffer in
+                guard let sound = buffer as? AVAudioPCMBuffer, !paper.over else { return }
+                if sound.frameLength == 0 { paper.over = true; paper.file = nil; withExtendedLifetime(maker) {}; next.resume(returning: true); return }
+                if paper.file == nil { paper.file = try? AVAudioFile(forWriting: file, settings: sound.format.settings, commonFormat: sound.format.commonFormat, interleaved: sound.format.isInterleaved) }
+                try? paper.file?.write(from: sound)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 12) { if !paper.over { paper.over = true; paper.file = nil; next.resume(returning: false) } }
+        }
     }
 
     private static func draw(_ card: KDCard, _ name: String, _ folder: String) async {

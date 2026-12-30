@@ -45,6 +45,14 @@ enum KDAideJob: Equatable {
     case help
     case language(String)
     case accounts
+    /// What is on the screen, with a question about it or without.
+    case screen(String)
+    case replyHere
+    case circle
+    /// Zerva's writers: hooks, campaign, calendar or prompt, and what for.
+    case zerva(String, String)
+
+    var isAsk: Bool { if case .ask = self { return true }; return false }
 
     var name: String {
         switch self {
@@ -80,6 +88,10 @@ enum KDAideJob: Equatable {
         case .help: return "help"
         case .language(let id): return "language " + id
         case .accounts: return "accounts"
+        case .screen(let words): return "screen" + (words.isEmpty ? "" : " " + words)
+        case .replyHere: return "replyhere"
+        case .circle: return "circle"
+        case .zerva(let kind, let words): return "zerva " + kind + (words.isEmpty ? "" : " " + words)
         }
     }
 }
@@ -128,10 +140,20 @@ enum KDAide {
         if let hit = parts("((?:make|create|design|generate|draw)\\b.*?\\b(?:poster|card|image|picture|photo)\\b.*?),? (?:and|then|and then) (?:send|share|forward|whatsapp|e-?mail|mail) (?:it |this |that )?(?:to |with )?(.+?)( (?:on|over|via|by|through) (?:whatsapp|e-?mail))?", text), !hit[2].isEmpty, hit[2].split(separator: " ").count <= 4 {
             return .makeAndSend(hit[1], to: who(hit[2]), mail: hit[3].lowercased().contains("mail") || parts(".*\\b(?:and|then) (?:e-?mail|mail) .*", text) != nil)
         }
+        // The screen. "Read my screen" is a command everywhere, because nobody types that to a friend.
+        if parts("circle (?:to|and) search|(?:search|look up) (?:this|that)(?: part| thing)? on (?:my |the )?screen|let me circle(?: something| it)?|open circle(?: to search)?", text) != nil { return .circle }
+        if parts("(?:read|explain|describe|check|look at|see|sum up|summari[sz]e)(?: me)? (?:my|this|the) screen|(?:read|explain|sum up|summari[sz]e) (?:me )?this page|(?:what(?:'s| is)|tell me what(?:'s| is)|see what(?:'s| is)) (?:on|happening on|going on on|happening in) (?:my |this |the )?screen(?: right now| now)?|what am i (?:looking at|seeing)(?: right now| now)?|what(?:'s| is) happening(?: here| on screen)", text) != nil { return .screen("") }
+        if let hit = parts("look at (?:my|this|the) screen,? (?:and )?(.+)", text), hit[1].split(separator: " ").count > 1 { return .screen(hit[1]) }
+        if parts("(?:write|make|draft)(?: me)? (?:a |an )?(?:reply|answer|response)(?: to this| for this| here| to that)?|(?:reply|answer|respond) (?:to )?(?:this|that|it)(?: message| mail| email| chat)?(?: here)?", text) != nil { return .replyHere }
+        // Zerva's writers
+        if let hit = parts("(?:make|write|create|give me|plan)(?: me)?(?: an?| the| some| \\d+| ten)? (?:zerva )?(hooks?|captions?)(?: and (?:hooks?|captions?))?(?: (?:for|about|on|of) (.+))?", text) { return .zerva("hooks", hit[2]) }
+        if let hit = parts("(?:make|write|create|give me|plan)(?: me)?(?: an?| the| my)? (?:content|posting|social media|post)? ?(?:calendar|content plan|30[- ]day plan|month of posts)(?: (?:for|about|on|of) (.+))?", text), parts(".*\\b(?:content|posting|social|post|posts|30)\\b.*", text) != nil { return .zerva("calendar", hit[1]) }
+        if let hit = parts("(?:make|write|create|give me|plan)(?: me)?(?: an?| the| my)? (?:\\w+ )?(?:ad |marketing )?campaign(?: (?:for|about|on|of) (.+))?", text) { return .zerva("campaign", hit[1]) }
+        if let hit = parts("(?:make|write|create|give me)(?: me)?(?: an?| the)? (?:zerva (?:prompt|script)|(?:video|ad) script)(?: (?:for|about|on|of) (.+))?", text) { return .zerva("prompt", hit[1]) }
         // Carousels, brand cards and ads
         if let hit = parts("(?:make|create|design|generate|build|give me)(?: me)?(?: an?| the)?(?: \\w+)? carousels?(?: post)?(?: (?:about|on|for|of) (.+))", text) { return .carousel(hit[1]) }
         if let hit = parts("(?:make|create|design)(?: me)?(?: an?| the| my)? (?:brand|logo|business|company) (?:card|poster)(?: (?:for|from|of|with) (.+))?", text) { return .brandCard(hit[1]) }
-        if let hit = parts("(?:make|create|generate|shoot|give me)(?: me)?(?: an?| the)?(?: \\w+)? ?(?:video )?(?:ads?|advert|commercial|ugc(?: video| ad)?)(?: video)?(?: (?:about|on|for|of) (.+?))(?: (?:with|in|on) zerva)?", text) { return .ad(hit[1]) }
+        if let hit = parts("(?:make|create|generate|shoot|give me)(?: me)?(?: an?| the)?(?: \\w+)? ?(?:video )?(?:ads?|advert|commercial|ugc(?: video| ad)?)(?: video)?(?: (?:about|on|for|of) (.+?))?(?: (?:with|in|on) zerva)?", text) { return .ad(hit[1]) }
         if let hit = parts("(?:use|ask|run|open)(?: the)? (?:ezyourlife|easy your life|ezy your life)(?: apps?)? (?:to |for |and )?(.+)", text) { return .ezy(hit[1]) }
         if let hit = parts("(.+) (?:with|on|using|in) (?:ezyourlife|easy your life|ezy your life)", text) { return .ezy(hit[1]) }
 

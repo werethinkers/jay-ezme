@@ -421,6 +421,9 @@ extension KDCardMaker {
     @Published private(set) var busy = false
     @Published private(set) var on = false
     private var app: NSRunningApplication?
+    /// Who it is for, when it was asked for in one sentence: "make a poster and send it to Emma".
+    @Published private(set) var to = ""
+    private var mail = false
     private var keys: Any?
     lazy var posterPage = KDCardPage(size: NSSize(width: 264, height: 330))
     lazy var invoicePage = KDCardPage(size: NSSize(width: 340, height: 481))
@@ -433,7 +436,9 @@ extension KDCardMaker {
     var view: NSView? { window.contentView }
 
     /// `app` is where it will be pasted. Without one it is copied.
-    func show(_ wanted: KDMade, app: NSRunningApplication?) {
+    func show(_ wanted: KDMade, app: NSRunningApplication?, to: String = "", mail: Bool = false) {
+        self.to = to
+        self.mail = mail
         let store = UserDefaults.standard
         switch wanted {
         case .poster(var next):
@@ -477,7 +482,7 @@ extension KDCardMaker {
         switch event.keyCode {
         case 53: close(); return true
         // In an invoice there is a lot to write, so Return pastes only with Command or when no box is in use.
-        case 36, 76: if bill, writing, !event.modifierFlags.contains(.command) { return false }; paste(); return true
+        case 36, 76: if bill, writing, !event.modifierFlags.contains(.command) { return false }; if to.isEmpty || bill { paste() } else { send() }; return true
         case 123 where !writing: step(-1); return true
         case 124 where !writing: step(1); return true
         default: return false
@@ -530,12 +535,27 @@ extension KDCardMaker {
 
     func close(back: Bool = true, keep: Bool = true) {
         if bill, on, keep { invoice.keep(sent: false) }
+        if !bill, on { KDAideRunner.shared.keep(poster) }
         if let keys { NSEvent.removeMonitor(keys) }
         keys = nil
         window.ignoresMouseEvents = true
         window.orderOut(nil)
         on = false
         if back { app?.activate(options: []) }
+    }
+
+    /// The same poster, exactly as it looks now, to the person it was made for. They are asked once more before it goes.
+    func send() {
+        guard !busy, !to.isEmpty else { return }
+        busy = true
+        let who = to, byMail = mail
+        Task { @MainActor in
+            let data = await made()
+            busy = false
+            close(back: false)
+            guard let data else { PillCenter.shared.say("The poster could not be made. Try again."); return }
+            KDAideRunner.shared.send(data, who, byMail)
+        }
     }
 
     func made() async -> Data? { bill ? await KDCardMaker.shared.pdf(invoice) : await KDCardMaker.shared.png(poster) }
@@ -657,7 +677,12 @@ struct KDMadeTrayView: View {
                 Spacer(minLength: 0)
                 chip(tray.poster.photo.isEmpty ? "Use a photo" : "Remove photo", false) { if tray.poster.photo.isEmpty { tray.picture() } else { tray.poster.photo = "" } }
             }
-            go("Paste poster")
+            if tray.to.isEmpty { go("Paste poster") } else {
+                HStack(spacing: 8) {
+                    go("Send to " + tray.to) { tray.send() }
+                    go("Paste", quiet: true)
+                }
+            }
         }
     }
 
@@ -767,10 +792,10 @@ struct KDMadeTrayView: View {
             .accessibilityLabel(hint)
     }
 
-    private func go(_ title: String) -> some View {
-        Button { tray.paste() } label: {
-            Text(tray.busy ? "Making it" : title).font(ZervaFonts.text(14.5, .bold)).foregroundStyle(Butter.onCoral).frame(maxWidth: .infinity).frame(height: 42)
-                .background(PillLook.coral, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
+    private func go(_ title: String, quiet: Bool = false, _ action: (() -> Void)? = nil) -> some View {
+        Button { if let action { action() } else { tray.paste() } } label: {
+            Text(tray.busy ? "Making it" : title).font(ZervaFonts.text(14.5, .bold)).foregroundStyle(quiet ? PillLook.cream : Butter.onCoral).lineLimit(1).frame(maxWidth: .infinity).frame(height: 42)
+                .background(quiet ? Color.white.opacity(0.12) : PillLook.coral, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
         }
         .buttonStyle(.plain).disabled(tray.busy)
     }

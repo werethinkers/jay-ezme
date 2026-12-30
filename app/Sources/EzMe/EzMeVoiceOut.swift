@@ -1,6 +1,7 @@
 // EzMeVoiceOut.swift
 // KeyDo's voice, what it calls the person, its greetings, and the languages it listens in.
-// The voice is the best one this Mac has, free and offline. "Natural" uses the person's own Google or OpenAI key; then the words that are read go to that company.
+// "KeyDo" is a natural voice that runs on this Mac (EzMeVoiceHere.swift). "This Mac" is Apple's. "Online" uses the person's own ElevenLabs, Google or OpenAI key;
+// then the words that are read go to that company.
 import SwiftUI
 import AVFoundation
 import Speech
@@ -25,6 +26,7 @@ enum KDHello {
         let words = hour < 5 || hour >= 22 ? "Hello" : KDFacts.greeting(now)
         return words + (name.isEmpty ? "" : ", " + name)
     }
+    static func part(_ now: Date) -> String { let hour = Calendar.current.component(.hour, from: now); return hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening" }
     static func lines(_ now: Date) -> [String] {
         let hour = Calendar.current.component(.hour, from: now)
         if hour < 5 || hour >= 22 { return night }
@@ -43,18 +45,24 @@ enum KDHello {
 @MainActor final class KDVoiceOut: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = KDVoiceOut()
     static let key = "keydoVoiceOut"
-    static var natural: Bool { UserDefaults.standard.string(forKey: key) == "natural" }
+    /// here, mac or natural (online). Without a choice: KeyDo's own voice once it is on this Mac.
+    static var kind: String {
+        let chosen = UserDefaults.standard.string(forKey: key) ?? ""
+        return chosen.isEmpty ? (KDVoiceHere.here ? "here" : "mac") : chosen
+    }
     private let mac = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
     private var done: CheckedContinuation<Void, Never>?
     private var turn = 0
+    private var working = false
 
     override init() { super.init(); mac.delegate = self }
 
-    var speaking: Bool { mac.isSpeaking || player?.isPlaying == true }
+    var speaking: Bool { working || mac.isSpeaking || player?.isPlaying == true }
 
     func stop() {
         turn += 1
+        working = false
         mac.stopSpeaking(at: .immediate)
         player?.stop()
         player = nil
@@ -67,16 +75,37 @@ enum KDHello {
         stop()
         let mine = turn, text = words.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        if Self.natural, let sound = await Self.sound(String(text.prefix(1200))) {
+        working = true
+        defer { if mine == turn { working = false } }
+        if Self.kind == "natural", let sound = await Self.sound(String(text.prefix(1200))) {
             guard mine == turn else { return }
-            if let ready = try? AVAudioPlayer(data: sound) {
-                player = ready
-                ready.delegate = self
-                await withCheckedContinuation { (next: CheckedContinuation<Void, Never>) in done = next; if !ready.play() { finished() } }
-                return
-            }
+            if await play(sound) { return }
         }
         guard mine == turn else { return }
+        if Self.kind == "here", KDVoiceHere.shared.state == .ready {
+            // The next sentence is made while this one is heard.
+            let parts = KDVoiceHere.sentences(String(text.prefix(2400)))
+            var next: Task<Data?, Never>? = Task { @MainActor in await KDVoiceHere.shared.sound(parts[0]) }
+            for (index, part) in parts.enumerated() {
+                let sound = await next?.value
+                guard mine == turn else { return }
+                next = index + 1 < parts.count ? Task { @MainActor in await KDVoiceHere.shared.sound(parts[index + 1]) } : nil
+                if let sound, await play(sound) { guard mine == turn else { return } } else { await plain(part) }
+                guard mine == turn else { return }
+            }
+            return
+        }
+        await plain(text)
+    }
+    private func play(_ sound: Data) async -> Bool {
+        guard let ready = try? AVAudioPlayer(data: sound) else { return false }
+        player = ready
+        ready.delegate = self
+        var started = true
+        await withCheckedContinuation { (next: CheckedContinuation<Void, Never>) in done = next; if !ready.play() { started = false; finished() } }
+        return started
+    }
+    private func plain(_ text: String) async {
         let said = AVSpeechUtterance(string: text)
         said.voice = Self.best(for: text)
         said.rate = AVSpeechUtteranceDefaultSpeechRate * 1.02
@@ -98,7 +127,9 @@ enum KDHello {
 
     // Natural voices, with the person's own key.
 
+    static let elevenAccount = "elevenlabs"
     private static func sound(_ text: String) async -> Data? {
+        if let key = KeyStore.load(account: elevenAccount), !key.isEmpty, let made = await eleven(text, key) { return made }
         if let key = KeyStore.load(account: "google"), !key.isEmpty {
             for (model, newer) in [("gemini-3.8-flash-tts", true), ("gemini-3.1-flash-tts-preview", false)] { if let made = await google(text, key, model, newer) { return made } }
         }
@@ -133,6 +164,17 @@ enum KDHello {
         made += small(rate, 4); made += small(rate * 2, 4); made += small(2, 2); made += small(16, 2)
         made += Data("data".utf8); made += small(raw.count, 4); made += raw
         return made
+    }
+    /// ElevenLabs. Its free plan has 10,000 characters a month, for own use only.
+    private static func eleven(_ text: String, _ key: String) async -> Data? {
+        guard let url = URL(string: "https://api.elevenlabs.io/v1/text-to-speech/JBFqnCBsd6RMkjVDRZzb?output_format=mp3_44100_128") else { return nil }
+        var ask = URLRequest(url: url, timeoutInterval: 14)
+        ask.httpMethod = "POST"
+        ask.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        ask.setValue(key, forHTTPHeaderField: "xi-api-key")
+        ask.httpBody = try? JSONSerialization.data(withJSONObject: ["text": text, "model_id": "eleven_flash_v2_5"])
+        guard let (data, answer) = try? await URLSession.shared.data(for: ask), (answer as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return data
     }
     private static func openai(_ text: String, _ key: String) async -> Data? {
         guard let url = URL(string: "https://api.openai.com/v1/audio/speech") else { return nil }

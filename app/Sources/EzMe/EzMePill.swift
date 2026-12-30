@@ -227,17 +227,18 @@ struct PillRow: Identifiable {
         window.ignoresMouseEvents = true
         if !window.isVisible || stage == .rest { place(); window.orderFrontRegardless() }
         withAnimation(PillLook.morph) { stage = .note(text) }
-        leave(after: 3.2)
+        // Longer words need longer to read.
+        leave(after: max(3.2, min(7, Double(text.count) / 14)))
     }
 
     /// Something was done with the words, and there is one other thing that could have been meant.
-    func offer(_ text: String, _ button: String, run: @escaping () -> Void) {
+    func offer(_ text: String, _ button: String, stay: Double = 7, run: @escaping () -> Void) {
         guard PillLook.on else { return }
         offered = (button, { [weak self] in self?.leave(after: 0); run() })
         if !window.isVisible || stage == .rest { place(); window.orderFrontRegardless() }
         window.ignoresMouseEvents = false
         withAnimation(PillLook.morph) { stage = .offer(text) }
-        leave(after: 4.5)
+        leave(after: stay)
     }
 
     /// A few names came close. One press picks one.
@@ -1065,8 +1066,8 @@ struct PillHome: View {
                     }
                 } else {
                     chip("Timer", "timer") { choosingTime = true }
-                    chip("Colour", "eyedropper") { pill.closeHome(); KDMacTools.pickColour() }
-                    chip("Screen text", "text.viewfinder") { pill.closeHome(); KDMacTools.screenText() }
+                    chip("Circle", "lasso") { pill.closeHome(); KDCircle.shared.begin() }
+                    chip("My screen", "eye") { pill.closeHome(); KDEyes.tell("", nil) }
                     chip(KDMacTools.isAwake ? "Awake" : "Stay awake", "cup.and.saucer\(KDMacTools.isAwake ? ".fill" : "")", on: KDMacTools.isAwake) { KDMacTools.keepAwake(!KDMacTools.isAwake) }
                 }
             }

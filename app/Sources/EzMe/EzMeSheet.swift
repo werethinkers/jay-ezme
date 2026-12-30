@@ -60,7 +60,7 @@ struct KDSheetLine: Identifiable {
         let rows = text.components(separatedBy: "\n").reduce(0) { $0 + max(1, Int((Double($1.count) / 56).rounded(.up))) }
         let around: CGFloat = 112 + (buttons.isEmpty ? 0 : 52) + (question.isEmpty ? 0 : 80)
         let wanted: CGFloat
-        if film != nil { wanted = 600 } else if let image, image.size.width > 0 { wanted = min(640, around + 30 + 468 * image.size.height / image.size.width) } else { wanted = min(700, around + 24 + CGFloat(rows) * 22 + CGFloat(lines.count) * 62) }
+        if film != nil { wanted = 600 } else if let image, image.size.width > 0 { wanted = min(660, around + 30 + 468 * image.size.height / image.size.width + (text.isEmpty ? 0 : min(96, CGFloat(rows) * 20 + 14))) } else { wanted = min(700, around + 24 + CGFloat(rows) * 22 + CGFloat(lines.count) * 62) }
         let size = CGSize(width: 540, height: min(max(230, wanted), room.height - 40))
         window.setFrame(NSRect(x: room.midX - size.width / 2, y: room.minY + (room.height - size.height) * 0.42, width: size.width, height: size.height), display: true)
         window.ignoresMouseEvents = false
@@ -118,6 +118,7 @@ struct KDSheetView: View {
             }
             if let image = sheet.image {
                 Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous)).accessibilityLabel(sheet.title)
+                if !sheet.text.isEmpty { Text(sheet.text).font(ZervaFonts.text(14)).foregroundStyle(PillLook.cream).lineLimit(5).textSelection(.enabled).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading) }
             } else if let film = sheet.film {
                 VideoPlayer(player: film).frame(maxWidth: .infinity, maxHeight: .infinity).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             } else {

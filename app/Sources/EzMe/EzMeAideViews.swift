@@ -143,7 +143,7 @@ import ApplicationServices
     }
     private var line: String {
         let next = day.today.first { !$0.allDay && $0.end > Date() }
-        return [Date().formatted(.dateTime.weekday(.wide).day().month(.wide)), day.focus, next.map { "Next: " + $0.title + " at " + KDFacts.clock($0.start) } ?? ""].filter { !$0.isEmpty }.joined(separator: "   \u{00B7}   ")
+        return [Date().formatted(.dateTime.weekday(.wide).day().month(.wide)), next.map { "Next: " + $0.title + " at " + KDFacts.clock($0.start) } ?? ""].filter { !$0.isEmpty }.joined(separator: "   \u{00B7}   ")
     }
     private func go() {
         let text = words.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -182,7 +182,7 @@ private struct KDBounceTile<Icon: View>: View {
 }
 
 /// Toys floating in the sky, one picture for the day and one for the night. They drift a little with the pointer.
-private struct KDBrowserSky: View {
+struct KDBrowserSky: View {
     @State private var shift = CGSize.zero
     @Environment(\.accessibilityReduceMotion) private var still
     private static var kept: [String: NSImage] = [:]

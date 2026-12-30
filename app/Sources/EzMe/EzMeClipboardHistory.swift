@@ -172,6 +172,8 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
             }
             return
         }
+        // A key for an AI service is offered for use and never kept in the list.
+        if KDSecrets.copied(text) { return }
         if text.count > longest { text = String(text.prefix(longest)) }
         if ClipAdult.looksAdult(text) && !ClipAdult.allowed() { return }
         let front = NSWorkspace.shared.frontmostApplication
@@ -184,6 +186,13 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         entries.insert(entry, at: 0)
         trim()
         save()
+    }
+
+    /// Takes one text out of the list, wherever it is.
+    func forget(_ text: String) {
+        let count = entries.count
+        entries.removeAll { $0.text.trimmingCharacters(in: .whitespacesAndNewlines) == text }
+        if entries.count != count { save() }
     }
 
     private func addPicture(_ picture: ClipboardEntry) {

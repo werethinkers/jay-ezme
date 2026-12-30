@@ -34,7 +34,8 @@ enum KDToolRows {
         ("Make", [
             KDToolRow(title: "Pictures", line: "Draw, fix, crop", symbol: "photo", parts: ["Image Studio", "Image Edit", "Resize and Crop", "Logo on Background", "Font Creator"]),
             KDToolRow(title: "Brands and slides", line: "Your logo and colours, carousels", symbol: "seal", parts: ["Brands", "Carousel", "Photo Collage"], picks: true),
-            KDToolRow(title: "Videos", line: "Moving words, cut, join", symbol: "film", parts: ["Video Editor", "Motion film", "Ad with Zerva"], picks: true),
+            KDToolRow(title: "Ads with Zerva", line: "Video ads, hooks, campaigns", symbol: "megaphone", parts: ["Ad with Zerva", "Hooks and captions", "Campaign", "Content calendar"], picks: true),
+            KDToolRow(title: "Videos", line: "Moving words, cut, join", symbol: "film", parts: ["Video Editor", "Motion film"], picks: true),
             KDToolRow(title: "Letters and forms", line: "Offers, agreements, templates", symbol: "doc.richtext", parts: ["AppDesigner", "Templates"]),
             KDToolRow(title: "Small apps", line: "Make one, or run a ready one", symbol: "square.grid.2x2", parts: ["AppBuilder", "Ezyourlife apps"]),
         ]),
@@ -42,7 +43,7 @@ enum KDToolRows {
             KDToolRow(title: "Clipboard", line: "Everything you copied", symbol: "doc.on.clipboard", parts: ["Clipboard"]),
             KDToolRow(title: "Files", line: "By name, or by words inside", symbol: "folder", parts: ["Files", "Media"]),
             KDToolRow(title: "Apps and links", line: "Open anything", symbol: "link", parts: ["Apps and links", "Mac apps"]),
-            KDToolRow(title: "Text from screen", line: "Copy words out of a picture", symbol: "text.viewfinder", parts: ["Text from screen"]),
+            KDToolRow(title: "Your screen", line: "Read it, circle it, copy from it", symbol: "eye", parts: ["Read my screen", "Circle to search", "Text from screen"], picks: true),
             KDToolRow(title: "Pick a colour", line: "Copies its code", symbol: "eyedropper", parts: ["Pick a colour"]),
         ]),
         ("Every day", [
@@ -207,7 +208,7 @@ enum KDLately {
     static func tools(_ kept: String) -> [KDTool] { kept.components(separatedBy: "|").compactMap { name in KDCatalog.all.first { $0.id == name } } }
 }
 
-@MainActor private struct KDLatelyChip: View {
+@MainActor struct KDLatelyChip: View {
     var tool: KDTool
     var open: (KDToolTarget) -> Void
     @State private var hovering = false
