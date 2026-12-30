@@ -135,12 +135,20 @@ struct AppStudioView: View {
         guard !Task.isCancelled else { return }
         let kind = CelebrationCard.Kind(id: selected)
         let from = CelebrationCard.senderFirstName()
-        if let data = CelebrationCard.pngData(kind: kind, name: previewName, sender: from, photo: nil, design: design) { preview = NSImage(data: data) }
-        var made: [Int: NSImage] = [:]
-        for number in 1...CelebrationCard.designs.count {
-            if let data = CelebrationCard.pngData(kind: kind, name: previewName, sender: from, photo: nil, design: number) { made[number] = NSImage(data: data) }
-        }
-        thumbs = made
+        let name = previewName, chosen = design
+        // Drawn off the main thread: five full-size cards took long enough to make typing in the form stutter.
+        let main = await Task.detached(priority: .userInitiated) { CelebrationCard.pngData(kind: kind, name: name, sender: from, photo: nil, design: chosen) }.value
+        guard !Task.isCancelled else { return }
+        if let main { preview = NSImage(data: main) }
+        let looks = await Task.detached(priority: .utility) { () -> [Int: Data] in
+            var made: [Int: Data] = [:]
+            for number in 1...CelebrationCard.designs.count {
+                if let data = CelebrationCard.pngData(kind: kind, name: name, sender: from, photo: nil, design: number) { made[number] = data }
+            }
+            return made
+        }.value
+        guard !Task.isCancelled else { return }
+        thumbs = looks.compactMapValues { NSImage(data: $0) }
     }
 
     // MARK: List

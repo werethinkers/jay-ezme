@@ -267,8 +267,8 @@ struct MemoryBuilderView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 12) {
                     Group {
-                        if !draft.pic.isEmpty, let image = NSImage(contentsOfFile: draft.pic) {
-                            Image(nsImage: image).resizable().scaledToFill()
+                        if !draft.pic.isEmpty, FileManager.default.fileExists(atPath: draft.pic) {
+                            KDFileImage(path: draft.pic, maxPixel: 300) { Color.clear }
                         } else {
                             Image(systemName: "person.crop.square").font(.system(size: 26)).foregroundStyle(Butter.cocoa.opacity(0.3))
                         }

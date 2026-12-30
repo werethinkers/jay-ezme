@@ -64,7 +64,7 @@ enum DesignContent {
 
     /// Works out one piece of live content.
     ///   {{name}}                    a variable
-    ///   {{@Customers/Rahul/email}}  a field of a collection item ("$name" in place of Emma uses the variable called name)
+    ///   {{@Customers/Liam/email}}  a field of a collection item ("$name" in place of Emma uses the variable called name)
     ///   {{shortcut:thanks}}         the text of a shortcut
     ///   {=Date+7}  or  =TODAY()     a function
     @MainActor static func resolve(_ text: String, values: [String: String], designing: Bool) -> String {

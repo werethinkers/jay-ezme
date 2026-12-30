@@ -583,8 +583,9 @@ struct MyDatabaseView: View {
             if record.kind == "media", !missing {
                 DBMediaThumb(path: record.value).padding(.top, 1)
             } else {
-                if record.kind == "contact", let photo = record.photo, let image = NSImage(contentsOfFile: photo) {
-                    Image(nsImage: image).resizable().scaledToFill().frame(width: 34, height: 34).clipShape(Circle())
+                if record.kind == "contact", let photo = record.photo, FileManager.default.fileExists(atPath: photo) {
+                    KDFileImage(path: photo, maxPixel: 120) { Circle().fill(Butter.butter) }
+                        .frame(width: 34, height: 34).clipShape(Circle())
                         .overlay(Circle().stroke(Butter.coralInk.opacity(0.35), lineWidth: 1))
                 } else {
                     if record.kind == "link" {

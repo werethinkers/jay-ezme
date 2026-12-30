@@ -1,10 +1,10 @@
 name: KeyDo Dev compile check
 
-# Compile check only, for the keydo-launch-polish branch made from arinjay-dev.
+# Compile check only, for the launch polish branches.
 # No signing, no secrets, no release, no database: it only checks that the Swift code compiles on a Mac.
 on:
   push:
-    branches: [keydo-launch-polish]
+    branches: [keydo-launch-polish, keydo-polish-new-ui]
   workflow_dispatch:
 
 permissions:

@@ -3,7 +3,7 @@
 //   "12 km in miles", "5 lakh in crore"        convert
 //   "time in London"                           the time somewhere else
 //   "days until 15 March"                      count days
-//   "timer 10 minutes", "remind me in 20 minutes to call Rahul"
+//   "timer 10 minutes", "remind me in 20 minutes to call Liam"
 //   "pick a colour", "copy text from screen", "keep my Mac awake"
 // The reading part (KDHandy) is plain functions. The doing part is KDTimers, KDShelf and KDMacTools.
 import SwiftUI
@@ -231,7 +231,7 @@ enum KDHandy {
             return found.prefix(1).uppercased() + found.dropFirst()
         }
         if let made = length(tidy) { return .timer(seconds: made.seconds, label: label(made.rest)) }
-        // "remind me at 5 pm to call Rahul"
+        // "remind me at 5 pm to call Liam"
         guard let at = tidy.range(of: #"\bat \d{1,2}([:.]\d{2})? ?(am|pm)?\b"#, options: .regularExpression) else { return nil }
         let clock = String(tidy[at]).dropFirst(3).replacingOccurrences(of: ".", with: ":")
         let numbers = clock.split(whereSeparator: { !$0.isNumber }).compactMap { Int($0) }

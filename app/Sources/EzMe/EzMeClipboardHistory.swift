@@ -246,7 +246,7 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
 
     /// The shortcut name suggested for an item, from its name or content, the app it came from and the shortcuts already used.
     func suggestedShortcut(for entry: ClipboardEntry) -> String {
-        // A word of the person's own life makes the best name: emma, anand-electrician.
+        // A word of the person's own life makes the best name: emma, alex-electrician.
         let taken = Set(shortcutKeys().map { $0.lowercased() })
         if let word = entry.wordIDs.compactMap({ LifeWords.shared.word($0)?.word }).first {
             let stem = String(word.lowercased().map { $0.isLetter || $0.isNumber ? String($0) : "-" }.joined().split(separator: "-").joined(separator: "-").prefix(15))

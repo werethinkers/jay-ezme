@@ -28,7 +28,7 @@ import AVFoundation
         var steps: [(String, () -> Void)] = [
             ("01-today", { open(.page("Dashboard")) }),
             ("02-today-convert", { KDTodayWords.shared.words = "12 km in miles" }),
-            ("03-today-card", { KDTodayWords.shared.words = "birthday card for Rahul" }),
+            ("03-today-card", { KDTodayWords.shared.words = "birthday card for Liam" }),
             ("04-today-timer", { KDTodayWords.shared.words = "remind me in 20 minutes to call home" }),
             ("05-tools", { open(.page(KDPlaces.tools)) }),
             ("06-shortcuts", { open(.page("My shortcuts")) }),
@@ -235,7 +235,7 @@ import AVFoundation
         let cases: [(String, KDHandy.Job?)] = [
             ("12 km in miles", .answer("7.46 miles", "Converted")), ("5 lakh in crore", .answer("0.05 crore", "Converted")), ("100 f in c", .answer("37.78\u{00B0}C", "Converted")),
             ("how many feet in 2 metres", .answer("6.56 feet", "Converted")), ("5kg in pounds", .answer("11.02 pounds", "Converted")),
-            ("Timer 10 minutes", .timer(seconds: 600, label: "")), ("Remind me in 20 minutes to call Rahul", .timer(seconds: 1200, label: "Call Rahul")),
+            ("Timer 10 minutes", .timer(seconds: 600, label: "")), ("Remind me in 20 minutes to call Liam", .timer(seconds: 1200, label: "Call Liam")),
             ("set a timer for an hour and a half", .timer(seconds: 5400, label: "")), ("remind me to check the oven in 5 min", .timer(seconds: 300, label: "Check the oven")),
             ("pick a colour", .pickColour), ("copy text from screen", .screenText), ("keep my Mac awake", .awake(true)), ("open clipboard", nil), ("hello", nil),
         ]
@@ -245,7 +245,7 @@ import AVFoundation
             if got != wanted { wrong.append("\(words) -> \(String(describing: got))") }
         }
         if KDAsk.sum("18 percent of 2400") != "432" { wrong.append("18 percent of 2400 -> \(KDAsk.sum("18 percent of 2400") ?? "nil")") }
-        if KDAsk.card("birthday card for Rahul")?.name != "Rahul" { wrong.append("card name") }
+        if KDAsk.card("birthday card for Liam")?.name != "Liam" { wrong.append("card name") }
         if case .answer? = KDHandy.read("time in london", now: now) {} else { wrong.append("time in london") }
         if case .answer? = KDHandy.read("days until 15 march", now: now) {} else { wrong.append("days until 15 march") }
         if case .timer(let seconds, let label)? = KDHandy.read("remind me at 11:30 pm to lock the door", now: now), seconds > 0, label == "Lock the door" {} else { wrong.append("remind me at -> \(String(describing: KDHandy.read("remind me at 11:30 pm to lock the door", now: now)))") }
@@ -255,16 +255,16 @@ import AVFoundation
     /// Sentences as a microphone hears them, and what KeyDo should make of them.
     private static func understood() -> String {
         func clip(_ key: String, _ name: String) -> Clip { Clip(key: "/" + key, name: name, text: "text", group: "Personal") }
-        let clips = [clip("home", "Home address"), clip("upi", "UPI ID"), clip("bank", "Bank details"), clip("minutes", "Meeting minutes"), clip("rahul", "Rahul Sharma"), clip("leave", "Leave application"), clip("ritu", "Ritu phone number"), clip("rohit", "Rohit phone number"), clip("karan", "Karan phone number")]
+        let clips = [clip("home", "Home address"), clip("upi", "UPI ID"), clip("bank", "Bank details"), clip("minutes", "Meeting minutes"), clip("liam", "Liam Brooks"), clip("leave", "Leave application"), clip("ritu", "Ritu phone number"), clip("noah", "Noah phone number"), clip("karan", "Karan phone number")]
         // The words, whether they were spoken over another app, and what is right.
         let cases: [(String, Bool, String)] = [
-            ("Make a birthday card for Rahul", true, "card birthday Rahul"), ("make a birthday card", true, "card birthday"), ("Hey KeyDo, make a birth day card for Meera please", true, "card birthday Meera"),
-            ("create a birthday cart for Priya", true, "card birthday Priya"), ("Rahul ke liye birthday card banao", true, "card birthday Rahul"), ("make a thank you card for the team", false, "card thanks Team"),
-            ("Make a card", true, "card birthday"), ("Happy birthday Meera, have a great day", true, "words"),
+            ("Make a birthday card for Liam", true, "card birthday Liam"), ("make a birthday card", true, "card birthday"), ("Hey KeyDo, make a birth day card for Sofia please", true, "card birthday Sofia"),
+            ("create a birthday cart for Emma", true, "card birthday Emma"), ("Liam ke liye birthday card banao", true, "card birthday Liam"), ("make a thank you card for the team", false, "card thanks Team"),
+            ("Make a card", true, "card birthday"), ("Happy birthday Sofia, have a great day", true, "words"),
             ("Make an app", true, "make app"), ("make an up", true, "make app"), ("make an app that counts water", true, "make app: counts water"), ("create a water tracker app", true, "make app: water tracker"), ("app banao", true, "make app"),
             ("Make a picture of a red car", true, "image a red car"), ("draw a cat on a skateboard", false, "image a cat on a skateboard"), ("make a new shortcut", true, "make shortcut"),
             ("make an invoice for Harbor and Pine for 3 logos at 200 dollars each and hosting 50", true, "invoice Harbor and Pine $650.00"), ("Make a poster for summer", true, "poster Summer"), ("make a summer sale poster", true, "poster Summer Sale"), ("make a bill splitting app", true, "make app: bill splitting"), ("make a leave application", true, "make document: leave application"), ("make a photo collage", true, "make collage: photo"),
-            ("home adress", true, "clip Home address"), ("paste my bank detail", true, "clip Bank details"), ("you pi id", true, "clip UPI ID"), ("rahool sharma", true, "clip Rahul Sharma"), ("meeting minute", false, "clip Meeting minutes"),
+            ("home adress", true, "clip Home address"), ("paste my bank detail", true, "clip Bank details"), ("you pi id", true, "clip UPI ID"), ("rahool brooks", true, "clip Liam Brooks"), ("meeting minute", false, "clip Meeting minutes"),
             ("open clip board", true, "tool Clipboard"), ("open prom builder", true, "tool Prompt Builder"), ("photo college", false, "tool Photo Collage"), ("open WhatsApp", true, "open whatsapp"),
             ("18 percent of 2400", true, "sum 432"), ("set a timer for 10 minutes", true, "handy"), ("remind me in 20 minutes to call home", true, "handy"),
             ("I will be late today", true, "words"), ("Send me the address of the office", true, "words"), ("What is the plan for tomorrow", true, "words"), ("Thanks, let us meet on Monday at ten", true, "words"),

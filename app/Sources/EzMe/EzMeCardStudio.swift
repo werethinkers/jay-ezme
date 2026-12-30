@@ -152,6 +152,11 @@ struct CardStudioView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var selected = "birthday"
     @State private var previewName = "Emma"
+    @State private var previewImage: NSImage?
+
+    /// What the preview depends on. The preview is drawn again only when this changes, and off the main thread.
+    private struct PreviewKey: Equatable { var card: CardTemplate?; var name: String; var selected: String }
+    private var previewKey: PreviewKey { PreviewKey(card: index.map { store.templates[$0] }, name: previewName, selected: selected) }
 
     private static let palettes: [(String, String, String)] = [("Lavender", "703D94", "F0E1F5"), ("Forest", "2A5E4F", "E4F1E8"), ("Coral", "B5532A", "FBE9D9"), ("Ocean", "1F5F8B", "E1EFF8"), ("Rose", "A23B5A", "FBE4EA"), ("Gold", "7A5A12", "FBF1D4"), ("Night", "F2E9FF", "2B2250")]
 
@@ -308,9 +313,12 @@ struct CardStudioView: View {
 
     private var previewPane: some View {
         VStack(spacing: 12) {
-            if let data = CelebrationCard.pngData(kind: CelebrationCard.Kind(id: selected), name: previewName, sender: CelebrationCard.senderFirstName(), photo: nil), let image = NSImage(data: data) {
+            if let image = previewImage {
                 Image(nsImage: image).resizable().scaledToFit().clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+            } else {
+                RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Butter.cream).aspectRatio(1080.0 / 1350.0, contentMode: .fit)
+                    .overlay(ProgressView().controlSize(.small))
             }
             HStack(spacing: 8) {
                 Text("Preview name").font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa)
@@ -321,5 +329,14 @@ struct CardStudioView: View {
             }
         }
         .padding(16)
+        .task(id: previewKey) {
+            // The card used to be drawn inside the view on every redraw, so each letter typed in the form redrew it.
+            try? await Task.sleep(nanoseconds: 120_000_000)
+            guard !Task.isCancelled else { return }
+            let kind = CelebrationCard.Kind(id: selected), name = previewName, from = CelebrationCard.senderFirstName()
+            let data = await Task.detached(priority: .userInitiated) { CelebrationCard.pngData(kind: kind, name: name, sender: from, photo: nil) }.value
+            guard !Task.isCancelled else { return }
+            if let data, let image = NSImage(data: data) { previewImage = image }
+        }
     }
 }

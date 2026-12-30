@@ -1205,8 +1205,11 @@ struct PromptBuilderView: View {
         .popover(isPresented: Binding(get: { hovered == item.id }, set: { if !$0 && hovered == item.id { hovered = nil } }), arrowEdge: .bottom) {
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(item.paths.prefix(3), id: \.self) { path in
-                    if let image = NSImage(contentsOfFile: path), item.kind == "Image" {
-                        Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: 280, maxHeight: 280)
+                    if item.kind == "Image" {
+                        KDFileImage(path: path, maxPixel: 600, fill: false) {
+                            Label(URL(fileURLWithPath: path).lastPathComponent, systemImage: "photo")
+                        }
+                        .frame(maxWidth: 280, maxHeight: 280)
                     } else {
                         Label(URL(fileURLWithPath: path).lastPathComponent, systemImage: item.kind == "Video" ? "film" : "doc")
                     }
@@ -1218,8 +1221,11 @@ struct PromptBuilderView: View {
     }
 
     @ViewBuilder private func thumbnail(_ item: PromptAttachment, size: CGFloat) -> some View {
-        if item.kind == "Image", let path = item.paths.first, let image = NSImage(contentsOfFile: path) {
-            Image(nsImage: image).resizable().scaledToFill().frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: 5))
+        if item.kind == "Image", let path = item.paths.first {
+            KDFileImage(path: path, maxPixel: max(96, size * 3)) {
+                Image(systemName: "photo").foregroundStyle(Butter.plum)
+            }
+            .frame(width: size, height: size).clipShape(RoundedRectangle(cornerRadius: 5))
         } else {
             Image(systemName: item.kind == "Video" ? "film" : "doc.fill").frame(width: size, height: size).foregroundStyle(Butter.plum)
         }

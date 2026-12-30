@@ -1709,7 +1709,7 @@ extension TemplateDesignerView {
                 if slot.kind == .image { Button("File") { chooseSourceFile(index) } }
             }
             .menuStyle(.borderlessButton).controlSize(.small)
-            hint(slot.kind == .text ? "Text shrinks to fit the box. {{@Customers/Rahul/email}} reads a collection item; {=Date+7} is a function." : "Pictures and videos fill the box shape (a video shows its first frame).")
+            hint(slot.kind == .text ? "Text shrinks to fit the box. {{@Customers/Liam/email}} reads a collection item; {=Date+7} is a function." : "Pictures and videos fill the box shape (a video shows its first frame).")
         }
     }
 

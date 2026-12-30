@@ -600,7 +600,7 @@ struct BollywoodRetroApp: View {
     @State private var frame = true
 
     var body: some View {
-        PhotoAppShell(symbol: "film.stack.fill", title: "Bollywood 80s", subtitle: "Give any picture the warm, grainy look of an 80s Bollywood film poster.",
+        PhotoAppShell(symbol: "film.stack.fill", title: "Retro Poster", subtitle: "Give any picture the warm, grainy look of an 80s film poster.",
                       preview: photo.flatMap { RetroMaker.make($0, look: look, title: title, frame: frame, maxSide: 700) },
                       ready: photo != nil, suggestedName: "bollywood-80s",
                       make: { photo.flatMap { RetroMaker.make($0, look: look, title: title, frame: frame, maxSide: 2400) } }) {

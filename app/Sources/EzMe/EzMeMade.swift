@@ -319,7 +319,7 @@ enum KDMade: Equatable {
     /// Spoken. `tidy` is the same sentence in lower case with the usual mishearings put right.
     static func heard(_ spoken: String, tidy: String) -> KDMade? {
         guard let hit = KDPick.first("^(?:make|create|generate|prepare|design|draw|build|write|new)(?: (?!app\\b|tool\\b|reminder\\b)\\w+){0,5}? (posters?|invoice|bill)(?: (?:for|to|of|about|with|saying|that says|called|on) .*)?$", tidy), let thing = hit[1] else { return nil }
-        // "Rahul ke liye poster banao": the words were turned round, so the tidy ones are read.
+        // "Liam ke liye poster banao": the words were turned round, so the tidy ones are read.
         let words = spoken.range(of: "\\b(?:make|create|generate|prepare|design|draw|build|write|new)\\b", options: [.regularExpression, .caseInsensitive]) == nil ? tidy : spoken
         return thing.hasPrefix("poster") ? .poster(KDPoster.read(words)) : .invoice(KDInvoice.read(words))
     }

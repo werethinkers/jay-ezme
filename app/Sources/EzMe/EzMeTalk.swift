@@ -5,7 +5,7 @@
 //   press \ \ (or fn twice), talk   hands free: one press of \ or fn stops it, and so does a pause
 //   Escape                          forget it
 //
-// What was said is read once by KDUnderstand: a command is done ("make a birthday card for Rahul", "make an app"),
+// What was said is read once by KDUnderstand: a command is done ("make a birthday card for Liam", "make an app"),
 // the name of a saved shortcut is pasted, and everything else is typed. Nothing here changes how a key works:
 // fn and Escape are only watched, and the \ key keeps its way through the key tap in EzMe.swift.
 import SwiftUI
@@ -25,7 +25,7 @@ extension Notification.Name {
 
 // MARK: - Names that sound alike
 
-/// How close something heard is to a name. A microphone hears "rahool" for Rahul and "up builder" for AppBuilder.
+/// How close something heard is to a name. A microphone hears "rahool" for Liam and "up builder" for AppBuilder.
 enum KDMatch {
     private static let numbers = ["zero": "0", "one": "1", "two": "2", "three": "3", "four": "4", "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9", "ten": "10", "thirty": "30"]
 
@@ -214,7 +214,7 @@ enum KDUnderstand {
                 text = String(text.dropLast(tail.count + 1)); changed = true
             }
         }
-        // "Rahul ke liye birthday card banao" and "app banao": the verb goes to the front, like in English.
+        // "Liam ke liye birthday card banao" and "app banao": the verb goes to the front, like in English.
         for (verb, word) in [("banao", "make"), ("kholo", "open")] where text.hasSuffix(" " + verb) {
             var rest = String(text.dropLast(verb.count + 1))
             if let mark = rest.range(of: " ke liye ") {
@@ -303,7 +303,7 @@ enum KDUnderstand {
         let tools = KDCatalog.all.map { (tool: $0, score: KDMatch.score(wanted, KDMatch.split($0.title))) }.filter { $0.score >= 0.55 }.sorted { $0.score > $1.score }
         let clip = found.first, tool = tools.first
         if !opening, let clip, clip.score >= (asked ? 0.72 : strict ? 0.86 : 0.8), clip.score >= (tool?.score ?? 0) || asked {
-            // Two names that sound nearly the same ("Ritu phone number", "Rohit phone number"): show them and let the person choose.
+            // Two names that sound nearly the same ("Ritu phone number", "Noah phone number"): show them and let the person choose.
             let near = found.filter { clip.score - $0.score < 0.08 && $0.clip.id != clip.clip.id }
             let exact = KDMatch.split(clip.clip.name).joined() == wanted.joined()
             if !exact, !near.isEmpty {
