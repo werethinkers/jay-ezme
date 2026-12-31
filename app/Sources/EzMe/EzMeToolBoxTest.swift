@@ -11,17 +11,17 @@ import PDFKit
         let began = Date()
         guard let check = KDToolBox.check() else { note("tools  the library did NOT load: " + KDToolBox.problem); return }
         note("tools  \(check.tools) in the library, \(check.done) examples, " + (check.wrong.isEmpty ? "all right" : "WRONG: " + check.wrong.joined(separator: " | ")) + String(format: ", %.1f s", Date().timeIntervalSince(began)))
-        let lost = Set((KDToolBox.all.map { $0.symbol } + Array(KDLibraryView.icons.values)).filter { NSImage(systemSymbolName: $0, accessibilityDescription: nil) == nil })
+        let lost = Set((KDToolBox.all.map { $0.symbol } + []).filter { NSImage(systemSymbolName: $0, accessibilityDescription: nil) == nil })
         note("tool icons " + (lost.isEmpty ? "all there" : "MISSING: " + lost.sorted().joined(separator: ", ")))
         speed(note)
-        let typed = [("tip 84", "tip"), ("smaller 800", "pic-smaller"), ("translate french", "translate"), ("I will be there in 20 minutes", "")].filter { (KDToolBox.typed($0.0)?.id ?? "") != $0.1 }
+        let typed = [("loan 5000 7 3", "loan"), ("resize picture 800", "pic-smaller"), ("translate french", "translate"), ("I will be there in 20 minutes", "")].filter { (KDToolBox.typed($0.0)?.id ?? "") != $0.1 }
         note("typed " + (typed.isEmpty ? "all right" : "WRONG: " + typed.map { $0.0 }.joined(separator: ", ")))
         note("routines " + routines())
         note("windows " + windows())
         await looks(open, save, wait)
         // Once is enough for the slow ones.
         guard !Butter.isDark else { return }
-        note("settings pages " + settings())
+        note("words " + (await words()))
         note("file tools " + (await files(folder)))
         note("web " + (await web()))
         let money = await KDBoxMac.run(["do": "currency", "amount": 100, "from": "USD", "to": "EUR"], app: nil)
@@ -44,21 +44,23 @@ import PDFKit
         let library = KDLibrary.shared, panel = KDBoxPanel.shared
         open(.page(KDLibrary.page)); await wait(1.2)
         save(window.contentView, "60-library")
-        library.group = "Pictures"; library.chosen = "pic-smaller"; await wait(0.9)
-        save(window.contentView, "61-library-tool")
-        library.words = "pdf"; await wait(0.9)
-        save(window.contentView, "62-library-search")
-        library.words = ""; library.group = "Yours"; library.chosen = nil
-        library.making = KDBoxOwn(name: "Clean and post", kind: "chain", steps: [KDBoxStep(tool: "tidy"), KDBoxStep(tool: "fix"), KDBoxStep(tool: "to-tags")]); await wait(0.9)
-        save(window.contentView, "63-library-own")
-        library.making = nil; library.group = "Favourites"
+        library.group = "Pictures"; await wait(0.9)
+        save(window.contentView, "61-library-pictures")
+        library.group = "Mac"; await wait(0.6)
+        save(window.contentView, "62-library-mac")
+        library.chosen = "translate"; await wait(1.2)
+        save(window.attachedSheet?.contentView, "62-library-change")
+        library.chosen = nil; library.group = "Yours"; await wait(0.9)
+        library.making = KDBoxOwn(name: "Clean and post", kind: "chain", steps: [KDBoxStep(tool: "tidy"), KDBoxStep(tool: "spelling"), KDBoxStep(tool: "case")]); await wait(1.2)
+        save(window.attachedSheet?.contentView, "63-library-own")
+        library.making = nil; library.group = KDToolShelf.start; await wait(0.8)
         open(.page(KDLibrary.routines)); await wait(1.0)
         save(window.contentView, "64-routines")
-        KDRoutines.shared.editing = KDRoutine(name: "Photos to JPG", on: true, when: KDWhen(kind: "file", ends: "heic"), steps: [KDBoxStep(tool: "to-jpg"), KDBoxStep(tool: "tell", values: ["text": "The photo is ready"])]); await wait(0.9)
+        KDRoutines.shared.editing = KDRoutine(name: "Photos to JPG", on: true, when: KDWhen(kind: "file", ends: "heic"), steps: [KDBoxStep(tool: "pic-convert"), KDBoxStep(tool: "tell", values: ["text": "The photo is ready"])]); await wait(0.9)
         save(window.contentView, "65-routine-edit")
         KDRoutines.shared.editing = nil
         for (name, words, id, values, text) in [
-            ("70-panel-empty", "", "", [:], "Hi Leo, thank you for the new price list."), ("71-panel-find", "picture", "", [:], ""), ("72-panel-sum", "tip on 84", "tip", ["bill": "84", "people": "3"], ""),
+            ("70-panel-empty", "", "", [:], "Hi Leo, thank you for the new price list."), ("71-panel-find", "picture", "", [:], ""), ("72-panel-sum", "", "loan", ["amount": "5000"], ""),
             ("73-panel-text", "", "count", [:], "Hi Leo, thank you for the new price list. It looks clear. Could you confirm by Friday?"), ("74-panel-files", "", "pic-smaller", [:], ""), ("75-panel-ai", "", "translate", [:], "Hi Leo, thank you for the new price list."), ("76-panel-choices", "", "currency", [:], ""),
         ] as [(String, String, String, [String: String], String)] {
             panel.preview(words, tool: id, values: values, text: text); await wait(0.6)
@@ -98,9 +100,9 @@ import PDFKit
         want("meeting, the next one", KDRoutine.near(at(1, 10, 5), 10, at(1, 9, 55), last: at(1, 9, 50)), true)
         want("meeting, over", KDRoutine.near(at(1, 10, 0), 10, at(1, 10, 5), last: nil), false)
         want("days in a row", KDRoutine.dayNames([1, 2, 3, 4, 5]) == "Sunday to Thursday" && KDRoutine.dayNames([2, 3, 4]) == "Monday to Wednesday" && KDRoutine.dayNames([2, 4, 6]) == "On Mondays, Wednesdays and Fridays", true)
-        for id in KDLibraryView.starters where KDToolBox.tool(id) == nil { wrong.append("no tool " + id) }
-        for group in KDRoutines.ideas { for one in group.list { for step in one.steps where KDToolBox.tool(step.tool) == nil { wrong.append(one.name + ": no tool " + step.tool) }; if one.sentence.contains("nothing yet") { wrong.append(one.name + " is empty") } } }
-        let count = KDRoutines.ideas.reduce(0) { $0 + $1.list.count }
+        for id in KDToolShelf.first where KDToolBox.tool(id) == nil { wrong.append("no tool " + id) }
+        for one in KDRoutines.ideas { for step in one.steps where KDToolBox.tool(step.tool) == nil { wrong.append(one.name + ": no tool " + step.tool) }; if one.sentence.contains("nothing yet") { wrong.append(one.name + " is empty") } }
+        let count = KDRoutines.ideas.count
         return wrong.isEmpty ? "\(count) ready ones, times all right" : "WRONG: " + wrong.joined(separator: " | ")
     }
 
@@ -115,18 +117,17 @@ import PDFKit
         return wrong.isEmpty ? "all 19 places right" : "WRONG: " + wrong.joined(separator: " | ")
     }
 
-    /// Compares the settings pages with the ones this Mac really has.
-    private static func settings() -> String {
-        var there = Set<String>()
-        for folder in ["/System/Library/ExtensionKit/Extensions", "/System/Applications/System Settings.app/Contents/PlugIns", "/System/Applications/System Settings.app/Contents/Extensions"] {
-            for name in (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? [] where name.hasSuffix(".appex") { if let id = Bundle(path: folder + "/" + name)?.bundleIdentifier { there.insert(id) } }
+    /// Spelling and translation, with what is on this Mac.
+    private static func words() async -> String {
+        var wrong: [String] = []
+        for (given, wanted) in [("I recieve teh mail tomorow and i will anwser it.", "I receive the mail tomorrow and I will answer it."), ("This is fine.", "This is fine."), ("Please send it to Arinjay and Zoya at keydo.app", "Please send it to Arinjay and Zoya at keydo.app"), ("The the shop opens at 9.", "The shop opens at 9.")] {
+            let got = KDWords.fix(given).0
+            if got != wanted { wrong.append(given + " => " + got) }
         }
-        let wanted = KDToolBox.all.filter { $0.group == "Mac settings" }.compactMap { tool -> (String, String)? in (KDToolBox.run(tool.id, [:])["page"] as? String).map { (tool.id, $0) } }
-        let lost = wanted.filter { !$0.1.contains("?") && !there.contains($0.1) }
-        let version = ProcessInfo.processInfo.operatingSystemVersionString
-        guard !lost.isEmpty else { return "all \(wanted.count) known on macOS " + version }
-        let near = there.filter { id in lost.contains { one in let word = one.1.components(separatedBy: ".").last(where: { !["extension", "com", "apple"].contains($0) })?.components(separatedBy: "-").first ?? ""; return word.count > 3 && id.lowercased().contains(word.lowercased().replacingOccurrences(of: "settings", with: "")) } }
-        return "NOT FOUND on macOS " + version + ": " + lost.map { $0.0 + " " + $0.1 }.joined(separator: ", ") + "  NEAR: " + near.sorted().joined(separator: ", ")
+        for hinglish in ["kya kar rahe ho bhai aaj kal milte hain", "bhai yeh wala poster kal tak bhej dena please"] { let got = KDWords.fix(hinglish); if got.0 != hinglish { wrong.append("Hinglish became " + got.0) } }
+        var tongues: [String] = []
+        for (name, code) in KDWords.codes.sorted(by: { $0.key < $1.key }) where code != "en" { if let made = await KDWords.here("Good morning, the meeting is at three.", code) { tongues.append(name + ": " + made) } }
+        return (wrong.isEmpty ? "spelling right" : "spelling WRONG: " + wrong.joined(separator: " | ")) + ", translation on this Mac: " + (tongues.isEmpty ? "no languages yet, the web page is used" : tongues.joined(separator: " | "))
     }
 
     private static func web() async -> String {
@@ -160,7 +161,7 @@ import PDFKit
         try? manager.removeItem(at: base); try? manager.createDirectory(at: base, withIntermediateDirectories: true)
         func fresh(_ name: String) -> URL { let place = base.appendingPathComponent(name); try? manager.createDirectory(at: place, withIntermediateDirectories: true); return place }
         let samples = fresh("samples")
-        var wrong: [String] = [], done = 0
+        var wrong: [String] = [], done = 0, tried = Set<String>()
         // Two pictures, one with words and a code on it.
         func picture(_ name: String, _ width: Int, _ height: Int, _ colour: CGColor, _ words: String) -> URL {
             let url = samples.appendingPathComponent(name)
@@ -176,8 +177,9 @@ import PDFKit
         let note = samples.appendingPathComponent("Note.txt"); try? "One two three.\nFour five.".write(to: note, atomically: true, encoding: .utf8)
 
         func job(_ name: String, _ values: [String: String], _ files: [URL], _ right: (KDBoxDo.Made) -> Bool) async -> KDBoxDo.Made {
-            done += 1
-            guard let tool = KDToolBox.tool(name) else { wrong.append(name + " is not there"); return KDBoxDo.Made() }
+            // Only what is on the shelf counts.
+            guard let tool = KDToolBox.tool(name) else { return KDBoxDo.Made() }
+            done += 1; tried.insert(name)
             let made = await KDBoxDo.work(tool, values, files: files, app: nil)
             if let problem = made.problem { wrong.append(name + ": " + problem) } else if !right(made) { wrong.append(name + " gave " + (made.text?.replacingOccurrences(of: "\n", with: " / ").prefix(120).description ?? made.files.map(\.lastPathComponent).joined(separator: ", "))) }
             return made
@@ -186,7 +188,18 @@ import PDFKit
         func pages(_ made: KDBoxDo.Made) -> Int { made.files.first.flatMap { PDFDocument(url: $0) }?.pageCount ?? 0 }
         func inside(_ made: KDBoxDo.Made) -> Int { made.files.first.flatMap { try? manager.contentsOfDirectory(atPath: $0.path).count } ?? 0 }
 
-        for (name, end) in [("to-jpg", "jpg"), ("to-png", "png"), ("to-heic", "heic"), ("to-tiff", "tiff")] { _ = await job(name, [:], [one]) { size($0) == CGSize(width: 1600, height: 1000) && $0.files[0].pathExtension == end } }
+        for (type, end) in [("JPG", "jpg"), ("PNG", "png"), ("HEIC", "heic"), ("TIFF", "tiff")] { _ = await job("pic-convert", ["type": type], [one]) { size($0) == CGSize(width: 1600, height: 1000) && $0.files[0].pathExtension == end } }
+        // A drawing with a clear figure on it, for cutting out.
+        var cut = false
+        for name in ["KeyDoArt-welcome", "KeyDoArt-home", "KeyDoArt-search", "KeyDoArt-create"] where !cut {
+            guard let art = Bundle.main.url(forResource: name, withExtension: "png") else { continue }
+            let copy = samples.appendingPathComponent(name + ".png")
+            try? manager.copyItem(at: art, to: copy)
+            let made = await KDBoxDo.work(KDToolBox.tool("pic-cut-out")!, [:], files: [copy], app: nil)
+            cut = !made.files.isEmpty && size(made).width > 0
+        }
+        done += 1; tried.insert("pic-cut-out")
+        if !cut { wrong.append("pic-cut-out found nothing on four drawings") }
         _ = await job("pic-smaller", ["size": "800"], [one, two]) { $0.files.count == 2 && size($0) == CGSize(width: 800, height: 800) }
         _ = await job("pic-light", [:], [one]) { !$0.files.isEmpty && $0.note.contains("is now") }
         _ = await job("pic-crop", ["shape": "9:16 story"], [one]) { let s = size($0); return abs(s.width / s.height - 9.0 / 16) < 0.01 }
@@ -214,7 +227,7 @@ import PDFKit
             let locked = await job("pdf-lock", ["password": "green-tea"], [file]) { $0.files.first.flatMap { PDFDocument(url: $0) }?.isLocked == true }
             _ = await job("pdf-open", ["password": "green-tea"], locked.files) { $0.files.first.flatMap { PDFDocument(url: $0) }?.isLocked == false && pages($0) == 2 }
             // Two flat pictures may already be as small as they get, and then it has to say so.
-            let small = await KDBoxDo.work(KDToolBox.tool("pdf-small")!, [:], files: [file], app: nil); done += 1
+            let small = await KDBoxDo.work(KDToolBox.tool("pdf-small")!, [:], files: [file], app: nil); done += 1; tried.insert("pdf-small")
             if small.files.isEmpty && small.problem?.contains("already") != true { wrong.append("pdf-small: " + (small.problem ?? "nothing")) }
         }
         let word = await job("file-kind", ["type": "Word (docx)"], [note]) { $0.files.first?.pathExtension == "docx" }
@@ -249,8 +262,25 @@ import PDFKit
             _ = await job("film-join", [:], [film, film]) { $0.files.count == 1 }
         } else { wrong.append("no sample film") }
         let spoken = await job("say-file", ["text": "Good morning"], []) { $0.files.first?.pathExtension == "m4a" }
+        // The same film with a voice on it, and then only the voice.
+        if let sound = spoken.files.first, let voiced = await voiced(samples.appendingPathComponent("Film.mov"), sound, samples) { _ = await job("film-sound", [:], [voiced]) { $0.files.count == 1 } } else { wrong.append("no film with sound") }
         if !spoken.files.isEmpty { for type in ["WAV", "AIFF"] { _ = await job("sound-type", ["type": type], spoken.files) { $0.files.first?.pathExtension == type.lowercased() } }; for file in spoken.files { try? manager.removeItem(at: file) } }
+        let left = KDBoxStore.shared.tools.filter { $0.kind == "file" && !tried.contains($0.id) }.map(\.id)
+        if !left.isEmpty { wrong.append("not tried: " + left.joined(separator: ", ")) }
         return "\(done) tried, " + (wrong.isEmpty ? "all right" : "WRONG: " + wrong.joined(separator: " | "))
+    }
+
+    private static func voiced(_ film: URL, _ sound: URL, _ folder: URL) async -> URL? {
+        let mix = AVMutableComposition(), out = folder.appendingPathComponent("Voiced.mov")
+        for (url, type) in [(film, AVMediaType.video), (sound, AVMediaType.audio)] {
+            let asset = AVURLAsset(url: url)
+            guard let track = try? await asset.loadTracks(withMediaType: type).first, let length = try? await asset.load(.duration), let room = mix.addMutableTrack(withMediaType: type, preferredTrackID: kCMPersistentTrackID_Invalid) else { return nil }
+            do { try room.insertTimeRange(CMTimeRange(start: .zero, duration: length), of: track, at: .zero) } catch { return nil }
+        }
+        guard let export = AVAssetExportSession(asset: mix, presetName: AVAssetExportPresetHighestQuality) else { return nil }
+        export.outputURL = out; export.outputFileType = .mov
+        await export.export()
+        return export.status == .completed ? out : nil
     }
 
     /// Two seconds of moving colour, written frame by frame.

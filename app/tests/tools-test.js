@@ -28,9 +28,11 @@ for (const tool of KD.tools) {
   if (tool.name.length > 32) fail(tool.id, 'name too long: ' + tool.name);
   if (!/^[a-z0-9-]+$/.test(tool.id)) fail(tool.id, 'odd short word');
   // Its own name and its short word have to find it.
+  if (tool.hidden) { if (KD.find(tool.id, 40).some(h => h.id === tool.id)) fail(tool.id, 'should not be shown'); } else {
   const place = q => KD.find(q, 40).findIndex(h => h.id === tool.id);
   if (place(tool.id) !== 0) fail(tool.id, 'its short word finds ' + (KD.find(tool.id, 1)[0] || {}).id);
   if (place(tool.name) < 0 || place(tool.name) > 2) fail(tool.id, 'its name finds ' + KD.find(tool.name, 3).map(h => h.id).join(', '));
+  }
   // Every spoken example has to lead to this tool.
   const byId = { link: 'https://a.com', site: 'example.com', pages: '1-3', from: { line: '0:05', date: 'today' }, to: { line: '0:09' } };
   const spoken = { unix: { text: '1800000000' }, bases: { text: '255' }, chmod: { text: '755' }, http: { code: '404' }, mime: { ending: 'pdf' }, 'px-rem': { text: '24' }, sum: { text: '3 and 4' }, average: { text: '3 and 4' }, spread: { text: '3 and 4' }, round: { number: '3.456', places: '2' }, roman: { text: '2027' }, pace: { distance: '5', time: '25:00' }, shoes: { size: '42' }, age: { born: '5 March 1990' }, 'hours-decimal': { time: '7:45' }, sign: { name: 'euro' } }[tool.id] || {};
@@ -44,10 +46,10 @@ for (const tool of KD.tools) {
 }
 // A tool's name with what goes in, as people type it.
 for (const [words, id, values] of [
-  ['tip 84', 'tip', { bill: '84' }], ['tip 84 20 3', 'tip', { bill: '84', percent: '20', people: '3' }], ['84 tip', 'tip', { bill: '84' }], ['20% tip', 'tip', { percent: '20' }], ['smaller 800', 'pic-smaller', { size: '800' }],
+  ['loan 5000 7 3', 'loan', { amount: '5000', rate: '7', years: '3' }], ['5000 loan', 'loan', { amount: '5000' }], ['20% add tax', 'add-tax', { rate: '20' }], ['resize picture 800', 'pic-smaller', { size: '800' }], ['resize 800', 'pic-smaller', { size: '800' }],
   ['translate good morning into French', 'translate', { text: 'good morning', to: 'French' }], ['translate french', 'translate', { to: 'French' }], ['password 24', 'password', { length: '24' }], ['qr https://keydo.app', 'qr', { text: 'https://keydo.app' }],
-  ['currency 100 USD EUR', 'currency', { from: 'USD', to: 'EUR', amount: '100' }], ['units 12 km miles', 'length', { from: 'km', to: 'miles', amount: '12' }], ['split a bill 120 4', 'split', { bill: '120', people: '4' }], ['focus 50', 'focus', { minutes: '50' }],
-  ['hello there', null], ['my new shortcut', null], ['the meeting is at 5', null], ['I will be there in 20 minutes', null], ['coin', null], ['send 3 boxes to Emma', null],
+  ['currency 100 USD EUR', 'currency', { from: 'USD', to: 'EUR', amount: '100' }], ['stay awake 90', 'awake', { minutes: '90' }], ['convert picture png', 'pic-convert', { type: 'PNG' }], ['fix spelling teh door', 'spelling', { text: 'teh door' }],
+  ['hello there', null], ['my new shortcut', null], ['the meeting is at 5', null], ['I will be there in 20 minutes', null], ['Left half', null], ['send 3 boxes to Emma', null],
 ]) {
   const got = KD.typed(words); done++;
   if ((got ? got.id : null) !== id || id && JSON.stringify(Object.entries(got.values).sort()) !== JSON.stringify(Object.entries(values).sort())) fail('typed', words + ' gives ' + JSON.stringify(got));
@@ -57,6 +59,9 @@ for (const words of ['Sleep now', 'The screen is darker than before', 'I like th
 const groups = {};
 for (const tool of KD.tools) groups[tool.group] = (groups[tool.group] || 0) + 1;
 console.log(Object.entries(groups).map(([g, n]) => n + ' ' + g).join(', '));
-console.log(KD.tools.length + ' tools, ' + done + ' examples, ' + bad + ' wrong' + (untried.length ? ', without an example: ' + untried.join(' ') : ''));
+const shown = KD.tools.filter(t => !t.hidden);
+if (shown.length !== 100) fail('best', shown.length + ' tools instead of 100');
+if (KD.tools.some(t => t.kind === 'ai')) fail('best', 'a tool needs a key');
+console.log(shown.length + ' tools and ' + (KD.tools.length - shown.length) + ' for voice only, ' + done + ' examples, ' + bad + ' wrong' + (untried.length ? ', without an example: ' + untried.join(' ') : ''));
 if (process.argv.includes('-v')) for (const tool of KD.tools) console.log(tool.id + ' | ' + tool.name + ' | ' + tool.line);
 process.exit(bad ? 1 : 0);

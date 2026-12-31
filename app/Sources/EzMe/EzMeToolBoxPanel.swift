@@ -119,9 +119,12 @@ import UniformTypeIdentifiers
 
     private var fitting: [KDBoxTool] {
         let ids: [String]
-        if let file = input.files.first { ids = KDBoxFiles.matches(file, "image") ? ["pic-smaller", "to-jpg", "pic-cut-out", "pic-pdf", "zip"] : KDBoxFiles.matches(file, "pdf") ? ["pdf-join", "pdf-small", "pdf-words", "pdf-pages", "pdf-pictures"] : KDBoxFiles.matches(file, "movie") ? ["film-small", "film-gif", "film-cut", "film-sound", "zip"] : KDBoxFiles.matches(file, "folder") ? ["size", "sort-folder", "biggest", "doubles", "zip"] : ["zip", "rename", "size", "paths", "file-code"] } else {
+        if let file = input.files.first {
+            ids = KDBoxFiles.matches(file, "image") ? ["pic-cut-out", "pic-smaller", "pic-light", "pic-convert", "pic-text", "pic-pdf"] : KDBoxFiles.matches(file, "pdf") ? ["pdf-join", "pdf-small", "pdf-words", "pdf-pages", "pdf-pictures", "pdf-lock"]
+                : KDBoxFiles.matches(file, "movie") ? ["film-small", "film-gif", "film-cut", "film-sound", "film-mp4"] : KDBoxFiles.matches(file, "folder") ? ["sort-folder", "doubles", "biggest", "zip"] : ["zip", "unzip", "rename", "file-kind"]
+        } else {
             let text = input.text.trimmingCharacters(in: .whitespacesAndNewlines)
-            ids = text.isEmpty ? ["left-half", "right-half", "password", "tip", "time-zone", "shot"] : text.hasPrefix("http") && !text.contains(" ") ? ["untrack", "qr", "campaign-link", "site-speed", "link-parts"] : text.hasPrefix("{") || text.hasPrefix("[") ? ["json", "json-csv", "json-yaml", "json-types", "json-small"] : text.contains("\t") ? ["sum-columns", "table-md", "csv-json", "turn-table", "column"] : text.contains("\n") ? ["tidy", "sort", "unique", "bullets", "sum-up"] : ["fix", "translate", "count", "google", "shorter"]
+            ids = text.isEmpty ? ["screen-text", "shot", "two-windows", "open-apps", "password", "qr"] : text.hasPrefix("http") && !text.contains(" ") ? ["untrack", "qr", "plain-paste"] : ["spelling", "translate", "plain-paste", "case", "count", "read-aloud"]
         }
         return ids.compactMap { KDToolBox.tool($0) }
     }
@@ -289,7 +292,7 @@ struct KDBoxPanelView: View {
                         .padding(8)
                     }
                     .scrollIndicators(.never)
-                    .frame(height: min(392, CGFloat(panel.rows.count) * 50 + 14))
+                    .frame(height: min(392, CGFloat(panel.rows.count) * 46 + 14))
                     .onChange(of: panel.selected) { _, now in if panel.rows.indices.contains(now) { scroll.scrollTo(panel.rows[now].id) } }
                 }
             }
@@ -342,20 +345,17 @@ private struct KDBoxRow: View {
         Button(action: run) {
             HStack(spacing: 12) {
                 Image(systemName: tool.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(PillLook.coral).frame(width: 30, height: 30).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(store.name(tool)).font(ZervaFonts.text(14.5, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
-                    Text(tool.line).font(ZervaFonts.text(12.5)).foregroundStyle(PillLook.quiet).lineLimit(1)
-                }
+                Text(store.name(tool)).font(ZervaFonts.text(15, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
                 Spacer(minLength: 8)
                 if store.liked(tool) { Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(PillLook.quiet) }
-                Text(store.of(tool).keys?.label ?? store.code(tool)).font(ZervaFonts.text(12, .medium)).foregroundStyle(PillLook.quiet).lineLimit(1)
+                if chosen || store.of(tool).keys != nil { Text(store.of(tool).keys?.label ?? store.code(tool)).font(ZervaFonts.text(12, .medium)).foregroundStyle(PillLook.quiet).lineLimit(1) }
                 if chosen { Image(systemName: "return").font(.system(size: 11, weight: .bold)).foregroundStyle(PillLook.coral) }
             }
-            .padding(.horizontal, 10).frame(height: 48)
+            .padding(.horizontal, 10).frame(height: 44)
             .background(Color.white.opacity(chosen ? 0.14 : hovering ? 0.07 : 0), in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
         }
         .buttonStyle(.plain).onHover { hovering = $0 }
-        .accessibilityLabel("\(store.name(tool)). \(tool.line)")
+        .accessibilityLabel(store.name(tool))
     }
 }
 
@@ -374,7 +374,7 @@ struct KDBoxForm: View {
                     .buttonStyle(.plain).help("All tools").accessibilityLabel("All tools")
                 VStack(alignment: .leading, spacing: 1) {
                     Text(store.name(tool)).font(ZervaFonts.text(19, .bold)).tracking(-0.4).foregroundStyle(PillLook.cream).lineLimit(1)
-                    Text(tool.line).font(ZervaFonts.text(13)).foregroundStyle(PillLook.quiet).lineLimit(1)
+                    if !tool.line.isEmpty { Text(tool.line).font(ZervaFonts.text(13)).foregroundStyle(PillLook.quiet).lineLimit(1) }
                 }
                 Spacer(minLength: 8)
                 Button { store.change(tool) { $0.liked = $0.liked == true ? nil : true } } label: { Image(systemName: store.liked(tool) ? "star.fill" : "star").font(.system(size: 14, weight: .semibold)).foregroundStyle(store.liked(tool) ? PillLook.coral : PillLook.cream).frame(width: 32, height: 32).contentShape(Rectangle()) }
@@ -394,7 +394,8 @@ struct KDBoxForm: View {
                 .buttonStyle(.plain).disabled(panel.busy)
                 if panel.asking { quiet("No") { panel.back() } } else if !panel.answer.isEmpty, panel.verb != "Copy" { quiet("Copy") { panel.copy() } }
                 Spacer(minLength: 8)
-                quiet("Make it yours") { panel.edit() }
+                Button { panel.edit() } label: { Image(systemName: "slider.horizontal.3").font(.system(size: 14, weight: .semibold)).foregroundStyle(PillLook.cream).frame(width: 40, height: 40).background(Color.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle()) }
+                    .buttonStyle(.plain).help("Change this tool").accessibilityLabel("Change this tool")
             }
         }
         .padding(20)

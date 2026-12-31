@@ -42,6 +42,12 @@ import Vision
         case "loudness", "volume": return ok(await osa("set volume output volume \(Int(number("to")))"), "Loudness \(Int(number("to")))")
         case "mute": return ok(await osa("set volume output muted " + (on("on") ? "true" : "false")), on("on") ? "Sound off" : "Sound on")
         case "mic": return await microphone(on("on"))
+        case "mic-switch":
+            let level = Int((await osa("input volume of (get volume settings)")).out.trimmingCharacters(in: .whitespacesAndNewlines)) ?? 0
+            return await microphone(level == 0)
+        // Words, with what the Mac knows by itself. No key and no account.
+        case "spelling": return KDWords.spelling(words("text"))
+        case "translate": return await KDWords.translate(words("text"), to: words("to"))
         case "music-stop":
             // Only a player that is open and playing is asked, so nothing starts by mistake.
             for id in ["com.apple.Music", "com.spotify.client"] where !NSRunningApplication.runningApplications(withBundleIdentifier: id).isEmpty {

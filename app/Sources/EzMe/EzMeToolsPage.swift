@@ -44,7 +44,6 @@ enum KDToolRows {
             KDToolRow(title: "Files", line: "By name, or by words inside", symbol: "folder", parts: ["Files", "Media"]),
             KDToolRow(title: "Apps and links", line: "Open anything", symbol: "link", parts: ["Apps and links", "Mac apps"]),
             KDToolRow(title: "Your screen", line: "Read it, circle it, copy from it", symbol: "eye", parts: ["Read my screen", "Circle to search", "Text from screen"], picks: true),
-            KDToolRow(title: "Pick a colour", line: "Copies its code", symbol: "eyedropper", parts: ["Pick a colour"]),
         ]),
         ("Every day", [
             KDToolRow(title: "Timer", line: "And reminders", symbol: "timer", parts: ["Timer and reminders"]),
@@ -121,7 +120,6 @@ struct KDToolPress: ViewModifier {
     var open: (KDToolTarget) -> Void
     @State private var words = ""
     @FocusState private var finding: Bool
-    @AppStorage(KDLately.key) private var lately = ""
 
     private var query: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -129,9 +127,8 @@ struct KDToolPress: ViewModifier {
         VStack(alignment: .leading, spacing: 26) {
             box
             if query.isEmpty {
-                if KDLately.tools(lately).count > 1 { recent }
                 HStack(spacing: 14) { ForEach(KDToolRows.makers) { row in KDMakerTile(row: row, open: open) } }
-                KDLibraryStrip(open: open)
+                KDToolShelf()
                 HStack(alignment: .top, spacing: 22) {
                     ForEach(KDToolRows.columns, id: \.title) { column in
                         VStack(alignment: .leading, spacing: 2) {
@@ -146,16 +143,6 @@ struct KDToolPress: ViewModifier {
         }
         .frame(maxWidth: 1120, alignment: .leading)
         .frame(maxWidth: .infinity)
-    }
-
-    /// The tools used last, one press away.
-    private var recent: some View {
-        HStack(spacing: 8) {
-            Text("Used last").font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.inkMuted).padding(.leading, 10)
-            ForEach(KDLately.tools(lately)) { tool in KDLatelyChip(tool: tool, open: open) }
-            Spacer(minLength: 0)
-        }
-        .padding(.vertical, -8)
     }
 
     private var box: some View {
@@ -185,11 +172,10 @@ struct KDToolPress: ViewModifier {
     }
 
     private var results: some View {
-        let tools = Array(KDToolRows.find(query).prefix(6)), small = KDToolBox.find(query, most: 14)
+        let tools = Array(KDToolRows.find(query).prefix(6)), small = KDToolBox.find(query, most: 10)
         return VStack(alignment: .leading, spacing: 6) {
-            ForEach(tools) { tool in KDToolLine(row: KDToolRow(title: tool.title, line: tool.line, symbol: tool.symbol, parts: [tool.id]), open: open) }
-            if !tools.isEmpty, !small.isEmpty { Rectangle().fill(Butter.honey).frame(height: 1).padding(.horizontal, 10).padding(.vertical, 4) }
-            ForEach(small) { tool in KDSmallToolLine(tool: tool, open: open) }
+            if !small.isEmpty { LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 120), spacing: 12), count: 5), spacing: 12) { ForEach(small) { tool in KDShelfTile(tool: tool) } }.padding(.bottom, 12) }
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 180), spacing: 22), count: 3), alignment: .leading, spacing: 2) { ForEach(tools) { tool in KDToolLine(row: KDToolRow(title: tool.title, line: tool.line, symbol: tool.symbol, parts: [tool.id]), open: open) } }
             if tools.isEmpty, small.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("No tool does that yet. Press Return to ask KeyDo, or make your own.").font(ZervaFonts.text(16)).foregroundStyle(Butter.cocoa)
@@ -198,7 +184,7 @@ struct KDToolPress: ViewModifier {
                 .padding(.horizontal, 10)
             }
         }
-        .frame(maxWidth: 560, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -234,7 +220,7 @@ enum KDLately {
     }
 }
 
-/// A plain line: an icon, a name and what it is for.
+/// A plain line: an icon and a name.
 @MainActor struct KDToolLine: View {
     var row: KDToolRow
     var open: (KDToolTarget) -> Void
@@ -246,14 +232,11 @@ enum KDLately {
         Button { if row.picks { picking = true } else { pressed = row.tools.first } } label: {
             HStack(spacing: 12) {
                 Image(systemName: row.symbol).font(.system(size: 16, weight: .medium)).foregroundStyle(Butter.cocoa).frame(width: 24)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(row.title).font(ZervaFonts.text(14.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                    Text(row.line).font(ZervaFonts.text(12.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
-                }
+                Text(row.title).font(ZervaFonts.text(15, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer(minLength: 0)
                 if hovering, let code = row.tools.first(where: { $0.code.hasPrefix("\\") && $0.code.count > 2 })?.code { Text(code).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1) }
             }
-            .padding(.horizontal, 10).frame(height: 50)
+            .padding(.horizontal, 10).frame(height: 40)
             .background(hovering ? Butter.surface : Color.clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
             .contentShape(Rectangle())
         }
@@ -280,14 +263,11 @@ enum KDLately {
         Button(action: action) {
             HStack(spacing: 11) {
                 Image(systemName: tool.symbol).font(.system(size: 14, weight: .medium)).foregroundStyle(Butter.cocoa).frame(width: 22)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(tool.title).font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                    Text(tool.line).font(ZervaFonts.text(12)).foregroundStyle(Butter.inkMuted).lineLimit(1)
-                }
+                Text(tool.title).font(ZervaFonts.text(14.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
                 Spacer(minLength: 6)
                 if !tool.code.isEmpty { Text(tool.code).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.inkMuted) }
             }
-            .padding(.horizontal, 9).frame(height: 46)
+            .padding(.horizontal, 9).frame(height: 38)
             .background(hovering ? Butter.tile : Color.clear, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .contentShape(Rectangle())
         }
@@ -377,72 +357,5 @@ private struct KDBrowserPicture: View {
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(Color.white)
-    }
-}
-
-// MARK: - The way to the library
-
-/// Two wide tiles: every small tool behind one key, and the ones that run by themselves.
-@MainActor private struct KDLibraryStrip: View {
-    var open: (KDToolTarget) -> Void
-    @ObservedObject private var store = KDBoxStore.shared
-    @State private var over = ""
-    private let groups = ["Pictures", "PDF", "Windows", "Text", "Money", "Write better", "Dates and time", "Files", "This Mac", "Search the web", "Screen pictures", "Focus and breaks", "Code and data", "Ready pages"]
-
-    var body: some View {
-        HStack(spacing: 14) {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(alignment: .center, spacing: 14) {
-                    Text("\(store.tools.count) small tools. One key.").font(ZervaFonts.display(30)).tracking(-1.3).foregroundStyle(Color.white).lineLimit(1).minimumScaleFactor(0.7)
-                    Spacer(minLength: 6)
-                    if let keys = KDBoxHotKeys.open { Text(keys.label).font(ZervaFonts.text(17, .bold)).foregroundStyle(Butter.onCoral).padding(.horizontal, 13).frame(height: 38).background(Color.white, in: RoundedRectangle(cornerRadius: 10, style: .continuous)).help("Press this in any app") }
-                }
-                KDFlow(spacing: 7) {
-                    ForEach(groups, id: \.self) { name in
-                        Button { KDLibrary.shared.words = ""; KDLibrary.shared.making = nil; KDLibrary.shared.chosen = nil; KDLibrary.shared.group = name; open(.page(KDLibrary.page)) } label: {
-                            Text(name).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(over == name ? Butter.onCoral : Color.white).padding(.horizontal, 13).frame(height: 32).background(over == name ? Color.white : Color.white.opacity(0.14), in: Capsule()).contentShape(Capsule())
-                        }
-                        .buttonStyle(.kdPress).onHover { over = $0 ? name : "" }
-                    }
-                }
-            }
-            .padding(20).frame(maxWidth: .infinity, minHeight: 142, alignment: .topLeading)
-            .background(Butter.deep, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-            Button { open(.page(KDLibrary.routines)) } label: {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Runs by itself").font(ZervaFonts.display(24)).tracking(-0.9)
-                    Text("When a photo lands in Downloads, make it JPG.").font(ZervaFonts.text(14.5, .medium)).fixedSize(horizontal: false, vertical: true).multilineTextAlignment(.leading)
-                    Spacer(minLength: 0)
-                    Text("Routines").font(ZervaFonts.text(14, .bold)).underline()
-                }
-                .foregroundStyle(Butter.onCoral).padding(20).frame(width: 300, alignment: .leading).frame(minHeight: 142)
-                .background(Color(red: 0.757, green: 0.890, blue: 0.784), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(over == "routines" ? Butter.cocoa : Color.clear, lineWidth: 2)).contentShape(Rectangle())
-            }
-            .buttonStyle(.kdPress).onHover { over = $0 ? "routines" : "" }
-        }
-    }
-}
-
-@MainActor private struct KDSmallToolLine: View {
-    var tool: KDBoxTool
-    var open: (KDToolTarget) -> Void
-    @ObservedObject private var store = KDBoxStore.shared
-    @State private var hovering = false
-
-    var body: some View {
-        Button { open(.box(tool.id)) } label: {
-            HStack(spacing: 12) {
-                Image(systemName: tool.symbol).font(.system(size: 16, weight: .medium)).foregroundStyle(Butter.cocoa).frame(width: 24)
-                VStack(alignment: .leading, spacing: 1) {
-                    Text(store.name(tool)).font(ZervaFonts.text(14.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1)
-                    Text(tool.line).font(ZervaFonts.text(12.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
-                }
-                Spacer(minLength: 0)
-                if hovering { Text(store.code(tool)).font(ZervaFonts.text(12, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1) }
-            }
-            .padding(.horizontal, 10).frame(height: 50).background(hovering ? Butter.surface : Color.clear, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
-        }
-        .buttonStyle(.kdPress).onHover { hovering = $0 }.accessibilityLabel("\(store.name(tool)). \(tool.line)")
     }
 }

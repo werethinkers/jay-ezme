@@ -39,6 +39,8 @@ struct KDBoxTool: Codable, Identifiable, Equatable {
     let kind: String
     /// The answer can be shown while a person types.
     let live: Bool
+    /// Only for the voice and for routines, such as "louder": it has no tile.
+    let hidden: Bool
     let own: Bool
 
     /// The first box takes the words that are selected or copied.
@@ -131,11 +133,11 @@ enum KDToolBox {
     /// New names, codes and own tools.
     static func change(mine: String, own: String) { lock.lock(); defer { lock.unlock() }; load(); apply(mine: mine, own: own) }
 
-    static func find(_ words: String, most: Int = 40) -> [KDBoxTool] {
+    static func find(_ words: String, most: Int = 40, every: Bool = false) -> [KDBoxTool] {
         lock.lock(); defer { lock.unlock() }
         load()
         struct Hit: Decodable { let id: String }
-        return ((try? JSONDecoder().decode([Hit].self, from: Data(call("findJSON", [words, most]).utf8))) ?? []).compactMap { byId[$0.id] }
+        return ((try? JSONDecoder().decode([Hit].self, from: Data(call("findJSON", [words, most, every]).utf8))) ?? []).compactMap { byId[$0.id] }
     }
 
     struct Heard: Decodable, Equatable { let id: String; let values: [String: String] }
@@ -186,7 +188,7 @@ enum KDToolBox {
         mine = (store.string(forKey: KDToolBox.mineKey)?.data(using: .utf8)).flatMap { try? JSONDecoder().decode([String: KDBoxMine].self, from: $0) } ?? [:]
         own = (store.string(forKey: KDToolBox.ownKey)?.data(using: .utf8)).flatMap { try? JSONDecoder().decode([KDBoxOwn].self, from: $0) } ?? []
         lately = store.stringArray(forKey: Self.latelyKey) ?? []
-        tools = KDToolBox.all
+        tools = KDToolBox.all.filter { !$0.hidden }
     }
 
     func of(_ tool: KDBoxTool) -> KDBoxMine { mine[tool.id] ?? KDBoxMine() }
@@ -228,7 +230,7 @@ enum KDToolBox {
         UserDefaults.standard.set(one, forKey: KDToolBox.mineKey)
         UserDefaults.standard.set(two, forKey: KDToolBox.ownKey)
         KDToolBox.change(mine: one, own: two)
-        tools = KDToolBox.all
+        tools = KDToolBox.all.filter { !$0.hidden }
         KDBoxHotKeys.apply()
     }
 

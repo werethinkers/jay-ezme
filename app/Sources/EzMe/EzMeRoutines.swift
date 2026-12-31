@@ -50,6 +50,7 @@ struct KDRoutine: Codable, Identifiable, Equatable {
             case "open-apps":
                 let names = value("names").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
                 return names.isEmpty ? "open my apps" : "open " + (names.count < 2 ? names.joined() : names.dropLast().joined(separator: ", ") + " and " + (names.last ?? ""))
+            case "pic-convert": return "make it a " + (value("type").isEmpty ? "JPG" : value("type"))
             case "loudness" where !value("to").isEmpty: return "set the sound to " + value("to")
             case "dark" where !value("to").isEmpty: return "switch to the " + value("to").lowercased() + " look"
             default: if let words = Self.said[tool.id] { return words }
@@ -60,7 +61,7 @@ struct KDRoutine: Codable, Identifiable, Equatable {
         return second?.isUppercase == true ? name : name.prefix(1).lowercased() + name.dropFirst()
     }
     private static let said = ["day-plan": "start a plan for the day", "my-day": "show what I did today", "week-review": "start a look back at the week", "weekly-update": "start the weekly report", "meeting-notes": "start the notes",
-        "to-jpg": "make it a JPG", "to-png": "make it a PNG", "to-heic": "make it a HEIC", "unzip": "unpack it", "zip": "zip it", "rename-date": "put the date in front of its name", "sort-folder": "tidy the folder by kind", "sort-month": "tidy the folder by month",
+        "unzip": "unpack it", "zip": "zip it", "rename-date": "put the date in front of its name", "sort-folder": "tidy the folder by kind", "sort-month": "tidy the folder by month",
         "biggest": "show the biggest files", "storage": "show the free space", "mic-on": "turn the microphone on", "mic-off": "turn the microphone off", "mute": "turn the sound off", "unmute": "turn the sound on", "bring-place": "put my windows in their places",
         "darker": "make the screen darker", "brighter": "make the screen brighter", "hide-others": "hide the other apps", "music-stop": "stop the music", "play": "play or pause the music", "wifi-off": "turn Wi-Fi off", "wifi-on": "turn Wi-Fi on",
         "pdf-words": "take the words out", "pic-smaller": "make it smaller", "pic-light": "make the file lighter", "fix": "fix the spelling", "translate": "translate it"]
@@ -295,50 +296,19 @@ struct KDRoutine: Codable, Identifiable, Equatable {
     private static func at(_ hour: Int, _ minute: Int = 0, _ days: [Int] = [2, 3, 4, 5, 6]) -> KDWhen { KDWhen(kind: "time", at: hour * 60 + minute, days: days) }
     private static func every(_ minutes: Int) -> KDWhen { KDWhen(kind: "every", at: 540, every: minutes, until: 1080) }
 
-    static let ideas: [(title: String, list: [KDRoutine])] = [
-        ("The day", [
-            ready("Morning brief", at(8, 45), [("phrase", ["text": "brief me"])]),
-            ready("Start of work", at(9), [("open-apps", ["names": "Mail, Calendar, Notes"])]),
-            ready("Plan for the day", at(9, 5), [("day-plan", [:])]),
-            ready("End of work", at(18), [("my-day", [:]), ("tell", ["text": "That is enough for today"])]),
-            ready("Tomorrow\u{2019}s meetings", at(17, 30, [1, 2, 3, 4, 5]), [("phrase", ["text": "my meetings tomorrow"])]),
-            ready("Look back at the week", at(16, 30, [6]), [("week-review", [:])]),
-            ready("Weekly report", at(15, 0, [6]), [("weekly-update", [:])]),
-            ready("Who waits for an answer?", at(14), [("phrase", ["text": "my follow ups"])]),
-        ]),
-        ("Health", [
-            ready("Stand up", every(50), [("tell", ["text": "Stand up and stretch"])]),
-            ready("Rest my eyes", every(20), [("tell", ["text": "Look far away for 20 seconds"])]),
-            ready("Drink water", every(90), [("tell", ["text": "Drink some water"])]),
-            ready("Lunch", at(12, 30), [("tell", ["text": "Lunch. The work will still be there"])]),
-            ready("Time for bed", at(22, 30, []), [("dark", ["to": "Dark"]), ("tell", ["text": "Time for bed"])]),
-        ]),
-        ("Files", [
-            ready("Photos from the phone to JPG", KDWhen(kind: "file", ends: "heic"), [("to-jpg", [:])]),
-            ready("Unpack zip files", KDWhen(kind: "file", ends: "zip"), [("unzip", [:])]),
-            ready("Date in front of PDF names", KDWhen(kind: "file", ends: "pdf"), [("rename-date", [:])]),
-            ready("Tidy Downloads", at(18, 0, [6]), [("sort-folder", [:])]),
-            ready("What fills Downloads?", KDWhen(kind: "month", at: 600, days: [], date: 1), [("biggest", [:])]),
-        ]),
-        ("Calls", [
-            ready("Quiet for Zoom", KDWhen(kind: "opens", app: "zoom.us"), [("music-stop", [:]), ("loudness", ["to": "60"])]),
-            ready("Ready for Teams", KDWhen(kind: "opens", app: "Microsoft Teams"), [("mic-on", [:]), ("loudness", ["to": "60"])]),
-            ready("Two minutes before a meeting", KDWhen(kind: "meeting", level: 2), [("music-stop", [:]), ("tell", ["text": "Your meeting starts in two minutes"])]),
-            ready("Agenda before a meeting", KDWhen(kind: "meeting", level: 15), [("agenda", [:])]),
-            ready("Notes after a call", KDWhen(kind: "quits", app: "zoom.us"), [("meeting-notes", [:])]),
-        ]),
-        ("The Mac", [
-            ready("Light in the morning", at(7, 0, []), [("dark", ["to": "Light"])]),
-            ready("Dark in the evening", at(19, 30, []), [("dark", ["to": "Dark"])]),
-            ready("My windows on the big screen", KDWhen(kind: "screen"), [("bring-place", ["name": "Work"])]),
-            ready("Save the battery", KDWhen(kind: "battery", level: 20), [("darker", [:]), ("tell", ["text": "Battery under 20%. Plug me in"])]),
-            ready("Free space", KDWhen(kind: "month", at: 600, days: [], date: 1), [("storage", [:])]),
-            ready("Clean desk for a talk", KDWhen(kind: "opens", app: "Keynote"), [("hide-others", [:])]),
-        ]),
-        ("Money", [
-            ready("Send the invoices", KDWhen(kind: "month", at: 600, days: [], date: 1), [("tell", ["text": "First of the month: send the invoices"])]),
-            ready("Who has not paid?", at(10, 0, [2]), [("tell", ["text": "Check who has not paid yet"])]),
-        ]),
+    static let ideas: [KDRoutine] = [
+        ready("Morning brief", at(8, 45), [("phrase", ["text": "brief me"])]),
+        ready("Start of work", at(9), [("open-apps", ["names": "Mail, Calendar, Notes"])]),
+        ready("Tomorrow\u{2019}s meetings", at(17, 30, [1, 2, 3, 4, 5]), [("phrase", ["text": "my meetings tomorrow"])]),
+        ready("Before a meeting", KDWhen(kind: "meeting", level: 2), [("music-stop", [:]), ("tell", ["text": "Your meeting starts in two minutes"])]),
+        ready("Photos to JPG", KDWhen(kind: "file", ends: "heic"), [("pic-convert", ["type": "JPG"])]),
+        ready("Unpack zips", KDWhen(kind: "file", ends: "zip"), [("unzip", [:])]),
+        ready("Tidy Downloads", at(18, 0, [6]), [("sort-folder", [:])]),
+        ready("My windows on the big screen", KDWhen(kind: "screen"), [("bring-place", ["name": "Work"])]),
+        ready("Dark in the evening", at(19, 30, []), [("dark", ["to": "Dark"])]),
+        ready("Light in the morning", at(7, 0, []), [("dark", ["to": "Light"])]),
+        ready("Rest my eyes", every(20), [("tell", ["text": "Look far away for 20 seconds"])]),
+        ready("Battery is low", KDWhen(kind: "battery", level: 20), [("darker", [:]), ("tell", ["text": "Battery under 20%. Plug me in"])]),
     ]
 }
 
@@ -353,18 +323,12 @@ struct KDRoutine: Codable, Identifiable, Equatable {
                 HStack(alignment: .center, spacing: 16) {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("When this happens, do that").font(ZervaFonts.display(30)).tracking(-1.3).foregroundStyle(Butter.cocoa)
-                        Text("They run while KeyDo is open. Nothing is sent, bought or deleted without asking you.").font(ZervaFonts.text(14.5)).foregroundStyle(Butter.cocoa)
                     }
                     Spacer(minLength: 12)
                     Button("New routine") { routines.editing = KDRoutine(on: true) }.buttonStyle(.kdProminent)
                 }
                 if !routines.all.isEmpty { VStack(spacing: 8) { ForEach(routines.all) { one in mine(one) } } }
-                ForEach(KDRoutines.ideas, id: \.title) { group in
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text(group.title).font(ZervaFonts.text(17, .bold)).foregroundStyle(Butter.cocoa)
-                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10, alignment: .top)], spacing: 10) { ForEach(group.list) { one in idea(one) } }
-                    }
-                }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10, alignment: .top)], spacing: 10) { ForEach(KDRoutines.ideas) { one in idea(one) } }
             }
         }
         .frame(maxWidth: 1060, alignment: .leading).frame(maxWidth: .infinity)

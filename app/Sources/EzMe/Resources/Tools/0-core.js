@@ -88,13 +88,15 @@ var KD = (function () {
     heard = null;
   }
   // The best matches for a few letters, best first. Every word has to be found somewhere.
-  function find(query, most) {
+  function find(query, most, every) {
     if (!index) build();
     var q = plain(query), flat = q.replace(/-/g, ' '), asked = flat.split(' ').filter(Boolean);
     if (!asked.length) return [];
     var hits = [];
     for (var i = 0; i < index.length; i++) {
       var it = index[i], score = 0, ok = true;
+      // Those without a place on the shelf only answer to a voice or a routine.
+      if (it.tool.hidden && !every) continue;
       if (it.code === q || it.flat === flat) score = 200; else if (it.name === flat) score = 180; else if (it.code.indexOf(q) === 0 || it.flat.indexOf(flat) === 0) score = 90; else if (it.name.indexOf(flat) === 0) score = 85;
       for (var k = 0; k < asked.length && ok; k++) {
         var a = asked[k], best = 0;
@@ -103,6 +105,8 @@ var KD = (function () {
         if (!best && a.length > 2) for (p = 0; p < it.line.length; p++) { if (it.line[p] === a) best = Math.max(best, 7); else if (it.line[p].indexOf(a) === 0) best = Math.max(best, 4); }
         if (!best) ok = false; else score += best;
       }
+      // "picture" and "pdf" first show the tools of that group.
+      if (flat.length > 2 && it.tool.shelf && it.tool.group.toLowerCase().indexOf(flat) === 0) { score += 100; ok = true; }
       if (score && (ok || score >= 85)) hits.push({ id: it.tool.id, score: score + (it.liked ? 12 : 0) - it.parts.length * 0.4 });
     }
     hits.sort(function (a, b) { return b.score - a.score; });
@@ -221,7 +225,7 @@ var KD = (function () {
   }
   function card(tool) {
     var m = mineOf(tool);
-    return { id: tool.id, name: tool.name, line: tool.line, group: tool.group, symbol: tool.symbol, also: tool.also, say: tool.say.slice(0, 3), fields: tool.fields, out: tool.out, ask: tool.ask, kind: tool.kind, live: tool.live, own: own.indexOf(tool) >= 0 };
+    return { id: tool.id, name: tool.name, line: tool.line, group: tool.group, symbol: tool.symbol, also: tool.also, say: tool.say.slice(0, 3), fields: tool.fields, out: tool.out, ask: tool.ask, kind: tool.kind, live: tool.live, hidden: !!tool.hidden, own: own.indexOf(tool) >= 0 };
   }
 
   // Tools a person made: an instruction for AI, a website, words to paste, a few tools in a row, or one of their Apple Shortcuts.
@@ -258,19 +262,36 @@ var KD = (function () {
     host.now = before;
     return { tools: tools.length, done: done, wrong: wrong };
   }
+  // What is shown: groups of tools with the names people see. Everything else leaves the library, and `quiet` ones stay for voice and routines.
+  function best(list, quiet) {
+    var kept = [];
+    list.forEach(function (part) {
+      part[2].forEach(function (one) {
+        var tool = byId[one[0]];
+        if (!tool || kept.indexOf(tool) >= 0) throw new Error('best: ' + one[0]);
+        tool.also += ' ' + tool.name + ' ' + tool.line; tool.name = one[1]; tool.line = one[2] || ''; tool.group = part[0]; tool.shelf = part[1];
+        kept.push(tool);
+      });
+    });
+    quiet.forEach(function (id) { var tool = byId[id]; if (!tool) throw new Error('quiet: ' + id); tool.hidden = true; kept.push(tool); });
+    tools.length = 0;
+    kept.forEach(function (tool) { tools.push(tool); });
+    index = null; heard = null;
+  }
+  function drop(id) { for (var i = tools.length - 1; i >= 0; i--) if (tools[i].id === id) tools.splice(i, 1); delete byId[id]; }
   // The web tools with a sample in them, to see if every address is still there.
   function addresses() { return tools.filter(function (x) { return x.kind === 'web'; }).map(function (x) { var one = x.tests[0]; if (!one) return null; var v = typeof one[0] === 'object' ? one[0] : {}; if (typeof one[0] !== 'object') v[x.fields.length ? x.fields[0].id : 'text'] = one[0]; var r = run(x.id, v); return r.url && /^https/.test(r.url) ? [x.id, r.url] : null; }).filter(Boolean); }
 
   return {
     checkJSON: function () { return JSON.stringify(check()); }, addressesJSON: function () { return JSON.stringify(addresses()); },
     host: host, tools: tools, start: start, t: t, w: w, stop: stop, need: need, num: num, whole: whole, numbers: numbers, fmt: fmt, money: money, lines: lines, full: full, words: words, rand: rand, pick: pick, mix: mix, many: many, chars: chars, enc: enc,
-    find: find, hear: hear, run: run, get: get, keep: keep,
+    find: find, hear: hear, run: run, get: get, keep: keep, best: best, drop: drop,
     change: function (all) { mine = all || {}; index = null; heard = null; },
     // What the app calls: words in, words out.
     listJSON: function () { return JSON.stringify(tools.concat(own).map(card)); },
     runJSON: function (id, values) { return JSON.stringify(run(id, JSON.parse(values || '{}'))); },
     typed: typed, typedJSON: function (words) { var h = typed(words); return h ? JSON.stringify(h) : ''; },
-    findJSON: function (query, most) { return JSON.stringify(find(query, most)); },
+    findJSON: function (query, most, every) { return JSON.stringify(find(query, most, every)); },
     hearJSON: function (sentence, strict) { var h = hear(sentence, strict); return h ? JSON.stringify(h) : ''; },
     changeJSON: function (all, list) { mine = JSON.parse(all || '{}'); keep(JSON.parse(list || '[]')); }
   };
