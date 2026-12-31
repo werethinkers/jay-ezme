@@ -79,12 +79,20 @@ struct ClaudeSendButton: View {
     var text: String = ""
     var filePaths: [String] = []
     var image: NSImage? = nil
+    /// True for the big pages: a bordered button with words. False for a small icon in a row.
+    var labelled = false
     @State private var open = false
-    var body: some View {
-        Button { open.toggle() } label: {
-            Image(systemName: "paperplane.circle.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.burnt)
+    @ViewBuilder private var trigger: some View {
+        if labelled {
+            Button { open.toggle() } label: { Label("Send to Claude", systemImage: "paperplane") }.buttonStyle(.kdBordered)
+        } else {
+            Button { open.toggle() } label: {
+                Image(systemName: "paperplane.circle.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.burnt)
+            }.buttonStyle(.kdPress)
         }
-        .buttonStyle(.kdPress)
+    }
+    var body: some View {
+        trigger
         .help("Send to Claude with an instruction")
         .popover(isPresented: $open, arrowEdge: .bottom) {
             ClaudeSendPanel(text: text, filePaths: filePaths, image: image, close: { open = false })

@@ -264,6 +264,7 @@ import AppKit
             HStack(spacing: 8) {
                 Button("Edit") { edit(clip) }.buttonStyle(.kdBordered)
                 Button("Share") { share(clip) }.buttonStyle(.kdBordered)
+                ClaudeSendButton(text: clip.text, filePaths: clip.files, labelled: true)
                 Button("Delete") { remove(clip) }.buttonStyle(.kdPress).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.inkMuted).padding(.leading, 6)
                 Spacer(minLength: 8)
                 let opens = clip.text.isEmpty && clip.files.isEmpty
@@ -396,6 +397,7 @@ import AppKit
             HStack(spacing: 8) {
                 Button("Save as shortcut") { if let key = store.addShortcut(entry) { said = "Saved. Type " + displayTrigger(key) + " in any app." } }.buttonStyle(.kdBordered)
                 Button(entry.pinned ? "Unpin" : "Pin") { store.togglePin(entry) }.buttonStyle(.kdBordered)
+                ClaudeSendButton(text: entry.isImage ? "" : entry.text, image: entry.isImage ? EzMeImageCache.load(contentsOfFile: KeyDoClipboard.imageFolder.appendingPathComponent(entry.imageFile).path) : nil, labelled: true)
                 if entry.isLink, let url = URL(string: entry.text.trimmingCharacters(in: .whitespacesAndNewlines)) { Button("Open") { NSWorkspace.shared.open(url) }.buttonStyle(.kdBordered) }
                 Button("Delete") { store.delete(entry); chosen = "" }.buttonStyle(.kdPress).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.inkMuted).padding(.leading, 6)
                 Spacer(minLength: 8)
