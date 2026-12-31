@@ -77,6 +77,28 @@ struct KDPageProblem: View {
 }
 
 extension EzMeBrowserSafety {
+    /// The full Safari line. Google, Microsoft and Apple refuse sign-in from anything that does not look like a real browser.
+    static var fullUserAgent: String {
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) " + engine
+    }
+
+    /// Pages where people sign in with a Google, Microsoft or Apple account. These are never sent to the split view or blocked.
+    static func isSignInHost(_ host: String?) -> Bool {
+        guard let host = host?.lowercased() else { return false }
+        let known = ["accounts.google.com", "accounts.youtube.com", "login.microsoftonline.com", "login.live.com", "appleid.apple.com", "idmsa.apple.com", "github.com", "auth0.com", "okta.com"]
+        return known.contains { host == $0 || host.hasSuffix("." + $0) }
+    }
+
+    /// A page asks a yes or no question ("Leave this page?"). The answer is the person's.
+    @MainActor static func askPage(_ host: String, _ message: String) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = host.isEmpty ? "This page asks" : host + " asks"
+        alert.informativeText = message
+        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Cancel")
+        return alert.runModal() == .alertFirstButtonReturn
+    }
+
     /// Sites look at this to decide if a browser is new enough. It names the Safari that has the same engine as this Mac.
     static var engine: String {
         let system = ProcessInfo.processInfo.operatingSystemVersion.majorVersion

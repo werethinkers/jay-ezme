@@ -561,8 +561,8 @@ struct PromptBuilderView: View {
                 .popover(isPresented: $showVoiceHelp, arrowEdge: .top) { voiceHelp }
             Spacer(minLength: 8)
             Button("Copy") { copyPrompt() }.buttonStyle(.kdBordered).disabled(finalPrompt.isEmpty)
-            if fileCount > 0 { Button("Copy files") { copyMedia() }.buttonStyle(.kdBordered).help("Then paste them with Command V") }
-            Button("Send here") { sendHere() }.buttonStyle(.kdBordered).disabled(!canSend).keyboardShortcut(.return, modifiers: [.command, .option]).help(Self.sendHereHelp)
+            if fileCount > 0 { Button("Copy attachments") { copyMedia() }.buttonStyle(.kdBordered).help("Then paste them with Command V") }
+            Button("Send to open page") { sendHere() }.buttonStyle(.kdBordered).disabled(!canSend).keyboardShortcut(.return, modifiers: [.command, .option]).help(Self.sendHereHelp)
             if let target = quickTarget {
                 Picker("Site", selection: Binding(get: { target.name }, set: { lastSite = $0 })) { ForEach(targets) { item in Text(item.name).tag(item.name) } }
                     .labelsHidden().pickerStyle(.menu).frame(width: 130).help("Where Send goes")
@@ -676,35 +676,42 @@ struct PromptBuilderView: View {
                     }
                 }
                 .kdTextBox()
-            HStack(spacing: 8) {
-                PromptMicButton(
-                    onStart: { voiceBase = text; voiceSent = 0; dictating = false; voiceHint = "Listening… try “hash”, “equals date”, “accept suggestion 1” or “enter chatgpt”" },
-                    onStop: { heard = ""; if voiceHint.hasPrefix("Listening") { voiceHint = "" } },
-                    onText: { spoken, final in heardSpeech(spoken, final: final) }
-                )
-                Button { text = PromptIdeas.next(avoiding: text); editorFocused = true } label: {
-                    Label("Surprise me", systemImage: "dice").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
-                        .padding(.horizontal, 12).padding(.vertical, 7).background(Butter.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    PromptMicButton(
+                        onStart: { voiceBase = text; voiceSent = 0; dictating = false; voiceHint = "Listening… try “hash”, “equals date”, “accept suggestion 1” or “enter chatgpt”" },
+                        onStop: { heard = ""; if voiceHint.hasPrefix("Listening") { voiceHint = "" } },
+                        onText: { spoken, final in heardSpeech(spoken, final: final) }
+                    )
+                    Button { text = PromptIdeas.next(avoiding: text); editorFocused = true } label: {
+                        Label("Surprise me", systemImage: "dice").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).fixedSize()
+                            .padding(.horizontal, 12).padding(.vertical, 7).background(Butter.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    }
+                    .buttonStyle(.kdPress).help("Fill the box with a random prompt idea. Press again for another.")
+                    Spacer(minLength: 4)
+                    Menu {
+                        Menu("Shortcuts and collections", systemImage: "square.stack.3d.up") { collectionsMenu }
+                        Menu("Pictures, videos and media", systemImage: "photo.on.rectangle") { mediaMenu }
+                        Button("Files from this Mac\u{2026}", systemImage: "folder") { chooseFiles() }
+                        Divider()
+                        Menu("People and apps (type @name)", systemImage: "person.crop.square") { appsMenu }
+                        Menu("Values and sums (type =date)", systemImage: "function") { functionsMenu }
+                    } label: {
+                        Label("Add to prompt", systemImage: "plus").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).fixedSize()
+                            .padding(.horizontal, 12).padding(.vertical, 7).background(Butter.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                    }
+                    .fixedSize()
+                    .help("Add your shortcuts, pictures, files, people, apps and values to the prompt")
                 }
-                .buttonStyle(.kdPress).help("Fill the box with a random prompt idea. Press again for another.")
                 if hasStarted {
-                    PromptSmartToggle()
-                    attachMenu
+                    HStack(spacing: 8) {
+                        PromptSmartToggle()
+                        attachMenu
+                        Spacer(minLength: 4)
+                        Text("\(text.split(whereSeparator: { $0.isWhitespace }).count) words").font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1).help("Words in the prompt")
+                        Button { text = ""; notice = ""; heard = ""; voiceHint = ""; dismissed = [] } label: { iconChip("xmark.circle", "Clear the prompt") }.buttonStyle(.kdPress).disabled(text.isEmpty)
+                    }
                 }
-                Spacer(minLength: 4)
-                if hasStarted { Text("\(text.split(whereSeparator: { $0.isWhitespace }).count)w").font(ZervaFonts.text(11)).foregroundStyle(Butter.inkMuted).help("Words in the prompt") }
-                Menu {
-                    Menu("Collections and shortcuts") { collectionsMenu }
-                    Menu("Media") { mediaMenu }
-                    Button("Attach files from your Mac") { chooseFiles() }
-                    Menu("People and apps") { appsMenu }
-                    Menu("Functions") { functionsMenu }
-                } label: {
-                    Label("Add context", systemImage: "plus").font(ZervaFonts.text(13, .semibold)).foregroundStyle(Butter.cocoa)
-                        .padding(.horizontal, 12).padding(.vertical, 7).background(Butter.tile, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
-                }
-                .help("Collections, media, files, people, apps and functions: everything that goes along with your prompt")
-                if hasStarted { Button { text = ""; notice = ""; heard = ""; voiceHint = ""; dismissed = [] } label: { iconChip("xmark.circle", "Clear the prompt") }.buttonStyle(.kdPress).disabled(text.isEmpty) }
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden)
             statusRow
@@ -1641,8 +1648,8 @@ final class PromptDispatchRequest {
     /// Opens the site in a new browser tab, then types the prompt, pastes the media and presses send.
     /// The browser window that is open, when the person keeps the browser in its own window. Prompts then go there instead of the side panel.
     static func windowBrowser() -> EzMeBrowserTabs? {
-        guard BrowserOpenMode.current == "window" else { return nil }
-        return EzMeBrowserTabs.lastWindow
+        // Prompts always go to the side panel of the KeyDo window, whatever the browser setting says.
+        return nil
     }
 
     static func start(_ request: PromptDispatchRequest, browser mainBrowser: EzMeBrowserTabs) {

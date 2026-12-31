@@ -2455,7 +2455,7 @@ struct WishCommandBar: View {
         }
         .padding(.horizontal, 22)
         .padding(.vertical, 12)
-        .background(WishTheme.accentSoft.opacity(0.5))
+        .background(Butter.cream)
         .onChange(of: voice.errorMessage) { value in showError = !value.isEmpty }
         .alert("Voice commands", isPresented: $showError) {
             Button("OK") { voice.errorMessage = "" }
@@ -2475,7 +2475,7 @@ struct WishCommandBar: View {
                     .scaleEffect(voice.isListening ? 1 + CGFloat(voice.level) * 0.45 : 1)
                     .animation(.easeOut(duration: 0.12), value: voice.level)
                 Circle()
-                    .fill(LinearGradient(colors: voice.isListening ? [Color.red, Butter.rose] : [WishTheme.accent, Color(wishHex: "#9B6FE0")], startPoint: .topLeading, endPoint: .bottomTrailing))
+                    .fill(LinearGradient(colors: voice.isListening ? [Color.red, Butter.rose] : [Butter.coral, Butter.coral], startPoint: .topLeading, endPoint: .bottomTrailing))
                     .frame(width: 52, height: 52)
                 Image(systemName: voice.isListening ? "waveform" : "mic.fill")
                     .font(KeyDoType.title)

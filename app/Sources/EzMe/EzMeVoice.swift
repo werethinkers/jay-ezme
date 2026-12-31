@@ -207,10 +207,18 @@ final class KeyDoVoice: ObservableObject {
     var names: [String] {
         // Names come first: a person's name is what a microphone gets wrong most.
         let own = (appHandlers?.vocabulary() ?? []).filter { $0.contains(" ") || $0.first?.isUppercase == true }
-        let learned = Array(KDNames.all.values.prefix(20)) + KDBrands.all.prefix(6).map { $0.name }
+        var learned: [String] = Array(KDNames.all.values.prefix(20))
+        learned.append(contentsOf: KDBrands.all.prefix(6).map { $0.name })
         // The person's own name before everything else, alone and the way it is said.
-        let me = KDMe.name.isEmpty ? [] : [KDMe.name, "I am " + KDMe.name]
-        return Array((me + ["KeyDo", "WhatsApp", "make a poster"] + KDEars.people + learned + own.prefix(50) + KDCatalog.all.map { $0.title }).prefix(100))
+        var all: [String] = []
+        let myName: String = KDMe.name
+        if !myName.isEmpty { all.append(myName); all.append("I am " + myName) }
+        all.append(contentsOf: ["KeyDo", "WhatsApp", "make a poster"])
+        all.append(contentsOf: KDEars.people)
+        all.append(contentsOf: learned)
+        all.append(contentsOf: Array(own.prefix(50)))
+        all.append(contentsOf: KDCatalog.all.map { $0.title })
+        return Array(all.prefix(100))
     }
 
     // MARK: Wiring

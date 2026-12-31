@@ -27,7 +27,7 @@ private struct SimpleCard<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             if !title.isEmpty {
                 HStack {
-                    Text(title.uppercased()).font(WZ.display(17)).tracking(0.6).foregroundStyle(WZ.gold)
+                    Text(title).font(ZervaFonts.text(15, .semibold)).foregroundStyle(WZ.text)
                     Spacer()
                     if !trailing.isEmpty { Text(trailing).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted) }
                 }
@@ -279,7 +279,7 @@ struct WishSimpleStudio: View {
 
     private func header(_ title: String, _ detail: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Text(title.uppercased()).font(WZ.display(34)).tracking(0.4)
+            Text(title).font(ZervaFonts.text(26, .bold)).foregroundStyle(WZ.text)
             Text("Wish Studio / \(model.app.name)").font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted)
             Button { model.askRename(model.app) } label: { Image(systemName: "pencil").font(ZervaFonts.text(11, .semibold)) }
                 .buttonStyle(.kdPress).foregroundStyle(WishSimpleTheme.accent).help("Rename this app")
@@ -287,6 +287,12 @@ struct WishSimpleStudio: View {
             Text(detail).font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1).help(detail)
             Spacer()
             stepPill(step + 1)
+            if step > 0 && step < 3 {
+                Button { go(step - 1) } label: { Text("\u{2190} Back") }.buttonStyle(SimpleQuietButton())
+            }
+            if step < 3 {
+                Button { go(step + 1) } label: { Text(step == 0 ? "Continue to canvas \u{2192}" : "Continue \u{2192}") }.buttonStyle(SimplePrimaryButton())
+            }
         }
         .padding(.bottom, 12)
     }
@@ -876,7 +882,7 @@ struct WishSimpleStudio: View {
         SimpleCard(title: "Layers", trailing: "\(template?.slots.count ?? 0) placed") {
             VStack(alignment: .leading, spacing: 12) {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("ADD TO CARD").font(WZ.display(16)).tracking(0.6).foregroundStyle(WZ.gold)
+                    Text("Add to card").font(ZervaFonts.text(14, .semibold)).foregroundStyle(WZ.text)
                     HStack(spacing: 6) {
                         iconTile("Text", "textformat", "Words that stay the same") { addLayer("text") }
                         iconTile("Image", "photo", "A picture you place") { addLayer("image") }
