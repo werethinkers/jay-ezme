@@ -49,8 +49,11 @@ import Vision
                 if done.problem != nil { return done }
             }
             return Made(quiet: true)
-        case "media": media(["play": 16, "next": 17, "previous": 18][words("key")] ?? 16); return Made(quiet: true)
-        case "light": for _ in 0..<2 { media(on("up") ? 2 : 3) }; return Made(note: on("up") ? "Brighter" : "Darker")
+        case "media", "light":
+            // Without this permission macOS throws the key press away and says nothing.
+            guard AXIsProcessTrusted() else { return Made(problem: KDHands.problem) }
+            if words("do") == "light" { for _ in 0..<2 { media(on("up") ? 2 : 3) }; return Made(note: on("up") ? "Brighter" : "Darker") }
+            media(["play": 16, "next": 17, "previous": 18][words("key")] ?? 16); return Made(quiet: true)
         // Network and facts
         case "wifi": return await wifi(on("on"))
         case "ip": return await address()
@@ -82,7 +85,7 @@ import Vision
         case "clear-copy": NSPasteboard.general.clearContents(); return Made(note: "Forgotten")
         case "type-copy":
             guard let text = NSPasteboard.general.string(forType: .string), !text.isEmpty else { return Made(problem: "Copy some text first") }
-            guard let app, AXIsProcessTrusted() else { return Made(problem: "Turn on Accessibility for KeyDo first") }
+            guard let app, AXIsProcessTrusted() else { return Made(problem: KDHands.problem) }
             await KDKeys.type(text, into: app); return Made(note: "Typed")
         // Voice
         case "speak": Task { await KDVoiceOut.shared.say(words("text")) }; return Made(quiet: true)
@@ -384,10 +387,7 @@ import Vision
     private static let layouts = "keydoWindowLayouts"
 
     static func place(_ place: String, app: NSRunningApplication?) -> Made {
-        guard AXIsProcessTrusted() else {
-            if let page = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(page) }
-            return Made(problem: "Turn on Accessibility for KeyDo, then try again")
-        }
+        guard AXIsProcessTrusted() else { return Made(problem: KDHands.problem) }
         if let count = ["two": 2, "three": 3, "four": 4][place] { return share(count) }
         let front = app.flatMap { $0.bundleIdentifier == Bundle.main.bundleIdentifier ? nil : $0 } ?? order().first.flatMap { NSRunningApplication(processIdentifier: $0.pid) }
         guard let front, let window = main(of: front) else { return Made(problem: "There is no window to move") }
@@ -521,7 +521,7 @@ import Vision
     private struct Kept: Codable { var app: String; var name: String; var boxes: [[Double]] }
 
     static func save(_ name: String) -> Made {
-        guard AXIsProcessTrusted() else { return Made(problem: "Turn on Accessibility for KeyDo first") }
+        guard AXIsProcessTrusted() else { return Made(problem: KDHands.problem) }
         let kept = NSWorkspace.shared.runningApplications.filter { $0.activationPolicy == .regular && !$0.isHidden && $0 != .current }.compactMap { app -> Kept? in
             guard let id = app.bundleIdentifier else { return nil }
             let boxes = windows(of: app.processIdentifier).compactMap { frame($0) }.map { [Double($0.minX), Double($0.minY), Double($0.width), Double($0.height)] }
@@ -535,7 +535,7 @@ import Vision
     }
 
     static func load(_ name: String) async -> Made {
-        guard AXIsProcessTrusted() else { return Made(problem: "Turn on Accessibility for KeyDo first") }
+        guard AXIsProcessTrusted() else { return Made(problem: KDHands.problem) }
         let all = UserDefaults.standard.dictionary(forKey: layouts) as? [String: Data] ?? [:]
         guard let data = all[name.lowercased()], let kept = try? JSONDecoder().decode([Kept].self, from: data) else { return Made(problem: "Nothing is remembered as \u{201C}" + name + "\u{201D}. Say: remember these windows as " + name) }
         for one in kept where !NSWorkspace.shared.runningApplications.contains(where: { $0.bundleIdentifier == one.app }) {

@@ -14,6 +14,8 @@ import PDFKit
         let lost = Set((KDToolBox.all.map { $0.symbol } + Array(KDLibraryView.icons.values)).filter { NSImage(systemSymbolName: $0, accessibilityDescription: nil) == nil })
         note("tool icons " + (lost.isEmpty ? "all there" : "MISSING: " + lost.sorted().joined(separator: ", ")))
         speed(note)
+        let typed = [("tip 84", "tip"), ("smaller 800", "pic-smaller"), ("translate french", "translate"), ("I will be there in 20 minutes", "")].filter { (KDToolBox.typed($0.0)?.id ?? "") != $0.1 }
+        note("typed " + (typed.isEmpty ? "all right" : "WRONG: " + typed.map { $0.0 }.joined(separator: ", ")))
         note("routines " + routines())
         note("windows " + windows())
         await looks(open, save, wait)
@@ -62,6 +64,8 @@ import PDFKit
             panel.preview(words, tool: id, values: values, text: text); await wait(0.6)
             save(panel.view, name)
         }
+        panel.preview("", text: "Words from this morning", blind: true); await wait(0.6)
+        save(panel.view, "77-panel-permission")
         panel.close()
     }
 

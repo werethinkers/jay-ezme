@@ -56,8 +56,8 @@
   m('music-stop', 'Stop the music', 'Music and Spotify. It never starts anything', { do: 'music-stop' }, 'pause quiet call', 'pause.circle', ['stop the music', 'music off']);
   m('next-song', 'Next song', 'In any music app', { do: 'media', key: 'next' }, 'music skip track spotify', 'forward.end', ['next song', 'skip this song']);
   m('song-before', 'Song before', 'In any music app', { do: 'media', key: 'previous' }, 'music previous track spotify', 'backward.end', ['song before', 'previous song']);
-  m('brighter', 'Screen brighter', 'Two steps up', { do: 'light', up: true }, 'brightness display', 'sun.max', ['screen brighter', 'make the screen brighter']);
-  m('darker', 'Screen darker', 'Two steps down', { do: 'light', up: false }, 'brightness dim display', 'sun.min', ['screen darker', 'make the screen darker']);
+  m('brighter', 'Screen brighter', 'Two steps up', { do: 'light', up: true }, 'brightness display', 'sun.max', ['(make |)(the |)screen (much |a bit |a little |even |)brighter( and brighter)', 'brighter screen']);
+  m('darker', 'Screen darker', 'Two steps down', { do: 'light', up: false }, 'brightness dim display', 'sun.min', ['(make |)(the |)screen (much |a bit |a little |even |)darker( and darker)', 'darker screen', 'dim the screen']);
   m('wifi-off', 'Wi-Fi off', 'For quiet work', { do: 'wifi', on: false }, 'wlan internet offline', 'wifi.slash', ['(wifi|wi-fi) off', 'turn off (the |)(wifi|wi-fi)']);
   m('wifi-on', 'Wi-Fi on', 'Back online', { do: 'wifi', on: true }, 'wlan internet online', 'wifi', ['(wifi|wi-fi) on', 'turn on (the |)(wifi|wi-fi)']);
   m('ip', 'My internet address', 'In this network, and as the web sees it', { do: 'ip' }, 'ip network number', 'network', ['my internet address', "what(s|'s| is) my ip( address)"], { out: 'show' });

@@ -146,6 +146,15 @@ enum KDToolBox {
         return answer.isEmpty ? nil : try? JSONDecoder().decode(Heard.self, from: Data(answer.utf8))
     }
 
+    /// The name of a tool with what goes in, as somebody types it: "tip 84", "smaller 800".
+    static func typed(_ words: String) -> Heard? {
+        lock.lock(); defer { lock.unlock() }
+        load()
+        let answer = call("typedJSON", [words])
+        return answer.isEmpty ? nil : try? JSONDecoder().decode(Heard.self, from: Data(answer.utf8))
+    }
+    static func meant(_ words: String) -> Heard? { hear(words, strict: false) ?? typed(words) }
+
     /// For the page test: every tool with its own examples, and every web address with a sample in it.
     struct Check: Decodable { let tools: Int; let done: Int; let wrong: [String] }
     static func check() -> Check? { lock.lock(); defer { lock.unlock() }; load(); return try? JSONDecoder().decode(Check.self, from: Data(call("checkJSON", []).utf8)) }
@@ -280,6 +289,8 @@ enum KDToolBox {
         let app = NSWorkspace.shared.frontmostApplication
         Task { @MainActor in
             let input = await KDBoxInput.now(from: app)
+            // An older copy must never be taken for what is selected.
+            if input.blind, let one = KDToolBox.tool(tool), one.takesFiles || one.fields.contains(where: { $0.kind == "text" }) { KDHands.ask("KeyDo cannot see what you select yet"); return }
             if tool.isEmpty { KDBoxPanel.shared.toggle(input, app: app) } else { KDBoxDo.start(tool, values: [:], input: input, app: app) }
         }
     }
@@ -300,6 +311,17 @@ enum KDToolBox {
     }
 }
 
+/// Accessibility: the one permission for reading what is selected, typing, pasting and moving windows.
+@MainActor enum KDHands {
+    static let problem = "Turn on Accessibility for KeyDo first"
+    static func turnOn() {
+        _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
+        MiniJAppDelegate.current?.requestSlashPermission()
+        if let page = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility") { NSWorkspace.shared.open(page) }
+    }
+    static func ask(_ words: String) { PillCenter.shared.offer(words, "Turn on", stay: 12) { turnOn() } }
+}
+
 // MARK: - What the tool works on
 
 /// The words or files that are selected in the app in front, or else what was copied.
@@ -308,6 +330,8 @@ struct KDBoxInput: Equatable {
     var files: [URL] = []
     /// Selected right now, not only copied before.
     var selected = false
+    /// The Mac does not let KeyDo see what is selected.
+    var blind = false
 
     /// Code editors copy the whole line when nothing is selected.
     private static let lineCopiers = ["com.microsoft.VSCode", "com.todesktop.230313mzl4w4u92", "com.sublimetext.4", "com.apple.dt.Xcode", "dev.zed.Zed", "com.googlecode.iterm2", "com.apple.Terminal", "com.mitchellh.ghostty"]
@@ -320,7 +344,8 @@ struct KDBoxInput: Equatable {
 
     /// `ask` also sends Command and C to apps that do not tell. Only for key combinations: with \ the selection is already gone.
     @MainActor static func now(from app: NSRunningApplication?, ask: Bool = true) async -> KDBoxInput {
-        guard let app, app.bundleIdentifier != Bundle.main.bundleIdentifier, AXIsProcessTrusted() else { return copied() }
+        guard let app, app.bundleIdentifier != Bundle.main.bundleIdentifier else { return copied() }
+        guard AXIsProcessTrusted() else { var old = copied(); old.blind = true; return old }
         let finder = app.bundleIdentifier == "com.apple.finder"
         if !finder, let words = await Task.detached(priority: .userInitiated, operation: { selection() }).value, !words.isEmpty { return KDBoxInput(text: words, selected: true) }
         guard ask, !lineCopiers.contains(app.bundleIdentifier ?? "") else { return copied() }
@@ -357,7 +382,7 @@ struct KDBoxInput: Equatable {
 /// "Use a KeyDo tool" in the Services menu: select words, right-click, and the small window opens with them.
 @MainActor final class KDBoxService: NSObject {
     private static let shared = KDBoxService()
-    static func start() { guard !KDShots.on else { return }; NSRegisterServicesProvider(shared, "KeyDoTools") }
+    static func start() { guard !KDShots.on else { return }; NSRegisterServicesProvider(shared, "KeyDoTools"); NSUpdateDynamicServices() }
 
     @objc func useKeyDoTool(_ board: NSPasteboard, userData: String, error: AutoreleasingUnsafeMutablePointer<NSString>) {
         let files = (board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL]) ?? []

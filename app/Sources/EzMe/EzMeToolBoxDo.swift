@@ -130,7 +130,7 @@ import AppKit
     static func deliver(_ tool: KDBoxTool, _ made: Made, out: String, app: NSRunningApplication?) {
         let pill = PillCenter.shared
         if let problem = made.problem {
-            if problem == "cannotWrite" { KDAideRunner.shared.cannotWrite {} } else { pill.say(problem) }
+            if problem == "cannotWrite" { KDAideRunner.shared.cannotWrite {} } else if problem == KDHands.problem { KDHands.ask("KeyDo may not press keys on this Mac yet") } else { pill.say(problem) }
             return
         }
         if !made.files.isEmpty { filed(made); return }
@@ -145,9 +145,18 @@ import AppKit
         }
     }
 
+    /// A tool and its values in one text, for the list at the cursor.
+    static func pack(_ id: String, _ values: [String: String]) -> String { id + "\n" + ((try? JSONEncoder().encode(values)).map { String(decoding: $0, as: UTF8.self) } ?? "{}") }
+    static func start(packed text: String, app: NSRunningApplication?) {
+        let parts = text.split(separator: "\n", maxSplits: 1).map(String.init)
+        guard let id = parts.first else { return }
+        start(id, values: parts.count > 1 ? (try? JSONDecoder().decode([String: String].self, from: Data(parts[1].utf8))) ?? [:] : [:], input: KDBoxInput.copied(), app: app)
+    }
+
     static func paste(_ text: String, _ app: NSRunningApplication?) {
         copy(text)
-        guard let app, app.bundleIdentifier != Bundle.main.bundleIdentifier, AXIsProcessTrusted() else { PillCenter.shared.done("Copied"); return }
+        guard let app, app.bundleIdentifier != Bundle.main.bundleIdentifier else { PillCenter.shared.done("Copied"); return }
+        guard AXIsProcessTrusted() else { KDHands.ask("Copied. KeyDo may not paste yet"); return }
         KDKeys.paste(into: app) { PillCenter.shared.offer("Done", "Undo", stay: 4) { KDKeys.undo(in: app) } }
     }
 

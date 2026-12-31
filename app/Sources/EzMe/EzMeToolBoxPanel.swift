@@ -23,6 +23,7 @@ import UniformTypeIdentifiers
     @Published private(set) var asking = false
     private var app: NSRunningApplication?
     private var keys: Any?
+    private var away: NSObjectProtocol?
     private var turn = 0
 
     private lazy var window: PillWindow = {
@@ -61,6 +62,12 @@ import UniformTypeIdentifiers
         window.ignoresMouseEvents = false
         window.makeKeyAndOrderFront(nil)
         withAnimation(.easeOut(duration: 0.13)) { on = true }
+        // A click anywhere else closes the list. A tool that was opened stays, because files are dragged to it.
+        if away == nil, !KDShots.on {
+            away = NotificationCenter.default.addObserver(forName: NSWindow.didResignKeyNotification, object: window, queue: .main) { [weak self] _ in
+                MainActor.assumeIsolated { guard let self, self.on, self.tool == nil else { return }; self.close() }
+            }
+        }
         if keys == nil {
             keys = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
                 MainActor.assumeIsolated { () -> Bool in guard let self, self.on, self.window.isKeyWindow else { return false }; return self.pressed(event) } ? nil : event
@@ -106,7 +113,7 @@ import UniformTypeIdentifiers
             return
         }
         var found = KDToolBox.find(words, most: 30)
-        if let heard = KDToolBox.hear(words, strict: false), let tool = KDToolBox.tool(heard.id) { found.removeAll { $0.id == tool.id }; found.insert(tool, at: 0) }
+        if let heard = KDToolBox.meant(words), let tool = KDToolBox.tool(heard.id) { found.removeAll { $0.id == tool.id }; found.insert(tool, at: 0) }
         rows = found
     }
 
@@ -121,7 +128,7 @@ import UniformTypeIdentifiers
 
     func pick(_ next: KDBoxTool) {
         var values: [String: String] = [:]
-        if let heard = KDToolBox.hear(query, strict: false), heard.id == next.id { values = heard.values }
+        if let heard = KDToolBox.meant(query), heard.id == next.id { values = heard.values }
         let given = KDBoxDo.fill(next, values, input), out = KDBoxStore.shared.out(next)
         // Everything is there and nothing has to be seen first: it is done at once.
         let ready = next.ask.isEmpty && out != "show" && !(KDBoxDo.needsFiles(next) && input.files.isEmpty) && next.fields.allSatisfy { field in field.kind == "files" || !(given[field.id] ?? "").isEmpty || !(KDBoxStore.shared.of(next).values?[field.id] ?? field.value).isEmpty } && next.fields.filter { $0.kind != "files" && $0.id != "text" }.isEmpty
@@ -185,7 +192,7 @@ import UniformTypeIdentifiers
             guard mine == turn, on, self.tool?.id == tool.id else { if made.problem == nil { KDBoxDo.deliver(tool, made, out: out, app: app) }; return }
             busy = false
             if let wrong = made.problem {
-                if wrong == "cannotWrite" { close(); KDAideRunner.shared.cannotWrite {} } else { problem = wrong }
+                if wrong == KDHands.problem { close(); KDBoxDo.deliver(tool, made, out: out, app: app) } else if wrong == "cannotWrite" { close(); KDAideRunner.shared.cannotWrite {} } else { problem = wrong }
                 return
             }
             store.used(tool)
@@ -220,8 +227,8 @@ import UniformTypeIdentifiers
     }
 
     /// For the page test.
-    func preview(_ words: String, tool id: String = "", values: [String: String] = [:], text: String = "") {
-        input = KDBoxInput(text: text, selected: !text.isEmpty)
+    func preview(_ words: String, tool id: String = "", values: [String: String] = [:], text: String = "", blind: Bool = false) {
+        input = KDBoxInput(text: text, selected: !text.isEmpty && !blind, blind: blind)
         app = nil
         if let one = KDToolBox.tool(id) { choose(one, KDBoxDo.fill(one, values, input)) } else { tool = nil; query = words; search() }
         show()
@@ -260,6 +267,14 @@ struct KDBoxPanelView: View {
         VStack(alignment: .leading, spacing: 0) {
             KDBoxSearch(text: $panel.query)
             if !KDBoxChip.line(panel.input).isEmpty { KDBoxChip(input: panel.input).padding(.horizontal, 20).padding(.bottom, 12) }
+            if panel.input.blind {
+                HStack(spacing: 12) {
+                    Text("KeyDo cannot see what you select yet. It needs one permission.").font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(Butter.onCoral).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                    Button { panel.close(); KDHands.turnOn() } label: { Text("Turn on").font(ZervaFonts.text(13.5, .bold)).foregroundStyle(PillLook.cream).padding(.horizontal, 13).frame(height: 30).background(PillLook.panel, in: RoundedRectangle(cornerRadius: 9, style: .continuous)).contentShape(Rectangle()) }.buttonStyle(.kdPress)
+                }
+                .padding(.leading, 14).padding(.trailing, 8).padding(.vertical, 8).background(PillLook.coral, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).padding(.horizontal, 16).padding(.bottom, 12)
+            }
             Rectangle().fill(Color.white.opacity(0.12)).frame(height: 1)
             if panel.rows.isEmpty {
                 Text("No tool has that name. Try one word, such as \u{201C}pdf\u{201D} or \u{201C}window\u{201D}.").font(ZervaFonts.text(14)).foregroundStyle(PillLook.cream).padding(20)

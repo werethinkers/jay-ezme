@@ -180,7 +180,7 @@ struct KDToolPress: ViewModifier {
 
     private func submit() {
         guard !query.isEmpty else { return }
-        if let heard = KDToolBox.hear(query, strict: false), let tool = KDToolBox.tool(heard.id) { KDBoxPanel.shared.open(tool, values: heard.values, input: KDBoxInput.copied(), app: nil); return }
+        if let heard = KDToolBox.meant(query), let tool = KDToolBox.tool(heard.id) { KDBoxPanel.shared.open(tool, values: heard.values, input: KDBoxInput.copied(), app: nil); return }
         if let first = KDToolRows.find(query).first { open(first.target) } else if let small = KDToolBox.find(query, most: 1).first { open(.box(small.id)) } else { open(.phrase(query)) }
     }
 

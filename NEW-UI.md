@@ -53,7 +53,7 @@ Quit the real KeyDo first, or both answer the backslash key.
 
 ## State on 1 January 2027
 
-Checked by the machine on every build: 115 pictures of pages in light and dark, 789 examples of tools, 68 file jobs, 308 spoken sentences, 16 speech tests with four English voices.
+Checked by the machine on every build: 115 pictures of pages in light and dark, 817 examples of tools, 68 file jobs, 308 spoken sentences, 16 speech tests with four English voices.
 Tried by hand on a Mac: the greeting and brief with Gmail, Zerva connected, WhatsApp linked and its page repairing itself, copied keys hidden.
 
 Not finished:

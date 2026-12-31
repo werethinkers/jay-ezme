@@ -42,6 +42,18 @@ for (const tool of KD.tools) {
     if (!got || got.id !== tool.id) fail(tool.id, 'saying \u201c' + said + '\u201d leads to ' + (got ? got.id : 'nothing'));
   }
 }
+// A tool's name with what goes in, as people type it.
+for (const [words, id, values] of [
+  ['tip 84', 'tip', { bill: '84' }], ['tip 84 20 3', 'tip', { bill: '84', percent: '20', people: '3' }], ['84 tip', 'tip', { bill: '84' }], ['20% tip', 'tip', { percent: '20' }], ['smaller 800', 'pic-smaller', { size: '800' }],
+  ['translate good morning into French', 'translate', { text: 'good morning', to: 'French' }], ['translate french', 'translate', { to: 'French' }], ['password 24', 'password', { length: '24' }], ['qr https://keydo.app', 'qr', { text: 'https://keydo.app' }],
+  ['currency 100 USD EUR', 'currency', { from: 'USD', to: 'EUR', amount: '100' }], ['units 12 km miles', 'length', { from: 'km', to: 'miles', amount: '12' }], ['split a bill 120 4', 'split', { bill: '120', people: '4' }], ['focus 50', 'focus', { minutes: '50' }],
+  ['hello there', null], ['my new shortcut', null], ['the meeting is at 5', null], ['I will be there in 20 minutes', null], ['coin', null], ['send 3 boxes to Emma', null],
+]) {
+  const got = KD.typed(words); done++;
+  if ((got ? got.id : null) !== id || id && JSON.stringify(Object.entries(got.values).sort()) !== JSON.stringify(Object.entries(values).sort())) fail('typed', words + ' gives ' + JSON.stringify(got));
+}
+for (const [words, id] of [['Screen darker and darker.', 'darker'], ['Make the screen a bit brighter', 'brighter'], ['Translate good morning into French', 'translate'], ['dim the screen', 'darker']]) { const got = KD.hear(words, true); done++; if (!got || got.id !== id) fail('heard', words + ' gives ' + JSON.stringify(got)); }
+for (const words of ['Sleep now', 'The screen is darker than before', 'I like this song', 'Stop it', 'Can you make it brighter for the photo']) { const got = KD.hear(words, true); done++; if (got) fail('heard', '\u201c' + words + '\u201d is chat, but gives ' + got.id); }
 const groups = {};
 for (const tool of KD.tools) groups[tool.group] = (groups[tool.group] || 0) + 1;
 console.log(Object.entries(groups).map(([g, n]) => n + ' ' + g).join(', '));

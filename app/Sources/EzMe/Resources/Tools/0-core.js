@@ -133,7 +133,7 @@ var KD = (function () {
   }
   // What a sentence asks for, or null. `strict` is for words said over another app, where most sentences are meant for that app:
   // there only a clear order counts, one that starts with a verb, a number or the name of a window place.
-  var orders = ' make give put turn set take remove fix convert search open show hide start create new translate sum summarize summarise find cut join merge combine split sort count replace change add clean get draw roll flip lock mute unmute read record scan save resize compress crop rotate mirror blur zip unzip rename quit tidy keep shuffle mix reverse insert type paste play pause skip minimise minimize maximise maximize center centre bring film picture move redact format minify shrink encode decode escape pull extract order number transpose explain proofread improve rewrite shorten simplify answer write stay stop restart clear forget run spell round random throw ';
+  var orders = ' make give put turn set take remove fix convert search open show hide start create new translate sum summarize summarise find cut join merge combine split sort count replace change add clean get draw roll flip lock mute unmute read record scan save resize compress crop rotate mirror blur zip unzip rename quit tidy keep shuffle mix reverse insert type paste play pause skip minimise minimize maximise maximize center centre bring film picture move redact format minify shrink encode decode escape pull extract order number transpose explain proofread improve rewrite shorten simplify answer write stay stop restart clear forget run spell round random throw dim ';
   function hear(sentence, strict) {
     if (!heard) ready();
     var text = String(sentence).replace(/[\u2019]/g, "'").trim().replace(/[.?!]+$/, '').replace(/^(?:hey |ok |okay )?(?:keydo[, ]+)?(?:please |can you |could you )?/i, '').replace(/[, ]+please$/i, '').replace(/\s+/g, ' ');
@@ -142,7 +142,7 @@ var KD = (function () {
     for (var i = 0; i < heard.length; i++) {
       var h = heard[i];
       if (h.first && h.first !== first && first.indexOf(h.first) !== 0) continue;
-      if (strict && !h.own && (h.words < 2 && !(h.ids.length > 1) || !order && get(h.id).group !== 'Windows')) continue;
+      if (strict && !h.own && (h.words < 2 && !(h.ids.length > 1) || !order && get(h.id).group !== 'Windows' && !(get(h.id).group === 'This Mac' && !h.ids.length && h.id !== 'sleep'))) continue;
       if (strict && !h.own && get(h.id).kind === 'ai' && get(h.id).out === 'show' && first !== 'write') continue;
       var hit = h.rule.exec(text);
       if (!hit) continue;
@@ -156,6 +156,55 @@ var KD = (function () {
       best = { id: h.id, values: values, score: score };
     }
     return best ? { id: best.id, values: best.values } : null;
+  }
+
+  // The name of a tool and then what goes in: "tip 84 20", "smaller 800", "translate good morning", "84 tip". For words that were typed, not said.
+  var little = ' in into to of on for by at with and from the a an is = ';
+  var tongues = ' english spanish french german italian portuguese dutch polish czech slovak hungarian romanian bulgarian greek turkish russian ukrainian swedish danish norwegian finnish icelandic irish welsh croatian serbian slovenian estonian latvian lithuanian arabic hebrew persian urdu hindi marathi gujarati punjabi bengali tamil telugu kannada malayalam nepali sinhala chinese mandarin cantonese japanese korean vietnamese thai indonesian malay filipino tagalog swahili zulu afrikaans amharic hausa yoruba latin catalan basque galician armenian georgian kazakh mongolian burmese khmer lao ';
+  function fits(tool, rest, figures) {
+    var left = rest.slice(), values = {}, given = 0;
+    function trim() { while (left.length && little.indexOf(' ' + left[0].toLowerCase() + ' ') >= 0) left.shift(); while (left.length && little.indexOf(' ' + left[left.length - 1].toLowerCase() + ' ') >= 0) left.pop(); }
+    tool.fields.forEach(function (f) {
+      if (!f.choices || f.kind === 'number') return;
+      // The first one in the words belongs to the first box, and a longer one goes before a shorter one.
+      var all = f.choices.slice().sort(function (a, b) { return b.length - a.length; });
+      for (var i = 0; i < left.length; i++) for (var c = 0; c < all.length; c++) {
+        var want = all[c].toLowerCase().split(' ');
+        if (i + want.length <= left.length && want.every(function (x, k) { return left[i + k].toLowerCase() === x; })) { left.splice(i, want.length); values[f.id] = all[c]; given++; return; }
+      }
+    });
+    // "20%" goes to the box for per cent.
+    var share = tool.fields.filter(function (f) { return f.kind === 'number' && f.name.indexOf('%') >= 0; })[0];
+    if (share) for (var s = 0; s < left.length; s++) if (/^\d[\d.]*%$/.test(left[s])) { values[share.id] = left[s].slice(0, -1); left.splice(s, 1); given++; break; }
+    tool.fields.forEach(function (f) {
+      if (f.kind !== 'number' || values[f.id] !== undefined) return;
+      for (var i = 0; i < left.length; i++) if (/^[-+]?[$\u20ac\u00a3\u20b9]?\d[\d.,]*[km%]?$/i.test(left[i])) { values[f.id] = left[i].replace(/[$\u20ac\u00a3\u20b9%]/g, ''); left.splice(i, 1); given++; return; }
+    });
+    trim();
+    // "translate french" and "translate good morning into French".
+    if (tool.id === 'translate' && left.length && tongues.indexOf(' ' + left[left.length - 1].toLowerCase() + ' ') >= 0) { var tongue = left.pop(); values.to = tongue.charAt(0).toUpperCase() + tongue.slice(1).toLowerCase(); given++; trim(); }
+    if (left.length) {
+      var box = tool.fields.filter(function (f) { return f.kind !== 'files' && f.kind !== 'number' && !f.choices && values[f.id] === undefined && !(f.kind === 'time' && !/\d/.test(left.join(' '))); })[0];
+      if (!box || figures) return null;
+      values[box.id] = left.join(' '); given++;
+    }
+    if (!given) return null;
+    var tried = run(tool.id, values);
+    return tried.error && !tried.missing ? null : values;
+  }
+  function typed(words) {
+    if (!index) build();
+    var all = String(words).trim().split(/\s+/), n = all.length;
+    if (n < 2 || n > 60) return null;
+    function named(head) { var q = plain(head), flat = q.replace(/-/g, ' '); return index.filter(function (it) { return it.code === q || it.flat === flat || it.name === flat; }).map(function (it) { return it.tool; }); }
+    function first(list, rest, figures) { for (var i = 0; i < list.length; i++) { var v = fits(list[i], rest, figures); if (v) return { id: list[i].id, values: v }; } return null; }
+    var made = null, k;
+    for (k = Math.min(n - 1, 6); k > 0 && !made; k--) made = first(named(all.slice(0, k).join(' ')), all.slice(k));
+    var figures = /^[-+]?[$\u20ac\u00a3\u20b9]?\d/;
+    if (!made && figures.test(all[0])) for (k = 1; k < n && !made; k++) made = first(named(all.slice(k).join(' ')), all.slice(0, k));
+    // Not the exact name: only with a number after it, or every sentence would find a tool.
+    if (!made) for (k = Math.min(n - 1, 4); k > 0 && !made; k--) if (figures.test(all[k])) made = first(find(all.slice(0, k).join(' '), 6).map(function (h) { return get(h.id); }), all.slice(k), true);
+    return made;
   }
 
   function get(id) { return byId[id] || own.filter(function (x) { return x.id === id; })[0]; }
@@ -220,6 +269,7 @@ var KD = (function () {
     // What the app calls: words in, words out.
     listJSON: function () { return JSON.stringify(tools.concat(own).map(card)); },
     runJSON: function (id, values) { return JSON.stringify(run(id, JSON.parse(values || '{}'))); },
+    typed: typed, typedJSON: function (words) { var h = typed(words); return h ? JSON.stringify(h) : ''; },
     findJSON: function (query, most) { return JSON.stringify(find(query, most)); },
     hearJSON: function (sentence, strict) { var h = hear(sentence, strict); return h ? JSON.stringify(h) : ''; },
     changeJSON: function (all, list) { mine = JSON.parse(all || '{}'); keep(JSON.parse(list || '[]')); }

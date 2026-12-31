@@ -380,6 +380,11 @@ struct PillRow: Identifiable {
             let exact = small.first { KDBoxStore.shared.code($0).dropFirst().lowercased() == query.lowercased() }
             if let exact, !search.results.contains(where: { displayTrigger($0.key).dropFirst().lowercased() == query.lowercased() }) { next.append(boxed(exact)) }
             for clip in search.results.prefix(5) { next.append(row(clip)) }
+            // "\\tip 84": the tool with what goes in. A shortcut of the person's own always goes first.
+            if next.isEmpty, query.contains(" "), let meant = KDToolBox.typed(query), let tool = KDToolBox.tool(meant.id) {
+                let answer = tool.kind == "js" && tool.live ? (KDToolBox.run(meant.id, meant.values)["text"] as? String)?.components(separatedBy: "\n").first : nil
+                next.append(PillRow(id: "do", title: answer ?? KDBoxStore.shared.name(tool), text: answer == nil ? tool.line : tool.name, key: "", symbol: tool.symbol, run: { [weak self] in self?.select?(Clip(key: "/keydo-tool", name: tool.name, text: KDBoxDo.pack(meant.id, meant.values), group: "KeyDo"), false) }))
+            }
             for tool in small where tool.id != exact?.id && next.count < 4 { next.append(boxed(tool)) }
             if !query.isEmpty {
                 for tool in KDCatalog.find(query).prefix(2) where next.count < 5 && query.count > 1 {
