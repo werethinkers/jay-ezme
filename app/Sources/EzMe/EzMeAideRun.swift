@@ -13,6 +13,9 @@ import WebKit
     /// The newest picture KeyDo made, as it looked when its window was closed: "send this to Emma". Something copied after it counts as newer.
     var last: Data? { didSet { copies = NSPasteboard.general.changeCount } }
     private var copies = -1
+    private var fresh = false
+    /// A tool may borrow the clipboard to read what is selected and put it back. That is not a new copy by the person.
+    func borrowed(_ on: Bool) { let now = NSPasteboard.general.changeCount; if on { fresh = now == copies } else if fresh { copies = now } }
     private let pill = PillCenter.shared
     private var sending: DispatchWorkItem?
 

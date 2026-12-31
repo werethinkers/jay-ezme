@@ -43,11 +43,17 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `EzMeHoliday.swift` | The real day of each holiday, for the calendar card |
 | `EzMeStillWindow.swift` | Keeps small windows the size KeyDo gives them (this fixed a crash) |
 | `Resources/Cards/` | The drawing code for cards, posters and invoices (JavaScript, no network) |
+| `Resources/Tools/*.js` | The tool library: 728 tools, each with its fields, its spoken forms and examples (JavaScript, no network). `node app/tests/tools-test.js` tries them all |
+| `EzMeToolBox.swift`, `EzMeToolBoxDo.swift` | The engine, what the person changed, hot keys, reading the selection, running a tool or several in a row |
+| `EzMeToolBoxMac.swift`, `EzMeToolBoxFiles.swift` | What a tool does on the Mac: windows, sound, settings, pictures, PDF, film, files with undo |
+| `EzMeToolBoxPanel.swift`, `EzMeToolBoxPage.swift` | The window over any app (Control Command K), and the library page |
+| `EzMeRoutines.swift` | Tools that run by themselves |
+| `EzMeToolBoxTest.swift` | Tries the library on a real Mac during the page test |
 | `EzMeShots.swift`, `app/tests/mac-page-shots.sh` | Draws every page and checks the spoken commands |
 
-## State on 31 December 2026
+## State on 1 January 2027
 
-Checked by the machine on every build: 100 pages in light and dark, 308 spoken sentences, 16 speech tests with four English voices.
+Checked by the machine on every build: 115 pictures of pages in light and dark, 789 examples of tools, 68 file jobs, 308 spoken sentences, 16 speech tests with four English voices.
 Tried by hand on a Mac: the greeting and brief with Gmail, Zerva connected, WhatsApp linked and its page repairing itself, copied keys hidden.
 
 Not finished:

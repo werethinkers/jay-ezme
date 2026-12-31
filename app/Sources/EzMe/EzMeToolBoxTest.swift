@@ -1,0 +1,274 @@
+// EzMeToolBoxTest.swift
+// The part of the page test that tries the tool library on a real Mac: every example, every icon, every settings page, every web address,
+// and the picture, PDF, video and file tools on small samples in a folder of their own. Nothing of the person is read or changed.
+import SwiftUI
+import AppKit
+import AVFoundation
+import PDFKit
+
+@MainActor enum KDBoxTest {
+    static func run(_ folder: String, open: @escaping (KDToolTarget) -> Void, note: @escaping (String) -> Void, save: @escaping (NSView?, String) -> Void, wait: @escaping (Double) async -> Void) async {
+        let began = Date()
+        guard let check = KDToolBox.check() else { note("tools  the library did NOT load: " + KDToolBox.problem); return }
+        note("tools  \(check.tools) in the library, \(check.done) examples, " + (check.wrong.isEmpty ? "all right" : "WRONG: " + check.wrong.joined(separator: " | ")) + String(format: ", %.1f s", Date().timeIntervalSince(began)))
+        let lost = Set((KDToolBox.all.map { $0.symbol } + Array(KDLibraryView.icons.values)).filter { NSImage(systemSymbolName: $0, accessibilityDescription: nil) == nil })
+        note("tool icons " + (lost.isEmpty ? "all there" : "MISSING: " + lost.sorted().joined(separator: ", ")))
+        speed(note)
+        note("routines " + routines())
+        note("windows " + windows())
+        await looks(open, save, wait)
+        // Once is enough for the slow ones.
+        guard !Butter.isDark else { return }
+        note("settings pages " + settings())
+        note("file tools " + (await files(folder)))
+        note("web " + (await web()))
+        let money = await KDBoxMac.run(["do": "currency", "amount": 100, "from": "USD", "to": "EUR"], app: nil)
+        note("currency " + (money.text?.replacingOccurrences(of: "\n", with: ", ") ?? "FAILED: " + (money.problem ?? "")))
+    }
+
+    private static func speed(_ note: (String) -> Void) {
+        let began = Date()
+        for word in ["p", "pd", "pdf", "left", "translate", "make smaller", "zzz"] { _ = KDToolBox.find(word) }
+        let one = Date().timeIntervalSince(began) / 7
+        let next = Date()
+        for words in ["tip on 84", "make this shorter", "I will be late today", "search youtube for green tea"] { _ = KDToolBox.hear(words, strict: true) }
+        note(String(format: "tool search %.1f ms, sentence %.1f ms", one * 1000, Date().timeIntervalSince(next) / 4 * 1000))
+    }
+
+    // MARK: Pictures of the pages
+
+    private static func looks(_ open: (KDToolTarget) -> Void, _ save: (NSView?, String) -> Void, _ wait: (Double) async -> Void) async {
+        guard let window = NSApp.windows.first(where: { !($0 is NSPanel) && $0.contentView != nil && $0.frame.width > 500 }) else { return }
+        let library = KDLibrary.shared, panel = KDBoxPanel.shared
+        open(.page(KDLibrary.page)); await wait(1.2)
+        save(window.contentView, "60-library")
+        library.group = "Pictures"; library.chosen = "pic-smaller"; await wait(0.9)
+        save(window.contentView, "61-library-tool")
+        library.words = "pdf"; await wait(0.9)
+        save(window.contentView, "62-library-search")
+        library.words = ""; library.group = "Yours"; library.chosen = nil
+        library.making = KDBoxOwn(name: "Clean and post", kind: "chain", steps: [KDBoxStep(tool: "tidy"), KDBoxStep(tool: "fix"), KDBoxStep(tool: "to-tags")]); await wait(0.9)
+        save(window.contentView, "63-library-own")
+        library.making = nil; library.group = "Favourites"
+        open(.page(KDLibrary.routines)); await wait(1.0)
+        save(window.contentView, "64-routines")
+        KDRoutines.shared.editing = KDRoutine(name: "Photos to JPG", on: true, when: KDWhen(kind: "file", ends: "heic"), steps: [KDBoxStep(tool: "to-jpg"), KDBoxStep(tool: "tell", values: ["text": "The photo is ready"])]); await wait(0.9)
+        save(window.contentView, "65-routine-edit")
+        KDRoutines.shared.editing = nil
+        for (name, words, id, values, text) in [
+            ("70-panel-empty", "", "", [:], "Hi Leo, thank you for the new price list."), ("71-panel-find", "picture", "", [:], ""), ("72-panel-sum", "tip on 84", "tip", ["bill": "84", "people": "3"], ""),
+            ("73-panel-text", "", "count", [:], "Hi Leo, thank you for the new price list. It looks clear. Could you confirm by Friday?"), ("74-panel-files", "", "pic-smaller", [:], ""), ("75-panel-ai", "", "translate", [:], "Hi Leo, thank you for the new price list."), ("76-panel-choices", "", "currency", [:], ""),
+        ] as [(String, String, String, [String: String], String)] {
+            panel.preview(words, tool: id, values: values, text: text); await wait(0.6)
+            save(panel.view, name)
+        }
+        panel.close()
+    }
+
+    // MARK: Sums that need no Mac
+
+    private static func routines() -> String {
+        var calendar = Calendar(identifier: .gregorian); calendar.timeZone = TimeZone(identifier: "UTC") ?? .current
+        func at(_ day: Int, _ hour: Int, _ minute: Int) -> Date { calendar.date(from: DateComponents(year: 2027, month: 1, day: day, hour: hour, minute: minute)) ?? Date() }
+        var wrong: [String] = []
+        func want(_ name: String, _ got: Bool, _ right: Bool) { if got != right { wrong.append(name) } }
+        let nine = KDWhen(kind: "time", at: 540)
+        // 1 January 2027 is a Friday, the 2nd a Saturday.
+        want("on time", KDRoutine.due(nine, at(1, 9, 0), last: nil, calendar: calendar), true)
+        want("too early", KDRoutine.due(nine, at(1, 8, 59), last: nil, calendar: calendar), false)
+        want("late but near", KDRoutine.due(nine, at(1, 9, 10), last: nil, calendar: calendar), true)
+        want("much too late", KDRoutine.due(nine, at(1, 9, 30), last: nil, calendar: calendar), false)
+        want("only once", KDRoutine.due(nine, at(1, 9, 5), last: at(1, 9, 0), calendar: calendar), false)
+        want("again next day", KDRoutine.due(nine, at(4, 9, 0), last: at(1, 9, 0), calendar: calendar), true)
+        want("not on Saturday", KDRoutine.due(nine, at(2, 9, 0), last: nil, calendar: calendar), false)
+        let often = KDWhen(kind: "every", at: 540, days: [], every: 45, until: 1080)
+        want("every, first", KDRoutine.due(often, at(1, 9, 0), last: nil, calendar: calendar), true)
+        want("every, too soon", KDRoutine.due(often, at(1, 9, 30), last: at(1, 9, 0), calendar: calendar), false)
+        want("every, again", KDRoutine.due(often, at(1, 9, 45), last: at(1, 9, 0), calendar: calendar), true)
+        want("every, evening", KDRoutine.due(often, at(1, 19, 0), last: at(1, 9, 0), calendar: calendar), false)
+        want("month", KDRoutine.due(KDWhen(kind: "month", at: 600, date: 1), at(1, 10, 0), last: nil, calendar: calendar), true)
+        want("month, other day", KDRoutine.due(KDWhen(kind: "month", at: 600, date: 1), at(2, 10, 0), last: nil, calendar: calendar), false)
+        want("meeting, near", KDRoutine.near(at(1, 10, 0), 10, at(1, 9, 50), last: nil), true)
+        want("meeting, not yet", KDRoutine.near(at(1, 10, 0), 10, at(1, 9, 49), last: nil), false)
+        want("meeting, once", KDRoutine.near(at(1, 10, 0), 10, at(1, 9, 51), last: at(1, 9, 50)), false)
+        want("meeting, the next one", KDRoutine.near(at(1, 10, 5), 10, at(1, 9, 55), last: at(1, 9, 50)), true)
+        want("meeting, over", KDRoutine.near(at(1, 10, 0), 10, at(1, 10, 5), last: nil), false)
+        want("days in a row", KDRoutine.dayNames([1, 2, 3, 4, 5]) == "Sunday to Thursday" && KDRoutine.dayNames([2, 3, 4]) == "Monday to Wednesday" && KDRoutine.dayNames([2, 4, 6]) == "On Mondays, Wednesdays and Fridays", true)
+        for id in KDLibraryView.starters where KDToolBox.tool(id) == nil { wrong.append("no tool " + id) }
+        for group in KDRoutines.ideas { for one in group.list { for step in one.steps where KDToolBox.tool(step.tool) == nil { wrong.append(one.name + ": no tool " + step.tool) }; if one.sentence.contains("nothing yet") { wrong.append(one.name + " is empty") } } }
+        let count = KDRoutines.ideas.reduce(0) { $0 + $1.list.count }
+        return wrong.isEmpty ? "\(count) ready ones, times all right" : "WRONG: " + wrong.joined(separator: " | ")
+    }
+
+    private static func windows() -> String {
+        let room = CGRect(x: 0, y: 25, width: 1440, height: 875), now = CGRect(x: 100, y: 100, width: 800, height: 600)
+        var wrong: [String] = []
+        for place in ["left", "right", "top", "bottom", "top-left", "top-right", "bottom-left", "bottom-right", "left-third", "middle-third", "right-third", "left-two-thirds", "right-two-thirds", "full", "almost", "reading", "bigger", "smaller", "centre"] {
+            let box = KDWindows.target(place, now, room)
+            if !room.insetBy(dx: -1, dy: -1).contains(box) || box.width < 200 { wrong.append(place + " \(box)") }
+        }
+        if KDWindows.target("right", now, room) != CGRect(x: 720, y: 25, width: 720, height: 875) { wrong.append("right half") }
+        return wrong.isEmpty ? "all 19 places right" : "WRONG: " + wrong.joined(separator: " | ")
+    }
+
+    /// Compares the settings pages with the ones this Mac really has.
+    private static func settings() -> String {
+        var there = Set<String>()
+        for folder in ["/System/Library/ExtensionKit/Extensions", "/System/Applications/System Settings.app/Contents/PlugIns", "/System/Applications/System Settings.app/Contents/Extensions"] {
+            for name in (try? FileManager.default.contentsOfDirectory(atPath: folder)) ?? [] where name.hasSuffix(".appex") { if let id = Bundle(path: folder + "/" + name)?.bundleIdentifier { there.insert(id) } }
+        }
+        let wanted = KDToolBox.all.filter { $0.group == "Mac settings" }.compactMap { tool -> (String, String)? in (KDToolBox.run(tool.id, [:])["page"] as? String).map { (tool.id, $0) } }
+        let lost = wanted.filter { !$0.1.contains("?") && !there.contains($0.1) }
+        let version = ProcessInfo.processInfo.operatingSystemVersionString
+        guard !lost.isEmpty else { return "all \(wanted.count) known on macOS " + version }
+        let near = there.filter { id in lost.contains { one in let word = one.1.components(separatedBy: ".").last(where: { !["extension", "com", "apple"].contains($0) })?.components(separatedBy: "-").first ?? ""; return word.count > 3 && id.lowercased().contains(word.lowercased().replacingOccurrences(of: "settings", with: "")) } }
+        return "NOT FOUND on macOS " + version + ": " + lost.map { $0.0 + " " + $0.1 }.joined(separator: ", ") + "  NEAR: " + near.sorted().joined(separator: ", ")
+    }
+
+    private static func web() async -> String {
+        let all = KDToolBox.addresses()
+        var gone: [String] = [], unsure = 0
+        await withTaskGroup(of: (String, Int).self) { group in
+            var next = all.makeIterator()
+            func add() { if let one = next.next(), one.count == 2 { group.addTask { (one[0] + " " + one[1], await again(one[1])) } } }
+            for _ in 0..<12 { add() }
+            for await (name, code) in group { if code == 404 || code == 410 || code == 0 { gone.append(name + " (\(code))") } else if !(200..<400).contains(code) { unsure += 1 }; add() }
+        }
+        return "\(all.count) addresses, \(all.count - gone.count - unsure) open, \(unsure) want a real browser" + (gone.isEmpty ? "" : ", GONE: " + gone.joined(separator: " | "))
+    }
+    /// A slow answer gets a second chance, and a dictionary is asked for a word it knows.
+    nonisolated private static func again(_ address: String) async -> Int {
+        let first = await ask(address)
+        guard first == 0 || first == 404 else { return first }
+        return await ask(address.replacingOccurrences(of: "green%20tea", with: "happy"))
+    }
+    private nonisolated static func ask(_ address: String) async -> Int {
+        guard let url = URL(string: address) else { return 0 }
+        var request = URLRequest(url: url, timeoutInterval: 14)
+        request.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15", forHTTPHeaderField: "User-Agent")
+        return ((try? await URLSession.shared.data(for: request))?.1 as? HTTPURLResponse)?.statusCode ?? 0
+    }
+
+    // MARK: Files
+
+    private static func files(_ out: String) async -> String {
+        let manager = FileManager.default, base = URL(fileURLWithPath: out).appendingPathComponent("tool-files")
+        try? manager.removeItem(at: base); try? manager.createDirectory(at: base, withIntermediateDirectories: true)
+        func fresh(_ name: String) -> URL { let place = base.appendingPathComponent(name); try? manager.createDirectory(at: place, withIntermediateDirectories: true); return place }
+        let samples = fresh("samples")
+        var wrong: [String] = [], done = 0
+        // Two pictures, one with words and a code on it.
+        func picture(_ name: String, _ width: Int, _ height: Int, _ colour: CGColor, _ words: String) -> URL {
+            let url = samples.appendingPathComponent(name)
+            if let image = KDBoxFiles.draw(width, height, { context, box in
+                context.setFillColor(colour); context.fill(box); context.setFillColor(CGColor(gray: 1, alpha: 1)); context.fillEllipse(in: box.insetBy(dx: box.width * 0.3, dy: box.height * 0.36))
+                let before = NSGraphicsContext.current; NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+                NSAttributedString(string: words, attributes: [.font: NSFont.boldSystemFont(ofSize: 90), .foregroundColor: NSColor.black]).draw(at: CGPoint(x: 60, y: 60)); NSGraphicsContext.current = before
+            }) { try? KDBoxFiles.write(image, url) }
+            return url
+        }
+        let one = picture("Sun.png", 1600, 1000, CGColor(srgbRed: 0.99, green: 0.47, blue: 0.3, alpha: 1), "Summer sale"), two = picture("Sea.jpg", 1200, 1200, CGColor(srgbRed: 0.1, green: 0.33, blue: 0.82, alpha: 1), "Blue sea")
+        let coded = samples.appendingPathComponent("Code.png"); try? KDBoxMac.drawn("https://example.com/tea", bar: false)?.write(to: coded)
+        let note = samples.appendingPathComponent("Note.txt"); try? "One two three.\nFour five.".write(to: note, atomically: true, encoding: .utf8)
+
+        func job(_ name: String, _ values: [String: String], _ files: [URL], _ right: (KDBoxDo.Made) -> Bool) async -> KDBoxDo.Made {
+            done += 1
+            guard let tool = KDToolBox.tool(name) else { wrong.append(name + " is not there"); return KDBoxDo.Made() }
+            let made = await KDBoxDo.work(tool, values, files: files, app: nil)
+            if let problem = made.problem { wrong.append(name + ": " + problem) } else if !right(made) { wrong.append(name + " gave " + (made.text?.replacingOccurrences(of: "\n", with: " / ").prefix(120).description ?? made.files.map(\.lastPathComponent).joined(separator: ", "))) }
+            return made
+        }
+        func size(_ made: KDBoxDo.Made) -> CGSize { made.files.first.flatMap { KDBoxFiles.picture($0) }.map { CGSize(width: $0.width, height: $0.height) } ?? .zero }
+        func pages(_ made: KDBoxDo.Made) -> Int { made.files.first.flatMap { PDFDocument(url: $0) }?.pageCount ?? 0 }
+        func inside(_ made: KDBoxDo.Made) -> Int { made.files.first.flatMap { try? manager.contentsOfDirectory(atPath: $0.path).count } ?? 0 }
+
+        for (name, end) in [("to-jpg", "jpg"), ("to-png", "png"), ("to-heic", "heic"), ("to-tiff", "tiff")] { _ = await job(name, [:], [one]) { size($0) == CGSize(width: 1600, height: 1000) && $0.files[0].pathExtension == end } }
+        _ = await job("pic-smaller", ["size": "800"], [one, two]) { $0.files.count == 2 && size($0) == CGSize(width: 800, height: 800) }
+        _ = await job("pic-light", [:], [one]) { !$0.files.isEmpty && $0.note.contains("is now") }
+        _ = await job("pic-crop", ["shape": "9:16 story"], [one]) { let s = size($0); return abs(s.width / s.height - 9.0 / 16) < 0.01 }
+        _ = await job("pic-fit", [:], [one]) { size($0) == CGSize(width: 1600, height: 1600) }
+        _ = await job("pic-turn", [:], [one]) { size($0) == CGSize(width: 1000, height: 1600) }
+        for name in ["pic-mirror", "pic-grey", "pic-better", "pic-blur", "pic-round", "pic-no-place"] { _ = await job(name, [:], [one]) { size($0) == CGSize(width: 1600, height: 1000) } }
+        _ = await job("pic-mark", ["words": "Clara"], [one]) { size($0).width == 1600 }
+        _ = await job("pic-info", [:], [one]) { $0.text?.contains("1600 \u{00D7} 1000") == true }
+        _ = await job("pic-text", [:], [one]) { $0.text?.lowercased().contains("summer") == true }
+        _ = await job("pic-code", [:], [coded]) { $0.text == "https://example.com/tea" }
+        _ = await job("pic-colours", [:], [one]) { $0.text?.hasPrefix("#F") == true }
+        _ = await job("pic-join", [:], [one, two]) { size($0).width > 2000 }
+        _ = await job("pic-sheet", [:], [one, two]) { size($0).width > 800 }
+        _ = await job("pic-icons", [:], [two]) { inside($0) == 13 }
+        let paper = await job("pic-pdf", [:], [one, two]) { pages($0) == 2 }
+        if let file = paper.files.first {
+            let more = await job("pdf-join", [:], [file, file]) { pages($0) == 4 }
+            _ = await job("pdf-pages", ["pages": "2-3"], more.files) { pages($0) == 2 }
+            _ = await job("pdf-drop", ["pages": "1"], more.files) { pages($0) == 3 }
+            _ = await job("pdf-split", [:], more.files) { inside($0) == 4 }
+            for name in ["pdf-turn", "pdf-back", "pdf-numbers", "pdf-mark"] { _ = await job(name, [:], [file]) { pages($0) == 2 } }
+            _ = await job("pdf-words", [:], [file]) { $0.text?.lowercased().contains("summer") == true }
+            _ = await job("pdf-pictures", [:], [file]) { inside($0) == 2 }
+            _ = await job("pdf-info", [:], [file]) { $0.text?.contains("2 pages") == true }
+            let locked = await job("pdf-lock", ["password": "green-tea"], [file]) { $0.files.first.flatMap { PDFDocument(url: $0) }?.isLocked == true }
+            _ = await job("pdf-open", ["password": "green-tea"], locked.files) { $0.files.first.flatMap { PDFDocument(url: $0) }?.isLocked == false && pages($0) == 2 }
+            // Two flat pictures may already be as small as they get, and then it has to say so.
+            let small = await KDBoxDo.work(KDToolBox.tool("pdf-small")!, [:], files: [file], app: nil); done += 1
+            if small.files.isEmpty && small.problem?.contains("already") != true { wrong.append("pdf-small: " + (small.problem ?? "nothing")) }
+        }
+        let word = await job("file-kind", ["type": "Word (docx)"], [note]) { $0.files.first?.pathExtension == "docx" }
+        _ = await job("file-words", [:], [note] + word.files) { $0.text?.contains("5 words  Note.txt") == true && $0.text?.contains("10 words together") == true }
+        let zip = await job("zip", [:], [one, note]) { $0.files.first?.pathExtension == "zip" }
+        _ = await job("unzip", [:], zip.files) { inside($0) == 2 }
+        _ = await job("size", [:], [samples]) { $0.text?.contains("files)") == true }
+        _ = await job("file-code", [:], [note]) { ($0.text?.split(separator: " ").first?.count ?? 0) == 64 }
+        _ = await job("names", [:], [samples]) { $0.text?.contains("Note.txt") == true }
+        _ = await job("folder-tree", [:], [samples]) { $0.text?.contains("Sun.png") == true }
+        _ = await job("biggest", [:], [samples]) { !($0.text ?? "").isEmpty }
+        _ = await job("oldest", [:], [samples]) { $0.text?.contains("Everything was opened") == true }
+        let same = samples.appendingPathComponent("Note copy.txt"); try? manager.copyItem(at: note, to: same)
+        _ = await job("doubles", [:], [samples]) { $0.text?.contains("Note copy.txt") == true }
+        _ = await job("join-text", [:], [note, same]) { $0.files.count == 1 }
+        // Names and places, and all of it back again.
+        let play = fresh("play")
+        func fill() -> [URL] { for file in (try? manager.contentsOfDirectory(at: play, includingPropertiesForKeys: nil)) ?? [] { try? manager.removeItem(at: file) }; return ["b.txt", "a.txt", "c.pdf"].map { name in let url = play.appendingPathComponent(name); try? "x".write(to: url, atomically: true, encoding: .utf8); return url } }
+        func names() -> [String] { ((try? manager.contentsOfDirectory(atPath: play.path)) ?? []).filter { !$0.hasPrefix(".") }.sorted() }
+        _ = await job("rename", ["name": "Trip"], fill()) { _ in names() == ["Trip 01.txt", "Trip 02.txt", "Trip 03.pdf"] }
+        _ = await job("undo-files", [:], []) { _ in names() == ["a.txt", "b.txt", "c.pdf"] }
+        _ = await job("rename-words", ["find": "a", "to": "z"], fill()) { _ in names().contains("z.txt") }
+        _ = await job("rename-date", [:], fill()) { _ in names().allSatisfy { $0.hasPrefix("20") } }
+        _ = fill()
+        _ = await job("sort-folder", [:], [play]) { _ in names() == ["Documents", "PDFs"] }
+        _ = await job("undo-files", [:], []) { _ in names() == ["a.txt", "b.txt", "c.pdf"] }
+        // A small film with sound.
+        if let film = await film(samples) {
+            _ = await job("film-info", [:], [film]) { $0.text?.contains("320 \u{00D7} 240") == true }
+            for name in ["film-mp4", "film-mute", "film-frame", "film-gif", "film-small", "film-fast"] { _ = await job(name, name == "film-frame" ? ["at": "0:01"] : [:], [film]) { !$0.files.isEmpty && $0.files.allSatisfy { ((try? manager.attributesOfItem(atPath: $0.path)[.size] as? Int) ?? 0) ?? 0 > 200 } } }
+            _ = await job("film-cut", ["from": "0:00", "to": "0:01"], [film]) { $0.files.count == 1 }
+            _ = await job("film-join", [:], [film, film]) { $0.files.count == 1 }
+        } else { wrong.append("no sample film") }
+        let spoken = await job("say-file", ["text": "Good morning"], []) { $0.files.first?.pathExtension == "m4a" }
+        if !spoken.files.isEmpty { for type in ["WAV", "AIFF"] { _ = await job("sound-type", ["type": type], spoken.files) { $0.files.first?.pathExtension == type.lowercased() } }; for file in spoken.files { try? manager.removeItem(at: file) } }
+        return "\(done) tried, " + (wrong.isEmpty ? "all right" : "WRONG: " + wrong.joined(separator: " | "))
+    }
+
+    /// Two seconds of moving colour, written frame by frame.
+    private static func film(_ folder: URL) async -> URL? {
+        let url = folder.appendingPathComponent("Film.mov")
+        guard let writer = try? AVAssetWriter(outputURL: url, fileType: .mov) else { return nil }
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 320, AVVideoHeightKey: 240])
+        let room = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: 320, kCVPixelBufferHeightKey as String: 240])
+        writer.add(input)
+        guard writer.startWriting() else { return nil }
+        writer.startSession(atSourceTime: .zero)
+        for index in 0..<60 {
+            for _ in 0..<200 where !input.isReadyForMoreMediaData { try? await Task.sleep(nanoseconds: 5_000_000) }
+            var made: CVPixelBuffer?
+            guard let pool = room.pixelBufferPool, CVPixelBufferPoolCreatePixelBuffer(nil, pool, &made) == kCVReturnSuccess, let frame = made else { return nil }
+            CVPixelBufferLockBaseAddress(frame, [])
+            if let base = CVPixelBufferGetBaseAddress(frame) { memset(base, Int32(40 + index * 3), CVPixelBufferGetBytesPerRow(frame) * 240) }
+            CVPixelBufferUnlockBaseAddress(frame, [])
+            room.append(frame, withPresentationTime: CMTime(value: CMTimeValue(index), timescale: 30))
+        }
+        input.markAsFinished()
+        await writer.finishWriting()
+        return writer.status == .completed ? url : nil
+    }
+}

@@ -348,6 +348,8 @@ enum KDToolTarget {
     case ask(String)
     /// Opens the small timer card.
     case timer
+    /// A tool of the library, in its small window.
+    case box(String)
 }
 
 struct KDTool: Identifiable {
@@ -427,9 +429,11 @@ enum KDCatalog {
             KDTool(title: "Browser", line: "Tabs, split view, side panel", symbol: "globe", also: "web internet safari chrome website search google", target: .page("Browser")),
             KDTool(title: "Apps and links", line: "Open anything you saved", symbol: "link", also: "website bookmark", target: .page("Apps & links")),
             KDTool(title: "Mac apps", line: "All the apps on this Mac", symbol: "macwindow", also: "desktop launch", target: .page("Desktop apps")),
+            KDTool(title: "Tool library", line: "Hundreds of small tools, one key", symbol: "square.grid.3x3", code: "\u{2303}\u{2318}K", also: "all tools utilities more list convert pdf window", target: .page(KDLibrary.page)),
             KDTool(title: "Ask KeyDo", line: "Which tool does what", symbol: "questionmark.bubble", also: "help", target: .page("Ask KeyDo")),
         ]),
         KDJob(title: "Organise", symbol: "tray.full", tools: [
+            KDTool(title: "Routines", line: "Tools that run by themselves", symbol: "arrow.triangle.2.circlepath", also: "automation automate schedule every day when trigger by itself", target: .page(KDLibrary.routines)),
             KDTool(title: "Collections", line: "Group what belongs together", symbol: "square.stack.3d.up", also: "folder customers products", target: .page("Collections")),
             KDTool(title: "Media", line: "Pictures, video and sound", symbol: "photo.on.rectangle.angled", also: "audio images", target: .page("Sound & media")),
             KDTool(title: "File shelf", line: "Drop files on the island", symbol: "tray", also: "drag hold airdrop", target: .how("Drag files to the island and let go. They wait there until you drag them out, copy them or send them with AirDrop. KeyDo never moves the files.")),

@@ -47,6 +47,33 @@ import WebKit
         }
     }
 
+    /// Takes the last change back.
+    static func undo(in app: NSRunningApplication) { Task { @MainActor in await front(app); press(6, .maskCommand) } }
+
+    /// Copies what is selected, for apps that do not say what is selected.
+    static func copy(from app: NSRunningApplication) async { await front(app); press(8, .maskCommand) }
+
+    /// A key with its modifiers, for the few things the Mac only does by key.
+    static func key(_ code: Int, _ flags: CGEventFlags) { press(code, flags) }
+
+    /// Writes words letter by letter, for boxes where paste does not work.
+    static func type(_ words: String, into app: NSRunningApplication) async {
+        await front(app)
+        let source = CGEventSource(stateID: .hidSystemState)
+        for letter in words.prefix(4000) {
+            if letter == "\n" { press(36) } else {
+                let units = Array(String(letter).utf16)
+                for down in [true, false] {
+                    let event = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: down)
+                    event?.flags = []
+                    event?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
+                    event?.post(tap: .cghidEventTap)
+                }
+            }
+            try? await Task.sleep(nanoseconds: 9_000_000)
+        }
+    }
+
     /// Undoes the last paste and pastes what is on the clipboard now.
     static func again(into app: NSRunningApplication) {
         Task { @MainActor in

@@ -2,6 +2,14 @@
 
 **New look (trial on arinjay-new-ui)**
 
+- **728 small tools behind one key.** Press Control Command K in any app, type what you need and press Return. Or type `\` and the tool's short word, say it, or right-click selected words, Services, "Use a KeyDo tool". Text, tables, code, money, units, dates, pictures, PDF, video, files, windows, the Mac's settings, websites and writing with AI.
+- **Every tool can be made yours in the same way.** Its name, its short word, what you say, its own keys, its usual values, where the result goes (put into your text, copied, shown or read aloud), a star for favourites, and a time to run by itself.
+- **Your own tools.** A question for AI, a website, a text, an Apple Shortcut, or several tools in a row.
+- **Routines.** "When a HEIC file lands in Downloads, make it a JPG." Thirty one ready ones and your own: at a time, again and again, once a month, before a meeting, when a file arrives, an app opens or closes, the Mac wakes up, a screen, a charger or a disk goes in, or the battery is low. All are off until you turn them on.
+- **Your files are safe.** Pictures, PDFs and films are saved next to the original, which is never changed. New names and moved files can be put back with "Undo the last file change". Emptying the Trash and quitting all apps ask first, every time.
+- **How it was tested.** 789 examples were worked out on a Mac, 68 picture, PDF, film and file jobs were done on samples, the 40 settings pages were compared with macOS 26.7.3, and the web addresses were opened. 82 tools write with AI and need a key, Apple's model or the Gemini page. "What makes my Mac slow?" was not tried.
+- **An invoice you only looked at changes nothing.** The tax of an invoice that was closed without making it was used for the next one. Now only an invoice that was really made is remembered.
+- The key tap, the 60 second release and the watchdog were not changed for any of this. Control Command K and the keys of a tool are normal Mac hot keys, not the key tap.
 - **It hears you better.** On macOS 26 KeyDo listens with Apple's newest speech model on this Mac, next to the older one that can be given names. Your own name was never handed to the microphone before; now it comes first. Settings, Voice, Teach it: say your name three times and KeyDo knows every way your Mac hears it.
 - **It asks before it sends.** "Should I send this to Papa?" with the exact picture or words. Say "send it" or press Send it. "Change it" opens the poster again with a Send button.
 - **"Send it" means the one you changed.** The poster or card in its window, as it looks now. Before, an older picture could go out.

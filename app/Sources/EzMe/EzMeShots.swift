@@ -136,6 +136,7 @@ import AVFoundation
             KDMadeTray.shared.close(back: false, keep: false)
         }
         note(steady ? "windows kept their size 40 times" : "windows did NOT keep their size")
+        await KDBoxTest.run(folder, open: open, note: note, save: { save($0, as: $1, in: folder) }, wait: wait)
         note("assistant " + aide())
         note("sentences " + check())
         note("understood " + understood())
@@ -163,10 +164,11 @@ import AVFoundation
         // The poster that was changed is the one that "send it" means.
         KDMadeTray.shared.poster.title = "Changed by hand"
         let shown = await KDMadeTray.shared.made()
+        let copied = NSPasteboard.general.changeCount
         KDMadeTray.shared.close(back: false)
         await wait(1.2)
         let meant = await KDAideRunner.shared.thing()
-        note(shown != nil && meant != nil && abs((shown?.count ?? 0) - (meant?.count ?? 0)) < 4000 ? "send it means the changed poster" : "send it means the WRONG picture (\(shown?.count ?? 0), \(meant?.count ?? 0))")
+        note(shown != nil && meant != nil && abs((shown?.count ?? 0) - (meant?.count ?? 0)) < 4000 ? "send it means the changed poster" : NSPasteboard.general.changeCount != copied ? "send it  not judged: something was copied on this Mac during the test, and a new copy counts first" : "send it means the WRONG picture (\(shown?.count ?? 0), \(meant?.count ?? 0))")
         let paper = NSHostingView(rootView: KDHearingView(done: {}))
         paper.frame = NSRect(origin: .zero, size: paper.fittingSize)
         save(paper, as: "58-teach-name", in: folder)

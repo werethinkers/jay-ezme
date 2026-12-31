@@ -152,6 +152,8 @@ enum KDHeard {
     case choose([Clip], [KDTool])
     /// Something for the assistant: mail, meetings, a message, a picture.
     case aide(KDAideJob)
+    /// One of the tools of the library, with the values that were said.
+    case box(String, [String: String])
     /// Not for KeyDo. Type it.
     case words
 
@@ -170,6 +172,7 @@ enum KDHeard {
         case .open(let words): return words
         case .choose: return "choose"
         case .aide(let job): return job.name
+        case .box(let id, _): return "box " + id
         case .words: return "words"
         }
     }
@@ -277,6 +280,8 @@ enum KDUnderstand {
         let words = said.split(separator: " ").map(String.init)
         guard let first = words.first else { return .words }
         let verb = makes.contains(first), asked = asks.contains(first), opening = opens.contains(first)
+        // A tool of the library, said the way it is meant. Sums, timers and the person's own shortcuts come first.
+        if KDAsk.sum(spoken) == nil, KDHandy.read(spoken) == nil, KDHandy.read(said) == nil, let box = KDToolBox.hear(spoken, strict: strict), !clips.contains(where: { KDTodayView.isOwn($0) && KDMatch.split($0.name).joined() == words.joined() }) { return .box(box.id, box.values) }
         // A poster or an invoice may be described in one long sentence.
         if verb || words.first == "write", let made = KDMade.heard(spoken, tidy: said) { return .made(made) }
         if strict, words.count > 10 { return .words }

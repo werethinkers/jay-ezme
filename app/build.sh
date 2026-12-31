@@ -35,6 +35,8 @@ mkdir -p "$APP/Contents/Resources/Fonts"
 cp Sources/EzMe/Resources/Fonts/*.ttf "$APP/Contents/Resources/Fonts/"
 # The card studio (EzMeCards.swift): a small page with its own fonts, no network.
 cp -R Sources/EzMe/Resources/Cards "$APP/Contents/Resources/Cards"
+# The tool library (EzMeToolBox.swift): plain JavaScript, checked by tests/tools-test.js.
+cp -R Sources/EzMe/Resources/Tools "$APP/Contents/Resources/Tools"
 # KeyDo's own voice (EzMeVoiceHere.swift): a small program next to the app, with Microsoft's ONNX Runtime (MIT). The speech model itself is fetched once by the app.
 cp -R Sources/EzMe/Resources/Voice "$APP/Contents/Resources/Voice"
 ORT=1.22.0; ORT_SUM=cab6dcbd77e7ec775390e7b73a8939d45fec3379b017c7cb74f5b204c1a1cc07
