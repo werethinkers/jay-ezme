@@ -111,7 +111,7 @@ struct PromptSmartToggle: View {
     @AppStorage("keydoPromptSmartEdit") private var on = false
     var body: some View {
         Button { withAnimation(.easeInOut(duration: 0.15)) { on.toggle() } } label: {
-            Label("Smart edit", systemImage: "wand.and.stars").font(ZervaFonts.text(12, .semibold))
+            Label("Smart edit", systemImage: "wand.and.stars").font(ZervaFonts.text(12, .semibold)).lineLimit(1).fixedSize()
                 .foregroundStyle(on ? Color(red: 0.1, green: 0.08, blue: 0.07) : Butter.coral)
                 .padding(.horizontal, 10).padding(.vertical, 5)
                 .background(on ? Butter.coral : Butter.honey.opacity(0.55), in: Capsule())

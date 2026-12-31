@@ -1,16 +1,11 @@
-// Send to Claude: hands a shortcut or a clipboard item, with your own instruction, to Claude in the KeyDo browser.
-// Text and the instruction are put in Claude's message box. Pictures and files cannot travel in a link,
-// so they are placed on the clipboard and you press Command V in Claude to attach them.
-// Nothing is sent by KeyDo itself: you read it in Claude and press send there. Claude then does the action
-// (for example "send this to Zoho CRM") with the connectors you have set up in Claude.
+// Send to an AI site (Claude by default): hands a shortcut, a clipboard item or a collection record, with your own instruction,
+// to Claude, ChatGPT or any site in Prompt Builder's list. It goes through the same sender as Prompt Builder: the site opens in
+// KeyDo's side panel, the words are typed, every picture and file is attached and send is pressed.
 import SwiftUI
 import AppKit
 
 enum ClaudeHandoff {
     private static let recentKey = "keydoClaudeInstructions"
-    /// Longest message put into the link. Longer text goes along as an attached .txt file instead.
-    private static let linkLimit = 3500
-
     static let ideas = ["Send this to Zoho CRM", "Add this to my calendar", "Summarise this", "Draft a reply to this", "Save this to Google Drive"]
 
     static var recent: [String] { UserDefaults.standard.stringArray(forKey: recentKey) ?? [] }
@@ -23,47 +18,39 @@ enum ClaudeHandoff {
         UserDefaults.standard.set(Array(list.prefix(8)), forKey: recentKey)
     }
 
+    private static let targetKey = "keydoSendTarget"
+    static var targetName: String {
+        get { UserDefaults.standard.string(forKey: targetKey) ?? "Claude" }
+        set { UserDefaults.standard.set(newValue, forKey: targetKey) }
+    }
+    /// The sites the person sends to (the same list as Prompt Builder).
+    static func targets() -> [PromptTarget] {
+        let all = PromptTargets.load()
+        let shown = all.filter { !$0.url.isEmpty }
+        return shown.isEmpty ? PromptTargets.defaults : shown
+    }
+
+    /// Sends the instruction, the text and every picture or file to the site in KeyDo's side panel, the same way Prompt Builder does:
+    /// it types the words, attaches the media and presses send.
     @MainActor static func send(instruction: String, text: String, filePaths: [String], image: NSImage?) -> String {
         let note = instruction.trimmingCharacters(in: .whitespacesAndNewlines)
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         remember(note)
 
-        var attachments: [URL] = filePaths.map { URL(fileURLWithPath: $0) }.filter { FileManager.default.fileExists(atPath: $0.path) }
+        var paths: [String] = filePaths.filter { FileManager.default.fileExists(atPath: $0) }
         var message = note
-        if body.count <= linkLimit {
-            if !body.isEmpty { message += (message.isEmpty ? "" : "\n\n") + body }
-        } else {
-            let file = FileManager.default.temporaryDirectory.appendingPathComponent("KeyDo-text-\(UUID().uuidString.prefix(6)).txt")
-            if (try? body.write(to: file, atomically: true, encoding: .utf8)) != nil { attachments.append(file) }
-            message += (message.isEmpty ? "" : "\n\n") + "The text is in the attached file."
+        if !body.isEmpty { message += (message.isEmpty ? "" : "\n\n") + body }
+        if let image = image, let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent("KeyDo-picture-\(UUID().uuidString.prefix(6)).png")
+            if (try? png.write(to: file)) != nil { paths.append(file.path) }
         }
+        guard !message.isEmpty || !paths.isEmpty else { return "There is nothing to send yet. Write an instruction first." }
 
-        var attachedCount = attachments.count
-        let board = NSPasteboard.general
-        if let image = image, attachments.isEmpty {
-            board.clearContents(); board.writeObjects([image]); attachedCount = 1
-        } else {
-            var urls = attachments
-            if let image = image, let tiff = image.tiffRepresentation, let rep = NSBitmapImageRep(data: tiff), let png = rep.representation(using: .png, properties: [:]) {
-                let file = FileManager.default.temporaryDirectory.appendingPathComponent("KeyDo-picture-\(UUID().uuidString.prefix(6)).png")
-                if (try? png.write(to: file)) != nil { urls.append(file) }
-            }
-            attachedCount = urls.count
-            if !urls.isEmpty { board.clearContents(); board.writeObjects(urls as [NSURL]) }
-        }
-        if attachedCount > 0 { KeyDoClipboard.shared.ignoreCurrentPasteboard() }
-
-        var parts = URLComponents()
-        parts.queryItems = [URLQueryItem(name: "q", value: message)]
-        let query = parts.percentEncodedQuery ?? ""
-        guard let url = URL(string: "https://claude.ai/new?" + query) else { return "Could not open Claude." }
-        NotificationCenter.default.post(name: .ezmeOpenSite, object: nil, userInfo: ["url": url.absoluteString])
-        NSApp.activate(ignoringOtherApps: true)
-
-        var line = "Opened Claude in the KeyDo browser."
-        if attachedCount > 0 { line += " Click in Claude's message box and press \u{2318}V to attach \(attachedCount == 1 ? "the file" : "the \(attachedCount) files")." }
-        line += " Check it and press send. If Claude asks you to sign in, sign in once."
-        return line
+        let list = targets()
+        let target = list.first { $0.name == targetName } ?? list.first { $0.name == "Claude" } ?? list[0]
+        NotificationCenter.default.post(name: .keydoSendPrompt, object: PromptDispatchRequest(target: target, prompt: message, files: paths))
+        let media = paths.isEmpty ? "" : " with \(paths.count) attached file\(paths.count == 1 ? "" : "s")"
+        return "Opening \(target.name) in the side panel and sending\(media)\u{2026}"
     }
 }
 
@@ -77,7 +64,7 @@ struct ClaudeSendButton: View {
     @State private var open = false
     @ViewBuilder private var trigger: some View {
         if labelled {
-            Button { open.toggle() } label: { Label("Send to Claude", systemImage: "paperplane") }.buttonStyle(.kdBordered)
+            Button { open.toggle() } label: { Label("Send to AI", systemImage: "paperplane") }.buttonStyle(.kdBordered)
         } else {
             Button { open.toggle() } label: {
                 Image(systemName: "paperplane.circle.fill").font(.system(size: 15, weight: .semibold)).foregroundStyle(Butter.burnt)
@@ -86,7 +73,7 @@ struct ClaudeSendButton: View {
     }
     var body: some View {
         trigger
-        .help("Send to Claude with an instruction")
+        .help("Send this, with an instruction, to Claude, ChatGPT or another AI site in the side panel")
         .popover(isPresented: $open, arrowEdge: .bottom) {
             ClaudeSendPanel(text: text, filePaths: filePaths, image: image, close: { open = false })
         }
@@ -100,13 +87,14 @@ struct ClaudeSendPanel: View {
     var close: () -> Void
     @State private var instruction = ""
     @State private var result = ""
+    @State private var site = ClaudeHandoff.targetName
 
     private var summary: String {
         var items: [String] = []
         if !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { items.append("text") }
         if image != nil { items.append("a picture") }
         if !filePaths.isEmpty { items.append("\(filePaths.count) file\(filePaths.count == 1 ? "" : "s")") }
-        return items.isEmpty ? "Nothing to send yet." : "Sending " + items.joined(separator: " and ") + " to Claude."
+        return items.isEmpty ? "Nothing to send yet." : "Sending " + items.joined(separator: " and ") + "."
     }
 
     var body: some View {
@@ -114,12 +102,19 @@ struct ClaudeSendPanel: View {
             HStack(spacing: 8) {
                 Image(systemName: "paperplane.circle.fill").font(.system(size: 20)).foregroundStyle(Butter.burnt)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Send to Claude").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
+                    Text("Send to an AI site").font(KeyDoType.rowTitle).foregroundStyle(Butter.cocoa)
                     Text(summary).font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                 }
             }
             Divider()
-            Text("What should Claude do with it?").font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+            HStack(spacing: 6) {
+                Text("Send to").font(KeyDoType.small).foregroundStyle(Butter.cocoa)
+                Picker("", selection: $site) {
+                    ForEach(ClaudeHandoff.targets(), id: \.name) { Text($0.name).tag($0.name) }
+                }.labelsHidden().fixedSize().onChange(of: site) { _ in ClaudeHandoff.targetName = site }
+                Spacer()
+            }
+            Text("What should it do with this?").font(KeyDoType.small).foregroundStyle(Butter.cocoa)
             TextField("For example: send this to Zoho CRM as a new lead", text: $instruction, axis: .vertical)
                 .lineLimit(2...4).textFieldStyle(.plain).font(KeyDoType.body).foregroundStyle(Butter.cocoa)
                 .padding(8).background(Butter.surface, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
@@ -137,10 +132,10 @@ struct ClaudeSendPanel: View {
                 }
             }
             HStack {
-                Text("Opens Claude in the KeyDo browser. Claude does the action with your connectors.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
+                Text("Opens in the side panel and sends it, like Prompt Builder.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                 Spacer(minLength: 6)
                 Button { go() } label: {
-                    Text("Send to Claude").font(KeyDoType.small.weight(.semibold)).foregroundStyle(Color(red: 0.1, green: 0.08, blue: 0.07))
+                    Text("Send to \(site)").font(KeyDoType.small.weight(.semibold)).foregroundStyle(Color(red: 0.1, green: 0.08, blue: 0.07))
                         .padding(.horizontal, 12).padding(.vertical, 6).background(Capsule().fill(Butter.coral))
                 }.buttonStyle(.kdPress)
             }

@@ -1,8 +1,11 @@
 # KeyDo 5.20
 
+- **Prompt Builder is tidier.** The buttons under the prompt box are now two clean rows instead of one squeezed row, "Add context" is "Add to prompt" with clear names (Shortcuts and collections, Pictures videos and media, Files from this Mac, People and apps, Values and sums), "Send here" is "Send to open page" and "Copy files" is "Copy attachments".
+- **Sending to ChatGPT, Claude or any site always opens in the side panel** of the KeyDo window, even when the browser is set to open in its own window.
+
 - **The KeyDo browser matches KeyDo and works with Google sign-in.** Tabs, the new-tab button and the bar buttons now use KeyDo's cream, cocoa and coral colours and fonts, readable in light and dark. For Gmail, Google, Microsoft and Apple sign-in the browser now presents itself as a full Safari, sign-in pages are never pushed into the split view, sign-in pop-ups close properly when done, and pages can ask yes/no questions and use the camera and microphone (macOS asks you first). Sign-ins are kept between visits. Keyboard safety checked: the key tap, the popup and voice are not touched.
 
-- **Send to Claude.** A paper-plane button on every shortcut and every Clipboard item, and a "Send to Claude" button on the new Clipboard and Shortcuts pages and on every Collections record. Write what Claude should do ("send this to Zoho CRM", "add to my calendar", "draft a reply"), press Send, and Claude opens in the KeyDo browser with your instruction and the text already in its message box. Pictures and files cannot travel inside a link, so KeyDo puts them on the clipboard and you press ⌘V in Claude's message box to attach them. KeyDo sends nothing itself: you check it in Claude and press send, and Claude does the action with the connectors you set up there. Your last instructions are kept as quick buttons. Keyboard safety checked: the key tap, the popup and voice are not touched.
+- **Send to an AI site.** A paper-plane button on every shortcut, Clipboard item and Collections record. Write what the AI should do ("send this to Zoho CRM", "draft a reply"), pick Claude, ChatGPT or any site from Prompt Builder, and press Send. It uses the same sender as Prompt Builder: the site opens in the side panel, your words are typed, every picture and file is attached, and send is pressed. Keyboard safety checked: the key tap, the popup and voice are not touched.
 
 **New look (trial on arinjay-new-ui)**
 
