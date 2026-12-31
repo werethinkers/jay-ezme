@@ -20,6 +20,11 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
+      - name: Use the newest Xcode on the runner (the app needs the macOS 26 SDK, as in the release workflow)
+        run: |
+          NEW=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEW" ]; then sudo xcode-select -s "$NEW/Contents/Developer"; fi
+          xcodebuild -version
       - name: Type-check the Mac app
         working-directory: app
         run: |
