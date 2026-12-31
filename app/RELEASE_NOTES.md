@@ -1,5 +1,7 @@
 # KeyDo 5.20
 
+- **Send to Claude.** A paper-plane button on every shortcut and every Clipboard item. Write what Claude should do ("send this to Zoho CRM", "add to my calendar", "draft a reply"), press Send, and the Claude app opens with your instruction and the text already in its message box. Pictures and files cannot travel inside a link, so KeyDo puts them on the clipboard and you press ⌘V in Claude to attach them. KeyDo sends nothing itself: you check it in Claude and press send, and Claude does the action with the connectors you set up there. Your last instructions are kept as quick buttons. If the Claude app is not installed, claude.ai opens in the browser. Keyboard safety checked: the key tap, the popup and voice are not touched.
+
 **New look (trial on arinjay-new-ui)**
 
 - **It hears you better.** On macOS 26 KeyDo listens with Apple's newest speech model on this Mac, next to the older one that can be given names. Your own name was never handed to the microphone before; now it comes first. Settings, Voice, Teach it: say your name three times and KeyDo knows every way your Mac hears it.

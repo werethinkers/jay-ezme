@@ -231,6 +231,12 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         lastChange = board.changeCount
     }
 
+    /// Call after putting something on the clipboard from KeyDo, so it is not saved as a new copy.
+    func ignoreCurrentPasteboard() {
+        ignoreChange = NSPasteboard.general.changeCount
+        lastChange = NSPasteboard.general.changeCount
+    }
+
     func togglePin(_ entry: ClipboardEntry) {
         guard let index = entries.firstIndex(where: { $0.id == entry.id }) else { return }
         entries[index].pinned.toggle(); save()
@@ -378,6 +384,7 @@ struct ClipboardHistoryView: View {
             }
             ClipboardRowTools(entry: entry)
             ClipboardNextButton(entry: entry)
+            ClaudeSendButton(text: entry.isImage ? "" : entry.text, image: entry.isImage ? NSImage(contentsOf: KeyDoClipboard.imageFolder.appendingPathComponent(entry.imageFile)) : nil)
             Button { store.togglePin(entry) } label: { Image(systemName: entry.pinned ? "pin.fill" : "pin") }.buttonStyle(.kdPress).foregroundStyle(entry.pinned ? Butter.coral : Butter.inkMuted).help(entry.pinned ? "Unpin" : "Pin so it is kept")
             Button { store.toggleHidden(entry) } label: { Image(systemName: entry.hidden ? "eye" : "eye.slash") }.buttonStyle(.kdPress).foregroundStyle(entry.hidden ? Butter.coral : Butter.inkMuted).help(entry.hidden ? "Unhide" : "Hide. It disappears from the list until you turn on Show hidden and enter your passcode")
             Button { store.delete(entry) } label: { Image(systemName: "trash") }.buttonStyle(.kdPress).foregroundStyle(Butter.inkMuted).help("Remove").padding(.trailing, 8)
