@@ -1,4 +1,4 @@
-// Send to Claude: hands a shortcut or a clipboard item, with your own instruction, to the Claude app.
+// Send to Claude: hands a shortcut or a clipboard item, with your own instruction, to Claude in the KeyDo browser.
 // Text and the instruction are put in Claude's message box. Pictures and files cannot travel in a link,
 // so they are placed on the clipboard and you press Command V in Claude to attach them.
 // Nothing is sent by KeyDo itself: you read it in Claude and press send there. Claude then does the action
@@ -21,12 +21,6 @@ enum ClaudeHandoff {
         var list = recent.filter { $0.caseInsensitiveCompare(clean) != .orderedSame }
         list.insert(clean, at: 0)
         UserDefaults.standard.set(Array(list.prefix(8)), forKey: recentKey)
-    }
-
-    /// True when the Claude app is installed (it handles claude:// links).
-    static var appInstalled: Bool {
-        guard let probe = URL(string: "claude://claude.ai/new") else { return false }
-        return NSWorkspace.shared.urlForApplication(toOpen: probe) != nil
     }
 
     @MainActor static func send(instruction: String, text: String, filePaths: [String], image: NSImage?) -> String {
@@ -62,14 +56,13 @@ enum ClaudeHandoff {
         var parts = URLComponents()
         parts.queryItems = [URLQueryItem(name: "q", value: message)]
         let query = parts.percentEncodedQuery ?? ""
-        let native = appInstalled
-        let address = (native ? "claude://claude.ai/new?" : "https://claude.ai/new?") + query
-        guard let url = URL(string: address) else { return "Could not open Claude." }
-        NSWorkspace.shared.open(url)
+        guard let url = URL(string: "https://claude.ai/new?" + query) else { return "Could not open Claude." }
+        NotificationCenter.default.post(name: .ezmeOpenSite, object: nil, userInfo: ["url": url.absoluteString])
+        NSApp.activate(ignoringOtherApps: true)
 
-        var line = native ? "Opened in the Claude app." : "The Claude app was not found, so claude.ai opened in your browser."
-        if attachedCount > 0 { line += " Press \u{2318}V in Claude to attach \(attachedCount == 1 ? "the file" : "the \(attachedCount) files")." }
-        line += " Check it and press send."
+        var line = "Opened Claude in the KeyDo browser."
+        if attachedCount > 0 { line += " Click in Claude's message box and press \u{2318}V to attach \(attachedCount == 1 ? "the file" : "the \(attachedCount) files")." }
+        line += " Check it and press send. If Claude asks you to sign in, sign in once."
         return line
     }
 }
@@ -144,7 +137,7 @@ struct ClaudeSendPanel: View {
                 }
             }
             HStack {
-                Text("Claude does the action with the connectors you set up in Claude.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
+                Text("Opens Claude in the KeyDo browser. Claude does the action with your connectors.").font(KeyDoType.caption).foregroundStyle(Butter.inkMuted)
                 Spacer(minLength: 6)
                 Button { go() } label: {
                     Text("Send to Claude").font(KeyDoType.small.weight(.semibold)).foregroundStyle(Color(red: 0.1, green: 0.08, blue: 0.07))
