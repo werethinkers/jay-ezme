@@ -1047,6 +1047,8 @@ struct WishStudioWorkspace: View {
 
     @StateObject private var model = WishStudioModel()
     @AppStorage(WZ.key) private var lightLook = false
+    @StateObject private var fnBar = WishFnBar()
+    @State private var listening = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -1054,11 +1056,14 @@ struct WishStudioWorkspace: View {
                 .sheet(isPresented: $model.showCreateChoice) { Group { WishCreateChoiceSheet(model: model, store: model.store) } }
             if model.page != .home { Divider().overlay(WishTheme.line) }
             content.id(lightLook).frame(minHeight: 0, maxHeight: .infinity).clipped()
-            if model.page != .home, !model.designMode || model.simple {
+            if model.page != .home, !model.designMode || model.simple, fnBar.shown || listening {
                 Divider().overlay(WishTheme.line)
-                WishCommandBar(model: model, voice: model.voice).id(lightLook).layoutPriority(1)
+                WishCommandBar(model: model, voice: model.voice).id(lightLook).layoutPriority(1).transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
+        .onReceive(model.voice.$isListening) { listening = $0 }
+        .onAppear { fnBar.start() }
+        .onDisappear { fnBar.stop() }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .clipped()
         .background(WishTheme.page)

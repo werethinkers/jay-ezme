@@ -139,7 +139,7 @@ struct WishSimpleStudio: View {
                         }
                         .frame(maxHeight: .infinity, alignment: .top)
                         if !note.isEmpty { Text(note).font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 8) }
-                        Text(voiceHint).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 4)
+                        Text("Press Fn to show or hide the voice bar. " + voiceHint).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted).padding(.top, 4)
                     }
                     .padding(.horizontal, 32).padding(.top, 22).padding(.bottom, 8)
                     .frame(maxWidth: 1400, maxHeight: .infinity, alignment: .topLeading)
@@ -890,10 +890,7 @@ struct WishSimpleStudio: View {
                         Rectangle().fill(WZ.line).frame(width: 1, height: 30)
                         iconTile("Variable", "curlybraces", "Typed in each time") { addLayer("variable") }
                         iconTile("Choice", "list.bullet", "Pick from a list") { addLayer("collection") }
-                        Menu {
-                            DesignFunctionMenu { addLayer("function", pick: $0) }
-                        } label: { iconFace("Live data", "function", "Date, time, weather") }
-                            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
+                        LiveDataButton(onPick: { addLayer("function", pick: $0) }) { iconFace("Live data", "function", "Date, time, weather") }
                         WishShortcutsMenu(onPick: { addLayer("shortcuts", sub: $0) }) { iconFace("Shortcuts", "text.quote", "From a subcategory") }
                             .help("Pick a subcategory. The person types a shortcut from it (SS1, SS2 ...) and its full text fills the box, shrunk to fit.")
                         Rectangle().fill(WZ.line).frame(width: 1, height: 30)

@@ -1,5 +1,8 @@
 # KeyDo 5.20
 
+- **WishStudio Live data can be clicked and added.** The nested menu is now a clean KeyDo panel with Date and time, Where you are, Weather and sky, and Money and more. Every row is one big button that adds the value to the canvas, and the date and time rows show their value right now.
+- **The voice bar at the bottom is hidden until you need it.** Press the Fn key on its own to show or hide it, and it also appears by itself while you are listening (Fn + Space). WishStudio now has the whole bottom of the window for the design. Keyboard safety checked: the key tap and the popup are not touched; the Fn key is only watched while WishStudio is open, and no key is ever swallowed.
+
 - **WishStudio matches KeyDo.** Page and panel titles are now plain KeyDo headings (no more big capital letters), "Add to card" and the other small headings use KeyDo's cocoa text, and the voice bar at the bottom uses KeyDo's cream with a coral mic.
 - **Live values work on the canvas.** A text box with =Date, =Date+1, =Time or {=Date} now shows today's date and time in the picture, instead of the formula.
 - **Back and Continue are always visible.** On the Canvas and Name the App steps they are now also in the top row next to "Step 2 of 4", so they cannot be hidden under the voice bar.
