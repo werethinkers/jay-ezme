@@ -436,7 +436,7 @@ struct MainView:View {
   @ViewBuilder private var signedInBody:some View {
    VStack(spacing:0){if !(browserFocus && section=="Browser"){ButterTopBar(section:$section,onOpen:{id in openTool(.page(id))},studioTool:studioOpenTool)};HStack(spacing:0){if section=="Browser"{browserPage}else{ZStack(alignment:.topLeading){regularWorkspace.kdPageIn().id(section);if showOverlaySidebar{overlaySidebar.transition(.move(edge:.leading)).zIndex(10)};};if browserSidePanelVisible{ButterResizeHandle(width:$browserPanelWidth);BrowserWorkspace(state:browser,showControls:.constant(true),compact:true,onHide:{withAnimation(.easeInOut(duration:0.18)){browserSidePanelVisible=false}}).frame(width:browserPanelWidth).transition(.move(edge:.trailing))}}}.modifier(EzMeOpenRequests(section:$section,openSite:{url in showBrowser(url)},sendPrompt:{request in handleSendPrompt(request)})).overlay(alignment:.bottom){VStack(spacing:10){KeyDoLiveCards();if !PillLook.on{KeyDoVoiceHUD()}}}}.ignoresSafeArea(.container,edges:.top)
   }
- var body:some View {
+ private var bodyStage1:some View {
   Group{if account.isAuthenticated{signedInBody}else{cloudSignInView}}
    .tint(Butter.coralInk)
    .modifier(EzMeAppServicesModifier(updater:updater,welcome:AnyView(welcomeLayer),onCloudChange:cloudDataChanged))
@@ -450,6 +450,9 @@ struct MainView:View {
    .sheet(isPresented:$showBulkRename){BulkShortcutRenameSheet(clips:db.clips.filter{selectedShortcutIDs.contains($0.id)},allKeys:db.clips.map{$0.key},onApply:{renamed in for i in db.clips.indices{if let value=renamed[db.clips[i].id]{db.clips[i].key=value.key;db.clips[i].name=value.name}};notice="Renamed \(renamed.count) selected shortcuts.";selectedShortcutIDs.removeAll();selectingShortcuts=false})}
    .alert(item:$pendingDelete){clip in Alert(title:Text("Delete shortcut?"),message:Text("\(displayTrigger(clip.key)) will be removed from KeyDo."),primaryButton:.destructive(Text("Delete")){db.clips.removeAll{$0.id==clip.id}},secondaryButton:.cancel())}
    .confirmationDialog("Delete selected shortcuts?",isPresented:$showDeleteSelected,titleVisibility:.visible){Button("Delete \(selectedShortcutIDs.count) shortcuts",role:.destructive){let doomed=selectedShortcutIDs;db.clips.removeAll{doomed.contains($0.id)};selectedShortcutIDs.removeAll();selectingShortcuts=false}}
+ }
+ private var bodyStage2:some View {
+  bodyStage1
    .onReceive(NotificationCenter.default.publisher(for:.ezmeTapFailed)){_ in showPermissionSetup=true;notice="KeyDo needs keyboard access to open the shortcut picker."}
    .onReceive(NotificationCenter.default.publisher(for:.ezmeOpenAPIConfiguration),perform:handleAPIOrBrowserURL)
    .onReceive(NotificationCenter.default.publisher(for:.miniJOpenPicker)){note in handleOpenPickerNote(note)}
@@ -461,6 +464,9 @@ struct MainView:View {
    .onAppear{EzMeCloudShare.shared.start(folder:db.dir);floatingPanel=MiniJPickerPanel();EzyHotKey.install();KeyDoCommandK.install();KeyDoClipboardHotKey.install();registerWindowBridge();EzyRunPanel.shared.saveShortcut={clip in saveEzyourlifeShortcut(clip)};KeyDoClipboard.shared.saveShortcut={clip in saveEzyourlifeShortcut(clip)};KeyDoClipboard.shared.shortcutKeys={db.clips.map{$0.key}};EzMeSearchSources.savedSites={browser.saved};refreshAccess();if account.isAuthenticated{db.activateProfile(identity:account.currentUsername,legacyEmail:account.legacyEmailToMigrate);marketplace.load(directory:db.dir);startCloudSync();refreshVisibleClips();desktopApps.refresh{apps in syncDesktopAppShortcuts(apps)};seedDefaultShortcuts()}}
    .onChange(of:account.isAuthenticated){signedIn in if signedIn{db.activateProfile(identity:account.currentUsername,legacyEmail:account.legacyEmailToMigrate);marketplace.load(directory:db.dir);startCloudSync();desktopApps.refresh{apps in syncDesktopAppShortcuts(apps)};seedDefaultShortcuts();Task{await SubscriptionManager.shared.signedIn()}}}
    .onReceive(NotificationCenter.default.publisher(for:.keydoInstallPackShortcuts)){note in if let items=note.userInfo?["items"] as? [[String:Any]]{for item in items{let key=normalizedTrigger((item["key"] as? String) ?? "");let text=(item["text"] as? String) ?? "";let group=(item["group"] as? String) ?? "Imported";guard !key.isEmpty,!db.clips.contains(where:{$0.key.caseInsensitiveCompare(key) == .orderedSame})else{continue};if !db.collections.contains(where:{$0.caseInsensitiveCompare(group) == .orderedSame}){db.collections.append(group)};db.clips.insert(Clip(key:key,name:key,text:text,group:group),at:0)}}}
+ }
+ var body:some View {
+  bodyStage2
    .sheet(isPresented:$subManager.showUpgrade){SubscriptionUpgradeView()}
    .onChange(of:section){_ in currentPage=0;if section=="Collections"{db.search=""};refreshVisibleClips()}
    .onChange(of:collectionFilter){_ in currentPage=0;refreshVisibleClips()}
