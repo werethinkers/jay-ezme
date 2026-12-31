@@ -556,6 +556,8 @@ enum TemplateRenderer {
                 let key = TemplateFill.normal(slot.key)
                 var value = texts?[key] ?? ""
                 if value.isEmpty && useSamples { value = slot.sample }
+                // Live values such as =Date, =Date+1, =Time or {=Date} are worked out now, so the picture shows today's date and not the formula.
+                if value.contains("=") { value = WishFormula.render(value, context: WishContext()) }
                 if !value.isEmpty {
                     drawText(slot.uppercase ? value.uppercased() : value, slot: slot, in: TemplateGeometry.textBox(slot.shape, in: box), pictureHeight: height)
                 }

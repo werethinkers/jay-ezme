@@ -1,5 +1,9 @@
 # KeyDo 5.20
 
+- **WishStudio matches KeyDo.** Page and panel titles are now plain KeyDo headings (no more big capital letters), "Add to card" and the other small headings use KeyDo's cocoa text, and the voice bar at the bottom uses KeyDo's cream with a coral mic.
+- **Live values work on the canvas.** A text box with =Date, =Date+1, =Time or {=Date} now shows today's date and time in the picture, instead of the formula.
+- **Back and Continue are always visible.** On the Canvas and Name the App steps they are now also in the top row next to "Step 2 of 4", so they cannot be hidden under the voice bar.
+
 - **Prompt Builder is tidier.** The buttons under the prompt box are now two clean rows instead of one squeezed row, "Add context" is "Add to prompt" with clear names (Shortcuts and collections, Pictures videos and media, Files from this Mac, People and apps, Values and sums), "Send here" is "Send to open page" and "Copy files" is "Copy attachments".
 - **Sending to ChatGPT, Claude or any site always opens in the side panel** of the KeyDo window, even when the browser is set to open in its own window.
 
