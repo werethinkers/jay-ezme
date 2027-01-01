@@ -39,6 +39,8 @@ To add a feature: write the struct, then add it to `FeatureRegistry.all` in `Sha
 | Feature | Needs |
 |---|---|
 | Shortcuts: type a few letters, tap the suggestion above the keys, or use the Shortcuts tab | nothing |
+| The app: talk or type (cards, certificates, replies, reminders, sums, your shortcuts, questions), birthdays from Contacts, the main plan, Siri phrases | Microphone, Contacts and notifications only when used |
+| Reply (opens the app on the reply page) | nothing |
 | Dictate (opens the app, which listens; text is inserted when you switch back) | Full Access |
 | Paste | Full Access, text on the clipboard |
 | Today's date | nothing |
@@ -52,7 +54,7 @@ The iPhone build has its own workflow, **Release KeyDo for iPhone (TestFlight)**
 
 One-time setup (needs the paid Apple Developer account):
 
-1. **App Store Connect > Apps > New App**: bundle ID `com.ezme.keydo.ios`, name KeyDo. (The keyboard, `com.ezme.keydo.ios.KeyDoKeyboard`, is part of the same app.) Create the App Group `group.com.ezme.keydo` under Certificates, Identifiers & Profiles if it does not exist.
+1. **App Store Connect > Apps > New App**: bundle ID `com.ezme.keydo.ios`, name KeyDo. (The keyboard, `com.ezme.keydo.ios.keyboard`, is part of the same app.) Create the App Group `group.com.ezme.keydo` under Certificates, Identifiers & Profiles if it does not exist.
 2. **App Store Connect > Users and Access > Integrations > App Store Connect API**: create a key with the **App Manager** (or Admin) role. Download the `.p8` once. Note the **Key ID** and the **Issuer ID**.
 3. In the GitHub repo, **Settings > Secrets and variables > Actions**, add secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8` (the text of the .p8 file, or its base64), `APPLE_TEAM_ID` (your 10-character team ID, in the Apple Developer account under Membership).
 4. Optional: a repository **variable** `TESTFLIGHT_URL` with the public TestFlight link, so it is recorded in `update/ios-latest.json` for the website.

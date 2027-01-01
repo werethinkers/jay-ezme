@@ -36,6 +36,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         if hasFullAccess, let text = SharedStore.takePendingDictation() {
             textDocumentProxy.insertText(text)
         }
+        model.reload()
         model.refresh()
     }
 

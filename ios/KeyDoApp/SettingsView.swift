@@ -4,12 +4,31 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var model: AppModel
     @State private var trial = ""
+    @AppStorage("keydo.name") private var name = ""
+    @AppStorage("keydo.aloud") private var aloud = true
+    @AppStorage("keydo.morning") private var morning = false
 
     var body: some View {
         KDScreen {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     Text("Settings").font(ZervaFonts.text(34, .bold))
+                    KDHeading(text: "You")
+                    KDTextField(placeholder: "Your name, for cards", text: $name)
+                    VStack(spacing: 14) {
+                        Toggle("KeyDo talks back", isOn: $aloud)
+                        Toggle("Ask for my plan every morning", isOn: Binding(get: { morning }, set: { on in
+                            morning = on
+                            Task { @MainActor in if !(await Reminders.morning(on)) { morning = false; model.say("Allow notifications for KeyDo in Settings") } }
+                        }))
+                    }
+                    .font(ZervaFonts.text(16, .semibold)).foregroundColor(Butter.cocoa).tint(Butter.coral).kdCard()
+                    if !model.facts.isEmpty {
+                        KDHeading(text: "What KeyDo remembers")
+                        ForEach(model.facts, id: \.self) { fact in
+                            HStack { Text(fact).font(ZervaFonts.text(15)).foregroundColor(Butter.cocoa); Spacer(); Button { model.facts.removeAll { $0 == fact } } label: { Image(systemName: "xmark").foregroundColor(Butter.inkMuted) }.accessibilityLabel("Forget this") }.kdCard(padding: 12, radius: 14)
+                        }
+                    }
                     KDHeading(text: "Turn on the keyboard")
                     VStack(alignment: .leading, spacing: 12) {
                         step(1, "Open Settings, then General, Keyboard, Keyboards, Add New Keyboard, and choose KeyDo.")

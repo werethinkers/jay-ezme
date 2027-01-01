@@ -4,7 +4,7 @@ name: Check the keydo-buddy branch
 on:
   push:
     branches: [keydo-buddy]
-    paths: ["app/**", ".github/workflows/keydo-buddy.yml"]
+    paths: ["app/**", "ios/**", ".github/workflows/keydo-buddy.yml"]
 
 concurrency:
   group: keydo-buddy-${{ github.ref }}
@@ -56,3 +56,42 @@ jobs:
           name: pages
           path: ${{ runner.temp }}/shots
           retention-days: 5
+
+  phone:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Newest Xcode
+        run: |
+          NEW=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          if [ -n "$NEW" ]; then sudo xcode-select -s "$NEW/Contents/Developer"; fi
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+      - name: Build for the simulator
+        working-directory: ios
+        run: |
+          xcodegen generate
+          xcodebuild -project KeyDo.xcodeproj -scheme KeyDo -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath /tmp/dd CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -40; tail -5 build.log; exit 1; }
+          grep -E "warning:" build.log | grep -v "appintents" | sort -u | head -20
+      - name: Look at every page
+        working-directory: ios
+        run: |
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print([x['udid'] for k in sorted(d) for x in d[k] if 'iPhone' in x['name'] and 'iOS' in k][-1])")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b > /dev/null
+          xcrun simctl status_bar "$ID" override --time 9:41 || true
+          xcrun simctl install "$ID" /tmp/dd/Build/Products/Debug-iphonesimulator/KeyDo.app
+          for page in today card sticker certificate reply talk tools settings; do
+            xcrun simctl terminate "$ID" com.ezme.keydo.ios 2>/dev/null || true
+            xcrun simctl launch "$ID" com.ezme.keydo.ios -shot $page > /dev/null; sleep 9
+            xcrun simctl io "$ID" screenshot /tmp/$page.png > /dev/null 2>&1
+            sips -s format jpeg -s formatOptions 60 --resampleWidth 380 /tmp/$page.png --out /tmp/$page.jpg > /dev/null
+            echo "PICTURE $page $(base64 -i /tmp/$page.jpg | tr -d '\n')"
+          done
+          ls ~/Library/Logs/DiagnosticReports | grep -i keydo || echo "no crashes"
+      - name: Without a signature, for the phone
+        working-directory: ios
+        run: |
+          xcodebuild -project KeyDo.xcodeproj -scheme KeyDo -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /tmp/dp CODE_SIGNING_ALLOWED=NO build > phone.log 2>&1 || { grep -E "error:" phone.log | sort -u | head -40; exit 1; }
+          mkdir -p /tmp/ipa/Payload && cp -R /tmp/dp/Build/Products/Release-iphoneos/KeyDo.app /tmp/ipa/Payload/ && (cd /tmp/ipa && zip -qry "$RUNNER_TEMP/KeyDo.ipa" Payload) && ls -la "$RUNNER_TEMP/KeyDo.ipa"
+      - uses: actions/upload-artifact@v4
+        with: { name: KeyDo-iPhone, path: "${{ runner.temp }}/KeyDo.ipa", retention-days: 14 }

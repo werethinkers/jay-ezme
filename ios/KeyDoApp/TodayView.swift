@@ -4,6 +4,7 @@ import SwiftUI
 struct TodayView: View {
     @EnvironmentObject var model: AppModel
     @State private var words = ""
+    @StateObject private var people = Birthdays()
 
     private var query: String { words.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -39,14 +40,76 @@ struct TodayView: View {
                     }
                     box
                     if query.isEmpty {
-                        keyboardCard
+                        plan
+                        HStack(spacing: 10) {
+                            big("Card", "gift.fill") { model.card = Card() }
+                            big("Reply", "arrowshape.turn.up.left.fill") { model.reply = "friendly" }
+                            big("Certificate", "rosette") { var card = Card(); card.occasion = "certificate"; model.card = card }
+                        }
+                        birthdays
                         shortcutsBlock
+                        keyboardCard
                     } else {
                         resultsBlock
                     }
                 }
                 .padding(.horizontal, 20).padding(.top, 8).padding(.bottom, 24)
             }
+        }
+    }
+
+    /// The one thing that matters today.
+    private var plan: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "flag.fill").font(.system(size: 16, weight: .semibold)).foregroundColor(Butter.coral)
+            TextField("", text: $model.plan, prompt: Text("What\u{2019}s the main plan today?").foregroundColor(Butter.inkMuted)).font(ZervaFonts.text(17, .semibold)).foregroundColor(Butter.cocoa).submitLabel(.done)
+        }
+        .kdCard(padding: 15, radius: 18)
+    }
+    private func big(_ title: String, _ symbol: String, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            VStack(alignment: .leading, spacing: 14) {
+                Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundColor(Butter.coral)
+                Text(title).font(ZervaFonts.text(15, .bold)).foregroundColor(Butter.cocoa).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading).kdCard(padding: 14, radius: 18)
+        }
+        .buttonStyle(KDPressStyle(scale: 0.95))
+    }
+    private var birthdays: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            KDHeading(text: "Birthdays")
+            if !people.allowed {
+                Button { Task { await people.ask(); _ = await Reminders.allowed(); await people.load() } } label: {
+                    HStack { Text("Never miss one").font(ZervaFonts.text(16, .semibold)).foregroundColor(Butter.cocoa); Spacer(); Text("Turn on").font(ZervaFonts.text(14, .bold)).foregroundColor(Butter.onCoral).padding(.horizontal, 13).frame(height: 32).background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Butter.coral)) }.kdCard(padding: 13, radius: 18)
+                }
+                .buttonStyle(KDPressStyle(scale: 0.97))
+            } else if people.next.isEmpty { Text("No birthdays in your contacts yet.").font(ZervaFonts.text(15)).foregroundColor(Butter.inkMuted) } else {
+                ForEach(people.next.prefix(3)) { one in
+                    Button { card(for: one) } label: {
+                        HStack(spacing: 12) {
+                            Group { if let data = one.image, let image = UIImage(data: data) { Image(uiImage: image).resizable().scaledToFill() } else { Text(one.name.prefix(1)).font(ZervaFonts.text(17, .bold)).foregroundColor(Butter.onCoral).frame(maxWidth: .infinity, maxHeight: .infinity).background(Butter.coral) } }
+                                .frame(width: 42, height: 42).clipShape(Circle())
+                            VStack(alignment: .leading, spacing: 1) { Text(one.name).font(ZervaFonts.text(16, .bold)).foregroundColor(Butter.cocoa); Text(one.when).font(ZervaFonts.text(14)).foregroundColor(Butter.inkMuted) }
+                            Spacer()
+                            Image(systemName: "gift.fill").foregroundColor(Butter.coral)
+                        }
+                        .kdCard(padding: 12, radius: 18)
+                    }
+                    .buttonStyle(KDPressStyle(scale: 0.97)).accessibilityHint("Makes a card")
+                }
+            }
+        }
+        .task { await people.load() }
+        .onChange(of: people.next, initial: true) { _, list in model.birthdays = list }
+    }
+    /// The photo from Contacts goes on the card by itself.
+    private func card(for one: Birthday) {
+        Task { @MainActor in
+            var card = Card()
+            card.name = one.name
+            if let data = await Birthdays.photo(one.id), let made = await CardPhoto.read(data) { card.photo = made.photo; card.face = made.face; card.cut = made.cut }
+            model.card = card
         }
     }
 

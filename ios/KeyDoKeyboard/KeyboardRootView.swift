@@ -318,8 +318,8 @@ private struct KeyCap<Content: View>: View {
 /// Backspace that keeps deleting while it is held down.
 private struct DeleteKey: View {
     let action: () -> Void
-    @State private var held = false
-    @State private var timer: Timer?
+    @GestureState private var held = false
+    @State private var repeating: Task<Void, Never>?
 
     var body: some View {
         Image(systemName: "delete.left")
@@ -328,22 +328,19 @@ private struct DeleteKey: View {
             .background(RoundedRectangle(cornerRadius: 7, style: .continuous).fill(Color.white.opacity(0.07)))
             .scaleEffect(held ? 0.9 : 1)
             .animation(.spring(response: 0.3, dampingFraction: 0.5), value: held)
-            .gesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { _ in
-                        guard !held else { return }
-                        held = true
-                        action()
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                            guard held else { return }
-                            timer = Timer.scheduledTimer(withTimeInterval: 0.07, repeats: true) { _ in action() }
-                        }
-                    }
-                    .onEnded { _ in
-                        held = false
-                        timer?.invalidate()
-                        timer = nil
-                    }
-            )
+            .gesture(DragGesture(minimumDistance: 0).updating($held) { _, state, _ in state = true })
+            // iOS resets `held` when the finger leaves and also when it takes the touch away, so deleting always stops.
+            .onChange(of: held) { _, down in
+                repeating?.cancel()
+                repeating = nil
+                guard down else { return }
+                action()
+                repeating = Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 400_000_000)
+                    while !Task.isCancelled { action(); try? await Task.sleep(nanoseconds: 70_000_000) }
+                }
+            }
+            .onDisappear { repeating?.cancel() }
+            .accessibilityLabel("Delete")
     }
 }

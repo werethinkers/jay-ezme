@@ -27,6 +27,20 @@ struct DictateFeature: KeyDoFeature {
     }
 }
 
+/// Opens the app on the reply page, where the message is pasted with one tap.
+struct ReplyFeature: KeyDoFeature {
+    let id = "tools.reply"
+    let title = "Reply"
+    let symbol = "arrowshape.turn.up.left.fill"
+    let category = FeatureCategory.tools
+    let requirements: Set<Requirement> = []
+
+    func perform(host: KeyboardHost) {
+        guard let url = URL(string: "keydo://reply") else { return }
+        host.open(url) { ok in if !ok { host.notify("Open the KeyDo app and tap Reply") } }
+    }
+}
+
 struct PasteClipboardFeature: KeyDoFeature {
     let id = "type.paste"
     let title = "Paste"
