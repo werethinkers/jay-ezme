@@ -7,14 +7,13 @@ import AppKit
 @MainActor final class KDLibrary: ObservableObject {
     static let shared = KDLibrary()
     static let page = KDPlaces.tools, routines = "Routines"
-    @Published var group = KDToolShelf.start
     @Published var chosen: String?
     @Published var making: KDBoxOwn?
 
     /// Opens the page of one tool, from anywhere.
     func show(_ id: String) {
         guard let tool = KDToolBox.tool(id) else { return }
-        making = nil; group = tool.own ? KDToolShelf.yours : tool.group; chosen = id
+        making = nil; chosen = id
         KDMainWindow.show()
         NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": Self.page])
     }
@@ -217,7 +216,6 @@ struct KDBoxEntry: View {
         draft.line = draft.kind == "chain" ? (draft.steps ?? []).compactMap { KDToolBox.tool($0.tool).map { store.name($0) } }.joined(separator: ", then ") : String(draft.body.prefix(60))
         store.keep(draft)
         KDLibrary.shared.making = nil
-        KDLibrary.shared.group = KDToolShelf.yours
     }
 }
 

@@ -457,28 +457,3 @@ struct EzMeOpenRequests: ViewModifier {
     }
 }
 
-/// A small menu in the browser header: where the browser opens (new window by default, this KeyDo window or the side panel).
-struct BrowserOpensMenu: View {
-    @AppStorage(BrowserOpenMode.key) private var opens = "window"
-    @State private var showStartup = false
-
-    var body: some View {
-        Menu {
-            Picker("Open links in", selection: $opens) {
-                Text("New window").tag("window")
-                Text("This KeyDo window").tag("here")
-                Text("Side panel").tag("panel")
-                Text("My usual browser").tag("mine")
-            }
-            Divider()
-            Button("On startup…") { showStartup = true }
-        } label: {
-            Image(systemName: "slider.horizontal.3").font(.system(size: 12, weight: .medium)).foregroundStyle(Butter.cocoa)
-                .frame(width: 26, height: 26)
-                .background(Butter.cocoa.opacity(0.06), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
-        }
-        .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-        .popover(isPresented: $showStartup, arrowEdge: .bottom) { BrowserStartupSettings() }
-        .help("Where the browser opens, and what it opens on startup")
-    }
-}

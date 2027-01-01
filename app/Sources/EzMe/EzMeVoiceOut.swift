@@ -73,7 +73,7 @@ enum KDHello {
     private var player: AVAudioPlayer?
     private var done: CheckedContinuation<Void, Never>?
     private var turn = 0
-    private var working = false
+    private var working = false { didSet { if oldValue != working { KDBubbleModel.shared.speaking = working } } }
 
     var speaking: Bool { working || mac?.isSpeaking == true || player?.isPlaying == true }
 

@@ -8,6 +8,9 @@ import WebKit
     @Published private(set) var progress: [String: Double] = [:]
     @Published private(set) var problems: [String: (title: String, line: String)] = [:]
     private var crashes: [String: [Date]] = [:]
+    /// If there is a page to go back or forward to.
+    @Published private(set) var ways: [String: (back: Bool, forward: Bool)] = [:]
+    func way(_ id: String, back: Bool, forward: Bool) { if ways[id]?.back != back || ways[id]?.forward != forward { ways[id] = (back, forward) } }
 
     func moved(_ id: String, _ value: Double, loading: Bool) {
         let next: Double? = loading && value < 1 ? max(0.08, value) : nil
@@ -19,7 +22,7 @@ import WebKit
         problems[id] = said
         progress[id] = nil
     }
-    func forget(_ id: String) { progress[id] = nil; problems[id] = nil; crashes[id] = nil }
+    func forget(_ id: String) { ways[id] = nil; progress[id] = nil; problems[id] = nil; crashes[id] = nil }
 
     /// A page that stopped working is loaded again by itself, but not for ever.
     func mayReload(_ id: String, now: Date = Date()) -> Bool {

@@ -107,7 +107,7 @@ var KD = (function () {
       }
       // "picture" and "pdf" first show the tools of that group.
       if (flat.length > 2 && it.tool.shelf && it.tool.group.toLowerCase().indexOf(flat) === 0) { score += 100; ok = true; }
-      if (score && (ok || score >= 85)) hits.push({ id: it.tool.id, score: score + (it.liked ? 12 : 0) - it.parts.length * 0.4 });
+      if (score && (ok || score >= 85)) hits.push({ id: it.tool.id, score: score + (it.liked ? 12 : 0) + (it.tool.place ? 6 : 0) - it.parts.length * 0.4 });
     }
     hits.sort(function (a, b) { return b.score - a.score; });
     return hits.slice(0, most || 40);
@@ -225,7 +225,7 @@ var KD = (function () {
   }
   function card(tool) {
     var m = mineOf(tool);
-    return { id: tool.id, name: tool.name, line: tool.line, group: tool.group, symbol: tool.symbol, also: tool.also, say: tool.say.slice(0, 3), fields: tool.fields, out: tool.out, ask: tool.ask, kind: tool.kind, live: tool.live, hidden: !!tool.hidden, own: own.indexOf(tool) >= 0 };
+    return { id: tool.id, name: tool.name, line: tool.line, group: tool.group, symbol: tool.symbol, also: tool.also, say: tool.say.slice(0, 3), fields: tool.fields, out: tool.out, ask: tool.ask, kind: tool.kind, live: tool.live, hidden: !!tool.hidden, own: own.indexOf(tool) >= 0, place: tool.place, site: tool.site, rank: tool.rank };
   }
 
   // Tools a person made: an instruction for AI, a website, words to paste, a few tools in a row, or one of their Apple Shortcuts.
@@ -247,8 +247,8 @@ var KD = (function () {
 
   // Every tool with its own examples. The page test runs this on the Mac, in the Mac's own JavaScript.
   function check() {
-    var before = host.now, wrong = [], done = 0;
-    host.now = function () { return new Date(2027, 0, 1, 10, 30, 0); };
+    var before = host.now, region = host.region, wrong = [], done = 0;
+    host.region = 'US'; host.now = function () { return new Date(2027, 0, 1, 10, 30, 0); };
     tools.forEach(function (tool) {
       tool.tests.forEach(function (one) {
         var given = one[0], wanted = one[1], values = typeof given === 'object' ? given : {};
@@ -259,18 +259,27 @@ var KD = (function () {
         if (!ok) wrong.push(tool.id + ' gave ' + text.slice(0, 90));
       });
     });
-    host.now = before;
+    host.now = before; host.region = region;
     return { tools: tools.length, done: done, wrong: wrong };
   }
   // What is shown: groups of tools with the names people see. Everything else leaves the library, and `quiet` ones stay for voice and routines.
-  function best(list, quiet) {
-    var kept = [];
+  // `forty` is the page: the big apps and what KeyDo does itself, each with its own short line. They come first when something is looked for.
+  function best(list, quiet, forty) {
+    var kept = [], rank = 0;
     list.forEach(function (part) {
       part[2].forEach(function (one) {
         var tool = byId[one[0]];
         if (!tool || kept.indexOf(tool) >= 0) throw new Error('best: ' + one[0]);
         tool.also += ' ' + tool.name + ' ' + tool.line; tool.name = one[1]; tool.line = one[2] || ''; tool.group = part[0]; tool.shelf = part[1];
         kept.push(tool);
+      });
+    });
+    forty.forEach(function (part) {
+      part[1].forEach(function (one) {
+        var tool = byId[one[0]];
+        if (!tool || tool.place) throw new Error('forty: ' + one[0]);
+        if (kept.indexOf(tool) < 0) { tool.group = part[0]; kept.push(tool); }
+        tool.also += ' ' + tool.name + ' ' + tool.line; tool.name = one[1]; tool.line = one[2] || ''; tool.site = one[3]; tool.place = part[0]; tool.rank = ++rank;
       });
     });
     quiet.forEach(function (id) { var tool = byId[id]; if (!tool) throw new Error('quiet: ' + id); tool.hidden = true; kept.push(tool); });

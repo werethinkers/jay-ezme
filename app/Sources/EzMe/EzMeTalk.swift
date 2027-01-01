@@ -387,7 +387,11 @@ final class KDSound: @unchecked Sendable {
     /// The Mac's own recogniser failed before, for example because its language is not downloaded. Then Apple's is asked first.
     private static var localFailed = false
 
-    func start(names: [String]) {
+    /// Sound from before the microphone was asked for: the words right after "Hey KeyDo".
+    private var lead: (() -> [AVAudioPCMBuffer])?
+
+    func start(names: [String], lead: (() -> [AVAudioPCMBuffer])? = nil) {
+        self.lead = lead
         token += 1
         let mine = token
         text = ""
@@ -430,7 +434,8 @@ final class KDSound: @unchecked Sendable {
         tapped = true
         piece = Date()
         engine.prepare()
-        do { try engine.start() } catch { fail("The microphone didn\u{2019}t start. Try again."); return }
+        do { try engine.start() } catch { _ = lead?(); lead = nil; fail("The microphone didn\u{2019}t start. Try again."); return }
+        if let lead { for buffer in lead() { sound.add(buffer) }; self.lead = nil }
         wake(mine)
         if found?.isAvailable == true { listen(to: first, mine) } else { oldOver = true }
     }
@@ -623,10 +628,14 @@ final class KDSound: @unchecked Sendable {
     private(set) var remove = 0
     /// KeyDo itself was in front.
     private(set) var own = false
+    /// Started with "Hey KeyDo": everything that is said is meant for KeyDo, and nothing is typed.
+    private(set) var called = false
+    /// "Hey KeyDo" alone was answered with "Yes?" already.
+    private var asked = false
     /// A text box in KeyDo that had the cursor.
     private(set) weak var field: NSTextView?
     /// The words can be typed somewhere.
-    var typing: Bool { !own || field != nil }
+    var typing: Bool { !called && (!own || field != nil) }
 
     private let mic = KDMic()
     private var began = Date(), lastWord = Date(), lastLoud = Date()
@@ -665,10 +674,12 @@ final class KDSound: @unchecked Sendable {
             self.length = text.split(separator: " ").count
             self.lastWord = Date()
             PillCenter.shared.hear(text)
+            KDBubbleModel.shared.words = text
         }
         mic.onLevel = { [weak self] value in
             if value > 0.5 { self?.lastLoud = Date() }
             PillCenter.shared.hear(level: value)
+            KDBubbleModel.shared.level = value
         }
         mic.onFail = { [weak self] message in
             guard let self else { return }
@@ -686,9 +697,11 @@ final class KDSound: @unchecked Sendable {
         }
     }
 
-    func begin(_ way: Way, remove: Int = 0, byFn: Bool = false) {
+    func begin(_ way: Way, remove: Int = 0, byFn: Bool = false, called: Bool = false, lead: (() -> [AVAudioPCMBuffer])? = nil) {
         guard !on else { return }
         self.byFn = byFn
+        self.called = called
+        if lead != nil || !called { asked = false }
         if KeyDoVoice.shared.phase != .off { KeyDoVoice.shared.stop(announce: false) }
         NotificationCenter.default.post(name: .keydoDictationYield, object: self)
         self.way = way
@@ -702,7 +715,11 @@ final class KDSound: @unchecked Sendable {
         on = true
         keydoTalking = way == .open
         PillCenter.shared.listen(open: way == .open)
-        mic.start(names: KeyDoVoice.shared.names)
+        KDBubbleModel.shared.words = ""
+        KDBubbleModel.shared.listening = true
+        // The voice gets ready while the person still talks.
+        if KDVoiceOut.kind == "here" { KDVoiceHere.shared.wake() }
+        mic.start(names: KeyDoVoice.shared.names, lead: lead)
         watchKeys()
         watch?.invalidate()
         watch = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
@@ -715,11 +732,24 @@ final class KDSound: @unchecked Sendable {
         end()
         PillCenter.shared.think()
         mic.stop { text in
-            let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            var clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if !clean.isEmpty { KDAssistant.spokenAt = Date() }
+            if self.called {
+                clean = KDWakeWords.rest(clean)
+                // Only the name was said. KeyDo answers, and listens once more.
+                if KDMatch.split(clean).isEmpty || KDMatch.split(clean) == ["keydo"], !self.asked {
+                    self.asked = true
+                    PillCenter.shared.settleTalk()
+                    Task { @MainActor in
+                        await KDVoiceOut.shared.say("Yes" + (KDMe.name.isEmpty ? "" : ", " + KDMe.name) + "?")
+                        if !self.on { self.begin(.open, called: true) }
+                    }
+                    return
+                }
+            }
             if self.give(clean) { return }
             NotificationCenter.default.post(name: .keydoPillSpoken, object: nil, userInfo: ["text": clean])
-            if clean.isEmpty { PillCenter.shared.say("I didn\u{2019}t hear anything. Hold \\ or fn and talk.") } else { PillCenter.shared.settleTalk() }
+            if clean.isEmpty { if self.called { PillCenter.shared.settleTalk() } else { PillCenter.shared.say("I didn\u{2019}t hear anything. Hold \\ or fn and talk.") } } else { PillCenter.shared.settleTalk() }
         }
     }
 
@@ -737,6 +767,8 @@ final class KDSound: @unchecked Sendable {
 
     private func end() {
         on = false
+        KDBubbleModel.shared.listening = false
+        KDBubbleModel.shared.level = 0
         keydoTalking = false
         watch?.invalidate(); watch = nil
         for key in keys { NSEvent.removeMonitor(key) }

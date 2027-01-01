@@ -54,7 +54,7 @@ struct KDOffer {
         }
         let web = quick ? await KDGmail.shared.feed() : await KDGmail.shared.inbox()
         let mails = web ?? []
-        if let first = mails.first(where: { one in one.unread && KDMailSense.real([one.asBrief]).count == 1 }) {
+        if let first = mails.first(where: { one in one.unread && KDMailSense.worth([one.asBrief]).count == 1 }) {
             list.append(KDOffer(id: "mail-" + first.id, ask: first.sender + " wrote: " + String(first.subject.prefix(60)) + ". Shall I write an answer?", button: "Write it") { KDAideRunner.shared.answer(first) })
         } else if web == nil, let first = await Task.detached(priority: .utility, operation: { KDMailSense.waiting(MacMail.recent(days: 7).items, now: Date()).first }).value {
             list.append(KDOffer(id: "mail-" + first.id, ask: first.sender + " is waiting for a reply. Shall I write it?", button: "Write it") {

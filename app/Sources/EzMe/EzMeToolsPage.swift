@@ -54,7 +54,7 @@ enum KDToolRows {
             KDToolRow(title: "Add-ons and help", line: "Packs, links to other apps", symbol: "ellipsis", parts: ["Marketplace", "Connectors", "Cloud Share", "Ask KeyDo"], picks: true),
         ]),
     ]
-    /// The first row of the page: what KeyDo makes, shown as it looks.
+    /// What KeyDo makes, shown as it looks. The browser has its own place at the top of the window.
     static let makers: [KDToolRow] = [
         KDToolRow(title: "Cards", line: "One person, one picture", symbol: "birthday.cake", parts: ["Cards", "WishStudio"]),
         KDToolRow(title: "Poster", line: "Any subject, in a second", symbol: "photo.artframe", parts: ["Poster"]),
@@ -127,8 +127,8 @@ struct KDToolPress: ViewModifier {
         VStack(alignment: .leading, spacing: 26) {
             box
             if query.isEmpty {
-                HStack(spacing: 14) { ForEach(KDToolRows.makers) { row in KDMakerTile(row: row, open: open) } }
                 KDToolShelf()
+                HStack(spacing: 14) { ForEach(KDToolRows.makers.filter { $0.title != "Browser" }) { row in KDMakerTile(row: row, open: open) } }
                 HStack(alignment: .top, spacing: 22) {
                     ForEach(KDToolRows.columns, id: \.title) { column in
                         VStack(alignment: .leading, spacing: 2) {
@@ -172,9 +172,9 @@ struct KDToolPress: ViewModifier {
     }
 
     private var results: some View {
-        let tools = Array(KDToolRows.find(query).prefix(6)), small = KDToolBox.find(query, most: 10)
+        let tools = Array(KDToolRows.find(query).prefix(6)), small = KDToolBox.find(query, most: 12)
         return VStack(alignment: .leading, spacing: 6) {
-            if !small.isEmpty { LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 120), spacing: 12), count: 5), spacing: 12) { ForEach(small) { tool in KDShelfTile(tool: tool) } }.padding(.bottom, 12) }
+            if !small.isEmpty { LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 120), spacing: 12), count: 4), spacing: 10) { ForEach(small) { tool in KDShelfTile(tool: tool) } }.padding(.bottom, 12) }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 180), spacing: 22), count: 3), alignment: .leading, spacing: 2) { ForEach(tools) { tool in KDToolLine(row: KDToolRow(title: tool.title, line: tool.line, symbol: tool.symbol, parts: [tool.id]), open: open) } }
             if tools.isEmpty, small.isEmpty {
                 VStack(alignment: .leading, spacing: 12) {

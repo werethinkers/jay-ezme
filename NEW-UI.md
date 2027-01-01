@@ -32,6 +32,10 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `EzMeEyes.swift` | Read my screen, reply to this, circle to search |
 | `EzMeGeminiPage.swift` | Answers and pictures from the person's own Gemini page, off until turned on. For own use: check Google's terms before this ships to customers |
 | `EzMeSecrets.swift` | Notices copied keys, offers to use them, keeps them out of the clipboard list |
+| `EzMeHeyKeyDo.swift` | "Hey KeyDo" and the voice bubble. Listening is off until a person turns it on, and only ever on the Mac |
+| `EzMeBrowserNew.swift` | How the browser looks: the list on the left, the address bar, find, history, downloads |
+| `EzMeBrowserCore.swift` | How it works: sign-in windows, a page's questions, other apps, history, closed and sleeping tabs, keys |
+| `EzMeBrowserTest.swift` | Tries the browser and the voice on a real Mac during the page test |
 | `EzMeBrowserLoad.swift` | Loading line, clear error pages, "Ask this page" |
 | `EzMeGmail.swift` | Gmail from the web: read, answer after Approve |
 | `EzMeAssistant.swift` | "Can I do this for you?" and the spoken conversation |
@@ -43,7 +47,7 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `EzMeHoliday.swift` | The real day of each holiday, for the calendar card |
 | `EzMeStillWindow.swift` | Keeps small windows the size KeyDo gives them (this fixed a crash) |
 | `Resources/Cards/` | The drawing code for cards, posters and invoices (JavaScript, no network) |
-| `Resources/Tools/best.js` | The hundred tools people see, in ten groups, with their names. The other files there hold about 600 more; add a short word to this list to bring one back. `node app/tests/tools-test.js` tries them |
+| `Resources/Tools/best.js` | The forty tools on the page, the hundred that are only found by name, and those for the voice. The other files there hold about 600 more; add a short word to a list to bring one back. `node app/tests/tools-test.js` tries them |
 | `EzMeToolBox.swift`, `EzMeToolBoxDo.swift` | The engine, what the person changed, hot keys, reading the selection, running a tool or several in a row |
 | `EzMeToolBoxMac.swift`, `EzMeToolBoxFiles.swift` | What a tool does on the Mac: windows, sound, settings, pictures, PDF, film, files with undo |
 | `EzMeToolBoxPanel.swift`, `EzMeToolShelf.swift`, `EzMeToolBoxPage.swift` | The window over any app (Control Command K), the tiles on the Tools page, and changing a tool |

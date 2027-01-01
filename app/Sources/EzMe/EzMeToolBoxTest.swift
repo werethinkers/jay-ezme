@@ -18,6 +18,22 @@ import PDFKit
         note("typed " + (typed.isEmpty ? "all right" : "WRONG: " + typed.map { $0.0 }.joined(separator: ", ")))
         note("routines " + routines())
         note("windows " + windows())
+        // Copied words never go to a website by themselves, selected ones do, and a copied link fits a box for links.
+        if let ask = KDToolBox.tool("chatgpt"), let find = KDToolBox.tool("google"), let share = KDToolBox.tool("share-facebook") {
+            let copied = KDBoxInput(text: "old secret"), chosen = KDBoxInput(text: "green tea", selected: true), link = KDBoxInput(text: "https://example.com/a")
+            let fine = KDBoxDo.fill(ask, [:], copied).isEmpty && KDBoxDo.fill(find, [:], copied).isEmpty && KDBoxDo.fill(ask, [:], chosen)["text"] == "green tea" && KDBoxDo.fill(find, [:], chosen)["text"] == "green tea" && KDBoxDo.fill(share, [:], link)["link"] == "https://example.com/a"
+            note("copied words " + (fine ? "stay here, all right" : "WRONG"))
+        }
+        // The signs of the twenty apps, fetched once like on a new Mac.
+        let sites = KDToolShelf.place(KDToolShelf.apps, KDToolBox.all).compactMap { $0.site }
+        sites.forEach { SiteIconStore.shared.ensure($0) }
+        for _ in 0..<40 { if sites.allSatisfy({ SiteIconCache.lookup($0) != nil }) { break }; await wait(0.5) }
+        var signs: [String] = []
+        for site in sites {
+            let name = SiteIconCache.host(site) ?? site, wide = SiteIconCache.lookup(site)?.size.width ?? 0
+            signs.append(wide > 0 ? "\(name) \(Int(wide))" : "\(name) MISSING")
+        }
+        note("app signs " + signs.joined(separator: ", "))
         await looks(open, save, wait)
         // Once is enough for the slow ones.
         guard !Butter.isDark else { return }
@@ -44,16 +60,12 @@ import PDFKit
         let library = KDLibrary.shared, panel = KDBoxPanel.shared
         open(.page(KDLibrary.page)); await wait(1.2)
         save(window.contentView, "60-library")
-        library.group = "Pictures"; await wait(0.9)
-        save(window.contentView, "61-library-pictures")
-        library.group = "Mac"; await wait(0.6)
-        save(window.contentView, "62-library-mac")
         library.chosen = "translate"; await wait(1.2)
         save(window.attachedSheet?.contentView, "62-library-change")
-        library.chosen = nil; library.group = "Yours"; await wait(0.9)
+        library.chosen = nil; await wait(0.9)
         library.making = KDBoxOwn(name: "Clean and post", kind: "chain", steps: [KDBoxStep(tool: "tidy"), KDBoxStep(tool: "spelling"), KDBoxStep(tool: "case")]); await wait(1.2)
         save(window.attachedSheet?.contentView, "63-library-own")
-        library.making = nil; library.group = KDToolShelf.start; await wait(0.8)
+        library.making = nil; await wait(0.8)
         open(.page(KDLibrary.routines)); await wait(1.0)
         save(window.contentView, "64-routines")
         KDRoutines.shared.editing = KDRoutine(name: "Photos to JPG", on: true, when: KDWhen(kind: "file", ends: "heic"), steps: [KDBoxStep(tool: "pic-convert"), KDBoxStep(tool: "tell", values: ["text": "The photo is ready"])]); await wait(0.9)
@@ -100,7 +112,7 @@ import PDFKit
         want("meeting, the next one", KDRoutine.near(at(1, 10, 5), 10, at(1, 9, 55), last: at(1, 9, 50)), true)
         want("meeting, over", KDRoutine.near(at(1, 10, 0), 10, at(1, 10, 5), last: nil), false)
         want("days in a row", KDRoutine.dayNames([1, 2, 3, 4, 5]) == "Sunday to Thursday" && KDRoutine.dayNames([2, 3, 4]) == "Monday to Wednesday" && KDRoutine.dayNames([2, 4, 6]) == "On Mondays, Wednesdays and Fridays", true)
-        for id in KDToolShelf.first where KDToolBox.tool(id) == nil { wrong.append("no tool " + id) }
+        if KDToolShelf.place(KDToolShelf.apps, KDToolBox.all).count != 20 || KDToolShelf.place(KDToolShelf.here, KDToolBox.all).count != 20 { wrong.append("the page does not show 20 and 20") }
         for one in KDRoutines.ideas { for step in one.steps where KDToolBox.tool(step.tool) == nil { wrong.append(one.name + ": no tool " + step.tool) }; if one.sentence.contains("nothing yet") { wrong.append(one.name + " is empty") } }
         let count = KDRoutines.ideas.count
         return wrong.isEmpty ? "\(count) ready ones, times all right" : "WRONG: " + wrong.joined(separator: " | ")

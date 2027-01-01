@@ -92,7 +92,7 @@ import ApplicationServices
     private let doing: [(String, String, String)] = [("Brief me", "sunrise", "brief me"), ("New on WhatsApp", "bubble.left", "read my whatsapp messages"), ("My mail", "envelope", "read my last mails"), ("Let\u{2019}s talk", "waveform", "let's talk"), ("Carousel", "rectangle.stack", "")]
 
     var body: some View {
-        ScrollView {
+        GeometryReader { room in ScrollView {
             VStack(spacing: 26) {
                 VStack(spacing: 8) {
                     Text(KDHello.opening(Date(), name: KDMe.name)).font(ZervaFonts.display(54)).tracking(-2.2).foregroundStyle(Color.white).multilineTextAlignment(.center).minimumScaleFactor(0.6).lineLimit(1)
@@ -120,15 +120,14 @@ import ApplicationServices
                         .buttonStyle(.kdPress)
                     }
                 }
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 70), spacing: 10), count: 7), spacing: 18) {
+                LazyVGrid(columns: Array(repeating: GridItem(.fixed(80), spacing: 10), count: min(7, places.count + 1)), spacing: 18) {
                     ForEach(Array(places.enumerated()), id: \.element.url) { index, site in KDBounceTile(title: site.title, lean: index % 2 == 0 ? -4 : 4, action: { state.open(site.url) }) { WebsiteIcon(url: site.url, title: site.title, size: 30) } }
                     KDBounceTile(title: "Add a site", lean: 4, action: add) { Image(systemName: "plus").font(.system(size: 20, weight: .bold)).foregroundStyle(Butter.onCoral) }
                 }
                 .frame(maxWidth: 620)
-                BrowserHomeFolders(state: state).padding(18).frame(maxWidth: 640).background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             }
-            .padding(.horizontal, 28).padding(.vertical, 60).frame(maxWidth: .infinity)
-        }
+            .padding(.horizontal, 28).padding(.vertical, 40).frame(maxWidth: .infinity, minHeight: room.size.height)
+        } }
         .background(KDBrowserSky())
         .onAppear { day.refresh() }
     }
@@ -136,10 +135,11 @@ import ApplicationServices
     /// The box takes commands too. A question or a search goes to the web, as in any browser.
     private func command(_ text: String) -> Void { if let job = KDAide.read(text, strict: true) { KDAideRunner.shared.run(job, into: nil) } }
 
+    static let usual: [(title: String, url: String)] = [(title: "Gmail", url: "https://mail.google.com"), (title: "Calendar", url: "https://calendar.google.com"), (title: "WhatsApp", url: "https://web.whatsapp.com"), (title: "YouTube", url: "https://www.youtube.com"), (title: "Claude", url: "https://claude.ai"), (title: "ChatGPT", url: "https://chatgpt.com")]
     /// The person's own sites, or six everyday ones until there are some.
     private var places: [(title: String, url: String)] {
         let own = saved.map { (title: $0.title, url: $0.url) }
-        return own.count > 1 ? own : own + [(title: "Gmail", url: "https://mail.google.com"), (title: "Calendar", url: "https://calendar.google.com"), (title: "WhatsApp", url: "https://web.whatsapp.com"), (title: "YouTube", url: "https://www.youtube.com"), (title: "Claude", url: "https://claude.ai"), (title: "ChatGPT", url: "https://chatgpt.com")].prefix(6 - own.count)
+        return own.count > 1 ? own : own + Self.usual.prefix(6 - own.count)
     }
     private var line: String {
         let next = day.today.first { !$0.allDay && $0.end > Date() }

@@ -93,6 +93,8 @@ import UniformTypeIdentifiers
         case 126 where tool == nil: selected = max(0, selected - 1); return true
         case 36, 76:
             // In a long text Return makes a new line, and Command with Return does it.
+            // A question for ChatGPT or Claude goes with Return, as it does there. Shift with Return makes the new line.
+            if let tool, tool.fields.count == 1, tool.fields[0].name == "Ask", !event.modifierFlags.contains(.shift) { go(); return true }
             if tool != nil, !event.modifierFlags.contains(.command), (window.firstResponder as? NSTextView)?.isFieldEditor == false { return false }
             if tool == nil { if rows.indices.contains(selected) { pick(rows[selected]) } } else { go() }
             return true
@@ -344,8 +346,10 @@ private struct KDBoxRow: View {
     var body: some View {
         Button(action: run) {
             HStack(spacing: 12) {
-                Image(systemName: tool.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(PillLook.coral).frame(width: 30, height: 30).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+                if tool.site != nil { KDBoxIcon(tool: tool, size: 30) } else { Image(systemName: tool.symbol).font(.system(size: 14, weight: .semibold)).foregroundStyle(PillLook.coral).frame(width: 30, height: 30).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 8, style: .continuous)) }
                 Text(store.name(tool)).font(ZervaFonts.text(15, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
+                // An app's name alone does not say what a press does.
+                if tool.site != nil { Text(tool.line).font(ZervaFonts.text(14)).foregroundStyle(PillLook.quiet).lineLimit(1) }
                 Spacer(minLength: 8)
                 if store.liked(tool) { Image(systemName: "star.fill").font(.system(size: 10)).foregroundStyle(PillLook.quiet) }
                 if chosen || store.of(tool).keys != nil { Text(store.of(tool).keys?.label ?? store.code(tool)).font(ZervaFonts.text(12, .medium)).foregroundStyle(PillLook.quiet).lineLimit(1) }

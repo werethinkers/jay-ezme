@@ -4,8 +4,9 @@
   // Opens a site with the words already in its search box. Nothing is read from the site.
   KD.start('Search the web', 'magnifyingglass');
   function s(id, name, line, url, also, say, icon) {
+    var asks = ['perplexity', 'chatgpt', 'claude'].indexOf(id) >= 0;
     var word = say || name.toLowerCase();
-    t(id, name, line, { f: ['text|Search for|text'], out: 'none', kind: 'web', live: false, also: 'search find website ' + (also || ''), s: icon, say: ['search ' + word + ' for {text}', word + ' {text}', 'find {text} on ' + word], run: function (v) { var x = KD.need(v.text, 'Type what to look for').trim().replace(/\s+/g, ' ').slice(0, 400); return { act: 'web', url: url.replace('{q}', enc(x)) }; }, tests: [['green tea', { act: 'web', url: url.replace('{q}', 'green%20tea') }]] });
+    t(id, name, line, { f: [asks ? 'text|Ask|text' : 'text|Search for|line'], out: 'none', kind: 'web', live: false, also: 'search find website ' + (also || ''), s: icon, say: ['search ' + word + ' for {text}', word + ' {text}', 'find {text} on ' + word], run: function (v) { var x = KD.need(v.text, 'Type what to look for').trim().replace(/\s+/g, ' ').slice(0, 400); return { act: 'web', url: url.replace('{q}', enc(x)) }; }, tests: [['green tea', { act: 'web', url: url.replace('{q}', 'green%20tea') }]] });
   }
   s('google', 'Google', 'The whole web', 'https://www.google.com/search?q={q}', 'internet');
   s('google-images', 'Google Images', 'Pictures of it', 'https://www.google.com/search?udm=2&q={q}', 'pictures photos', 'google images', 'photo');

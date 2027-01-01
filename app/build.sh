@@ -20,7 +20,9 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 # Test builds on a developer's own Mac can ask for the fast, finished version with this flag file (git ignores it).
 if [ -n "${OUT_DIR:-}" ] && [ -f ../fast-build-wanted.txt ]; then SWIFT_OPT="-O"; fi
 echo "Compiling KeyDo $VERSION ($BUILD)..."
-xcrun swiftc "${SWIFT_OPT:--O}" -wmo -num-threads "$(sysctl -n hw.ncpu)" -parse-as-library -swift-version 5 \
+# A line the compiler cannot make sense of is given up after two minutes in a test build, instead of ten.
+SLOW=(); [ -n "${OUT_DIR:-}" ] && SLOW=(-Xfrontend -solver-expression-time-threshold=120)
+xcrun swiftc "${SWIFT_OPT:--O}" ${SLOW[@]+"${SLOW[@]}"} -wmo -num-threads "$(sysctl -n hw.ncpu)" -parse-as-library -swift-version 5 \
   -target arm64-apple-macos14.0 \
   -sdk "$(xcrun --show-sdk-path --sdk macosx)" \
   Sources/EzMe/*.swift \

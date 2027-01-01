@@ -42,6 +42,10 @@ struct KDBoxTool: Codable, Identifiable, Equatable {
     /// Only for the voice and for routines, such as "louder": it has no tile.
     let hidden: Bool
     let own: Bool
+    /// On the page: among the big apps ("Apps") or what KeyDo does itself ("KeyDo"), in this order, and the website whose icon it shows.
+    let place: String?
+    let site: String?
+    let rank: Int?
 
     /// The first box takes the words that are selected or copied.
     var takesText: Bool { fields.first?.id == "text" && fields.first?.kind == "text" }
@@ -114,6 +118,7 @@ enum KDToolBox {
         // Passwords and draws need real chance, not a guessable one.
         let chance: @convention(block) () -> Double = { Double.random(in: 0..<1) }
         kd = made.objectForKeyedSubscript("KD")
+        kd?.objectForKeyedSubscript("host")?.setObject(Locale.current.region?.identifier ?? "US", forKeyedSubscript: "region" as NSString)
         kd?.objectForKeyedSubscript("host")?.setObject(chance, forKeyedSubscript: "random" as NSString)
         let store = UserDefaults.standard
         apply(mine: store.string(forKey: mineKey) ?? "{}", own: store.string(forKey: ownKey) ?? "[]")

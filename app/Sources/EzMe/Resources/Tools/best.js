@@ -1,5 +1,6 @@
-// What people see: the best hundred, ten in each group, with names that need no explanation. None of them needs a key.
-// The other files hold more tools than this list. To bring one back, add its short word here.
+// What people see: forty tools. Twenty open one of the world's biggest apps right at its most useful spot, twenty do the work in KeyDo. None needs a key.
+// Below them a hundred more in ten groups: they have no tile, but typing or saying what you need finds them.
+// The other files hold more tools than these lists. To bring one back, add its short word here.
 (function () {
   'use strict';
   var t = KD.t, old = KD.get;
@@ -26,6 +27,14 @@
   KD.drop('translate');
   mac('translate', 'Translate', { do: 'translate' }, 'character.bubble', 'language english spanish french german', ['translate (this |it |)(to|into) {to}', 'translate {text} (to|into) {to}', 'translate this'], { f: ['text|Text|text', 'to|To|choice|English|' + tongues], out: 'paste',
     v: function (v) { var to = tongues.split('~').filter(function (x) { return x.toLowerCase() === String(v.to).trim().toLowerCase(); })[0]; if (!to) KD.stop('I do not know that language yet'); return { to: to }; }, w: { act: 'mac', do: 'translate', text: 'hi', to: 'English' } });
+
+  // ---- two the big apps were missing ----
+  function web(id, name, icon, also, boxes, say, url, tests) { t(id, name, '', { f: boxes, out: 'none', kind: 'web', live: false, s: icon, also: also, say: say, run: function (v) { return { act: 'web', url: url(v) }; }, tests: tests }); }
+  web('drive-find', 'Google Drive', 'externaldrive', 'file document search storage', ['text|Search for|line'], ['find {text} (on|in) (my |google |)drive', 'search (my |google |)drive for {text}'], function (v) { return 'https://drive.google.com/drive/search?q=' + KD.enc(KD.need(v.text, 'Type what to look for').trim()); }, [['price list', { act: 'web', url: 'https://drive.google.com/drive/search?q=price%20list' }]]);
+  web('post-linkedin', 'LinkedIn', 'briefcase', 'post share work social write', ['text|Words|text'], ['(new |)post on linkedin', 'write a linkedin post'], function (v) { return 'https://www.linkedin.com/feed/?shareActive=true&text=' + KD.enc(KD.need(v.text, 'Type or copy the words first')); }, [['We are open', { act: 'web', url: 'https://www.linkedin.com/feed/?shareActive=true&text=We%20are%20open' }]]);
+  // Amazon has a shop of its own in many countries.
+  var shops = { US: 'com', IN: 'in', GB: 'co.uk', DE: 'de', AT: 'de', CH: 'de', FR: 'fr', IT: 'it', ES: 'es', NL: 'nl', BE: 'com.be', SE: 'se', PL: 'pl', IE: 'ie', TR: 'com.tr', CA: 'ca', MX: 'com.mx', BR: 'com.br', AU: 'com.au', NZ: 'com.au', JP: 'co.jp', SG: 'sg', AE: 'ae', SA: 'sa', EG: 'eg', ZA: 'co.za' };
+  old('amazon').run = function (v) { return { act: 'web', url: 'https://www.amazon.' + (shops[String(KD.host.region || 'US').toUpperCase()] || 'com') + '/s?k=' + KD.enc(KD.need(v.text, 'Type what to look for').trim()) }; };
 
   KD.best([
     ['Pictures', 'photo', [
@@ -58,5 +67,18 @@
     ['Work', 'briefcase', [
       ['meeting-time', 'Meeting time'], ['time-zone', 'Time zones'], ['currency', 'Currency'], ['add-tax', 'Add tax'], ['margin', 'Profit margin'],
       ['sum', 'Add up numbers'], ['time-sheet', 'Add up hours'], ['days-between', 'Days between'], ['loan', 'Loan payment'], ['who-owes', 'Who owes whom']]]
-  ], ['tell', 'phrase', 'brighter', 'darker', 'loudness', 'mute', 'unmute', 'mic-on', 'mic-off', 'play', 'music-stop', 'next-song', 'song-before', 'screen-off', 'lock']);
+  ], ['tell', 'phrase', 'brighter', 'darker', 'loudness', 'mute', 'unmute', 'mic-on', 'mic-off', 'play', 'music-stop', 'next-song', 'song-before', 'screen-off', 'lock'], [
+    ['Apps', [
+      ['new-whatsapp', 'WhatsApp', 'Message any number', 'https://web.whatsapp.com'], ['new-gmail', 'Gmail', 'Write a mail', 'https://mail.google.com'], ['new-event', 'Google Calendar', 'Add an event', 'https://calendar.google.com'], ['new-meet', 'Google Meet', 'Start a call', 'https://meet.google.com'],
+      ['new-zoom', 'Zoom', 'Start a meeting', 'https://zoom.us'], ['new-doc', 'Google Docs', 'New page', 'https://docs.new'], ['new-sheet', 'Google Sheets', 'New table', 'https://sheets.new'], ['drive-find', 'Google Drive', 'Find a file', 'https://drive.google.com'],
+      ['chatgpt', 'ChatGPT', 'Ask it', 'https://chatgpt.com'], ['claude', 'Claude', 'Ask it', 'https://claude.ai'], ['google', 'Google', 'Search', 'https://www.google.com'], ['youtube', 'YouTube', 'Find a video', 'https://www.youtube.com'],
+      ['directions', 'Google Maps', 'Get directions', 'https://maps.google.com'], ['pic-fit', 'Instagram', 'Fit a picture, nothing cut', 'https://www.instagram.com'], ['share-facebook', 'Facebook', 'Share a link', 'https://www.facebook.com'], ['post-linkedin', 'LinkedIn', 'Write a post', 'https://www.linkedin.com'],
+      ['new-post-x', 'X', 'Write a post', 'https://x.com'], ['new-notion', 'Notion', 'New page', 'https://www.notion.so'], ['spotify', 'Spotify', 'Find a song', 'https://open.spotify.com'], ['amazon', 'Amazon', 'Find a product', 'https://www.amazon.com']]],
+    ['KeyDo', [
+      ['pic-cut-out', 'Remove background', 'Of any photo'], ['pic-better', 'Enhance photo', 'Sharper and larger'], ['pic-smaller', 'Resize picture', 'To the size you need'], ['pic-convert', 'Convert picture', 'JPG, PNG, HEIC'],
+      ['pdf-join', 'Join PDFs', 'Into one file'], ['pdf-small', 'Compress PDF', 'Text cannot be copied after'], ['film-small', 'Compress video', 'Small enough to send'], ['film-cut', 'Cut video', 'Keep the good part'],
+      ['film-gif', 'Video to GIF', 'For chats and pages'], ['screen-film', 'Record screen', 'With one press'], ['screen-text', 'Text from screen', 'Copy what you cannot select'], ['spelling', 'Fix spelling', 'In any app'],
+      ['translate', 'Translate', '19 languages'], ['sort-folder', 'Tidy a folder', 'Each kind in its own folder'], ['doubles', 'Find duplicates', 'Get space back'], ['qr', 'QR code', 'For any link'],
+      ['currency', 'Currency', 'Today\u2019s rate'], ['two-windows', 'Two side by side', 'Windows, in one press'], ['awake', 'Stay awake', 'No sleep while you work'], ['password', 'Password', 'Strong, made here']]]
+  ]);
 })();

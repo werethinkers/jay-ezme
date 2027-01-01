@@ -49,16 +49,32 @@ import AppKit
 
     static func needsFiles(_ tool: KDBoxTool) -> Bool { tool.takesFiles && tool.fields.first?.hint != "none" }
 
-    /// Puts the selected or copied words into the first box that wants them.
+    /// Puts the selected or copied words into the first box that wants them. What is opened on a website gets selected words only: something that was
+    /// copied before, maybe a password, must never travel to a search or a chat without being seen. A copied link may stand in a box for links.
     static func fill(_ tool: KDBoxTool, _ values: [String: String], _ input: KDBoxInput) -> [String: String] {
         var all = values
         let words = input.text.trimmingCharacters(in: .newlines)
         guard !words.isEmpty else { return all }
-        if let first = tool.fields.first(where: { $0.kind == "text" }), (all[first.id] ?? "").isEmpty, KDBoxStore.shared.of(tool).values?[first.id] == nil { all[first.id] = words } else if let link = tool.fields.first(where: { $0.id == "link" || $0.id == "site" }), (all[link.id] ?? "").isEmpty, words.count < 500, words.contains("."), !words.contains(" "), !words.contains("\n") { all[link.id] = words }
+        let sends = tool.kind == "web" && !input.selected
+        if !sends, let first = tool.fields.first(where: { $0.kind == "text" || $0.id == "text" }), (all[first.id] ?? "").isEmpty, KDBoxStore.shared.of(tool).values?[first.id] == nil { all[first.id] = words } else if let link = tool.fields.first(where: { $0.id == "link" || $0.id == "site" }), (all[link.id] ?? "").isEmpty, words.count < 500, words.contains("."), !words.contains(" "), !words.contains("\n") { all[link.id] = words }
         return all
     }
 
     // MARK: Working
+
+    /// WhatsApp, Spotify and Zoom open in their own app when it is on this Mac, instead of a page that asks for it first.
+    static func nearest(_ url: URL, has: (String) -> Bool = { NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil }) -> URL {
+        let parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+        switch url.host ?? "" {
+        case "wa.me" where has("net.whatsapp.WhatsApp"):
+            var next = URLComponents(string: "whatsapp://send")
+            next?.queryItems = [URLQueryItem(name: "phone", value: url.lastPathComponent)] + (parts?.queryItems ?? [])
+            return next?.url ?? url
+        case "open.spotify.com" where url.path.hasPrefix("/search/") && has("com.spotify.client"):
+            return URL(string: "spotify:search:" + (url.lastPathComponent.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")) ?? url
+        default: return url
+        }
+    }
 
     static func work(_ tool: KDBoxTool, _ values: [String: String], files: [URL], app: NSRunningApplication?, deep: Int = 0) async -> Made {
         let answer = KDToolBox.run(tool.id, values)
@@ -67,7 +83,7 @@ import AppKit
         switch act {
         case "web":
             guard let address = answer["url"] as? String, let url = URL(string: address) else { return Made(problem: "That address does not work") }
-            return NSWorkspace.shared.open(url) ? Made(note: "Opened") : Made(problem: "No app on this Mac opens that")
+            return NSWorkspace.shared.open(nearest(url)) ? Made(note: "Opened") : Made(problem: "No app on this Mac opens that")
         case "links":
             let links = (answer["urls"] as? [String] ?? []).compactMap { URL(string: $0) }
             for link in links { NSWorkspace.shared.open(link) }

@@ -1,6 +1,7 @@
 // EzMeToolShelf.swift
-// The hundred tools on the Tools page: ten groups of ten, a picture and a name on each tile, and nothing else to read.
-// A press uses the tool. The three dots, or a right click, change it.
+// Forty tools on the Tools page. Twenty open one of the world's biggest apps at its most useful spot, twenty do the work in KeyDo.
+// A tile has a picture, a name and two or three words. A press uses the tool; the three dots, or a right click, change it.
+// Another hundred have no tile. Typing or saying what you need finds them.
 import SwiftUI
 import AppKit
 
@@ -9,36 +10,22 @@ import AppKit
     @ObservedObject private var store = KDBoxStore.shared
     @State private var keying = false
 
-    static let start = "Best", yours = "Yours"
-    /// One of every kind, for the first look. A star puts a tool in front of these.
-    static let first = ["pic-cut-out", "screen-text", "translate", "pdf-join", "sort-folder", "spelling", "pdf-small", "two-windows", "film-gif", "qr"]
-
-    private static let coral = Color(red: 0.988, green: 0.467, blue: 0.302), sky = Color(red: 0.749, green: 0.878, blue: 0.925), sun = Color(red: 0.965, green: 0.761, blue: 0.110), mint = Color(red: 0.757, green: 0.890, blue: 0.784), rose = Color(red: 0.973, green: 0.769, blue: 0.788)
+    static let apps = "Apps", here = "KeyDo"
+    private static let coral = Color(red: 0.988, green: 0.467, blue: 0.302), sky = Color(red: 0.749, green: 0.878, blue: 0.925), sun = Color(red: 0.965, green: 0.761, blue: 0.110), mint = Color(red: 0.757, green: 0.890, blue: 0.780), rose = Color(red: 0.965, green: 0.776, blue: 0.800)
     static func colour(_ group: String) -> Color {
         ["Pictures": coral, "PDF": sun, "Files": sky, "Video": rose, "Screen": mint, "Windows": sky, "Mac": sun, "Text": mint, "Create": coral, "Work": rose][group] ?? mint
     }
-
-    static func groups(_ tools: [KDBoxTool]) -> [String] {
-        var seen = Set<String>()
-        return [start] + tools.filter { !$0.own }.map(\.group).filter { seen.insert($0).inserted } + [yours]
-    }
-    private var shown: [KDBoxTool] {
-        switch library.group {
-        case Self.start:
-            let liked = store.favourites
-            return liked + (liked.count < 10 ? Self.first.compactMap { id in liked.contains { $0.id == id } ? nil : store.tools.first { $0.id == id } }.prefix(10 - liked.count) : [])
-        case Self.yours: return store.tools.filter(\.own)
-        default: return store.tools.filter { $0.group == library.group && !$0.own }
-        }
-    }
+    static func place(_ name: String, _ tools: [KDBoxTool]) -> [KDBoxTool] { tools.filter { $0.place == name }.sorted { ($0.rank ?? 0) < ($1.rank ?? 0) } }
+    /// What a person made, and what got a star and has no tile of its own here.
+    private var yours: [KDBoxTool] { store.tools.filter(\.own) + store.favourites.filter { !$0.own && $0.place == nil } }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 10) {
-                Text("100 tools").font(ZervaFonts.display(30)).tracking(-1.3).foregroundStyle(Butter.cocoa)
+                Text("40 tools").font(ZervaFonts.display(30)).tracking(-1.3).foregroundStyle(Butter.cocoa)
                 Button { keying = true } label: {
                     Text(KDBoxHotKeys.open?.label ?? "Set a key").font(ZervaFonts.text(14, .bold)).foregroundStyle(Butter.cocoa).padding(.horizontal, 11).frame(height: 32)
-                        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 9, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Butter.cocoa.opacity(0.35), lineWidth: 1)).contentShape(Rectangle())
+                        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 9, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Butter.cocoa.opacity(0.35), lineWidth: 1))
                 }
                 .buttonStyle(.kdPress).help("Opens the tools in any app")
                 .popover(isPresented: $keying, arrowEdge: .bottom) {
@@ -49,40 +36,49 @@ import AppKit
                     .padding(16)
                 }
                 Spacer(minLength: 8)
+                Button("Make your own") { library.making = KDBoxOwn(name: "", kind: "chain") }.buttonStyle(.kdBordered)
                 Button("Routines") { NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": KDLibrary.routines]) }.buttonStyle(.kdBordered)
             }
-            KDFlow(spacing: 6) { ForEach(Self.groups(store.tools), id: \.self) { name in KDChoice(title: name, active: library.group == name) { library.group = name } } }
-            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 120), spacing: 12), count: 5), spacing: 12) {
-                ForEach(shown) { tool in KDShelfTile(tool: tool) }
-                if library.group == Self.yours { make }
-            }
+            if !yours.isEmpty { part("Yours", yours) }
+            part("Your apps, one press", Self.place(Self.apps, store.tools))
+            part("Done right here", Self.place(Self.here, store.tools))
         }
         .sheet(isPresented: Binding(get: { library.making != nil || library.chosen != nil }, set: { if !$0 { library.making = nil; library.chosen = nil } })) {
             VStack(spacing: 0) {
-                HStack { Spacer(); Button { library.making = nil; library.chosen = nil } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.cocoa).frame(width: 34, height: 34).contentShape(Rectangle()) }.buttonStyle(.kdPress).keyboardShortcut(.cancelAction).accessibilityLabel("Close") }.padding([.top, .trailing], 10)
+                HStack { Spacer(); Button { library.making = nil; library.chosen = nil } label: { Image(systemName: "xmark").font(.system(size: 12, weight: .bold)).foregroundStyle(Butter.cocoa).frame(width: 34, height: 34).contentShape(Rectangle()) }.buttonStyle(.kdPress).keyboardShortcut(.cancelAction).accessibilityLabel("Close") }.padding(.horizontal, 10).padding(.top, 8)
                 if let made = library.making { KDBoxMaker(draft: made).id(made.id) } else if let id = library.chosen, let tool = store.tools.first(where: { $0.id == id }) { KDBoxDetail(tool: tool).id(id) } else { Spacer() }
             }
             .frame(width: 440, height: 560).background(Butter.butter)
         }
     }
 
-    private var make: some View {
-        Button { library.making = KDBoxOwn(name: "", kind: "chain") } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                Image(systemName: "plus").font(.system(size: 18, weight: .bold)).foregroundStyle(Butter.cocoa).frame(width: 42, height: 42)
-                Spacer(minLength: 8)
-                Text("Make your own").font(ZervaFonts.text(15, .bold)).foregroundStyle(Butter.cocoa)
-            }
-            .padding(14).frame(maxWidth: .infinity, alignment: .leading).frame(height: 116)
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Butter.cocoa.opacity(0.45), style: StrokeStyle(lineWidth: 1.5, dash: [6, 5]))).contentShape(Rectangle())
+    private func part(_ title: String, _ tools: [KDBoxTool]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(ZervaFonts.text(16, .bold)).foregroundStyle(Butter.cocoa)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(minimum: 150), spacing: 10), count: 4), spacing: 10) { ForEach(tools) { tool in KDShelfTile(tool: tool) } }
         }
-        .buttonStyle(.kdPress)
+        .padding(.top, 4)
     }
 
     /// A press on a tile: done at once when nothing is missing, or the small window with its boxes.
     static func use(_ tool: KDBoxTool) {
         let input = KDBoxInput.copied()
         if tool.fields.isEmpty, tool.ask.isEmpty, KDBoxStore.shared.out(tool) != "show" { KDBoxDo.start(tool.id, values: [:], input: input, app: nil) } else { KDBoxPanel.shared.open(tool, values: KDBoxDo.fill(tool, [:], input), input: input, app: nil) }
+    }
+}
+
+/// The app's own icon, or KeyDo's sign on a colour.
+@MainActor struct KDBoxIcon: View {
+    var tool: KDBoxTool
+    var size: CGFloat = 40
+    var body: some View {
+        if let site = tool.site {
+            WebsiteIcon(url: site, title: tool.name, size: size * 0.66).frame(width: size, height: size).background(Color.white, in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: size * 0.28, style: .continuous).stroke(Color.black.opacity(0.08), lineWidth: 1))
+        } else {
+            Image(systemName: tool.symbol).font(.system(size: size * 0.43, weight: .semibold)).foregroundStyle(Butter.onCoral).frame(width: size, height: size)
+                .background(KDToolShelf.colour(tool.group), in: RoundedRectangle(cornerRadius: size * 0.28, style: .continuous))
+        }
     }
 }
 
@@ -93,15 +89,17 @@ import AppKit
 
     var body: some View {
         Button { KDToolShelf.use(tool) } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                Image(systemName: tool.symbol).font(.system(size: 18, weight: .semibold)).foregroundStyle(Butter.onCoral).frame(width: 42, height: 42)
-                    .background(KDToolShelf.colour(tool.group), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                Spacer(minLength: 8)
-                Text(store.name(tool)).font(ZervaFonts.text(15, .bold)).tracking(-0.2).foregroundStyle(Butter.cocoa).lineLimit(2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 12) {
+                KDBoxIcon(tool: tool)
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(store.name(tool)).font(ZervaFonts.text(15, .bold)).tracking(-0.2).foregroundStyle(Butter.cocoa).lineLimit(1)
+                    if !tool.line.isEmpty { Text(tool.line).font(ZervaFonts.text(13)).foregroundStyle(Butter.inkMuted).lineLimit(1) }
+                }
+                Spacer(minLength: 0)
             }
-            .padding(14).frame(maxWidth: .infinity, alignment: .leading).frame(height: 116)
-            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(hovering ? Butter.cocoa : Color.clear, lineWidth: 2)).contentShape(Rectangle())
+            .padding(.horizontal, 12).frame(height: 66)
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(hovering ? Butter.cocoa : Color.clear, lineWidth: 2)).contentShape(Rectangle())
         }
         .buttonStyle(.kdPress)
         .overlay(alignment: .topTrailing) {
@@ -109,7 +107,7 @@ import AppKit
                 if hovering || store.liked(tool) { small(store.liked(tool) ? "star.fill" : "star", store.liked(tool) ? "Remove the star" : "Star") { store.change(tool) { $0.liked = $0.liked == true ? nil : true } } }
                 if hovering { small("ellipsis", "Change") { KDLibrary.shared.chosen = tool.id } }
             }
-            .padding(8)
+            .background(Butter.surface, in: RoundedRectangle(cornerRadius: 9, style: .continuous)).padding(4)
         }
         .onHover { hovering = $0 }
         .help(tool.line)
@@ -123,5 +121,43 @@ import AppKit
 
     private func small(_ symbol: String, _ name: String, _ action: @escaping () -> Void) -> some View {
         Button(action: action) { Image(systemName: symbol).font(.system(size: 12, weight: .bold)).foregroundStyle(symbol == "star.fill" ? Butter.burnt : Butter.cocoa).frame(width: 28, height: 28).contentShape(Rectangle()) }.buttonStyle(.kdPress).help(name).accessibilityLabel(name)
+    }
+}
+
+/// Ten of them on Today, like a dock: the ones with a star first, then a good start.
+@MainActor struct KDOnePress: View {
+    @ObservedObject private var store = KDBoxStore.shared
+    private static let start = ["new-whatsapp", "new-gmail", "new-event", "new-meet", "chatgpt", "pic-cut-out", "screen-text", "translate", "pdf-join", "screen-film"]
+    private var tools: [KDBoxTool] {
+        var list = Array(store.favourites.prefix(10))
+        for id in Self.start where list.count < 10 && !list.contains(where: { $0.id == id }) { if let tool = store.tools.first(where: { $0.id == id }) { list.append(tool) } }
+        return list
+    }
+    var body: some View {
+        HStack(alignment: .top, spacing: 6) { ForEach(tools) { tool in KDDockTile(tool: tool, name: store.name(tool)) } }
+    }
+}
+
+@MainActor private struct KDDockTile: View {
+    var tool: KDBoxTool
+    var name: String
+    @ObservedObject private var store = KDBoxStore.shared
+    @State private var over = false
+    @Environment(\.accessibilityReduceMotion) private var still
+    var body: some View {
+        Button { KDToolShelf.use(tool) } label: {
+            VStack(spacing: 7) {
+                KDBoxIcon(tool: tool, size: 50).offset(y: over && !still ? -3 : 0).shadow(color: .black.opacity(over ? 0.18 : 0.06), radius: over ? 9 : 4, y: over ? 6 : 2)
+                Text(name).font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(2).multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity).contentShape(Rectangle())
+        }
+        .buttonStyle(.kdPress).help(tool.line)
+        .onHover { inside in withAnimation(.spring(response: 0.3, dampingFraction: 0.65)) { over = inside } }
+        .contextMenu {
+            Button(store.liked(tool) ? "Remove the star" : "Star") { store.change(tool) { $0.liked = $0.liked == true ? nil : true } }
+            Button("Change\u{2026}") { NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": KDPlaces.tools]); KDLibrary.shared.chosen = tool.id }
+        }
+        .accessibilityLabel(name + ". " + tool.line)
     }
 }

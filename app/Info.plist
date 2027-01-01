@@ -66,8 +66,10 @@
 	<string>KeyDo reads your contacts, including Google contacts added to your Mac, only when you import them or ask KeyDo to write to somebody.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>KeyDo uses your location only when an app of yours shows where you are, like the city or place name.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Websites in KeyDo’s browser, such as Google Meet, can use your camera when you allow it there.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>KeyDo uses the microphone when you choose voice input for builder prompts and details.</string>
+	<string>KeyDo listens when you talk to it, for “Hey KeyDo” if you switch it on, and for calls in its browser.</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>KeyDo captures a selected screen area when you choose Crop screen.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

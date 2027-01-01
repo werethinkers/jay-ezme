@@ -60,7 +60,9 @@ const groups = {};
 for (const tool of KD.tools) groups[tool.group] = (groups[tool.group] || 0) + 1;
 console.log(Object.entries(groups).map(([g, n]) => n + ' ' + g).join(', '));
 const shown = KD.tools.filter(t => !t.hidden);
-if (shown.length !== 100) fail('best', shown.length + ' tools instead of 100');
+const forty = KD.list ? KD.list().filter(t => t.place) : KD.tools.filter(t => t.place);
+if (forty.length !== 40) fail('best', forty.length + ' tools on the page instead of 40');
+for (const t of forty) { if (!t.line || t.line.length > 30) fail(t.id, 'its line on the tile: ' + t.line); if (t.place === 'Apps' && !t.site) fail(t.id, 'no site for its icon'); }
 if (KD.tools.some(t => t.kind === 'ai')) fail('best', 'a tool needs a key');
 console.log(shown.length + ' tools and ' + (KD.tools.length - shown.length) + ' for voice only, ' + done + ' examples, ' + bad + ' wrong' + (untried.length ? ', without an example: ' + untried.join(' ') : ''));
 if (process.argv.includes('-v')) for (const tool of KD.tools) console.log(tool.id + ' | ' + tool.name + ' | ' + tool.line);

@@ -84,6 +84,7 @@ enum KDPlaces {
         Place(id: "Dashboard", title: "Today"),
         Place(id: "My shortcuts", title: "Shortcuts"),
         Place(id: tools, title: "Tools"),
+        Place(id: "Browser", title: "Browser"),
         Place(id: "Settings", title: "Settings"),
     ]
 
@@ -107,6 +108,7 @@ enum KDPlaces {
 
     static func place(for section: String) -> String {
         if section == "Dashboard" { return "Dashboard" }
+        if section == "Browser" { return "Browser" }
         if shortcutTabs.contains(where: { $0.id == section }) { return "My shortcuts" }
         if settingsTabs.contains(where: { $0.id == section }) { return "Settings" }
         return tools
@@ -278,7 +280,7 @@ enum KDPlaces {
     static let key = "keydoPinnedTools"
     @Published private(set) var names: [String]
 
-    private init() { names = UserDefaults.standard.stringArray(forKey: KDPins.key) ?? ["Cards", "Prompt Builder", "Clipboard", "Image Studio", "Files", "Timer and reminders"] }
+    private init() { names = UserDefaults.standard.stringArray(forKey: KDPins.key) ?? [] }
     func has(_ name: String) -> Bool { names.contains(name) }
     func toggle(_ name: String) {
         if let index = names.firstIndex(of: name) { names.remove(at: index) } else { names.append(name) }
@@ -429,7 +431,7 @@ enum KDCatalog {
             KDTool(title: "Browser", line: "Tabs, split view, side panel", symbol: "globe", also: "web internet safari chrome website search google", target: .page("Browser")),
             KDTool(title: "Apps and links", line: "Open anything you saved", symbol: "link", also: "website bookmark", target: .page("Apps & links")),
             KDTool(title: "Mac apps", line: "All the apps on this Mac", symbol: "macwindow", also: "desktop launch", target: .page("Desktop apps")),
-            KDTool(title: "100 tools", line: "For any app, with one key", symbol: "square.grid.3x3", code: "\u{2303}\u{2318}K", also: "all tools utilities more list convert pdf window", target: .page(KDLibrary.page)),
+            KDTool(title: "40 tools", line: "Your apps and KeyDo, with one key", symbol: "square.grid.3x3", code: "\u{2303}\u{2318}K", also: "all tools utilities more list convert pdf window", target: .page(KDLibrary.page)),
             KDTool(title: "Ask KeyDo", line: "Which tool does what", symbol: "questionmark.bubble", also: "help", target: .page("Ask KeyDo")),
         ]),
         KDJob(title: "Organise", symbol: "tray.full", tools: [
@@ -693,9 +695,13 @@ enum KDCatalog {
     /// Pinned tools, one press away. The keys that work everywhere stand under them.
     private var favourites: some View {
         VStack(alignment: .leading, spacing: 16) {
-            HStack(spacing: 8) {
-                ForEach(pins.names.compactMap { name in KDCatalog.all.first { $0.id == name } }.prefix(6)) { tool in KDLatelyChip(tool: tool, open: open) }
-                Spacer(minLength: 0)
+            KDOnePress()
+            // Only what was pinned by hand.
+            if UserDefaults.standard.stringArray(forKey: KDPins.key) != nil, !pins.names.isEmpty {
+                HStack(spacing: 8) {
+                    ForEach(pins.names.compactMap { name in KDCatalog.all.first { $0.id == name } }.prefix(6)) { tool in KDLatelyChip(tool: tool, open: open) }
+                    Spacer(minLength: 0)
+                }
             }
             waysIn
         }

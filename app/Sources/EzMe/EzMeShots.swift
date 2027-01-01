@@ -22,6 +22,14 @@ import AVFoundation
         guard let window = NSApp.windows.first(where: { !($0 is NSPanel) && $0.contentView != nil && $0.frame.width > 500 }) else { note("no window"); finish(folder); return }
         window.setFrame(NSRect(x: -4000, y: 100, width: 1180, height: 800), display: true)
         await wait(0.8)
+        // "browser" in shots-wanted.txt: only this part, for a quick look.
+        if ProcessInfo.processInfo.environment["EZME_ONLY"] == "browser" {
+            open(.page("Dashboard")); await wait(1); save(window.contentView, as: "01-today", in: folder)
+            open(.page("Browser")); await wait(1.4); save(window.contentView, as: "10-tool-Browser", in: folder)
+            await KDBrowserTest.run(open: open, note: note, save: { save($0, as: $1, in: folder) }, wait: wait)
+            finish(folder)
+            return
+        }
 
         let sample = NSTemporaryDirectory() + "keydo-sample.txt"
         try? "Sample".write(toFile: sample, atomically: true, encoding: .utf8)
@@ -137,6 +145,7 @@ import AVFoundation
         }
         note(steady ? "windows kept their size 40 times" : "windows did NOT keep their size")
         await KDBoxTest.run(folder, open: open, note: note, save: { save($0, as: $1, in: folder) }, wait: wait)
+        await KDBrowserTest.run(open: open, note: note, save: { save($0, as: $1, in: folder) }, wait: wait)
         note("assistant " + aide())
         note("sentences " + check())
         note("understood " + understood())
@@ -363,6 +372,10 @@ import AVFoundation
         check(KDAide.read("Give me my morning brief.", strict: true) == .brief && KDAide.read("Finish the slides for Leo", strict: true) == nil && KDAide.read("Call the printer about the boxes", strict: true) == nil, "goal or command: \(String(describing: KDAide.read("Give me my morning brief.", strict: true))) \(String(describing: KDAide.read("Finish the slides for Leo", strict: true))) \(String(describing: KDAide.read("Call the printer about the boxes", strict: true)))")
         let post = [BriefMail(id: "m1", sender: "Sofia Rossi", address: "sofia@harbor.example", subject: "The new price list", date: Date(), unread: true, flagged: false), BriefMail(id: "m2", sender: "Sofia Rossi", address: "sofia@harbor.example", subject: "The new price list", date: Date(), unread: true, flagged: false), BriefMail(id: "m3", sender: "Kim", address: "kim@parcel.example", subject: "Drive business growth with faster deliveries", date: Date(), unread: true, flagged: false), BriefMail(id: "m4", sender: "Visa", address: "visa@office.example", subject: "Your verification code", date: Date(), unread: true, flagged: false)]
         check(KDMailSense.worth(post).count == 1, "mail worth reading: \(KDMailSense.worth(post).count)")
+        let adverts = ["Protect Your Valuable Parcels with Parcel Secure", "Add your first order and see it arrive", "We Couldn\u{2019}t Reach You, Let\u{2019}s Get Your Account Live", "Happy New Year! Your 2026 Learning Year Wrap"]
+        let people = ["The new price list", "Re: Your Offer For Our New Office In Lisbon", "Can we meet on Tuesday?", "Your invoice for December", "Minutes of our call, and the next steps", "Start date for Clara", "Get well soon", "Add the date to the contract"]
+        for one in adverts { check(KDMailSense.selling(one), "advert: " + one) }
+        for one in people { check(!KDMailSense.selling(one), "not an advert: " + one) }
         let covered = KDSecrets.shown("my key is zrv_live_" + String(repeating: "a1", count: 12) + " thanks")
         check(covered == "my key is Zerva key, hidden thanks" && KDSecrets.shown("a task-list for Leo") == "a task-list for Leo" && KDSecrets.shown("risk-" + String(repeating: "b", count: 40)).hasPrefix("risk-"), "covered key: " + covered)
         check(KDAssistant.send("send it") && KDAssistant.send("Yes") && KDAssistant.send("yes, send it") && !KDAssistant.send("send it to Leo tomorrow") && !KDAssistant.send("what") && KDAssistant.change("no, change it") && KDAssistant.change("wait"), "should I send this")

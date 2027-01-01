@@ -1,7 +1,7 @@
 // EzMeVoiceHere.swift
 // A natural voice that runs on this Mac: free, private and without internet once it is here. The speech model (Supertonic 3, OpenRAIL-M, 129 MB) is fetched
 // once, checked, and kept in Application Support. A small program next to the app speaks (app/Sources/VoiceHelper, built by build.sh). It starts with the first
-// sentence and ends by itself after five quiet minutes. The notices are in Resources/Voice/LICENSES.txt.
+// sentence and ends by itself after fifteen quiet minutes. The notices are in Resources/Voice/LICENSES.txt.
 import SwiftUI
 import CryptoKit
 import NaturalLanguage
@@ -41,6 +41,10 @@ private final class KDVoiceHelper: @unchecked Sendable {
     }
     private func make(_ words: String, _ language: String, _ voice: Int) -> Data? {
         guard open(), let into else { return nil }
+        // A helper that hangs is ended, so the next sentence is spoken again.
+        let stuck = process, limit = DispatchWorkItem { if stuck?.isRunning == true { stuck?.terminate() } }
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 14, execute: limit)
+        defer { limit.cancel() }
         let clean = words.replacingOccurrences(of: "\t", with: " ").replacingOccurrences(of: "\n", with: " ").decomposedStringWithCompatibilityMapping
         do { try into.write(contentsOf: Data("\(voice)\t5\t1.06\t\(language)\t\(clean)\n".utf8)) } catch { close(); return nil }
         guard let head = line() else { close(); return nil }
@@ -63,7 +67,7 @@ private final class KDVoiceHelper: @unchecked Sendable {
     private func rest() {
         used += 1
         let mine = used
-        queue.asyncAfter(deadline: .now() + 300) { if mine == self.used { self.close() } }
+        queue.asyncAfter(deadline: .now() + 900) { if mine == self.used { self.close() } }
     }
 }
 
@@ -93,28 +97,75 @@ private final class KDVoiceHelper: @unchecked Sendable {
 
     // MARK: Getting it
 
-    /// `quietly` is for the first start: only over a normal connection, never over a phone's or a metered one.
+    /// The download that is running, if it waits for a better connection, and how often it broke off.
+    private var task: URLSessionDownloadTask?
+    private var session: URLSession?
+    private var quiet = false
+    private var kept: Data?
+    private var breaks = 0
+    /// It waits for Wi-Fi, because this connection costs money or is a phone. One press fetches it anyway.
+    @Published private(set) var held = false
+
+    /// `quietly` is for the first start: only over a normal connection, never over a phone's or a metered one. It waits for one, and it goes on where it broke off.
     func fetch(quietly: Bool = false) {
-        if case .loading = state { return }
         guard Self.able else { state = .failed("This build came without the voice. The Mac\u{2019}s own voice speaks."); return }
         guard !Self.here, let url = URL(string: Self.source) else { state = .ready; return }
-        state = .loading(0)
+        if task != nil {
+            // Asked for by hand now: the patient download makes room for one that starts at once.
+            guard quiet, !quietly else { return }
+            let old = session
+            task = nil; session = nil
+            old?.invalidateAndCancel()
+        }
+        quiet = quietly
+        held = false
+        if !quietly { breaks = 0 }
+        if case .loading = state {} else { state = .loading(0) }
         let setup = URLSessionConfiguration.default
+        setup.waitsForConnectivity = true
+        setup.timeoutIntervalForRequest = 90
+        setup.timeoutIntervalForResource = 60 * 60 * 24
         if quietly { setup.allowsExpensiveNetworkAccess = false; setup.allowsConstrainedNetworkAccess = false }
-        URLSession(configuration: setup, delegate: self, delegateQueue: nil).downloadTask(with: url).resume()
+        let line = URLSession(configuration: setup, delegate: self, delegateQueue: nil)
+        let next = kept.map { line.downloadTask(withResumeData: $0) } ?? line.downloadTask(with: url)
+        kept = nil
+        session = line
+        task = next
+        next.resume()
+    }
+    nonisolated func urlSession(_ session: URLSession, taskIsWaitingForConnectivity task: URLSessionTask) {
+        Task { @MainActor in if session === self.session, self.quiet { self.held = true } }
+    }
+    private func broke(_ line: URLSession, _ rest: Data?, _ problem: String) {
+        guard line === session else { return }
+        task = nil; session = nil
+        kept = rest
+        breaks += 1
+        // It tries again by itself: after ten seconds, a minute, five minutes, and then every half hour.
+        let waits: [Double] = [10, 60, 300], again = quiet, wait = breaks <= waits.count ? waits[breaks - 1] : 1800
+        if breaks > 1 { state = .failed(problem) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in MainActor.assumeIsolated { guard let self, self.task == nil, !Self.here, self.breaks < 40 else { return }; self.fetch(quietly: again) } }
     }
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didWriteData bytesWritten: Int64, totalBytesWritten: Int64, totalBytesExpectedToWrite: Int64) {
         let part = Int(Double(totalBytesWritten) / Double(max(totalBytesExpectedToWrite, 128_774_318)) * 100)
-        Task { @MainActor in if self.state != .loading(part) { self.state = .loading(min(99, part)) } }
+        Task { @MainActor in if session === self.session { if self.held { self.held = false }; if self.state != .loading(min(99, part)) { self.state = .loading(min(99, part)) } } }
     }
     nonisolated func urlSession(_ session: URLSession, downloadTask: URLSessionDownloadTask, didFinishDownloadingTo location: URL) {
         let problem = Self.unpack(location)
-        Task { @MainActor in self.state = problem.map { .failed($0) } ?? .ready }
+        Task { @MainActor in
+            guard session === self.session else { return }
+            self.held = false
+            if let problem { self.broke(session, nil, problem); return }
+            self.task = nil; self.session = nil
+            self.state = .ready
+            self.wake()
+        }
         session.finishTasksAndInvalidate()
     }
     nonisolated func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-        guard error != nil else { return }
-        Task { @MainActor in self.state = .failed("The voice could not be downloaded. Check the internet and try again.") }
+        guard let error else { return }
+        let rest = (error as NSError).userInfo[NSURLSessionDownloadTaskResumeData] as? Data
+        Task { @MainActor in self.broke(session, rest, "The voice could not be downloaded. KeyDo tries again by itself.") }
         session.finishTasksAndInvalidate()
     }
     /// Only the exact file that was tested is accepted, and only the six files that are needed are kept.
@@ -198,11 +249,18 @@ private final class KDVoiceHelper: @unchecked Sendable {
     static func run() {
         KDEars.prepare()
         KDVoiceOut.warm()
+        KDBubble.shared.apply()
+        KDWake.shared.begin()
+        // KeyDo's own voice comes back once for everybody who was left with the Mac's small one.
+        let store = UserDefaults.standard
+        if !store.bool(forKey: "keydoOwnVoiceBack") { store.set(true, forKey: "keydoOwnVoiceBack"); if store.string(forKey: KDVoiceOut.key) == "mac" { store.removeObject(forKey: KDVoiceOut.key) } }
         KDCircle.apply()
         Task { @MainActor in await KeyStore.settle(); KDSecrets.sweep(); SiteIconCache.freshen() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 8) {
             MainActor.assumeIsolated { if KDVoiceHere.here { if KDVoiceOut.kind == "here" { KDVoiceHere.shared.wake() } } else if KDVoiceHere.able, KDVoiceOut.kind != "natural" { KDVoiceHere.shared.fetch(quietly: true) } }
         }
+        // The signs of the apps on the Tools page, fetched once.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { MainActor.assumeIsolated { SiteIconStore.shared.prefetch(KDToolShelf.place(KDToolShelf.apps, KDToolBox.all).compactMap { $0.site }) } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { MainActor.assumeIsolated { KDAssistant.shared.welcome() } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 45) { MainActor.assumeIsolated { if !KDTalk.shared.on, !KDSheet.shared.on { KDHearing.askAboutOther() } } }
         watch = NotificationCenter.default.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: .main) { note in
