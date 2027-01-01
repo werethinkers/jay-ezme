@@ -161,7 +161,7 @@ import AppKit
             .frame(maxWidth: .infinity).contentShape(Rectangle())
         }
         .buttonStyle(.kdPress).help(tool.line)
-        .onHover { inside in withAnimation(.spring(response: 0.3, dampingFraction: 0.65)) { over = inside } }
+        .onHover { inside in withAnimation(KDMotion.press) { over = inside } }
         .contextMenu {
             Button(store.liked(tool) ? "Remove the star" : "Star") { store.change(tool) { $0.liked = $0.liked == true ? nil : true } }
             Button("Change\u{2026}") { NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": KDPlaces.tools]); KDLibrary.shared.chosen = tool.id }

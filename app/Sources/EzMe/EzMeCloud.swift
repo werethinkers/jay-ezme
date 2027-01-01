@@ -390,16 +390,26 @@ final class EzMeCloud: ObservableObject {
 
     // MARK: - Push (this Mac -> cloud)
 
+    /// Size and date of the text files that were read last. A file that did not change is not read and worked out again every five seconds.
+    private var stamps: [String: String] = [:]
+    private static func stamp(_ url: URL) -> String? {
+        guard let about = try? FileManager.default.attributesOfItem(atPath: url.path), let size = about[.size] as? NSNumber, let date = about[.modificationDate] as? Date else { return nil }
+        return "\(size) \(date.timeIntervalSince1970)"
+    }
+
     private func push() async throws {
         guard let folder = profile, let session = try await freshSession() else { return }
         let fm = FileManager.default
+        // Settings, keys and the folders with pictures are looked at every half minute; a changed shortcut still goes up within five seconds.
+        let whole = stamps.isEmpty || tick % 6 == 0
 
         // Text files at the top of the profile folder, with this Mac's folder path replaced by a token.
         var seenText = Set<String>()
         for url in (try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isRegularFileKey])) ?? []
         where url.pathExtension.lowercased() == "json" && url.lastPathComponent != Self.manifestName {
+            let path = url.lastPathComponent, stamp = Self.stamp(url)
+            if let stamp, stamps[path] == stamp, manifest[path] != nil { seenText.insert(path); continue }
             guard let raw = try? String(contentsOf: url, encoding: .utf8) else { continue }
-            let path = url.lastPathComponent
             seenText.insert(path)
             let content = tokenize(raw, folder: folder)
             let sha = Self.sha256(content)
@@ -407,7 +417,13 @@ final class EzMeCloud: ObservableObject {
                 try await upsertFile(path: path, content: content, sha: sha, session: session)
                 manifest[path] = ManifestEntry(sha: sha, remote: sha)
             }
+            stamps[path] = stamp
         }
+        for key in manifest.keys where !whole && !key.hasPrefix("media:") && key != Self.settingsPath && key != Self.secretsPath && !seenText.contains(key) {
+            try await deleteFile(path: key, session: session)
+            manifest[key] = nil
+        }
+        guard whole else { return }
         // Settings.
         let settings = tokenize(Self.settingsSnapshot(), folder: folder)
         let settingsSHA = Self.sha256(settings)

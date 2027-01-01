@@ -177,7 +177,7 @@ private struct KDBounceTile<Icon: View>: View {
             .frame(maxWidth: .infinity).contentShape(Rectangle())
         }
         .buttonStyle(.kdPress)
-        .onHover { inside in withAnimation(.spring(response: 0.32, dampingFraction: 0.55)) { over = inside } }
+        .onHover { inside in withAnimation(KDMotion.press) { over = inside } }
     }
 }
 

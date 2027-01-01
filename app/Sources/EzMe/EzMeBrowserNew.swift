@@ -357,6 +357,9 @@ struct KDAddressBar: View {
                 }
             }
             if web, !typing {
+                Button { KDReader.turn(state.webViews[state.selectedID]) } label: { Image(systemName: "text.justify.leading").font(.system(size: 13, weight: .semibold)).foregroundStyle(Butter.cocoa).frame(width: 28, height: 28).contentShape(Rectangle()) }
+                    .buttonStyle(.kdPress).help("Only the article  \u{21E7}\u{2318}E. Right click to hear it.").accessibilityLabel("Read without the rest").keyboardShortcut("e", modifiers: [.command, .shift])
+                    .contextMenu { Button("Read it aloud") { KDReader.listen(state.webViews[state.selectedID]) } }
                 Button { if kept == nil { state.saveCurrent(title: state.current?.title ?? "", url: url, tags: [], note: "", collection: "Favorites") }; star = true } label: {
                     Image(systemName: kept == nil ? "star" : "star.fill").font(.system(size: 13, weight: .semibold)).foregroundStyle(kept == nil ? Butter.cocoa : Butter.burnt).frame(width: 28, height: 28).contentShape(Rectangle())
                 }

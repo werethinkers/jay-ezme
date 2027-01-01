@@ -999,7 +999,7 @@ enum KDCatalog {
             .frame(maxWidth: .infinity).background(paint).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(over ? Butter.cocoa : Color.clear, lineWidth: 2)).contentShape(Rectangle())
         }
-        .buttonStyle(.kdPress).onHover { inside in withAnimation(.spring(response: 0.34, dampingFraction: 0.62)) { over = inside } }
+        .buttonStyle(.kdPress).onHover { inside in withAnimation(KDMotion.press) { over = inside } }
         .accessibilityLabel("Make: " + name)
     }
 

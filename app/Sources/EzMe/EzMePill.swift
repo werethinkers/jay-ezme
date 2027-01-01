@@ -191,7 +191,7 @@ struct PillRow: Identifiable {
             let caret = KDCaret.find(screenTop: top)
             DispatchQueue.main.async { MainActor.assumeIsolated { PillCenter.shared.showList(caret, turn) } }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) { [weak self] in MainActor.assumeIsolated { self?.showList(nil, turn) } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.07) { [weak self] in MainActor.assumeIsolated { self?.showList(nil, turn) } }
         watchHold()
     }
 
@@ -205,7 +205,7 @@ struct PillRow: Identifiable {
         place()
         window.ignoresMouseEvents = false
         window.orderFrontRegardless()
-        withAnimation(PillLook.morph) { list = .pill }
+        withAnimation(.easeOut(duration: 0.1)) { list = .pill }
     }
     private var searchBag = Set<AnyCancellable>()
 
