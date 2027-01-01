@@ -273,7 +273,7 @@ final class EzMeCloud: ObservableObject {
             let folder = Self.profileDirectory(identity: newSession.email)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             profile = folder
-            manifest = loadManifest(folder)
+            manifest = loadManifest(folder); stamps = [:]
             let remoteFiles = try await listRemoteFiles()
             let remoteMedia = try await listRemoteMedia()
             if remoteFiles.isEmpty && remoteMedia.isEmpty {
@@ -328,6 +328,7 @@ final class EzMeCloud: ObservableObject {
         session = nil
         profile = nil
         manifest = [:]
+        stamps = [:]
         lastSynced = nil
         lastError = nil
         status = "Signed out. Nothing from your account is left on this Mac."
@@ -340,7 +341,7 @@ final class EzMeCloud: ObservableObject {
         guard session != nil else { return }
         if profile?.standardizedFileURL != folder.standardizedFileURL || manifest.isEmpty {
             profile = folder
-            manifest = loadManifest(folder)
+            manifest = loadManifest(folder); stamps = [:]
         }
         guard timer == nil else { return }
         pullRequested = true
@@ -405,12 +406,13 @@ final class EzMeCloud: ObservableObject {
 
         // Text files at the top of the profile folder, with this Mac's folder path replaced by a token.
         var seenText = Set<String>()
-        for url in (try? fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isRegularFileKey])) ?? []
-        where url.pathExtension.lowercased() == "json" && url.lastPathComponent != Self.manifestName {
+        // A folder or a file that cannot be read for a moment is not a deleted one.
+        let inside = try fm.contentsOfDirectory(at: folder, includingPropertiesForKeys: [.isRegularFileKey])
+        for url in inside where url.pathExtension.lowercased() == "json" && url.lastPathComponent != Self.manifestName {
             let path = url.lastPathComponent, stamp = Self.stamp(url)
             if let stamp, stamps[path] == stamp, manifest[path] != nil { seenText.insert(path); continue }
-            guard let raw = try? String(contentsOf: url, encoding: .utf8) else { continue }
             seenText.insert(path)
+            guard let raw = try? String(contentsOf: url, encoding: .utf8) else { continue }
             let content = tokenize(raw, folder: folder)
             let sha = Self.sha256(content)
             if manifest[path]?.sha != sha {
