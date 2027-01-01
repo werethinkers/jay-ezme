@@ -114,6 +114,11 @@ struct PillRow: Identifiable {
         case .make(let kind, let about): return PillRow(id: "do", title: KDMake.title(kind), text: about, key: "", symbol: KDMake.symbol(kind), run: run)
         case .handy: return KDHandyRunner.preview(words).map { PillRow(id: "do", title: $0.title, text: $0.line, key: "", symbol: $0.symbol, run: run) }
         case .tool(let tool): return PillRow(id: "do", title: tool.title, text: tool.line, key: "", symbol: tool.symbol, run: run)
+        case .box(let id, let values):
+            guard let tool = KDToolBox.tool(id) else { return nil }
+            // A small sum shows its answer before Return is pressed.
+            if tool.kind == "js", tool.live, !values.isEmpty, let answer = KDToolBox.run(id, values)["text"] as? String { return PillRow(id: "do", title: answer.components(separatedBy: "\n")[0], text: tool.name, key: "", symbol: tool.symbol, run: run) }
+            return PillRow(id: "do", title: KDBoxStore.shared.name(tool), text: tool.line, key: "", symbol: tool.symbol, run: run)
         default: return nil
         }
     }
@@ -369,7 +374,18 @@ struct PillRow: Identifiable {
         if !query.isEmpty || search.phraseMode {
             // "\ birthday card for Emma" in plain words: the command itself is the first row.
             if query.contains(" ") || search.phraseMode, let row = PillCenter.command(query, run: { [weak self] in self?.select?(Clip(key: "/keydo-do", name: "KeyDo", text: query, group: "KeyDo"), false) }) { next.append(row) }
+            // A tool whose short word was typed in full comes first, then the person's shortcuts, then more tools.
+            let small = query.count > 1 && !search.phraseMode ? KDToolBox.find(query, most: 4) : []
+            func boxed(_ tool: KDBoxTool) -> PillRow { PillRow(id: "x-" + tool.id, title: KDBoxStore.shared.name(tool), text: tool.line, key: "", symbol: tool.symbol, run: { [weak self] in self?.select?(Clip(key: "/keydo-tool", name: tool.name, text: tool.id, group: "KeyDo"), false) }) }
+            let exact = small.first { KDBoxStore.shared.code($0).dropFirst().lowercased() == query.lowercased() }
+            if let exact, !search.results.contains(where: { displayTrigger($0.key).dropFirst().lowercased() == query.lowercased() }) { next.append(boxed(exact)) }
             for clip in search.results.prefix(5) { next.append(row(clip)) }
+            // "\\tip 84": the tool with what goes in. A shortcut of the person's own always goes first.
+            if next.isEmpty, query.contains(" "), let meant = KDToolBox.typed(query), let tool = KDToolBox.tool(meant.id) {
+                let answer = tool.kind == "js" && tool.live ? (KDToolBox.run(meant.id, meant.values)["text"] as? String)?.components(separatedBy: "\n").first : nil
+                next.append(PillRow(id: "do", title: answer ?? KDBoxStore.shared.name(tool), text: answer == nil ? tool.line : tool.name, key: "", symbol: tool.symbol, run: { [weak self] in self?.select?(Clip(key: "/keydo-tool", name: tool.name, text: KDBoxDo.pack(meant.id, meant.values), group: "KeyDo"), false) }))
+            }
+            for tool in small where tool.id != exact?.id && next.count < 4 { next.append(boxed(tool)) }
             if !query.isEmpty {
                 for tool in KDCatalog.find(query).prefix(2) where next.count < 5 && query.count > 1 {
                     next.append(PillRow(id: "t-" + tool.id, title: tool.title, text: tool.line, key: "", symbol: tool.symbol, run: { [weak self] in self?.select?(Clip(key: "/keydo-do", name: "KeyDo", text: "open " + tool.title, group: "KeyDo"), false) }))

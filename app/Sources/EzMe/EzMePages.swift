@@ -442,6 +442,9 @@ import AppKit
     @AppStorage(KDVoiceOut.key) private var voiceOut = ""
     @AppStorage(KDVoiceHere.voiceKey) private var voiceWho = 0
     @ObservedObject private var voiceHere = KDVoiceHere.shared
+    @ObservedObject private var wake = KDWake.shared
+    @AppStorage(KDWake.key) private var heyKeyDo = false
+    @AppStorage(KDBubble.key) private var bubble = "always"
     @AppStorage(KDAssistant.paceKey) private var pace = "normal"
     @AppStorage(KDAssistant.welcomeKey) private var welcome = "open"
     @AppStorage("keydoWelcomeAloud") private var welcomeAloud = true
@@ -485,6 +488,7 @@ import AppKit
         .sheet(isPresented: $names) { LifeWordsSheet(first: false, done: { names = false }) }
         .sheet(isPresented: $teach) { KDHearingView(done: { teach = false }) }
         .onChange(of: circleKey) { _, _ in KDCircle.apply() }
+        .onChange(of: bubble) { _, _ in KDBubble.shared.apply() }
         .sheet(isPresented: $reserved) {
             VStack(alignment: .trailing, spacing: 12) {
                 ReservedWordsSettings()
@@ -509,18 +513,24 @@ import AppKit
             if clipboardKey { row("Also with \u{2318}C twice", "Off, so copying twice by accident opens nothing.") { toggle($doubleCopy) } }
             row("Words shortcuts cannot be", "Keeps commands and shortcuts from clashing.") { Button("Choose") { reserved = true }.buttonStyle(.kdBordered) }
         case "Voice":
-            row("Language", earLine) { choices([("", "This Mac")] + KDLanguages.all.map { ($0.id, $0.name) }, $language) }
-            row("Your name", "Say it three times and KeyDo knows it from then on, however the microphone hears it.") { Button("Teach it") { KDHearing.shared.again(); teach = true }.buttonStyle(.kdBordered) }
             row("KeyDo\u{2019}s voice", voiceLine) {
                 HStack(spacing: 8) {
-                    choices([("here", "KeyDo"), ("mac", "This Mac"), ("natural", "Online")], Binding(get: { voiceOut.isEmpty ? KDVoiceOut.kind : voiceOut }, set: { voiceOut = $0; if $0 == "here" { voiceHere.fetch() } }))
+                    choices([("here", "KeyDo"), ("mac", "This Mac"), ("natural", "Online")], Binding(get: { voiceOut.isEmpty ? "here" : voiceOut }, set: { voiceOut = $0; if $0 == "here" { voiceHere.fetch() } }))
                     Button("Hear it") { Task { await KDVoiceOut.shared.say(KDHello.opening(Date(), name: KDMe.name) + ". " + KDHello.line()) } }.buttonStyle(.kdBordered)
                 }
             }
-            if KDVoiceOut.kind == "here", voiceHere.state == .ready {
-                row("Who speaks", "Six voices. They speak 31 languages.") { choices(KDVoiceHere.voices.map { ("\($0.id)", $0.name) }, Binding(get: { "\(voiceWho)" }, set: { voiceWho = Int($0) ?? 0; Task { await KDVoiceOut.shared.say("Hello" + (KDMe.name.isEmpty ? "" : ", " + KDMe.name) + ". This is how I sound.") } })) }
+            if voiceOut.isEmpty || voiceOut == "here" {
+                if voiceHere.state == .ready {
+                    row("Who speaks", "Six voices. They speak 31 languages.") { choices(KDVoiceHere.voices.map { ("\($0.id)", $0.name) }, Binding(get: { "\(voiceWho)" }, set: { voiceWho = Int($0) ?? 0; Task { await KDVoiceOut.shared.say("Hello" + (KDMe.name.isEmpty ? "" : ", " + KDMe.name) + ". This is how I sound.") } })) }
+                } else if voiceHere.held || { if case .loading = voiceHere.state { return false }; return true }() {
+                    row("Get the voice now", "129 MB, once. Until then the Mac\u{2019}s own voice speaks.") { Button("Download") { voiceHere.fetch() }.buttonStyle(.kdProminent) }
+                }
             }
-            row("Talk with fn", "Hold fn and talk, or press it twice. One more press stops.") { toggle($fnTalk) }
+            row("Say \u{201C}Hey KeyDo\u{201D}", wakeLine) { Toggle("", isOn: Binding(get: { heyKeyDo }, set: { KDWake.shared.set($0) })).labelsHidden().toggleStyle(.kdSwitch) }
+            row("Voice bubble", "Press it and talk, in any app. Drag it where you like.") { choices([("always", "Always"), ("talking", "While talking"), ("off", "Off")], $bubble) }
+            row("Language", earLine) { choices([("", "This Mac")] + KDLanguages.all.map { ($0.id, $0.name) }, $language) }
+            row("Your name", "Say it three times and KeyDo knows it from then on, however the microphone hears it.") { Button("Teach it") { KDHearing.shared.again(); teach = true }.buttonStyle(.kdBordered) }
+            row("Talk to type", "Hold fn and talk, or press it twice. Your words are written where the cursor is.") { toggle($fnTalk) }
             if fnTalk, KDFnKey.isShared {
                 row("Free the fn key", "Your Mac also uses fn, for emoji or dictation. Under \u{201C}Press globe key to\u{201D}, choose Do Nothing.") { Button("Keyboard settings") { KDFnKey.openKeyboardSettings() }.buttonStyle(.kdBordered) }
             }
@@ -587,11 +597,17 @@ import AppKit
         case .old: return "Read on this Mac when it can, otherwise by Apple."
         }
     }
+    private var wakeLine: String {
+        if case .blocked(let why) = wake.state { return why }
+        if wake.state == .headphones { return "Resting: an open microphone makes music in Bluetooth headphones sound bad. Choose the Mac\u{2019}s own microphone in System Settings, Sound, and it listens again." }
+        return heyKeyDo ? "On. The microphone stays open, and this Mac alone listens for the name. Nothing is kept or sent." : "KeyDo answers without a key. The microphone then stays open, and this Mac alone listens for the name."
+    }
     private var voiceLine: String {
-        switch KDVoiceOut.kind {
+        switch voiceOut.isEmpty ? "here" : voiceOut {
         case "natural": return "Uses your ElevenLabs, Google or OpenAI key, and the words that are read go to them. ElevenLabs is free for 10,000 characters a month, for your own use."
         case "here":
             switch voiceHere.state {
+            case .loading where voiceHere.held: return "Waiting for Wi-Fi. 129 MB, once."
             case .loading(let part): return "Coming, \(part)%. 129 MB, once."
             case .failed(let why): return why
             case .none: return "A natural voice on this Mac, free and private. 129 MB, once."

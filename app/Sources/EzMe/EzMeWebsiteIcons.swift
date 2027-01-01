@@ -86,7 +86,10 @@ enum SiteIconFetcher {
         let scheme = page.scheme ?? "https"
         guard let root = URL(string: "\(scheme)://\(host)/") else { return nil }
         let session = URLSession(configuration: .ephemeral)
-        var candidates: [URL] = []
+        var candidates: [URL] = known(host)
+        // The big ones say where their sign is. Their start page only asks for a sign-in.
+        for address in candidates { if let image = await picture(address, session) { return image } }
+        candidates = []
         if let html = await text(root, session) { candidates.append(contentsOf: iconLinks(in: html, base: root)) }
         if let direct = URL(string: "\(scheme)://\(host)/favicon.ico") { candidates.append(direct) }
         if let service = URL(string: "https://www.google.com/s2/favicons?domain=\(host)&sz=128") { candidates.append(service) }
@@ -94,6 +97,13 @@ enum SiteIconFetcher {
             if let image = await picture(candidate, session) { return image }
         }
         return nil
+    }
+
+    /// Google gives its apps one address pattern for their signs. All of them live on google.com, so their own pages do not help.
+    static let names = ["mail.google.com": "gmail", "calendar.google.com": "calendar", "meet.google.com": "meet", "drive.google.com": "drive", "docs.new": "docs", "sheets.new": "sheets", "maps.google.com": "maps"]
+    static func known(_ host: String) -> [URL] {
+        guard let name = names[host.hasPrefix("www.") ? String(host.dropFirst(4)) : host] else { return [] }
+        return ["https://www.gstatic.com/images/branding/product/2x/" + name + "_2020q4_48dp.png", "https://ssl.gstatic.com/images/branding/product/2x/" + name + "_2020q4_48dp.png", "https://www.gstatic.com/images/branding/product/2x/" + name + "_48dp.png"].compactMap { URL(string: $0) }
     }
 
     private static func request(_ url: URL) -> URLRequest {
