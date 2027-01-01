@@ -17,7 +17,7 @@ for look in light dark; do
   HOME_DIR="$(mktemp -d)"; mkdir -p "$HOME_DIR/Library/Preferences" "$HOME_DIR/Library/Application Support" "$HOME_DIR/Documents" "$HOME_DIR/Desktop" "$HOME_DIR/Downloads"
   defaults delete "$TEST_ID" >/dev/null 2>&1
   dark=NO; [ "$look" = dark ] && dark=YES
-  EZME_ONLY="$(head -1 ../shots-wanted.txt 2>/dev/null)" EZME_SHOTS="$OUT/$look" CFFIXED_USER_HOME="$HOME_DIR" "$BIN" -keydoDarkLook "$dark" -keydoWelcomeDone YES -keydoWhatsNewSkip YES -keydoKeychainUsed NO -ezmeTourSeen YES -ApplePersistenceIgnoreState YES >"$OUT/$look.txt" 2>&1 &
+  EZME_ONLY="$(head -1 ../shots-wanted.txt 2>/dev/null)" EZME_SHOTS="$OUT/$look" CFFIXED_USER_HOME="$HOME_DIR" "$BIN" -keydoDarkLook "$dark" -keydoWelcomeDone YES -keydoWithoutAccount YES -keydoWhatsNewSkip YES -keydoKeychainUsed NO -ezmeTourSeen YES -ApplePersistenceIgnoreState YES >"$OUT/$look.txt" 2>&1 &
   pid=$!
   # What the main thread is busy with, when the flag file says so.
   if grep -q sample ../shots-wanted.txt 2>/dev/null; then (sleep 2; sample "$pid" 110 4 -file "$OUT/$look-sample.txt" >/dev/null 2>&1) & fi
