@@ -1,5 +1,8 @@
 # KeyDo 5.20
 
+- **Rest the pointer on a picture in Clipboard and a bigger preview opens beside it.**
+- **Organize now has three options at the top:** Shortcuts, Collections and Clipboard, each with how many are waiting. Collections organizes the pictures and media in collection records (name, shortcut word, context, rename the file). Clipboard goes through the pictures you copied: give each a name and, if you like, keep it as a shortcut with your own word and context. Finished ones do not come back. Keyboard safety checked: the key tap, popup and voice are untouched.
+
 - **Say it, and a popup opens.** "Organise" opens the Organize popup (now also plays films and sounds, with play and scrub controls). "My Calendar" shows a month over the popup: pick a day, see its events, add one (it goes to your jaykumarjain@gmail.com calendar when that is on this Mac) or remove one. "Apps" lists every KeyDo tool and your apps with their shortcut word in small letters; press one to open it (card apps open the card popup). "My Files" opens the My Files page. The first time, the calendar asks for the Mac's calendar permission.
 - **Card with AI now uses your ChatGPT (OpenAI) key first**, the same key and image model as Create image, then Google Gemini, with two minutes at most per picture maker so the popup never waits for ever. If it still fails, the popup now says why.
 

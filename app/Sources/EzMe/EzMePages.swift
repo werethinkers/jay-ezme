@@ -346,6 +346,7 @@ import AppKit
                         LazyVStack(spacing: 6) {
                             ForEach(items) { entry in
                                 KDListRow(title: title(entry), line: [entry.app, ago(entry.date)].filter { !$0.isEmpty }.joined(separator: ", "), symbol: entry.isImage ? "photo" : (entry.isLink ? "link" : "text.alignleft"), active: entry.id == now?.id, trailing: entry.pinned ? "Pinned" : "") { chosen = entry.id; said = "" }
+                                    .modifier(KDHoverPicture(entry: entry))
                             }
                         }
                         .padding(.bottom, 12)
@@ -649,5 +650,35 @@ struct KDSyncChip: View {
         .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .contentShape(Rectangle()).onTapGesture(perform: open)
         .accessibilityLabel("Account: " + (signedIn ? cloud.email : "not signed in") + ", " + line)
+    }
+}
+
+
+/// Rest the pointer on a picture in the clipboard list and a larger preview opens beside it.
+struct KDHoverPicture: ViewModifier {
+    let entry: ClipboardEntry
+    @State private var showing = false
+    @State private var waiting: DispatchWorkItem?
+
+    func body(content: Content) -> some View {
+        if !entry.isImage { content } else {
+            content
+                .onHover { inside in
+                    waiting?.cancel()
+                    if inside {
+                        let work = DispatchWorkItem { showing = true }
+                        waiting = work
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: work)
+                    } else { showing = false }
+                }
+                .popover(isPresented: $showing, arrowEdge: .trailing) {
+                    Group {
+                        if let image = EzMeImageCache.load(contentsOfFile: KeyDoClipboard.imageFolder.appendingPathComponent(entry.imageFile).path) {
+                            Image(nsImage: image).resizable().scaledToFit().frame(maxWidth: 420, maxHeight: 420)
+                        } else { Text("No preview").foregroundStyle(Butter.inkMuted).padding(30) }
+                    }
+                    .padding(10).background(Butter.cream)
+                }
+        }
     }
 }
