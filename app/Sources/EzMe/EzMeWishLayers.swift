@@ -63,6 +63,27 @@ enum WishLayerKind {
 
 // MARK: - Canvas
 
+/// The soft dotted floor the card sits on.
+struct WishDotGrid: View {
+    var body: some View {
+        ZStack {
+            WZ.bg
+            Canvas { context, size in
+                let step: CGFloat = 20
+                var y: CGFloat = 10
+                while y < size.height {
+                    var x: CGFloat = 10
+                    while x < size.width {
+                        context.fill(Path(ellipseIn: CGRect(x: x - 1, y: y - 1, width: 2, height: 2)), with: .color(WZ.muted.opacity(0.2)))
+                        x += step
+                    }
+                    y += step
+                }
+            }
+        }
+    }
+}
+
 struct WishCanvas: View {
     var template: ImageTemplate?
     var preview: NSImage?
@@ -73,8 +94,15 @@ struct WishCanvas: View {
     var onResize: (String, Double, Double, Double, Double) -> Void = { _, _, _, _, _ in }
     /// Colour and icon of a changing layer (nil for fixed ones).
     var tintFor: (TemplateSlot) -> (Color, String, String)? = { _ in nil }
+    /// When the studio shows its own zoom menu it passes the level here (0 means fit the whole card) and hides the small zoom bar.
+    var externalZoom: Binding<CGFloat>? = nil
+    var showsZoomBar = true
     /// 1 = fitted (page width for a tall page, the whole card otherwise). Bigger zooms in; the canvas scrolls.
-    @State private var zoom: CGFloat = 1
+    @State private var ownZoom: CGFloat = 1
+    private var zoom: CGFloat {
+        get { externalZoom?.wrappedValue ?? ownZoom }
+        nonmutating set { if let externalZoom { externalZoom.wrappedValue = newValue } else { ownZoom = newValue } }
+    }
     @State private var origin: [String: CGPoint] = [:]
     /// Where a box being dragged is right now. Only this small view redraws while dragging; the studio is told once, on release.
     @State private var live: [String: CGPoint] = [:]
@@ -117,18 +145,19 @@ struct WishCanvas: View {
 
     var body: some View {
         ZStack {
-            RadialGradient(colors: [WZ.panel2, WishSimpleTheme.stage], center: .center, startRadius: 40, endRadius: 520)
+            WishDotGrid()
             if let template, let preview {
                 GeometryReader { geo in
                     let aspect = CGFloat(template.pixelWidth) / CGFloat(max(1, template.pixelHeight))
                     let fitBoth = max(50, min(geo.size.width - 32, (geo.size.height - 32) * aspect))
                     let base = aspect < 0.9 ? max(50, geo.size.width - 32) : fitBoth
-                    let w = base * zoom, h = w / aspect
+                    let shown: CGFloat = zoom <= 0 ? fitBoth / base : zoom
+                    let w = base * shown, h = w / aspect
                     ScrollView([.horizontal, .vertical]) {
                     ZStack {
                     ZStack(alignment: .topLeading) {
                         Image(nsImage: preview).resizable().interpolation(.high).frame(width: w, height: h)
-                            .overlay(Rectangle().stroke(WZ.goldLine, lineWidth: 1)).shadow(color: .black.opacity(0.35), radius: 14, y: 6)
+                            .overlay(Rectangle().stroke(WZ.goldLine, lineWidth: 1)).shadow(color: .black.opacity(0.16), radius: 16, y: 6)
                             .onTapGesture { selected = nil }
                         ForEach(template.slots) { slot in
                             let boxW = max(46, w * slot.w), boxH = max(28, h * slot.h)
@@ -187,7 +216,7 @@ struct WishCanvas: View {
                     }
                     .frame(width: max(geo.size.width, w + 32), height: max(geo.size.height, h + 32))
                     }
-                    .overlay(alignment: .topTrailing) { zoomBar(fitScale: fitBoth / base) }
+                    .overlay(alignment: .topTrailing) { if showsZoomBar { zoomBar(fitScale: fitBoth / base) } }
                 }
             } else {
                 Text("Choose a background in step 1.").font(ZervaFonts.text(13)).foregroundStyle(WishSimpleTheme.muted)
@@ -226,6 +255,9 @@ struct WishLayerProperties: View {
     var slotID: String
     @Binding var template: ImageTemplate
     var onRemoved: () -> Void
+    /// The studio's side panel shows the look (style) and the words (content) on two tabs; elsewhere everything is shown.
+    enum Part { case all, content, style }
+    var part: Part = .all
     @State private var nameDraft = ""
     @State private var size = 0.06
     @State private var optionsDraft = ""
@@ -241,12 +273,15 @@ struct WishLayerProperties: View {
     var body: some View {
         if let slot {
             VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Text("Layer").font(ZervaFonts.text(13, .semibold))
-                    Spacer()
-                    Button("Remove") { remove() }.buttonStyle(.kdPress).foregroundStyle(WishSimpleTheme.accent).font(ZervaFonts.text(12))
+                if part != .style {
+                    HStack {
+                        Text("Layer").font(ZervaFonts.text(13, .semibold))
+                        Spacer()
+                        Button("Remove") { remove() }.buttonStyle(.kdPress).foregroundStyle(WishSimpleTheme.accent).font(ZervaFonts.text(12))
+                    }
                 }
                 if kind != .function && kind != .logo && kind != .shortcuts { modeSwitch(slot) }
+                if part != .style {
                 Text(explanation(slot)).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
                 labelled("Name") {
                     TextField("name", text: $nameDraft).textFieldStyle(.kdField).onSubmit { rename() }
@@ -258,7 +293,8 @@ struct WishLayerProperties: View {
                         WishLayerOps.setRequired(value, key: slot.key, model: model)
                     })).toggleStyle(.checkbox).font(ZervaFonts.text(12))
                 }
-                if slot.kind == .text {
+                }
+                if part != .content && slot.kind == .text {
                     labelled("Text size") {
                         KDSlider(value: $size, in: 0.02...0.16, onEditingChanged: { editing in
                             if !editing, let i = index { template.slots[i].fontSize = size }
@@ -296,7 +332,29 @@ struct WishLayerProperties: View {
                             }
                         }
                     }
+                    labelled("Alignment") {
+                        HStack(spacing: 4) {
+                            ForEach(["left", "center", "right"], id: \.self) { side in
+                                Button { if let i = index { template.slots[i].align = side } } label: {
+                                    Image(systemName: side == "left" ? "text.alignleft" : (side == "center" ? "text.aligncenter" : "text.alignright"))
+                                        .font(.system(size: 13, weight: .medium)).foregroundStyle(WZ.text)
+                                        .frame(maxWidth: .infinity).padding(.vertical, 7)
+                                        .background(RoundedRectangle(cornerRadius: 7).fill(slot.align == side ? WishSimpleTheme.accent.opacity(0.2) : Color.clear))
+                                        .contentShape(Rectangle())
+                                }.buttonStyle(.kdPress)
+                            }
+                        }
+                        .padding(2).background(RoundedRectangle(cornerRadius: 9).fill(WZ.panel2))
+                    }
                     Toggle("Bold", isOn: Binding(get: { slot.bold }, set: { if let i = index { template.slots[i].bold = $0 } })).toggleStyle(.checkbox).font(ZervaFonts.text(12))
+                } else if part != .content {
+                    labelled("Box width: \(Int((slot.w * 100).rounded()))% of the card") {
+                        KDSlider(value: Binding(get: { slot.w }, set: { if let i = index { template.slots[i].w = min(1, max(0.05, $0)) } }), in: 0.05...1)
+                    }
+                    labelled("Box height: \(Int((slot.h * 100).rounded()))% of the card") {
+                        KDSlider(value: Binding(get: { slot.h }, set: { if let i = index { template.slots[i].h = min(1, max(0.03, $0)) } }), in: 0.03...1)
+                    }
+                    Text("You can also drag the corners on the card.").font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted)
                 }
                 if !message.isEmpty { Text(message).font(ZervaFonts.text(11)).foregroundStyle(WishSimpleTheme.muted) }
             }

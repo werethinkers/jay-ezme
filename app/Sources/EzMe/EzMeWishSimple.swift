@@ -89,6 +89,12 @@ struct WishSimpleStudio: View {
     @State private var phrases = ""
     @State private var drawing = false
     @State private var filterDraft: Double?
+    /// The canvas zoom (1 = readable size, 0 = fit the whole card), the side panel tab, the "Ask KeyDo" box and a custom base colour.
+    @State private var zoomLevel: CGFloat = 1
+    @State private var inspectorTab = 0
+    @State private var askText = ""
+    @State private var customBackground = Color.white
+    @State private var customTask: Task<Void, Never>?
 
     private var appID: String { model.appID }
     /// The template a card starts with: set in Activate, used in Use. Saved per app.
@@ -113,7 +119,7 @@ struct WishSimpleStudio: View {
     private var active: Bool { (design?.version ?? 0) > 0 }
     private var backgroundHex: String { WishLookStore.backgroundHex(appID) }
 
-    private let steps = [("Choose Background", "Get your backgrounds"), ("Canvas", "Place your layers"), ("Name the App", "Save your shortcut"), ("Preview the App", "Make a card")]
+    private let steps = [("Background", "Get your backgrounds"), ("Design", "Place your layers"), ("Name the app", "Save your shortcut"), ("Preview", "Make a card")]
 
     private var startStep: some View {
         PromptStep(model: model, heading: headingBinding, lookFiles: $lookFiles, note: $note, showPrompt: $showPrompt,
@@ -145,7 +151,6 @@ struct WishSimpleStudio: View {
                     .frame(maxWidth: 1400, maxHeight: .infinity, alignment: .topLeading)
                     .frame(maxWidth: .infinity)
                 }
-                .safeAreaInset(edge: .bottom, spacing: 0) { actionBar }
             }
         }
         .background(WishSimpleTheme.paper)
@@ -202,37 +207,76 @@ struct WishSimpleStudio: View {
 
     // MARK: Rail
 
-    /// The four steps as tabs along the top, with Publish at the right.
+    /// The top bar: WishStudio, the app's name, the four steps joined by a line, then Back, Publish and Continue.
     private var topTabs: some View {
+        HStack(spacing: 16) {
+            HStack(spacing: 10) {
+                Image(systemName: "gift").font(.system(size: 18, weight: .medium)).foregroundStyle(Butter.coral)
+                    .frame(width: 42, height: 42)
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Butter.coral.opacity(0.12)))
+                Text("WishStudio").font(ZervaFonts.text(22, .bold)).foregroundStyle(WZ.text)
+            }
+            Rectangle().fill(WZ.line.opacity(0.6)).frame(width: 1, height: 28)
+            Button { model.askRename(model.app) } label: {
+                HStack(spacing: 8) {
+                    Text(model.app.name).font(ZervaFonts.text(15, .medium)).foregroundStyle(WZ.text).lineLimit(1)
+                    Image(systemName: "pencil").font(.system(size: 12, weight: .medium)).foregroundStyle(WZ.text)
+                }
+                .padding(.horizontal, 14).padding(.vertical, 8)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(WZ.panel))
+                .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(WZ.line.opacity(0.6), lineWidth: 1))
+            }
+            .buttonStyle(.kdPress).help("Rename this app")
+            HStack(spacing: 5) {
+                Image(systemName: "checkmark.circle.fill").foregroundStyle(WishSimpleTheme.green)
+                Text("Saved").foregroundStyle(WZ.muted)
+            }
+            .font(ZervaFonts.text(12.5, .medium)).help("Every change is saved as you make it.")
+            Spacer(minLength: 8)
+            stepper
+            Spacer(minLength: 8)
+            if step > 0 {
+                Button { go(step - 1) } label: { Image(systemName: "chevron.left") }.buttonStyle(SimpleQuietButton()).help("Back")
+            }
+            Button { publishApp() } label: { Label(active ? "Publish update" : "Publish", systemImage: "paperplane") }
+                .buttonStyle(SimpleQuietButton())
+                .help("Saves the app and makes it ready to use with its command word. Publishing to a marketplace is not available yet.")
+            if step < 3 {
+                Button { go(step + 1) } label: { Text("Continue \u{2192}") }.buttonStyle(SimplePrimaryButton())
+            }
+        }
+        .padding(.horizontal, 28).padding(.vertical, 12)
+        .background(WishSimpleTheme.paper)
+        .overlay(alignment: .bottom) { Divider().overlay(WishSimpleTheme.line) }
+    }
+
+    private var stepper: some View {
         HStack(spacing: 8) {
             ForEach(Array(steps.enumerated()), id: \.offset) { index, item in
                 let done = index == 0 ? designID != nil : index == 1 ? !(template?.slots.isEmpty ?? true) : index == 2 ? active : false
+                if index > 0 { Rectangle().fill(WZ.line.opacity(0.8)).frame(width: 30, height: 1) }
                 Button { go(index) } label: {
                     HStack(spacing: 8) {
                         ZStack {
-                            Circle().fill(step == index ? WishSimpleTheme.accent : done ? WishSimpleTheme.green.opacity(0.22) : Color.white.opacity(0.08))
-                            if done && step != index { Image(systemName: "checkmark").font(ZervaFonts.text(9, .bold)).foregroundStyle(WishSimpleTheme.green) }
-                            else { Text("\(index + 1)").font(ZervaFonts.text(11, .semibold)).foregroundStyle(step == index ? WZ.ink : WZ.muted) }
+                            Circle().fill(step == index ? Butter.coral : (done ? WishSimpleTheme.green.opacity(0.18) : Color.clear))
+                            Circle().strokeBorder(step == index ? Color.clear : WZ.line, lineWidth: 1)
+                            if done && step != index {
+                                Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(WishSimpleTheme.green)
+                            } else {
+                                Text("\(index + 1)").font(ZervaFonts.text(12, .semibold)).foregroundStyle(step == index ? WZ.ink : WZ.text)
+                            }
                         }
-                        .frame(width: 22, height: 22)
-                        Text(item.0).font(ZervaFonts.text(13, .semibold))
+                        .frame(width: 28, height: 28)
+                        Text(item.0).font(ZervaFonts.text(14, step == index ? .bold : .medium)).foregroundStyle(step == index ? WZ.accent : WZ.text).lineLimit(1)
                     }
-                    .padding(.horizontal, 12).padding(.vertical, 7)
-                    .background(Capsule().fill(step == index ? WZ.accent.opacity(0.16) : Color.clear))
+                    .padding(.leading, 5).padding(.trailing, 14).padding(.vertical, 4)
+                    .background(Capsule().fill(step == index ? Butter.coral.opacity(0.13) : Color.clear))
                     .contentShape(Capsule())
                 }
                 .buttonStyle(.kdPress)
-                .foregroundStyle(step == index ? WZ.accent : WishSimpleTheme.ink)
                 .help(item.1)
             }
-            Spacer()
-            Button { publishApp() } label: { Label(active ? "Publish update" : "Publish", systemImage: "paperplane.fill") }
-                .buttonStyle(SimplePrimaryButton())
-                .help("Saves the app and makes it ready to use with its command word. Publishing to a marketplace is not available yet.")
         }
-        .padding(.horizontal, 40).padding(.vertical, 10)
-        .background(WishSimpleTheme.paper)
-        .overlay(alignment: .bottom) { Divider().overlay(WishSimpleTheme.line) }
     }
 
     /// Publish: make the app live (the same as Activate), from any tab.
@@ -286,13 +330,6 @@ struct WishSimpleStudio: View {
             if let word = WishAppLink.commandWord(for: model.app) { Text("\\" + word + "-").font(.system(size: 12, design: .monospaced)).foregroundStyle(WishSimpleTheme.accent) }
             Text(detail).font(ZervaFonts.text(12)).foregroundStyle(WishSimpleTheme.muted).lineLimit(1).help(detail)
             Spacer()
-            stepPill(step + 1)
-            if step > 0 && step < 3 {
-                Button { go(step - 1) } label: { Text("\u{2190} Back") }.buttonStyle(SimpleQuietButton())
-            }
-            if step < 3 {
-                Button { go(step + 1) } label: { Text(step == 0 ? "Continue to canvas \u{2192}" : "Continue \u{2192}") }.buttonStyle(SimplePrimaryButton())
-            }
         }
         .padding(.bottom, 12)
     }
@@ -700,42 +737,291 @@ struct WishSimpleStudio: View {
 
     // MARK: Step 2: design
 
+    // MARK: Design step: Add to card and Layers on the left, the card in the middle, Style and Content on the right
+
     private var designStep: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .bottom) {
-                header("Design your wish", "Choose the artwork, then drag each layer into place.")
-                Spacer()
-                HStack(spacing: 8) {
-                    // Which thing a spoken command will change: the layer that is selected, or the whole card.
-                    Label(selectedSlot.flatMap { id in (draft ?? workingTemplate)?.slots.first(where: { $0.id == id })?.key }.map { "Voice changes: \($0)" } ?? "Voice changes: whole card", systemImage: "mic")
-                        .font(ZervaFonts.text(11.5, .medium)).foregroundStyle(WishSimpleTheme.muted)
-                    Button { undoDesign() } label: { Image(systemName: "arrow.uturn.backward") }.buttonStyle(SimpleQuietButton()).disabled(undoStack.isEmpty).help("Undo (say undo)")
-                    Button { redoDesign() } label: { Image(systemName: "arrow.uturn.forward") }.buttonStyle(SimpleQuietButton()).disabled(redoStack.isEmpty).help("Redo (say redo)")
-                }
+        HStack(alignment: .top, spacing: 16) {
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 14) { addCard; layersPanel }.padding(.bottom, 24)
             }
-            HStack(alignment: .top, spacing: 19) {
-                ScrollView {
-                    VStack(spacing: 14) {
-                        if !isDocument { templatesCard }
-                        layersCard
-                    }
-                    .padding(.trailing, 8).padding(.bottom, 24)
+            .frame(width: 300)
+            canvasColumn
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 14) {
+                    inspectorPanel
+                    backgroundPanel
+                    if !isDocument { templatesPanel }
                 }
-                .frame(width: 376)
-                SimpleCard(title: "Card canvas", trailing: "Template \((lookFiles.firstIndex(of: previewLook ?? "") ?? 0) + 1) of \(max(1, lookFiles.count))") {
-                    VStack(spacing: 0) {
-                        WishCanvas(template: canvasTemplate, preview: preview, selected: $selectedSlot,
-                                   onMove: { id, x, y in moveSlot(id, x, y) }, onEnd: { if let page = draft { commit(page) } },
-                                   onResize: { id, x, y, w, h in resizeSlot(id, x, y, w, h) },
-                                   tintFor: { slot in
-                                       let kind = WishLayerKind.of(slot, app: model.app)
-                                       guard kind.isDynamic(slot), let tint = kind.tint else { return nil }
-                                       return (tint, kind.symbol, kind.kindName)
-                                   })
-                        if isDocument, let pages = design?.pages, !pages.isEmpty { pager(count: pages.count) }
+                .padding(.bottom, 24)
+            }
+            .frame(width: 310)
+        }
+        .padding(.top, 4)
+    }
+
+    private func panelCard<Content: View>(_ title: String, symbol: String? = nil, trailing: String = "", @ViewBuilder _ content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 8) {
+                if let symbol { Image(systemName: symbol).font(.system(size: 16, weight: .medium)).foregroundStyle(WZ.text) }
+                Text(title).font(ZervaFonts.text(18, .bold)).foregroundStyle(WZ.text)
+                Spacer()
+                if !trailing.isEmpty { Text(trailing).font(ZervaFonts.text(11.5)).foregroundStyle(WZ.muted) }
+            }
+            content()
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(WZ.panel))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(WZ.line.opacity(0.55), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.04), radius: 8, y: 2)
+    }
+
+    private func addTile(_ title: String, _ symbol: String, _ tint: Color) -> some View {
+        VStack(spacing: 6) {
+            Image(systemName: symbol).font(.system(size: 24, weight: .regular)).foregroundStyle(tint)
+            Text(title).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(WZ.text)
+        }
+        .frame(maxWidth: .infinity).frame(height: 78)
+        .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(WZ.bg.opacity(0.6)))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(WZ.line.opacity(0.5), lineWidth: 1))
+        .contentShape(Rectangle())
+    }
+
+    private var addCard: some View {
+        let purple = Color(wishHex: "#8B6FD6")
+        let hasText = template?.slots.contains { $0.kind == .text } ?? false
+        return panelCard("Add to card") {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                Button { addLayer("text") } label: { addTile("Text", "textformat", Butter.coral) }.buttonStyle(.kdPress).help("Words that stay the same")
+                Button { addLayer("image") } label: { addTile("Image", "photo", purple) }.buttonStyle(.kdPress).help("A picture you place")
+                Button { addLayer("logo") } label: { addTile("Logo", "leaf", WishSimpleTheme.green) }.buttonStyle(.kdPress).help("Your logo")
+                Button { addLayer("variable") } label: { addTile("Variable", "curlybraces", Butter.coral) }.buttonStyle(.kdPress).help("Typed in each time")
+                Button { addLayer("collection") } label: { addTile("Choice", "square.stack.3d.up", purple) }.buttonStyle(.kdPress).help("Pick from a list")
+                LiveDataButton(onPick: { addLayer("function", pick: $0) }) { addTile("Live data", "function", WishSimpleTheme.green) }.help("Date, time, weather")
+                WishShortcutsMenu(onPick: { addLayer("shortcuts", sub: $0) }) { addTile("Shortcuts", "text.quote", Butter.coral) }
+                    .help("Pick a subcategory. The person types a shortcut from it (SS1, SS2 ...) and its full text fills the box, shrunk to fit.")
+                Button { clearAllText() } label: { addTile("Clear text", "text.badge.xmark", WZ.muted) }
+                    .buttonStyle(.kdPress).disabled(!hasText).opacity(hasText ? 1 : 0.5).help("Removes every text layer. Undo brings it back")
+            }
+        }
+    }
+
+    private var layersPanel: some View {
+        panelCard("Layers", symbol: "square.3.layers.3d", trailing: "\(template?.slots.count ?? 0) placed") {
+            VStack(spacing: 4) {
+                if (template?.slots ?? []).isEmpty {
+                    Text("Nothing is placed yet. Use Add to card.").font(ZervaFonts.text(12)).foregroundStyle(WZ.muted)
+                }
+                ForEach(template?.slots ?? []) { slot in layerLine(slot) }
+            }
+        }
+    }
+
+    private func layerLine(_ slot: TemplateSlot) -> some View {
+        let kind = WishLayerKind.of(slot, app: model.app)
+        let dynamic = kind.isDynamic(slot)
+        let chosen = slot.id == selectedSlot
+        return Button { selectedSlot = slot.id; inspectorTab = 0 } label: {
+            HStack(spacing: 10) {
+                Image(systemName: kind.symbol).font(.system(size: 14, weight: .medium)).frame(width: 20)
+                    .foregroundStyle(dynamic ? (kind.tint ?? WZ.accent) : WZ.text)
+                Text(slot.key).font(ZervaFonts.text(13.5, chosen ? .semibold : .regular)).foregroundStyle(WZ.text).lineLimit(1)
+                Spacer()
+                Text(dynamic ? kind.kindName : "Fixed").font(ZervaFonts.text(10.5, .semibold)).foregroundStyle(dynamic ? (kind.tint ?? WZ.accent) : WZ.muted)
+            }
+            .padding(.horizontal, 10).padding(.vertical, 9)
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(chosen ? Butter.coral.opacity(0.15) : Color.clear))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.kdPress)
+    }
+
+    // The middle: a floating toolbar, the card on a dotted floor, and the "Ask KeyDo" bar.
+    private var canvasColumn: some View {
+        VStack(spacing: 10) {
+            canvasToolbar
+            WishCanvas(template: canvasTemplate, preview: preview, selected: $selectedSlot,
+                       onMove: { id, x, y in moveSlot(id, x, y) }, onEnd: { if let page = draft { commit(page) } },
+                       onResize: { id, x, y, w, h in resizeSlot(id, x, y, w, h) },
+                       tintFor: { slot in
+                           let kind = WishLayerKind.of(slot, app: model.app)
+                           guard kind.isDynamic(slot), let tint = kind.tint else { return nil }
+                           return (tint, kind.symbol, kind.kindName)
+                       },
+                       externalZoom: $zoomLevel, showsZoomBar: false)
+                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(WZ.line.opacity(0.4), lineWidth: 1))
+            if isDocument, let pages = design?.pages, !pages.isEmpty { pager(count: pages.count) }
+            askBar
+        }
+        .frame(minWidth: 460)
+    }
+
+    private var selectedTextSlot: TemplateSlot? {
+        (draft ?? workingTemplate)?.slots.first { $0.id == selectedSlot && $0.kind == .text }
+    }
+
+    private func setAlign(_ side: String) {
+        guard var page = draft ?? workingTemplate, let id = selectedSlot, let i = page.slots.firstIndex(where: { $0.id == id }), page.slots[i].kind == .text else { return }
+        page.slots[i].align = side
+        commit(page)
+    }
+
+    private func toolIcon(_ symbol: String, _ tip: String, on: Bool = false, enabled: Bool = true, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(.system(size: 14, weight: .medium)).foregroundStyle(WZ.text)
+                .frame(width: 34, height: 30)
+                .background(RoundedRectangle(cornerRadius: 9, style: .continuous).fill(on ? Butter.coral.opacity(0.18) : Color.clear))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.kdPress).disabled(!enabled).opacity(enabled ? 1 : 0.4).help(tip)
+    }
+
+    private var zoomLabel: String { zoomLevel <= 0 ? "Fit" : "\(Int((zoomLevel * 100).rounded()))%" }
+
+    private var canvasToolbar: some View {
+        let side = selectedTextSlot?.align
+        return HStack(spacing: 4) {
+            toolIcon("arrow.uturn.backward", "Undo (say undo)", enabled: !undoStack.isEmpty) { undoDesign() }
+            toolIcon("arrow.uturn.forward", "Redo (say redo)", enabled: !redoStack.isEmpty) { redoDesign() }
+            Rectangle().fill(WZ.line.opacity(0.6)).frame(width: 1, height: 22).padding(.horizontal, 6)
+            toolIcon("text.alignleft", "Align left", on: side == "left", enabled: selectedTextSlot != nil) { setAlign("left") }
+            toolIcon("text.aligncenter", "Align centre", on: side == "center", enabled: selectedTextSlot != nil) { setAlign("center") }
+            toolIcon("text.alignright", "Align right", on: side == "right", enabled: selectedTextSlot != nil) { setAlign("right") }
+            Rectangle().fill(WZ.line.opacity(0.6)).frame(width: 1, height: 22).padding(.horizontal, 6)
+            Menu {
+                Button("Fit the whole card") { zoomLevel = 0 }
+                Divider()
+                ForEach([50, 75, 100, 125, 150, 200], id: \.self) { percent in Button("\(percent)%") { zoomLevel = CGFloat(percent) / 100 } }
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "plus.magnifyingglass").font(.system(size: 14, weight: .medium))
+                    Text(zoomLabel).font(ZervaFonts.text(13.5, .medium))
+                    Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
+                }
+                .foregroundStyle(WZ.text).padding(.horizontal, 8).frame(height: 30)
+            }
+            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize().help("Zoom")
+            Rectangle().fill(WZ.line.opacity(0.6)).frame(width: 1, height: 22).padding(.horizontal, 6)
+            toolIcon("arrow.up.left.and.arrow.down.right", "Fit the whole card") { zoomLevel = 0 }
+        }
+        .padding(.horizontal, 10).padding(.vertical, 5)
+        .background(Capsule().fill(WZ.panel))
+        .overlay(Capsule().strokeBorder(WZ.line.opacity(0.5), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
+    }
+
+    private func sendAsk() {
+        let text = askText.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else { return }
+        askText = ""
+        if !handleVoice(text) { note = "I did not catch that. Try: make the name bigger, background pink, add variable." }
+    }
+
+    private var askBar: some View {
+        let target = selectedSlot.flatMap { id in (draft ?? workingTemplate)?.slots.first(where: { $0.id == id })?.key } ?? "whole card"
+        return HStack(spacing: 10) {
+            Image(systemName: "mic.fill").font(.system(size: 14, weight: .semibold)).foregroundStyle(Butter.coral)
+                .frame(width: 34, height: 34).background(Circle().fill(Butter.coral.opacity(0.14)))
+            TextField("Ask KeyDo to edit this card", text: $askText).textFieldStyle(.plain).font(ZervaFonts.text(14)).foregroundStyle(WZ.text)
+                .onSubmit { sendAsk() }
+            Text("Changes: \(target)").font(ZervaFonts.text(11.5)).foregroundStyle(WZ.muted).lineLimit(1)
+            VoiceDictationButton(onTranscript: { spoken in askText = spoken; sendAsk() })
+        }
+        .padding(.horizontal, 12).padding(.vertical, 7)
+        .background(Capsule().fill(WZ.panel))
+        .overlay(Capsule().strokeBorder(WZ.line.opacity(0.5), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.05), radius: 8, y: 2)
+        .frame(maxWidth: 560)
+    }
+
+    // The right side: Style and Content of the chosen layer, the base colour and the templates.
+    private func inspectorTabButton(_ title: String, _ index: Int) -> some View {
+        Button { inspectorTab = index } label: {
+            Text(title).font(ZervaFonts.text(14, .semibold))
+                .foregroundStyle(inspectorTab == index ? WZ.accent : WZ.text)
+                .frame(maxWidth: .infinity).padding(.vertical, 9)
+                .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(inspectorTab == index ? Butter.coral.opacity(0.16) : Color.clear))
+                .contentShape(Rectangle())
+        }.buttonStyle(.kdPress)
+    }
+
+    private var inspectorPanel: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(spacing: 2) { inspectorTabButton("Style", 0); inspectorTabButton("Content", 1) }
+                .padding(3).background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WZ.panel2))
+            if let page = template, let slot = page.slots.first(where: { $0.id == selectedSlot }) {
+                let kind = WishLayerKind.of(slot, app: model.app)
+                HStack(spacing: 10) {
+                    Image(systemName: kind.symbol).font(.system(size: 16, weight: .medium)).foregroundStyle(WZ.text)
+                    Text(slot.key).font(ZervaFonts.text(16, .bold)).foregroundStyle(WZ.text).lineLimit(1)
+                    Spacer()
+                }
+                .padding(.horizontal, 12).padding(.vertical, 11)
+                .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WZ.panel2))
+                WishLayerProperties(model: model, slotID: slot.id,
+                                    template: Binding(get: { draft ?? workingTemplate ?? page }, set: { commit($0) }),
+                                    onRemoved: { selectedSlot = nil }, part: inspectorTab == 0 ? .style : .content)
+            } else {
+                Text("Choose a layer on the card, or in the Layers list, to change how it looks and what it says.")
+                    .font(ZervaFonts.text(12.5)).foregroundStyle(WZ.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 6)
+            }
+        }
+        .padding(16)
+        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(WZ.panel))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(WZ.line.opacity(0.55), lineWidth: 1))
+        .shadow(color: Color.black.opacity(0.04), radius: 8, y: 2)
+    }
+
+    private var backgroundPanel: some View {
+        let colours = ["#FFF4DC", "#FFFFFF", "#F6D1D5", "#E6DCF7", "#CFEFD9", "#F2C230", "#8FC8EE", "#EC6AA8", "#F28A2E", "#1B2A5C", "#111111"]
+        return panelCard("Background colour", symbol: "paintpalette") {
+            VStack(alignment: .leading, spacing: 10) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 30), spacing: 10)], alignment: .leading, spacing: 10) {
+                    ForEach(colours, id: \.self) { item in
+                        Button { setBackground(item) } label: {
+                            Circle().fill(Color(wishHex: item)).frame(width: 28, height: 28)
+                                .overlay(Circle().strokeBorder(Color.black.opacity(0.12), lineWidth: 1))
+                                .padding(3)
+                                .overlay(Circle().strokeBorder(item.caseInsensitiveCompare(backgroundHex) == .orderedSame ? Butter.coral : Color.clear, lineWidth: 2))
+                        }.buttonStyle(.kdPress).help(item)
+                    }
+                    ZStack {
+                        Circle().strokeBorder(WZ.line, lineWidth: 1).frame(width: 28, height: 28)
+                        Image(systemName: "plus").font(.system(size: 12, weight: .semibold)).foregroundStyle(WZ.text)
+                        ColorPicker("", selection: $customBackground, supportsOpacity: false).labelsHidden().opacity(0.02).frame(width: 30, height: 30)
+                    }
+                    .frame(width: 34, height: 34).help("Choose any colour")
+                    .onChange(of: customBackground) { _, picked in
+                        customTask?.cancel()
+                        customTask = Task {
+                            try? await Task.sleep(nanoseconds: 350_000_000)
+                            if !Task.isCancelled { setBackground(NSColor(picked).templateHex) }
+                        }
                     }
                 }
-                .frame(minWidth: 460)
+                Text("The colour around the artwork. PNGs with a transparent background take it; a flat picture keeps its own colours.")
+                    .font(ZervaFonts.text(11)).foregroundStyle(WZ.muted)
+            }
+        }
+    }
+
+    private var templatesPanel: some View {
+        panelCard("Templates", symbol: "square.grid.2x2", trailing: "\(lookFiles.count) available") {
+            VStack(alignment: .leading, spacing: 10) {
+                LooksStrip(files: lookFiles, selected: previewLook, row: true, tile: 76, onRename: { askRenameLook($0) }) { pickLook($0) }
+                    .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(WZ.bg.opacity(0.5)))
+                defaultTemplateRow
+                DisclosureGroup("More: import and filter") {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Button { importPNGs() } label: { Label("Import PNGs", systemImage: "square.and.arrow.up").frame(maxWidth: .infinity) }.buttonStyle(SimpleQuietButton())
+                        filterRow
+                        Text("Right-click a template to rename it.").font(ZervaFonts.text(11)).foregroundStyle(WZ.muted)
+                    }
+                    .padding(.top, 6)
+                }
+                .font(ZervaFonts.text(12, .semibold))
             }
         }
     }

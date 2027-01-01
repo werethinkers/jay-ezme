@@ -1,5 +1,8 @@
 # KeyDo 5.20
 
+- **WishStudio has a new look and feel for the canvas (Design step).** Left: "Add to card" as a grid of big tiles (Text, Image, Logo, Variable, Choice, Live data, Shortcuts, Clear text) and a tidy Layers list. Middle: a floating toolbar (undo, redo, align left, centre, right, a zoom menu with Fit, and Fit the whole card), the card on a soft dotted floor, and an "Ask KeyDo to edit this card" bar where you type or speak a change. Right: **Style** and **Content** tabs for the chosen layer (Fixed or Dynamic, font, size, colour, alignment, box size), then Background colour swatches with a "+" for any colour, and the Templates. The top bar now shows WishStudio, your app's name with a pencil to rename it, Saved, the four steps joined by a line (Background, Design, Name the app, Preview), Back, Publish and Continue. The bottom Back and Continue bar is gone, since Continue is at the top.
+- Keyboard safety checked: the key tap, popup and voice are untouched.
+
 - **WishStudio apps now start with ten fresh backgrounds, not one blank card.** KeyDo draws them itself in a paper-cut style: Paper waves, Rainbow sky, Confetti circles, Night lotus, Blossom night, Sunrise temple, Gold mandala, Sunshine arches, Sun and sea and Playful ribbons. Each has a soft cream writing panel, and the space around the artwork is the **base colour**, which you can change any time with the Background colour swatches (or by voice, like "background pink"). Every template of an app shares that one base colour. Text on a cream panel stays dark even when the base colour is dark. "Design with KeyDo" now draws the whole set; Blank is still there when you want a plain card.
 - Keyboard safety checked: the key tap, popup and voice are untouched.
 
