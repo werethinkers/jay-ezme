@@ -308,6 +308,7 @@ final class EzMeCloud: ObservableObject {
         defer { isWorking = false }
         stopSync()
         if session != nil, profile != nil, !force {
+            stamps = [:]
             do { try await push(); saveManifest() } catch {
                 lastError = "Couldn't upload your latest changes (\(Self.describe(error))). Connect to the internet and try again, or sign out anyway."
                 startSync(profile: profile!)

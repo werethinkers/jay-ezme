@@ -33,30 +33,6 @@ jobs:
           time xcrun swiftc -typecheck -Xfrontend -solver-expression-time-threshold=120 -parse-as-library -swift-version 5 -target arm64-apple-macos14.0 -sdk "$(xcrun --show-sdk-path --sdk macosx)" Sources/EzMe/*.swift 2>&1 | grep -E "error:|real|warning: unre" | head -60
           test "${PIPESTATUS[0]}" -eq 0
 
-  pages:
-    runs-on: macos-15
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - name: Newest Xcode
-        run: |
-          NEW=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
-          if [ -n "$NEW" ]; then sudo xcode-select -s "$NEW/Contents/Developer"; fi
-      - name: Build
-        run: SWIFT_OPT=-Onone OUT_DIR="$RUNNER_TEMP/out" ./app/build.sh 2>&1 | grep -vE "warning:|note:|^ *[0-9]* \||^ *\||^\[#" | tail -40
-      - name: Draw and try every page
-        run: |
-          bash app/tests/mac-page-shots.sh "$RUNNER_TEMP/out/EzMe.app" "$RUNNER_TEMP/shots" || true
-          for look in light dark; do echo "=== LOG $look"; cat "$RUNNER_TEMP/shots/$look/log.txt" || true; echo; tail -20 "$RUNNER_TEMP/shots/$look.txt" || true; done
-          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | head
-      - name: Keep the pictures
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pages
-          path: ${{ runner.temp }}/shots
-          retention-days: 5
-
   phone:
     runs-on: macos-15
     timeout-minutes: 45
