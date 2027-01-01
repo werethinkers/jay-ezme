@@ -95,6 +95,7 @@ enum FeatureRegistry {
     /// Every feature KeyDo knows about, in the order they appear.
     static let all: [any KeyDoFeature] = [
         DictateFeature(),
+        ReplyFeature(),
         PasteClipboardFeature(),
         InsertDateFeature(),
         CopyTextFeature(),

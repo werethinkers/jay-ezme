@@ -13,12 +13,18 @@ import WebKit
     /// The newest picture KeyDo made, as it looked when its window was closed: "send this to Emma". Something copied after it counts as newer.
     var last: Data? { didSet { copies = NSPasteboard.general.changeCount } }
     private var copies = -1
+    private var fresh = false
+    /// A tool may borrow the clipboard to read what is selected and put it back. That is not a new copy by the person.
+    func borrowed(_ on: Bool) { let now = NSPasteboard.general.changeCount; if on { fresh = now == copies } else if fresh { copies = now } }
     private let pill = PillCenter.shared
     private var sending: DispatchWorkItem?
 
     func run(_ job: KDAideJob, into app: NSRunningApplication?) {
         switch job {
         case .brief: brief()
+        case .business: KDBusiness.report(aloud: true)
+        case .pal(let words):
+            if let ask = KDMemory.heard(words) { KDMemory.shared.run(ask) } else if KDDiary.heard(words) { KDDiary.show() } else if let skill = KDSkillMaker.heard(words) { KDSkillMaker.propose(skill) }
         case .agenda(let day): agenda(day)
         case .next: nextMeeting()
         case .mail(let count): mail(count)
@@ -75,7 +81,7 @@ import WebKit
     func brief(aloud: Bool = false) {
         // The first words come at once, while the rest is being looked up.
         let loud = aloud && UserDefaults.standard.object(forKey: "keydoWelcomeAloud") as? Bool ?? true
-        let hello = Task { @MainActor in if loud { await KDVoiceOut.shared.say(KDHello.opening(Date(), name: KDMe.name) + ". This is your " + KDHello.part(Date()) + " brief.") } }
+        let hello = Task { @MainActor in if loud { await KDVoiceOut.shared.say(KDPal.buddy ? KDPal.hello(Date(), name: KDMe.name) + " Here\u{2019}s your day." : KDHello.opening(Date(), name: KDMe.name) + ". This is your " + KDHello.part(Date()) + " brief.") } }
         Task { @MainActor in
             // A greeting never stops to ask macOS for something. The brief that was asked for does.
             // Nor does it wait for the answer: the brief comes after two seconds, with or without the calendar.
@@ -197,7 +203,7 @@ import WebKit
     /// Mail from Gmail on the web, each with a way to answer it.
     private func show(_ list: [KDWebMail]) {
         let lines = list.map { mail in KDSheetLine(lead: String(mail.when.prefix(8)), title: mail.subject.isEmpty ? "(no subject)" : mail.subject, line: mail.sender + (mail.unread ? ", unread" : "") + (mail.peek.isEmpty ? "" : "  \u{00B7}  " + mail.peek), action: ("Reply", { self.answer(mail) })) }
-        let waiting = list.filter { $0.unread && KDMailSense.real([$0.asBrief]).count == 1 }
+        let waiting = list.filter { $0.unread && KDMailSense.worth([$0.asBrief]).count == 1 }
         let text = "\(list.count) mails, \(list.filter { $0.unread }.count) unread. " + (waiting.isEmpty ? "None of them look like they are waiting for you." : "Worth a look: " + waiting.prefix(3).map { $0.sender }.joined(separator: ", ") + ".")
         let plain = list.map { "From \($0.sender), \($0.unread ? "unread" : "read"): \($0.subject). \($0.peek)" }.joined(separator: "\n")
         KDSheet.shared.show("Your last mails", text: text, lines: lines, buttons: [
@@ -209,7 +215,7 @@ import WebKit
     private func followUps() {
         Task { @MainActor in
             if let web = await KDGmail.shared.inbox(30) {
-                let list = web.filter { $0.unread && KDMailSense.real([$0.asBrief]).count == 1 }
+                let list = web.filter { $0.unread && KDMailSense.worth([$0.asBrief]).count == 1 }
                 if list.isEmpty { pill.say("Nobody seems to be waiting for you") } else { KDSheet.shared.show("Worth a reply", text: "Unread mail from people, not from machines.", lines: list.prefix(8).map { mail in KDSheetLine(lead: String(mail.when.prefix(8)), title: mail.sender, line: mail.subject, action: ("Reply", { self.answer(mail) })) }) }
                 return
             }
@@ -530,7 +536,7 @@ import WebKit
         Task { @MainActor in
             guard let list = await KDGmail.shared.inbox(30) else { pill.offer("Sign in to Gmail once", "Sign in") { KDAccount.open("https://mail.google.com") }; return }
             let word = who.lowercased()
-            guard let mail = word.isEmpty ? list.first(where: { KDMailSense.real([$0.asBrief]).count == 1 }) : list.first(where: { $0.sender.lowercased().contains(word) || $0.address.lowercased().contains(word) }) else { pill.say("No recent mail from " + who); return }
+            guard let mail = word.isEmpty ? list.first(where: { KDMailSense.worth([$0.asBrief]).count == 1 }) : list.first(where: { $0.sender.lowercased().contains(word) || $0.address.lowercased().contains(word) }) else { pill.say("No recent mail from " + who); return }
             answer(mail)
         }
     }
@@ -763,7 +769,7 @@ import WebKit
     }
 
     private func ask(_ words: String, _ app: NSRunningApplication?) {
-        write(words.prefix(1).uppercased() + words.dropFirst(), "Answer in plain words, short and direct, in the language of the question. Say so when you are not sure or when the answer may have changed.\nToday is " + KDFacts.answer("date") + ".\n\n" + words)
+        write(words.prefix(1).uppercased() + words.dropFirst(), KDPal.who + "\n\n" + KDMemory.shared.about(words) + "Answer in plain words, short and direct, in the language of the question. Say so when you are not sure or when the answer may have changed.\nToday is " + KDFacts.answer("date") + ".\n\n" + words)
     }
     func write(_ title: String, _ prompt: String) {
         guard KDWriter.able else { cannotWrite { self.write(title, prompt) }; return }
@@ -800,15 +806,25 @@ enum KDMailSense {
     static func worth(_ list: [BriefMail]) -> [BriefMail] {
         var seen = Set<String>()
         return real(list).filter { mail in
+            if selling(mail.subject) { return false }
             let words = mail.subject.lowercased()
             guard words.range(of: "(verification|security|login|sign-in|access) code|one[- ]time (code|password|pin)|\\botp\\b|\u{9A8C}\u{8BC1}\u{7801}", options: .regularExpression) == nil else { return false }
-            guard words.range(of: "\\d ?% off|business growth|grow your (business|sales)|limited[- ]time|last chance|free trial|webinar|flash sale|best price|special offer|with faster deliver|your shipments", options: .regularExpression) == nil else { return false }
+            guard words.range(of: "\\d ?% off|business growth|grow your (business|sales)|limited[- ]time|last chance|free trial|webinar|flash sale|best price|special offer|faster deliver|(boost|increase|scale|double) your|book a (free )?demo|we help (brands|companies|businesses)|your shipments", options: .regularExpression) == nil else { return false }
             return seen.insert(mail.address.lowercased() + words).inserted
         }
     }
+    private static func reply(_ subject: String) -> Bool { subject.lowercased().range(of: "^(re|fwd?|aw|wg|sv|tr|rv|antw)\\s*:", options: .regularExpression) != nil }
+    /// "Protect your shipments", "Add your first order": how adverts write, and people do not. Better one advert too many than a person left out.
+    static func selling(_ subject: String) -> Bool {
+        if reply(subject) { return false }
+        let low = subject.lowercased()
+        if low.range(of: "^(add|get|start|complete|finish|unlock|discover|try|protect|activate|claim|boost|grow|upgrade|save|reach|don.t miss|introducing|meet the new) (your|you|more|up|now|today|free)\\b", options: .regularExpression) != nil { return true }
+        if low.range(of: "we couldn.t reach you|let.s get your|account live|year wrap|your \\d{4} .*(wrap|recap|review)", options: .regularExpression) != nil { return true }
+        return false
+    }
     static func waiting(_ list: [BriefMail], now: Date) -> [BriefMail] {
         var seen = Set<String>()
-        return real(list).filter { ($0.unread || $0.flagged) && now.timeIntervalSince($0.date) > 4 * 3600 }.sorted { $0.flagged != $1.flagged ? $0.flagged : $0.date > $1.date }.filter { seen.insert($0.address.lowercased()).inserted }
+        return worth(list).filter { ($0.unread || $0.flagged) && now.timeIntervalSince($0.date) > 4 * 3600 }.sorted { $0.flagged != $1.flagged ? $0.flagged : $0.date > $1.date }.filter { seen.insert($0.address.lowercased()).inserted }
     }
     static func split(_ text: String) -> (String, String) {
         let lines = text.components(separatedBy: "\n")

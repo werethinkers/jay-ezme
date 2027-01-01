@@ -22,10 +22,15 @@ final class KeyboardModel: ObservableObject {
 
     weak var vc: KeyboardViewController?
 
+    private var loaded = false
+    private var schemes: Set<String> = []
+    /// The saved shortcuts and switches, read once each time the keyboard opens.
+    func reload() { shortcuts = SharedStore.shortcuts; schemes = SharedStore.installedSchemes; loaded = true }
+
     /// Re-read the text field, the saved shortcuts and which features can work right now.
     func refresh() {
         guard let vc = vc else { return }
-        shortcuts = SharedStore.shortcuts
+        if !loaded { reload() }
 
         let before = vc.textBefore
         let word = Self.currentWord(in: before)
@@ -44,7 +49,7 @@ final class KeyboardModel: ObservableObject {
             hasFullAccess: fullAccess,
             hasText: !vc.sourceText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
             clipboardHasText: fullAccess && UIPasteboard.general.hasStrings,
-            installedSchemes: SharedStore.installedSchemes)
+            installedSchemes: schemes)
         features = FeatureRegistry.available(in: environment)
     }
 

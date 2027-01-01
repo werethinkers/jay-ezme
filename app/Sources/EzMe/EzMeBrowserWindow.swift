@@ -13,62 +13,17 @@ enum BrowserOpenMode {
 struct BrowserWindowView: View {
     @StateObject private var state = EzMeBrowserTabs.standaloneInstance()
     @State private var showControls = true
-    @AppStorage(BrowserOpenMode.key) private var opens = "window"
-
-    private func goToKeyDo() {
-        NSApp.activate(ignoringOtherApps: true)
-        KDMainWindow.show()
-    }
-
-    /// Same bar as the KeyDo window: the same logo, the same round pills, the same mic and the same cream surface.
-    private var header: some View {
-        HStack(spacing: 12) {
-            if let logo = ezMeBrandImage() {
-                Image(nsImage: logo).resizable().scaledToFit().frame(width: 136, height: 39).help("KeyDo")
-            } else {
-                KeyDoBrandMark(height: 30)
-            }
-            Button { goToKeyDo() } label: {
-                Text("Open KeyDo").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
-                    .padding(.horizontal, 16).frame(height: 38)
-                    .background(Butter.surface, in: Capsule()).overlay(Capsule().stroke(Butter.panelLine, lineWidth: 1))
-            }
-            .buttonStyle(.plain).help("Go to KeyDo")
-            Spacer()
-            KeyDoMicButton(yielding: false)
-            Menu {
-                Picker("Open links in", selection: $opens) {
-                    Text("New window").tag("window")
-                    Text("This KeyDo window").tag("here")
-                    Text("Side panel").tag("panel")
-                    Text("My usual browser").tag("mine")
-                }
-                Divider()
-                Button("Go to KeyDo") { goToKeyDo() }
-            } label: {
-                Label("Options", systemImage: "slider.horizontal.3").font(ZervaFonts.text(14, .semibold)).foregroundStyle(Butter.cocoa)
-                    .padding(.horizontal, 16).frame(height: 38)
-                    .background(Butter.surface, in: Capsule()).overlay(Capsule().stroke(Butter.panelLine, lineWidth: 1))
-            }
-            .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-        }
-        .padding(.horizontal, 16).padding(.vertical, 9)
-        .background(Butter.cream)
-        .overlay(alignment: .bottom) { Rectangle().fill(Butter.cocoa.opacity(0.1)).frame(height: 0.5) }
-    }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            BrowserWorkspace(state: state, showControls: $showControls)
-                .padding(10)
-        }
-        .background(Butter.butter)
-        .overlay(alignment: .bottom) { KeyDoVoiceHUD().padding(.bottom, 14) }
-        .frame(minWidth: 720, minHeight: 520)
-        .onAppear {
-            if let url = EzMeBrowserTabs.pendingWindowURL { EzMeBrowserTabs.pendingWindowURL = nil; state.newTab(url) }
-        }
+        BrowserWorkspace(state: state, showControls: $showControls, window: true)
+            .ignoresSafeArea(.container, edges: .top)
+            .background(Butter.butter)
+            .overlay(alignment: .bottom) { KeyDoVoiceHUD().padding(.bottom, 14) }
+            .frame(minWidth: 760, minHeight: 520)
+            .background(KDWindowFinder { window in KDBrowserChrome.adopt(window) })
+            .onAppear {
+                if let url = EzMeBrowserTabs.pendingWindowURL { EzMeBrowserTabs.pendingWindowURL = nil; state.newTab(url) }
+            }
     }
 }
 

@@ -252,10 +252,10 @@ struct KDInvoice: Equatable, KDDrawable {
     }
     func keep(sent: Bool) {
         let store = UserDefaults.standard
-        store.set(from, forKey: "keydoInvoiceFrom"); store.set(fromMore, forKey: "keydoInvoiceFromMore"); store.set(pay, forKey: "keydoInvoicePay"); store.set(tax, forKey: "keydoInvoiceTax")
+        store.set(from, forKey: "keydoInvoiceFrom"); store.set(fromMore, forKey: "keydoInvoiceFromMore"); store.set(pay, forKey: "keydoInvoicePay")
         store.set(currency, forKey: "keydoInvoiceCurrency"); store.set(design, forKey: "keydoInvoiceDesign"); store.set(tone, forKey: "keydoInvoiceTone")
-        // The number moves on only when an invoice was really made.
-        if sent { store.set(number, forKey: "keydoInvoiceNumber") }
+        // The number moves on, and the tax is remembered, only when an invoice was really made. One that was closed must not change the next amount.
+        if sent { store.set(number, forKey: "keydoInvoiceNumber"); store.set(tax, forKey: "keydoInvoiceTax") }
     }
 
     // MARK: Spoken
@@ -465,7 +465,7 @@ extension KDCardMaker {
         window.setFrame(NSRect(x: room.midX - size.width / 2, y: room.minY + max(12, (room.height - size.height) / 5), width: size.width, height: size.height), display: true)
         window.ignoresMouseEvents = false
         // The window takes keys only while it is the one in use, like any window. The key tap is not involved.
-        window.makeKeyAndOrderFront(nil)
+        if KDShots.on { window.orderFrontRegardless() } else { window.makeKeyAndOrderFront(nil) }
         window.makeFirstResponder(nil)
         withAnimation(.easeOut(duration: 0.16)) { on = true }
         if keys == nil {

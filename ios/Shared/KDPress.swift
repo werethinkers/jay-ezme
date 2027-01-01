@@ -14,7 +14,7 @@ struct KDPressStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed && !reduceMotion ? scale : 1)
             .opacity(configuration.isPressed ? 0.8 : 1)
             .animation(reduceMotion ? nil : Animation.spring(response: 0.3, dampingFraction: 0.45), value: configuration.isPressed)
-            .onChange(of: configuration.isPressed) { pressed in
+            .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed && haptic { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
             }
     }
@@ -35,7 +35,7 @@ struct KDProminentStyle: ButtonStyle {
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.94 : 1)
             .brightness(configuration.isPressed ? -0.08 : 0)
             .animation(reduceMotion ? nil : Animation.spring(response: 0.3, dampingFraction: 0.45), value: configuration.isPressed)
-            .onChange(of: configuration.isPressed) { pressed in
+            .onChange(of: configuration.isPressed) { _, pressed in
                 if pressed { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
             }
     }

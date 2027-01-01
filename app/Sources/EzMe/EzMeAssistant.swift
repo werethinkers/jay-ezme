@@ -54,7 +54,7 @@ struct KDOffer {
         }
         let web = quick ? await KDGmail.shared.feed() : await KDGmail.shared.inbox()
         let mails = web ?? []
-        if let first = mails.first(where: { one in one.unread && KDMailSense.real([one.asBrief]).count == 1 }) {
+        if let first = mails.first(where: { one in one.unread && KDMailSense.worth([one.asBrief]).count == 1 }) {
             list.append(KDOffer(id: "mail-" + first.id, ask: first.sender + " wrote: " + String(first.subject.prefix(60)) + ". Shall I write an answer?", button: "Write it") { KDAideRunner.shared.answer(first) })
         } else if web == nil, let first = await Task.detached(priority: .utility, operation: { KDMailSense.waiting(MacMail.recent(days: 7).items, now: Date()).first }).value {
             list.append(KDOffer(id: "mail-" + first.id, ask: first.sender + " is waiting for a reply. Shall I write it?", button: "Write it") {
@@ -67,9 +67,23 @@ struct KDOffer {
                 list.append(KDOffer(id: "chat-" + chat.name + "-" + String(chat.last.prefix(24)), ask: chat.name + ": \u{201C}" + String(chat.last.prefix(60)) + "\u{201D}. Should I write a reply?", button: "Write it") { KDAideRunner.shared.run(.answerChat(chat.name), into: nil) })
             }
         }
-        if let ad = adOffer() { list.append(ad) }
+        if let know = Self.knowYou() { list.append(know) } else if let ad = adOffer() { list.append(ad) }
         if !quick, day.focus.isEmpty { list.append(KDOffer(id: "focus", ask: "You have not picked today\u{2019}s one thing. Shall I plan the day with you?", button: "Plan it") { KDAssistant.shared.talk() }) }
         return list
+    }
+
+    /// Asked once: what the person does. A website gives the name, the colours and the logo; words go into KeyDo's memory. Both make everything after it fit.
+    static func knowYou() -> KDOffer? {
+        guard KDBrands.all.isEmpty, !UserDefaults.standard.bool(forKey: "keydoWorkKnown") else { return nil }
+        return KDOffer(id: "work", ask: KDPal.buddy ? "Quick one: what do you work on? I\u{2019}ll fit everything to it." : "What do you work on? KeyDo fits everything to it.", button: "Tell you") {
+            KDSheet.shared.show("What do you work on?", text: "Paste your website and I take the name, colours and logo from it. No website? Tell me in one sentence.", ask: "yourshop.com, or: I teach yoga", answered: { words in
+                KDSheet.shared.close()
+                let clean = words.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !clean.isEmpty else { return }
+                UserDefaults.standard.set(true, forKey: "keydoWorkKnown")
+                if !clean.contains(" "), KDBrandRead.host(clean) != nil { KDAideRunner.shared.run(.brand(clean), into: nil) } else if KDMemory.shared.keep("My work: " + clean) { PillCenter.shared.done("Got it. I\u{2019}ll remember") }
+            }, buttons: [KDSheetButton(title: "Not for work") { UserDefaults.standard.set(true, forKey: "keydoWorkKnown") }])
+        }
     }
 
     /// "Should I make an ad for you?", with the brand it is for. A different brand each day.
@@ -225,9 +239,9 @@ struct KDOffer {
             defer { if mine == self.session { self.talking = false } }
             let day = KDDay.shared, me = KDMe.name
             let meetings = day.meetings(on: 0).filter { !$0.allDay && $0.end > Date() }
-            let opening = KDHello.opening(Date(), name: me) + ". " + (meetings.first.map { "Next is " + $0.title + " at " + KDFacts.clock($0.start) + ". " } ?? "")
+            let opening = (KDPal.buddy ? KDPal.hello(Date(), name: me) + " " : KDHello.opening(Date(), name: me) + ". ") + (meetings.first.map { "Next is " + $0.title + " at " + KDFacts.clock($0.start) + ". " } ?? "")
             if day.focus.isEmpty {
-                let said = await self.ask(opening + "What is the one thing you want done today?")
+                let said = await self.ask(opening + KDPal.ask)
                 guard mine == self.session else { return }
                 if Self.over(said) { self.close("All right. I am here when you need me."); return }
                 if said.isEmpty { self.close("I did not hear you. Say \u{201C}let\u{2019}s talk\u{201D} to try again."); return }
@@ -253,10 +267,10 @@ struct KDOffer {
             var first = true
             for _ in 0..<8 {
                 guard mine == self.session else { return }
-                let said = await self.ask(first ? "What can I do for you?" : "Anything else?")
+                let said = await self.ask(first ? KDPal.first : KDPal.more)
                 first = false
                 guard mine == self.session else { return }
-                if said.isEmpty || Self.no(said) || Self.over(said) { self.close("Good. Have a good one" + (me.isEmpty ? "." : ", " + me + ".")); return }
+                if said.isEmpty || Self.no(said) || Self.over(said) { self.close(KDPal.bye); return }
                 if let job = KDAide.read(said, strict: false, hasApp: { KDMacApps.match($0) != nil }) {
                     // A question is answered aloud and the talk goes on. Anything else opens its own window.
                     if case .ask(let words) = job {

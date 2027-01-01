@@ -28,8 +28,30 @@
 	<string>14.0</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
+	<key>NSServices</key>
+	<array>
+		<dict>
+			<key>NSMenuItem</key>
+			<dict>
+				<key>default</key>
+				<string>Use a KeyDo tool</string>
+			</dict>
+			<key>NSMessage</key>
+			<string>useKeyDoTool</string>
+			<key>NSPortName</key>
+			<string>KeyDoTools</string>
+			<key>NSSendTypes</key>
+			<array>
+				<string>NSStringPboardType</string>
+			</array>
+			<key>NSSendFileTypes</key>
+			<array>
+				<string>public.item</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSAppleEventsUsageDescription</key>
-	<string>KeyDo uses macOS automation to expand shortcuts in other apps.</string>
+	<string>KeyDo asks other apps for the things you tell it to do: dark or light look, emptying the Trash, and shortcuts that grow in other apps.</string>
 	<key>NSLocationUsageDescription</key>
 	<string>KeyDo uses your location only when an app of yours shows where you are, like the city or place name.</string>
 	<key>NSDesktopFolderUsageDescription</key>
@@ -44,8 +66,10 @@
 	<string>KeyDo reads your contacts, including Google contacts added to your Mac, only when you import them or ask KeyDo to write to somebody.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>KeyDo uses your location only when an app of yours shows where you are, like the city or place name.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Websites in KeyDo’s browser, such as Google Meet, can use your camera when you allow it there.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>KeyDo uses the microphone when you choose voice input for builder prompts and details.</string>
+	<string>KeyDo listens when you talk to it, for “Hey KeyDo” if you switch it on, and for calls in its browser.</string>
 	<key>NSScreenCaptureUsageDescription</key>
 	<string>KeyDo captures a selected screen area when you choose Crop screen.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

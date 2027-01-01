@@ -47,6 +47,33 @@ import WebKit
         }
     }
 
+    /// Takes the last change back.
+    static func undo(in app: NSRunningApplication) { Task { @MainActor in await front(app); press(6, .maskCommand) } }
+
+    /// Copies what is selected, for apps that do not say what is selected.
+    static func copy(from app: NSRunningApplication) async { await front(app); press(8, .maskCommand) }
+
+    /// A key with its modifiers, for the few things the Mac only does by key.
+    static func key(_ code: Int, _ flags: CGEventFlags) { press(code, flags) }
+
+    /// Writes words letter by letter, for boxes where paste does not work.
+    static func type(_ words: String, into app: NSRunningApplication) async {
+        await front(app)
+        let source = CGEventSource(stateID: .hidSystemState)
+        for letter in words.prefix(4000) {
+            if letter == "\n" { press(36) } else {
+                let units = Array(String(letter).utf16)
+                for down in [true, false] {
+                    let event = CGEvent(keyboardEventSource: source, virtualKey: 0, keyDown: down)
+                    event?.flags = []
+                    event?.keyboardSetUnicodeString(stringLength: units.count, unicodeString: units)
+                    event?.post(tap: .cghidEventTap)
+                }
+            }
+            try? await Task.sleep(nanoseconds: 9_000_000)
+        }
+    }
+
     /// Undoes the last paste and pastes what is on the clipboard now.
     static func again(into app: NSRunningApplication) {
         Task { @MainActor in
@@ -120,6 +147,16 @@ import WebKit
         self.app = app
         self.more = more
         busy = false
+        // A photo of the person, when this Mac has one: the card changes to it by itself, unless another design was chosen meanwhile.
+        if next.photo.isEmpty, !next.name.isEmpty, ["birthday", "anniversary", "congrats", "graduation", "love", "work", "farewell", "welcome"].contains(next.occasion) {
+            let name = next.name, design = next.design
+            Task { @MainActor [weak self] in
+                guard let found = await KDBestPhoto.find(name) else { return }
+                let cut = await KDBestPhoto.cutOut(found.address)
+                guard let self, self.on, self.card.name == name, self.card.photo.isEmpty, self.card.design == design else { return }
+                self.card.use(found, cut: cut)
+            }
+        }
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return }
         let room = screen.visibleFrame
         window.setFrameOrigin(NSPoint(x: room.midX - Self.size.width / 2, y: room.minY + 44))
@@ -151,9 +188,9 @@ import WebKit
     }
 
     func step(_ by: Int) {
-        let all = KDCard.designs.map { $0.id }, now = all.firstIndex(of: card.design) ?? 0
+        let all = card.choices.map { $0.id }, now = all.firstIndex(of: card.drawn) ?? 0
         card.design = all[(now + by + all.count) % all.count]
-        UserDefaults.standard.set(card.design, forKey: "keydoCardDesign")
+        if !card.isCertificate { UserDefaults.standard.set(card.design, forKey: "keydoCardDesign") }
     }
     func colour(_ tone: Int) { card.tone = tone; UserDefaults.standard.set(tone, forKey: "keydoCardTone") }
 
@@ -282,7 +319,7 @@ private struct KDCardTrayPage: NSViewRepresentable {
 struct KDCardTrayView: View {
     @ObservedObject var tray: KDCardTray
 
-    private var design: KDCard.Choice { KDCard.designs.first { $0.id == tray.card.design } ?? KDCard.designs[0] }
+    private var design: KDCard.Choice { tray.card.choices.first { $0.id == tray.card.drawn } ?? KDCard.designs[0] }
 
     var body: some View {
         VStack(spacing: 12) {
@@ -316,7 +353,7 @@ struct KDCardTrayView: View {
                 Group {
                     if tray.aiOn { aiPreview } else { KDCardTrayPage(card: tray.card, page: tray.page) }
                 }
-                .frame(width: 236, height: 295)
+                .frame(width: 236, height: tray.card.isCertificate && !tray.aiOn ? 167 : 295)
                 .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .accessibilityLabel(tray.aiOn ? "Your AI card" : "The card, design \(design.title)")
                 round("chevron.right", "Next design") { tray.step(1) }
@@ -343,7 +380,7 @@ struct KDCardTrayView: View {
                 }
                 round("arrow.triangle.2.circlepath", "Another version") { tray.card.seed += 1 }
             }
-            TextField("Your own words", text: $tray.card.message, prompt: Text("Your own words, or leave it empty").foregroundColor(PillLook.cream.opacity(0.62))).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
+            TextField("Your own words", text: $tray.card.message, prompt: Text(tray.card.isCertificate ? "What for, like: finishing the course" : "Your own words, or leave it empty").foregroundColor(PillLook.cream.opacity(0.62))).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
                 .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
             if tray.askCredits != nil {

@@ -442,11 +442,18 @@ import AppKit
     @AppStorage(KDVoiceOut.key) private var voiceOut = ""
     @AppStorage(KDVoiceHere.voiceKey) private var voiceWho = 0
     @ObservedObject private var voiceHere = KDVoiceHere.shared
+    @ObservedObject private var wake = KDWake.shared
+    @AppStorage(KDWake.key) private var heyKeyDo = false
+    @AppStorage(KDBubble.key) private var bubble = "always"
     @AppStorage(KDAssistant.paceKey) private var pace = "normal"
     @AppStorage(KDAssistant.welcomeKey) private var welcome = "open"
     @AppStorage("keydoWelcomeAloud") private var welcomeAloud = true
     @AppStorage(KDAssistant.chatsKey) private var watchChats = true
     @AppStorage(KDCircle.key) private var circleKey = true
+    @AppStorage(KDPal.key) private var talkStyle = "buddy"
+    @AppStorage("keydoRoutineAloud") private var routineAloud = true
+    @ObservedObject private var watching = KDWatch.shared
+    @ObservedObject private var memory = KDMemory.shared
     @AppStorage(KDGeminiPage.key) private var geminiPage = false
     @State private var teach = false
     @AppStorage(KDAssistant.key) private var offersHelp = true
@@ -455,6 +462,8 @@ import AppKit
     @AppStorage(PillLook.hoverKey) private var islandHover = true
     @AppStorage(PillPlace.key) private var islandPlace = PillPlace.bottom.rawValue
     @AppStorage(KDFnKey.key) private var fnTalk = true
+    @AppStorage(KDMenuBar.key) private var menuBar = true
+    @State private var atLogin = KDAtLogin.on
     @State private var reserved = false
     @State private var names = false
 
@@ -485,6 +494,7 @@ import AppKit
         .sheet(isPresented: $names) { LifeWordsSheet(first: false, done: { names = false }) }
         .sheet(isPresented: $teach) { KDHearingView(done: { teach = false }) }
         .onChange(of: circleKey) { _, _ in KDCircle.apply() }
+        .onChange(of: bubble) { _, _ in KDBubble.shared.apply() }
         .sheet(isPresented: $reserved) {
             VStack(alignment: .trailing, spacing: 12) {
                 ReservedWordsSettings()
@@ -509,18 +519,26 @@ import AppKit
             if clipboardKey { row("Also with \u{2318}C twice", "Off, so copying twice by accident opens nothing.") { toggle($doubleCopy) } }
             row("Words shortcuts cannot be", "Keeps commands and shortcuts from clashing.") { Button("Choose") { reserved = true }.buttonStyle(.kdBordered) }
         case "Voice":
-            row("Language", earLine) { choices([("", "This Mac")] + KDLanguages.all.map { ($0.id, $0.name) }, $language) }
-            row("Your name", "Say it three times and KeyDo knows it from then on, however the microphone hears it.") { Button("Teach it") { KDHearing.shared.again(); teach = true }.buttonStyle(.kdBordered) }
             row("KeyDo\u{2019}s voice", voiceLine) {
                 HStack(spacing: 8) {
-                    choices([("here", "KeyDo"), ("mac", "This Mac"), ("natural", "Online")], Binding(get: { voiceOut.isEmpty ? KDVoiceOut.kind : voiceOut }, set: { voiceOut = $0; if $0 == "here" { voiceHere.fetch() } }))
+                    choices([("here", "KeyDo"), ("mac", "This Mac"), ("natural", "Online")], Binding(get: { voiceOut.isEmpty ? "here" : voiceOut }, set: { voiceOut = $0; if $0 == "here" { voiceHere.fetch() } }))
                     Button("Hear it") { Task { await KDVoiceOut.shared.say(KDHello.opening(Date(), name: KDMe.name) + ". " + KDHello.line()) } }.buttonStyle(.kdBordered)
                 }
             }
-            if KDVoiceOut.kind == "here", voiceHere.state == .ready {
-                row("Who speaks", "Six voices. They speak 31 languages.") { choices(KDVoiceHere.voices.map { ("\($0.id)", $0.name) }, Binding(get: { "\(voiceWho)" }, set: { voiceWho = Int($0) ?? 0; Task { await KDVoiceOut.shared.say("Hello" + (KDMe.name.isEmpty ? "" : ", " + KDMe.name) + ". This is how I sound.") } })) }
+            if voiceOut.isEmpty || voiceOut == "here" {
+                if voiceHere.state == .ready {
+                    row("Who speaks", "Six voices. They speak 31 languages.") { choices(KDVoiceHere.voices.map { ("\($0.id)", $0.name) }, Binding(get: { "\(voiceWho)" }, set: { voiceWho = Int($0) ?? 0; Task { await KDVoiceOut.shared.say("Hello" + (KDMe.name.isEmpty ? "" : ", " + KDMe.name) + ". This is how I sound.") } })) }
+                } else if voiceHere.held || { if case .loading = voiceHere.state { return false }; return true }() {
+                    row("Get the voice now", "129 MB, once. Until then the Mac\u{2019}s own voice speaks.") { Button("Download") { voiceHere.fetch() }.buttonStyle(.kdProminent) }
+                }
             }
-            row("Talk with fn", "Hold fn and talk, or press it twice. One more press stops.") { toggle($fnTalk) }
+            row("How KeyDo talks", "Like a friend, or calm and plain.") { choices([("buddy", "Buddy"), ("calm", "Calm")], $talkStyle) }
+            row("Routines talk", "A reminder is said, not only shown. Never during a meeting.") { toggle($routineAloud) }
+            row("Say \u{201C}Hey KeyDo\u{201D}", wakeLine) { Toggle("", isOn: Binding(get: { heyKeyDo }, set: { KDWake.shared.set($0) })).labelsHidden().toggleStyle(.kdSwitch) }
+            row("Voice bubble", "Press it and talk, in any app. Drag it where you like.") { choices([("always", "Always"), ("talking", "While talking"), ("off", "Off")], $bubble) }
+            row("Language", earLine) { choices([("", "This Mac")] + KDLanguages.all.map { ($0.id, $0.name) }, $language) }
+            row("Your name", "Say it three times and KeyDo knows it from then on, however the microphone hears it.") { Button("Teach it") { KDHearing.shared.again(); teach = true }.buttonStyle(.kdBordered) }
+            row("Talk to type", "Hold fn and talk, or press it twice. Your words are written where the cursor is.") { toggle($fnTalk) }
             if fnTalk, KDFnKey.isShared {
                 row("Free the fn key", "Your Mac also uses fn, for emoji or dictation. Under \u{201C}Press globe key to\u{201D}, choose Do Nothing.") { Button("Keyboard settings") { KDFnKey.openKeyboardSettings() }.buttonStyle(.kdBordered) }
             }
@@ -551,10 +569,15 @@ import AppKit
             row("Tour", "A walk through the window.") { Button("Start", action: actions.tour).buttonStyle(.kdBordered) }
             row("First steps", "The welcome screens again.") { Button("Show", action: actions.welcome).buttonStyle(.kdBordered) }
         default:
+            row("Start with the Mac", "KeyDo is there when you log in, and your routines run with its window closed.") { Toggle("", isOn: Binding(get: { atLogin }, set: { KDAtLogin.set($0); atLogin = KDAtLogin.on })).labelsHidden().toggleStyle(.kdSwitch) }
+            row("Icon in the menu bar", "Shows that KeyDo is working, and what it did.") { Toggle("", isOn: Binding(get: { menuBar }, set: { menuBar = $0; KDMenuBar.shared.update() })).labelsHidden().toggleStyle(.kdSwitch) }
             row("Your name", "What KeyDo calls you.") { HStack(spacing: 8) { TextField(CelebrationCard.senderFirstName(), text: $myName).textFieldStyle(.kdField).frame(width: 170); Button("Say it") { KDHearing.shared.again(); teach = true }.buttonStyle(.kdBordered) } }
             row("Accounts", "Gmail, WhatsApp, social, Zerva, and what KeyDo may do on this Mac.") { Button("Open") { actions.open("Accounts") }.buttonStyle(.kdBordered) }
             row("Don\u{2019}t interrupt me", "KeyDo shows up only when you call it, apart from what you leave on below. No repeated notices or bars over full-screen films and games.") { toggle($quiet) }
             row("Offer help", "A mail or a chat to answer, a follow-up, a birthday card, an ad. One line you can ignore.") { HStack(spacing: 10) { if offersHelp { choices([("calm", "Calm"), ("normal", "Normal"), ("often", "Often")], $pace) }; toggle($offersHelp) } }
+            row("Help with what is on my screen", "When you pause, KeyDo reads the words of the window in front and may offer one thing: an answer, an error explained, a long page in short. Read on this Mac only, nothing is kept. Never banks, passwords or private windows.") { Toggle("", isOn: Binding(get: { watching.on }, set: { KDWatch.shared.turn($0) })).labelsHidden().toggleStyle(.kdSwitch) }
+            row("Memory", memory.facts.isEmpty ? "Say: remember that my sister is called Clara." : "\(memory.facts.count) things, only on this Mac.") { Button("See it") { KDMemory.shared.run(.show) }.buttonStyle(.kdBordered) }
+            row("What KeyDo did", "Every routine that ran, and whether it worked.") { Button("See it") { KDDiary.show() }.buttonStyle(.kdBordered) }
             row("Look for new WhatsApp messages", "Only the list of chats, about every half hour. No chat is opened, so nobody sees that you read it.") { toggle($watchChats) }
             row("Good morning", "Greets you and reads your brief when you open KeyDo.") { HStack(spacing: 10) { choices([("open", "Every time"), ("day", "Once a day"), ("off", "Off")], $welcome); if welcome != "off" { Toggle("Aloud", isOn: $welcomeAloud).toggleStyle(.kdSwitch).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.cocoa) } } }
             row("Morning line on the island", "One quiet line the first time you use this Mac in the morning, when KeyDo was already open.") { toggle($morning) }
@@ -587,11 +610,17 @@ import AppKit
         case .old: return "Read on this Mac when it can, otherwise by Apple."
         }
     }
+    private var wakeLine: String {
+        if case .blocked(let why) = wake.state { return why }
+        if wake.state == .headphones { return "Resting: an open microphone makes music in Bluetooth headphones sound bad. Choose the Mac\u{2019}s own microphone in System Settings, Sound, and it listens again." }
+        return heyKeyDo ? "On. The microphone stays open, and this Mac alone listens for the name. Nothing is kept or sent." : "KeyDo answers without a key. The microphone then stays open, and this Mac alone listens for the name."
+    }
     private var voiceLine: String {
-        switch KDVoiceOut.kind {
+        switch voiceOut.isEmpty ? "here" : voiceOut {
         case "natural": return "Uses your ElevenLabs, Google or OpenAI key, and the words that are read go to them. ElevenLabs is free for 10,000 characters a month, for your own use."
         case "here":
             switch voiceHere.state {
+            case .loading where voiceHere.held: return "Waiting for Wi-Fi. 129 MB, once."
             case .loading(let part): return "Coming, \(part)%. 129 MB, once."
             case .failed(let why): return why
             case .none: return "A natural voice on this Mac, free and private. 129 MB, once."

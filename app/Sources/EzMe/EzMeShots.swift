@@ -22,6 +22,14 @@ import AVFoundation
         guard let window = NSApp.windows.first(where: { !($0 is NSPanel) && $0.contentView != nil && $0.frame.width > 500 }) else { note("no window"); finish(folder); return }
         window.setFrame(NSRect(x: -4000, y: 100, width: 1180, height: 800), display: true)
         await wait(0.8)
+        // "browser" in shots-wanted.txt: only this part, for a quick look.
+        if ProcessInfo.processInfo.environment["EZME_ONLY"] == "browser" {
+            open(.page("Dashboard")); await wait(1); save(window.contentView, as: "01-today", in: folder)
+            open(.page("Browser")); await wait(1.4); save(window.contentView, as: "10-tool-Browser", in: folder)
+            await KDBrowserTest.run(open: open, note: note, save: { save($0, as: $1, in: folder) }, wait: wait)
+            finish(folder)
+            return
+        }
 
         let sample = NSTemporaryDirectory() + "keydo-sample.txt"
         try? "Sample".write(toFile: sample, atomically: true, encoding: .utf8)
@@ -136,6 +144,8 @@ import AVFoundation
             KDMadeTray.shared.close(back: false, keep: false)
         }
         note(steady ? "windows kept their size 40 times" : "windows did NOT keep their size")
+        await KDBoxTest.run(folder, open: open, note: note, save: { save($0, as: $1, in: folder) }, wait: wait)
+        await KDBrowserTest.run(open: open, note: note, save: { save($0, as: $1, in: folder) }, wait: wait)
         note("assistant " + aide())
         note("sentences " + check())
         note("understood " + understood())
@@ -163,10 +173,11 @@ import AVFoundation
         // The poster that was changed is the one that "send it" means.
         KDMadeTray.shared.poster.title = "Changed by hand"
         let shown = await KDMadeTray.shared.made()
+        let copied = NSPasteboard.general.changeCount
         KDMadeTray.shared.close(back: false)
         await wait(1.2)
         let meant = await KDAideRunner.shared.thing()
-        note(shown != nil && meant != nil && abs((shown?.count ?? 0) - (meant?.count ?? 0)) < 4000 ? "send it means the changed poster" : "send it means the WRONG picture (\(shown?.count ?? 0), \(meant?.count ?? 0))")
+        note(shown != nil && meant != nil && abs((shown?.count ?? 0) - (meant?.count ?? 0)) < 4000 ? "send it means the changed poster" : NSPasteboard.general.changeCount != copied ? "send it  not judged: something was copied on this Mac during the test, and a new copy counts first" : "send it means the WRONG picture (\(shown?.count ?? 0), \(meant?.count ?? 0))")
         let paper = NSHostingView(rootView: KDHearingView(done: {}))
         paper.frame = NSRect(origin: .zero, size: paper.fittingSize)
         save(paper, as: "58-teach-name", in: folder)
@@ -218,6 +229,11 @@ import AVFoundation
         for (index, item) in KDCard.designs.enumerated() {
             var card = KDCard()
             card.design = item.id; card.name = ["Emma", "Leo", "Olivia & Noah", "Sofia"][index % 4]; card.from = "Clara"; card.tone = index % 3
+            await draw(card, "40-card-" + item.id, folder)
+        }
+        for (index, item) in KDCard.certificates.enumerated() {
+            var card = KDAsk.card("Certificate for Olivia Carter for finishing the design course from Clara") ?? KDCard()
+            card.design = item.id; card.tone = index
             await draw(card, "40-card-" + item.id, folder)
         }
         var other = KDCard()
@@ -283,7 +299,7 @@ import AVFoundation
     private static func aide() -> String {
         let does: [(String, String)] = [
             ("What's my morning brief?", "brief"), ("Brief me", "brief"), ("Give me my brief for today", "brief"), ("start my day", "brief"),
-            ("What meetings do I have today?", "agenda 0"), ("What do I have tomorrow?", "agenda 1"), ("Show my calendar", "agenda 0"), ("what's on my calendar tomorrow", "agenda 1"), ("my meetings today", "agenda 0"), ("do I have any meetings tomorrow", "agenda 1"),
+            ("What meetings do I have today?", "agenda 0"), ("What do I have tomorrow?", "agenda 1"), ("Show my calendar", "tray calendar"), ("what's on my calendar tomorrow", "agenda 1"), ("my meetings today", "agenda 0"), ("do I have any meetings tomorrow", "agenda 1"),
             ("When is my next meeting?", "next"), ("next meeting", "next"), ("join my next meeting", "next"),
             ("What's today's date?", "fact date"), ("today's date", "fact date"), ("what day is it today", "fact day"), ("What time is it?", "fact time"), ("what is tomorrow's date", "fact tomorrow"),
             ("What were my last mails?", "mail 8"), ("read my last five emails", "mail 5"), ("summarize my inbox", "mail 8"), ("show me my last 10 mails", "mail 10"), ("check my mail", "mail 8"),
@@ -302,7 +318,7 @@ import AVFoundation
             ("let's talk", "talk"), ("what can you do for me today?", "help"), ("switch to Spanish", "language " + (KDLanguages.find("spanish")?.id ?? "none")), ("connect my social accounts", "accounts"), ("make a poster for example.com summer sale", "brandposter"),
             ("read my screen", "screen"), ("What's on my screen?", "screen"), ("tell me what's happening on my screen", "screen"), ("what am I looking at", "screen"), ("look at my screen and tell me what to fix", "screen tell me what to fix"), ("sum up this page", "screen"),
             ("circle to search", "circle"), ("write a reply to this", "replyhere"), ("reply to this", "replyhere"), ("draft an answer", "replyhere"),
-            ("make an ad", "ad "), ("make a video ad for The Dutch Disc", "ad The Dutch Disc"), ("give me hooks for my bakery", "zerva hooks my bakery"), ("write captions for running shoes", "zerva hooks running shoes"), ("make a content calendar for my cafe", "zerva calendar my cafe"), ("make a campaign for the winter sale", "zerva campaign the winter sale"), ("write a video script about good coffee", "zerva prompt good coffee"),
+            ("give me the live report of Ezyourlife", "business"), ("how is Ezyourlife doing today", "business"), ("Ezyourlife sales", "business"), ("use Ezyourlife to write a menu", "ezy write a menu"), ("make an ad", "ad "), ("make a video ad for The Dutch Disc", "ad The Dutch Disc"), ("give me hooks for my bakery", "zerva hooks my bakery"), ("write captions for running shoes", "zerva hooks running shoes"), ("make a content calendar for my cafe", "zerva calendar my cafe"), ("make a campaign for the winter sale", "zerva campaign the winter sale"), ("write a video script about good coffee", "zerva prompt good coffee"),
         ]
         let leaves = [
             "On the screen it says error", "Check this page when you can", "Look at the page I sent", "Give me a reply soon", "What is happening tomorrow", "The campaign was good", "I will write the captions later", "Make a plan for the campaign", "Reply when you can", "The screen is broken",
@@ -361,6 +377,35 @@ import AVFoundation
         check(KDAide.read("Give me my morning brief.", strict: true) == .brief && KDAide.read("Finish the slides for Leo", strict: true) == nil && KDAide.read("Call the printer about the boxes", strict: true) == nil, "goal or command: \(String(describing: KDAide.read("Give me my morning brief.", strict: true))) \(String(describing: KDAide.read("Finish the slides for Leo", strict: true))) \(String(describing: KDAide.read("Call the printer about the boxes", strict: true)))")
         let post = [BriefMail(id: "m1", sender: "Sofia Rossi", address: "sofia@harbor.example", subject: "The new price list", date: Date(), unread: true, flagged: false), BriefMail(id: "m2", sender: "Sofia Rossi", address: "sofia@harbor.example", subject: "The new price list", date: Date(), unread: true, flagged: false), BriefMail(id: "m3", sender: "Kim", address: "kim@parcel.example", subject: "Drive business growth with faster deliveries", date: Date(), unread: true, flagged: false), BriefMail(id: "m4", sender: "Visa", address: "visa@office.example", subject: "Your verification code", date: Date(), unread: true, flagged: false)]
         check(KDMailSense.worth(post).count == 1, "mail worth reading: \(KDMailSense.worth(post).count)")
+        let adverts = ["Protect Your Valuable Parcels with Parcel Secure", "Add your first order and see it arrive", "We Couldn\u{2019}t Reach You, Let\u{2019}s Get Your Account Live", "Happy New Year! Your 2026 Learning Year Wrap"]
+        let people = ["The new price list", "Re: Your Offer For Our New Office In Lisbon", "Can we meet on Tuesday?", "Your invoice for December", "Minutes of our call, and the next steps", "Start date for Clara", "Get well soon", "Add the date to the contract"]
+        for one in adverts { check(KDMailSense.selling(one), "advert: " + one) }
+        for one in people { check(!KDMailSense.selling(one), "not an advert: " + one) }
+        check(KDBestPhoto.same("Olivia", "Olivia Carter") && KDBestPhoto.same("Zoe", "Zo\u{00EB}") && !KDBestPhoto.same("Olivia Carter", "Olivia Brown") && !KDBestPhoto.same("Liv", "Olivia"), "the right person")
+        for (words, name, why, from) in [("Certificate for Olivia Carter for finishing the design course from Clara", "Olivia Carter", "for finishing the design course", "Clara"), ("make a certificate for leo", "Leo", "", ""), ("Create a certificate of appreciation to Mia for her kindness", "Mia", "for her kindness", "")] {
+            let made = KDAsk.card(words)
+            check(made?.isCertificate == true && made?.name == name && made?.message == why && made?.from == from && KDCard.certificates.contains { $0.id == made?.drawn }, "certificate: " + words + " => " + (made?.name ?? "nil") + " | " + (made?.message ?? "") + " | " + (made?.from ?? ""))
+        }
+        check(KDAsk.card("open my certificates folder") == nil, "no certificate")
+        check(KDCard.shown.count == KDCard.designs.count && KDCard.designs.allSatisfy { KDCard.tones[$0.id]?.count == 3 }, "card designs")
+        // The buddy: skills from a sentence, memory, replies, the live report.
+        let week = [2, 3, 4, 5, 6]
+        for (words, kind, at, days, first) in [("Every weekday at 9 open Slack and Notion", "time", 540, week, "open-apps"), ("every day at 6 pm brief me", "time", 1080, [], "phrase"), ("10 minutes before a meeting tell me to get ready", "meeting", 540, week, "tell"), ("When a PDF lands in Downloads, tell me it is here", "file", 540, week, "tell"), ("when I open Slack tell me to answer Leo", "opens", 540, week, "tell"), ("every monday and thursday at 7:30 am remind me to call home", "time", 450, [2, 5], "tell"), ("every 45 minutes tell me to stand up", "every", 540, [], "tell")] as [(String, String, Int, [Int], String)] {
+            let made = KDSkillMaker.read(words).routine
+            check(made?.when.kind == kind && made?.when.at == at && made?.when.days == days && made?.steps.first?.tool == first, "skill: " + words + " => " + (made?.sentence ?? KDSkillMaker.read(words).problem))
+            check(KDSkillMaker.heard(words) != nil, "heard as a skill: " + words)
+        }
+        for words in ["When is my next meeting?", "Open Slack", "What do I have every day?", "Tell me a joke"] { check(KDSkillMaker.heard(words) == nil, "not a skill: " + words) }
+        check(KDMemory.heard("Remember that my sister is called Clara") == .keep("my sister is called Clara") && KDMemory.heard("what do you know about me?") == .show && KDMemory.heard("remember to call Leo") == nil && !KDMemory.fit("my password is tea"), "memory")
+        check(BusinessReply.style(for: "\\reply friendly")?.label == "Friendly" && BusinessReply.style(for: "\\reply friendly say I come at six")?.guidance.contains("say i come at six") == true && BusinessReply.style(for: "\\reply")?.label == "Professional" && BusinessReply.style(for: "\\replying") == nil && BusinessReply.whole("\\reply friendly") && !BusinessReply.whole("\\reply tell"), "reply with a tone")
+        check(KDReplyMaker.clean("Sure, here is a reply:\n\n\"See you at six!\"") == "See you at six!", "clean reply: " + KDReplyMaker.clean("Sure, here is a reply:\n\n\"See you at six!\""))
+        check(KDWatch.private_("com.1password.1password", "") && KDWatch.private_("com.apple.Safari", "My Bank") && !KDWatch.private_("com.tinyspeck.slackmacgap", "general"), "never read")
+        check(KDTalk.pause("open slack", 2) < 1.2 && KDTalk.pause("send this to Leo and", 5) > 2.5, "pause")
+        for words in ["give me the live report of Ezyourlife", "Ezyourlife report", "what are the numbers for ezyourlife today", "Ezyourlife sales"] { check(KDBusiness.heard(words), "asks for the report: " + words) }
+        check(!KDBusiness.heard("open ezyourlife") && !KDBusiness.heard("write a report about cats"), "no report")
+        var n = KDBizNumbers(newToday: 3, newWeek: 20)
+        KDBizReader.fold(&n, runs: [["tool_id": "invoice-maker", "status": "succeeded", "user_id": "a", "started_at": KDBizReader.stamp(now)], ["tool_id": "invoice-maker", "status": "failed", "user_id": "b", "started_at": "2020-01-01T00:00:00+00:00"]], credits: nil, packs: [["user_id": "a", "inr_amount": 100, "paid_at": KDBizReader.stamp(now)]], orders: [], day: Calendar.current.startOfDay(for: now), names: { $0 })
+        check(n.runs == 1 && n.runsWeek == 2 && n.failedWeek == 1 && n.sales == 100 && n.credits == nil && n.top == ["invoice-maker"] && KDBizReader.total("0-24/318") == 318, "live report: \(n)")
         let covered = KDSecrets.shown("my key is zrv_live_" + String(repeating: "a1", count: 12) + " thanks")
         check(covered == "my key is Zerva key, hidden thanks" && KDSecrets.shown("a task-list for Leo") == "a task-list for Leo" && KDSecrets.shown("risk-" + String(repeating: "b", count: 40)).hasPrefix("risk-"), "covered key: " + covered)
         check(KDAssistant.send("send it") && KDAssistant.send("Yes") && KDAssistant.send("yes, send it") && !KDAssistant.send("send it to Leo tomorrow") && !KDAssistant.send("what") && KDAssistant.change("no, change it") && KDAssistant.change("wait"), "should I send this")

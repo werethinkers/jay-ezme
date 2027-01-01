@@ -152,6 +152,8 @@ enum KDHeard {
     case choose([Clip], [KDTool])
     /// Something for the assistant: mail, meetings, a message, a picture.
     case aide(KDAideJob)
+    /// One of the tools of the library, with the values that were said.
+    case box(String, [String: String])
     /// Not for KeyDo. Type it.
     case words
 
@@ -170,6 +172,7 @@ enum KDHeard {
         case .open(let words): return words
         case .choose: return "choose"
         case .aide(let job): return job.name
+        case .box(let id, _): return "box " + id
         case .words: return "words"
         }
     }
@@ -272,11 +275,19 @@ enum KDUnderstand {
     /// `strict` is for words spoken over another app. A long sentence there is meant for that app, so only short, clear commands count.
     static func decide(_ spoken: String, clips: [Clip], strict: Bool, hasApp: (String) -> Bool = { name in KDMacApps.match(name) != nil && !KDCatalog.all.contains { $0.title.caseInsensitiveCompare(name) == .orderedSame } }) -> KDHeard {
         var question: KDAideJob?
+        // A skill ("every day at nine open Notion"), something to remember, or what KeyDo did.
+        if !strict || spoken.lowercased().hasPrefix("hey keydo") || spoken.range(of: "^(?:make|create|new) (?:me )?(?:a )?(?:new )?(?:skill|routine)", options: [.regularExpression, .caseInsensitive]) != nil {
+            if KDMemory.heard(spoken) != nil || KDDiary.heard(spoken) { return .aide(.pal(spoken)) }
+            if MainActor.assumeIsolated({ KDSkillMaker.heard(spoken) != nil }) { return .aide(.pal(spoken)) }
+        }
+        if let card = KDCard.certificate(spoken) { return .card(card) }
         if let job = KDAide.read(spoken, strict: strict, hasApp: hasApp) { if case .ask = job { question = job } else { return .aide(job) } }
         let said = tidy(spoken)
         let words = said.split(separator: " ").map(String.init)
         guard let first = words.first else { return .words }
         let verb = makes.contains(first), asked = asks.contains(first), opening = opens.contains(first)
+        // A tool of the library, said the way it is meant. Sums, timers and the person's own shortcuts come first.
+        if KDAsk.sum(spoken) == nil, KDHandy.read(spoken) == nil, KDHandy.read(said) == nil, let box = KDToolBox.hear(spoken, strict: strict), !clips.contains(where: { KDTodayView.isOwn($0) && KDMatch.split($0.name).joined() == words.joined() }) { return .box(box.id, box.values) }
         // A poster or an invoice may be described in one long sentence.
         if verb || words.first == "write", let made = KDMade.heard(spoken, tidy: said) { return .made(made) }
         if strict, words.count > 10 { return .words }
@@ -382,7 +393,11 @@ final class KDSound: @unchecked Sendable {
     /// The Mac's own recogniser failed before, for example because its language is not downloaded. Then Apple's is asked first.
     private static var localFailed = false
 
-    func start(names: [String]) {
+    /// Sound from before the microphone was asked for: the words right after "Hey KeyDo".
+    private var lead: (() -> [AVAudioPCMBuffer])?
+
+    func start(names: [String], lead: (() -> [AVAudioPCMBuffer])? = nil) {
+        self.lead = lead
         token += 1
         let mine = token
         text = ""
@@ -425,7 +440,8 @@ final class KDSound: @unchecked Sendable {
         tapped = true
         piece = Date()
         engine.prepare()
-        do { try engine.start() } catch { fail("The microphone didn\u{2019}t start. Try again."); return }
+        do { try engine.start() } catch { _ = lead?(); lead = nil; fail("The microphone didn\u{2019}t start. Try again."); return }
+        if let lead { for buffer in lead() { sound.add(buffer) }; self.lead = nil }
         wake(mine)
         if found?.isAvailable == true { listen(to: first, mine) } else { oldOver = true }
     }
@@ -618,10 +634,14 @@ final class KDSound: @unchecked Sendable {
     private(set) var remove = 0
     /// KeyDo itself was in front.
     private(set) var own = false
+    /// Started with "Hey KeyDo": everything that is said is meant for KeyDo, and nothing is typed.
+    private(set) var called = false
+    /// "Hey KeyDo" alone was answered with "Yes?" already.
+    private var asked = false
     /// A text box in KeyDo that had the cursor.
     private(set) weak var field: NSTextView?
     /// The words can be typed somewhere.
-    var typing: Bool { !own || field != nil }
+    var typing: Bool { !called && (!own || field != nil) }
 
     private let mic = KDMic()
     private var began = Date(), lastWord = Date(), lastLoud = Date()
@@ -660,10 +680,12 @@ final class KDSound: @unchecked Sendable {
             self.length = text.split(separator: " ").count
             self.lastWord = Date()
             PillCenter.shared.hear(text)
+            KDBubbleModel.shared.words = text
         }
         mic.onLevel = { [weak self] value in
             if value > 0.5 { self?.lastLoud = Date() }
             PillCenter.shared.hear(level: value)
+            KDBubbleModel.shared.level = value
         }
         mic.onFail = { [weak self] message in
             guard let self else { return }
@@ -681,10 +703,14 @@ final class KDSound: @unchecked Sendable {
         }
     }
 
-    func begin(_ way: Way, remove: Int = 0, byFn: Bool = false) {
+    func begin(_ way: Way, remove: Int = 0, byFn: Bool = false, called: Bool = false, lead: (() -> [AVAudioPCMBuffer])? = nil) {
         guard !on else { return }
         self.byFn = byFn
+        self.called = called
+        if lead != nil || !called { asked = false }
         if KeyDoVoice.shared.phase != .off { KeyDoVoice.shared.stop(announce: false) }
+        // Whoever starts to talk is listened to: KeyDo stops in the middle of its sentence, like a person would.
+        if KDVoiceOut.shared.speaking { KDVoiceOut.shared.stop() }
         NotificationCenter.default.post(name: .keydoDictationYield, object: self)
         self.way = way
         self.remove = remove
@@ -697,7 +723,11 @@ final class KDSound: @unchecked Sendable {
         on = true
         keydoTalking = way == .open
         PillCenter.shared.listen(open: way == .open)
-        mic.start(names: KeyDoVoice.shared.names)
+        KDBubbleModel.shared.words = ""
+        KDBubbleModel.shared.listening = true
+        // The voice gets ready while the person still talks.
+        if KDVoiceOut.kind == "here" { KDVoiceHere.shared.wake() }
+        mic.start(names: KeyDoVoice.shared.names, lead: lead)
         watchKeys()
         watch?.invalidate()
         watch = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in MainActor.assumeIsolated { self?.tick() } }
@@ -710,11 +740,24 @@ final class KDSound: @unchecked Sendable {
         end()
         PillCenter.shared.think()
         mic.stop { text in
-            let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            var clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
             if !clean.isEmpty { KDAssistant.spokenAt = Date() }
+            if self.called {
+                clean = KDWakeWords.rest(clean)
+                // Only the name was said. KeyDo answers, and listens once more.
+                if KDMatch.split(clean).isEmpty || KDMatch.split(clean) == ["keydo"], !self.asked {
+                    self.asked = true
+                    PillCenter.shared.settleTalk()
+                    Task { @MainActor in
+                        await KDVoiceOut.shared.say("Yes" + (KDMe.name.isEmpty ? "" : ", " + KDMe.name) + "?")
+                        if !self.on { self.begin(.open, called: true) }
+                    }
+                    return
+                }
+            }
             if self.give(clean) { return }
             NotificationCenter.default.post(name: .keydoPillSpoken, object: nil, userInfo: ["text": clean])
-            if clean.isEmpty { PillCenter.shared.say("I didn\u{2019}t hear anything. Hold \\ or fn and talk.") } else { PillCenter.shared.settleTalk() }
+            if clean.isEmpty { if self.called { PillCenter.shared.settleTalk() } else { PillCenter.shared.say("I didn\u{2019}t hear anything. Hold \\ or fn and talk.") } } else { PillCenter.shared.settleTalk() }
         }
     }
 
@@ -732,12 +775,20 @@ final class KDSound: @unchecked Sendable {
 
     private func end() {
         on = false
+        KDBubbleModel.shared.listening = false
+        KDBubbleModel.shared.level = 0
         keydoTalking = false
         watch?.invalidate(); watch = nil
         for key in keys { NSEvent.removeMonitor(key) }
         keys = []
     }
 
+    /// How long a silence means "I am done". Nobody is done after "and", and nobody wants to wait after "open Slack".
+    nonisolated static func pause(_ words: String, _ length: Int) -> Double {
+        let last = words.lowercased().split { !$0.isLetter && $0 != "'" }.last.map(String.init) ?? ""
+        if ["and", "or", "but", "to", "the", "a", "an", "of", "for", "with", "um", "uh", "so", "because", "my", "is", "that", "then", "at", "on", "in", "aur", "ki", "ke"].contains(last) { return 3 }
+        return length > 24 ? 3.5 : length > 10 ? 2.2 : length < 5 ? 1.1 : 1.5
+    }
     private func tick() {
         guard on else { return }
         let now = Date()
@@ -749,7 +800,7 @@ final class KDSound: @unchecked Sendable {
             return
         }
         // Hands free ends by itself: two quiet seconds after a command, a longer pause for a longer message, or eight seconds without a word.
-        if heard, now.timeIntervalSince(max(lastWord, lastLoud)) > (length > 10 ? 4.5 : 2.0) { finish() }
+        if heard, now.timeIntervalSince(max(lastWord, lastLoud)) > Self.pause(KDBubbleModel.shared.words, length) { finish() }
         else if !heard, now.timeIntervalSince(max(began, lastLoud)) > 8 { finish() }
     }
 

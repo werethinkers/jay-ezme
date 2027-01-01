@@ -8,6 +8,12 @@
 	<!-- Hardened Runtime: the microphone, for voice input and dictation -->
 	<key>com.apple.security.device.audio-input</key>
 	<true/>
+	<!-- Hardened Runtime: the camera, for video calls in the browser. The website and macOS both ask first. -->
+	<key>com.apple.security.device.camera</key>
+	<true/>
+	<!-- Hardened Runtime: asking System Events and Finder (dark look, Trash). macOS shows its own question first. -->
+	<key>com.apple.security.automation.apple-events</key>
+	<true/>
 	<!-- Hardened Runtime: Contacts, so macOS can show its permission prompt for "From Mac Contacts" (Google accounts added to the Mac included) -->
 	<key>com.apple.security.personal-information.calendars</key>
 	<true/>
