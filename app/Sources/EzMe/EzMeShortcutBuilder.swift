@@ -20,7 +20,7 @@ struct ShortcutBuilderHost: View {
     var attachmentDirectory: URL
     var onSave: ([Clip], String) -> Void
     var onPublish: ([Clip], String, String, Double) -> Void
-    @AppStorage("keydoShortcutBuilderMode2") private var mode = "ai"
+    @AppStorage("keydoShortcutBuilderMode3") private var mode = "ai"
 
     var body: some View {
         VStack(spacing: 0) {

@@ -1,5 +1,9 @@
 # KeyDo 5.20
 
+- **Create shortcuts with AI is now one simple page.** Shortcut Builder, "Research with AI": type or say what the shortcuts are about, pick the AI model from a drop-down, press Create. The name of the set and how many you want sit on one row. Prefix and suffix, attaching a list, file renaming and live updates are tucked under "More options". Ideas (People I know, Jain bhajans, Music discovery, Accounting standards) are in an Ideas menu, and "Improve my words" rewrites your description. The key box only shows when no key is saved yet.
+- **GPT-4.1 is now the default model.** A copy still on the old default (GPT-4.1 Mini) moves to GPT-4.1 once; a model you chose on purpose stays. Every ready-made model (GPT-4.1 Mini, GPT-4.1, GPT-6.1, Gemini, Claude, Grok) is in the drop-down, each with its own saved key; "Add another model" is at the bottom.
+- Keyboard safety checked: the key tap, popup and voice are untouched.
+
 - **Rest the pointer on a picture in Clipboard and a bigger preview opens beside it.**
 - **Organize now has three options at the top:** Shortcuts, Collections and Clipboard, each with how many are waiting. Collections organizes the pictures and media in collection records (name, shortcut word, context, rename the file). Clipboard goes through the pictures you copied: give each a name and, if you like, keep it as a shortcut with your own word and context. Finished ones do not come back. Keyboard safety checked: the key tap, popup and voice are untouched.
 
