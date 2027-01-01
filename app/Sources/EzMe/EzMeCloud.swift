@@ -47,6 +47,10 @@ final class EzMeCloud: ObservableObject {
     @Published var isWorking = false
     @Published private(set) var lastSynced: Date?
     @Published var lastError: String?
+    /// Files that stay on this Mac because they are too big for the cloud (over 45 MB), or could not be sent this time.
+    @Published private(set) var leftOnMac: [String] = []
+    /// The biggest file the cloud storage accepts is 50 MB. Bigger ones are skipped so one film never stops the whole account.
+    static let mostBytes: Int64 = 45 * 1024 * 1024
 
     private var profile: URL?
     private var manifest: [String: ManifestEntry] = [:]
@@ -424,17 +428,38 @@ final class EzMeCloud: ObservableObject {
 
         // Everything in subfolders (attachments, media) goes to storage.
         var seenMedia = Set<String>()
+        var stayed: [String] = []
+        var failures = 0
         for (path, url) in mediaFiles(in: folder) {
             seenMedia.insert(path)
             let values = try? url.resourceValues(forKeys: [.fileSizeKey, .contentModificationDateKey])
             let size = Int64(values?.fileSize ?? 0)
             let mtime = values?.contentModificationDate?.timeIntervalSince1970 ?? 0
             let known = manifest["media:" + path]
-            if known?.size != size || known?.mtime != mtime {
-                try await uploadMedia(path: path, file: url, session: session)
+            if size > Self.mostBytes {
+                // Too big for the cloud: it stays on this Mac and never holds up the rest.
+                stayed.append(url.lastPathComponent)
                 manifest["media:" + path] = ManifestEntry(size: size, mtime: mtime, remote: nil)
+                continue
+            }
+            if known?.size != size || known?.mtime != mtime {
+                do {
+                    try await uploadMedia(path: path, file: url, session: session)
+                    manifest["media:" + path] = ManifestEntry(size: size, mtime: mtime, remote: nil)
+                } catch {
+                    let why = Self.describe(error)
+                    stayed.append(url.lastPathComponent)
+                    if why.contains("413") || why.localizedCaseInsensitiveContains("too large") {
+                        manifest["media:" + path] = ManifestEntry(size: size, mtime: mtime, remote: nil)
+                    } else {
+                        // Tried again next time. After three files in a row fail, the connection is the problem: stop and say so.
+                        failures += 1
+                        if failures >= 3 { leftOnMac = stayed; throw error }
+                    }
+                }
             }
         }
+        leftOnMac = stayed
 
         // Files deleted on this Mac since the last sync.
         for key in manifest.keys {
@@ -991,6 +1016,10 @@ struct EzMeCloudAccountBox: View {
                     .disabled(cloud.isWorking)
                 }
                 Group {
+                    if !cloud.leftOnMac.isEmpty && cloud.lastError == nil {
+                        Label("\(cloud.leftOnMac.count) big or unsent file\(cloud.leftOnMac.count == 1 ? "" : "s") stay on this Mac (over 45 MB): " + cloud.leftOnMac.prefix(3).joined(separator: ", ") + (cloud.leftOnMac.count > 3 ? "..." : "") + ". Everything else is synced.", systemImage: "info.circle")
+                            .foregroundStyle(Butter.inkMuted)
+                    }
                     if let error = cloud.lastError {
                         Label(error, systemImage: "exclamationmark.icloud").foregroundStyle(Butter.burnt)
                     } else if let date = cloud.lastSynced {

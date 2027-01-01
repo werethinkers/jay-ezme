@@ -1,5 +1,8 @@
 # KeyDo 5.20
 
+- **One big file no longer stops your account syncing.** A file over 45 MB (for example a film) is now left on this Mac and skipped, instead of failing the whole sync with "Payload too large" every time. Any other file that cannot be sent is tried again next time, and only if three in a row fail does the sync stop and say so. Account shows a quiet note naming the files that stay on this Mac, and everything else keeps syncing both ways.
+- **Your account is always on the Settings list.** The bottom of the Settings menu shows the signed-in email with a green, orange or grey dot, the last sync time, and a Sync now button. Press it to open Account. Keyboard safety checked: the key tap, popup and voice are untouched.
+
 - **AI card popup no longer hangs on credits.** The "Use 25 credits?" question used to open in a separate window behind the popup, so nothing could be clicked. It is now asked inside the popup (Approve or Cancel). While the picture is made the popup shows a percentage and a bar. KeyDo's picture makers do not report real progress, so this is an estimate from the time taken; it shows 100% when the picture is ready. Keyboard safety checked: the key tap and popup key handling are untouched.
 
 - **Make a card with AI in the card popup.** A new sparkle button in the card popup opens a box where you describe the card ("gold balloons on deep blue"). Press Create and the picture appears in the popup itself, with the name and occasion added. Make another with the same words, or press Paste card. The sparkle button again goes back to the designs. It uses the first picture maker that is set up (Google Gemini, OpenAI, the Gemini page, then this Mac).

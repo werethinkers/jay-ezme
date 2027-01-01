@@ -466,6 +466,7 @@ import AppKit
             VStack(spacing: 6) {
                 ForEach(pages, id: \.0) { item in KDListRow(title: item.0, line: "", symbol: item.1, active: page == item.0) { page = item.0 } }
                 Spacer()
+                KDSyncChip { page = "Account" }
             }
         } detail: {
             ScrollView {
@@ -609,5 +610,44 @@ import AppKit
                 HStack(spacing: 5) { ForEach(list, id: \.0) { item in KDChoice(title: item.1, active: value.wrappedValue == item.0) { value.wrappedValue = item.0 } } }
             }
         }
+    }
+}
+
+
+/// The signed-in account and its sync state, always at the bottom of the Settings list. Press it to open Account.
+struct KDSyncChip: View {
+    @ObservedObject private var cloud = EzMeCloud.shared
+    var open: () -> Void
+
+    private var signedIn: Bool { cloud.session != nil }
+    private var line: String {
+        if !signedIn { return "Not signed in" }
+        if cloud.isWorking || (cloud.lastSynced == nil && cloud.lastError == nil) { return "Syncing..." }
+        if cloud.lastError != nil { return "Needs attention" }
+        if let date = cloud.lastSynced { return "Synced " + date.formatted(date: .omitted, time: .shortened) }
+        return "Ready"
+    }
+    private var colour: Color {
+        if !signedIn { return Butter.inkMuted }
+        return cloud.lastError != nil ? Butter.burnt : Color(red: 0.16, green: 0.62, blue: 0.36)
+    }
+
+    var body: some View {
+        HStack(spacing: 10) {
+            Circle().fill(colour).frame(width: 9, height: 9)
+            VStack(alignment: .leading, spacing: 1) {
+                Text(signedIn ? cloud.email : "KeyDo account").font(ZervaFonts.text(12.5, .semibold)).foregroundStyle(Butter.cocoa).lineLimit(1).truncationMode(.middle)
+                Text(line).font(ZervaFonts.text(11.5)).foregroundStyle(Butter.inkMuted).lineLimit(1)
+            }
+            Spacer(minLength: 0)
+            if signedIn {
+                Button { cloud.syncNow() } label: { Image(systemName: "arrow.triangle.2.circlepath").font(.system(size: 12, weight: .semibold)).foregroundStyle(Butter.cocoa) }
+                    .buttonStyle(.kdPress).disabled(cloud.isWorking).help("Sync now")
+            }
+        }
+        .padding(.horizontal, 12).frame(height: 52).frame(maxWidth: .infinity)
+        .background(Butter.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .contentShape(Rectangle()).onTapGesture(perform: open)
+        .accessibilityLabel("Account: " + (signedIn ? cloud.email : "not signed in") + ", " + line)
     }
 }
