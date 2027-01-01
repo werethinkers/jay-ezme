@@ -1,11 +1,10 @@
-# KeyDo, new interface (branch `arinjay-new-ui`)
+# KeyDo, where things are
 
-Made from `arinjay-dev`. Nothing here releases to real users: `main`, the production database, the signing certificate and
-the release workflows are untouched. Read `DEV-BRANCH.md` for the rules and `app/RELEASE_NOTES.md` for every change.
+Read `app/RELEASE_NOTES.md` for every change. A push to `main` changes the website and the source, never the copies people have installed: a release is started by hand.
 
 ## Build and open (Apple silicon Mac, macOS 14 or later, Xcode command line tools)
 
-    ./app/build.sh && open app/build/KeyDoDev.app
+    ./app/build.sh && open app/build/EzMe.app
 
 Press **Turn on** on the Today page and allow Accessibility. Without it KeyDo cannot type in other apps.
 Quit the real KeyDo first, or both answer the backslash key.
@@ -40,6 +39,12 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `EzMeGmail.swift` | Gmail from the web: read, answer after Approve |
 | `EzMeAssistant.swift` | "Can I do this for you?" and the spoken conversation |
 | `EzMeVoiceOut.swift` | KeyDo's voice, the greetings, the languages |
+| `EzMeBuddy.swift` | Memory, the way KeyDo talks, replies from the open chat, a skill from one sentence, the diary, help with the screen |
+| `EzMeAlwaysOn.swift` | Menu bar icon, start with the Mac, whether a film or slides are on |
+| `EzMeBusiness.swift` | The live report of Ezyourlife: a closed list of reading requests, only for admins |
+| `EzMeCardPhoto.swift`, `Resources/Cards/photos.js`, `certificates.js` | The best photo of a person, photo cards, certificates |
+| `EzMeBrowserReader.swift` | Only the article, and reading it aloud |
+| `EzMeWriter.swift` | Who writes: Apple's model here, Ollama when it runs, then a key |
 | `EzMeCarousel.swift` | Carousels |
 | `EzMeQuiet.swift` | "Don't interrupt me": the one place that says when KeyDo may appear by itself |
 | `EzMeReadyShortcuts.swift` | The 62 ready shortcuts and their page |
@@ -72,4 +77,4 @@ Not finished:
 - The app still shows the old yearly price. Payments are not set up.
 - For sale it needs a Developer ID certificate and notarization. Until then macOS asks for "Open Anyway" once.
 
-The key tap that watches the backslash key (`miniJSlashTap`) was not changed in this work.
+The key tap (`miniJSlashTap`) was changed in one place on 2 January 2027: after `\reply` a Space is passed on and the command goes on, so a tone can follow. Nothing new is swallowed.

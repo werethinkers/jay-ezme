@@ -1,3 +1,40 @@
+# KeyDo 5.30
+
+**Talk**
+- **KeyDo talks like a friend now**, not like an announcement. Calm is one press away in Settings, Voice.
+- **It hears better.** Listening uses the more exact mode of Apple's model, and a pause is understood: short after "open Slack", longer after "and".
+- **It never listens to itself.** When you start to talk, KeyDo stops in the middle of its sentence. Only one microphone is open at a time.
+- **Its voice sounds better**: better quality, no long gaps between sentences, short answers come at once.
+- Say **"remember that my sister is called Clara"**. Ask **"what do you know about me?"** It stays on this Mac. Passwords and card numbers are refused.
+
+**Replies**
+- **`\reply friendly`** and Space: KeyDo reads the chat you are in and writes a friendly answer. Also professional, short, funny, warm, firm, or a tone of your own. **`\reply friendly say I come at six`** and Return says what you want. Nothing needs to be copied first. `\reply` and Return still works.
+- It learns how you write from the answers you dictate, on this Mac.
+
+**It works by itself**
+- **One sentence makes a skill**: "Every weekday at 9 open Slack and Notion", "When a PDF lands in Downloads, tell me". Say it or type it on the Routines page. You see it once and press Keep it.
+- **Routines talk.** A reminder is said, not only shown. Never in a meeting, and never over a film or slides.
+- **KeyDo stays when its window is closed**: an icon in the menu bar, and Start with the Mac.
+- Ask **"what did you do today?"** for the list of everything that ran by itself.
+- **Help with what is on my screen** (Settings, General, off until you turn it on): when you pause, KeyDo may offer one thing, such as an answer, an error explained or a long page in short. Read on this Mac only, nothing is kept, never banks, passwords or private windows.
+
+**Make**
+- **Four new birthday cards for a photo**: Flowers, Sticker, Cover star and Photo booth. KeyDo finds the best photo of that person in Contacts or in the people of My Files, or you choose one.
+- **Certificates by voice**: "Certificate for Olivia Carter for finishing the design course, from Clara". Three designs.
+
+**Ezyourlife**
+- **"Give me the live report of Ezyourlife"**: people, runs, credits, sales and what needs you, read live and said aloud. Only for an admin account. It reads and never changes anything.
+
+**Faster**
+- The list after `\` opens more than twice as soon. Pages do not bounce any more. Sync reads only what changed.
+- **Browser**: Read shows only the article (Shift Command E), and KeyDo can read it aloud.
+- **Every tool has a tile now**, in eleven groups. The best forty come first.
+- Writing uses Apple's model on this Mac first, or Ollama when it runs. No key is needed.
+
+**iPhone** (1.0, not in the App Store yet): talk or type, photo cards and certificates, replies, birthdays, the main plan of the day, Siri, and the keyboard.
+
+- Keyboard safety checked: the key tap changed in one place. After `\reply` a Space goes on typing instead of ending the command; the key is passed on and never swallowed. Escape, the popup's timer and the watchdog work as before. The watchdog now counts an unanswered call, so a late timer can no longer look like a hang.
+
 # KeyDo 5.20
 
 - **WishStudio has a new look and feel for the canvas (Design step).** Left: "Add to card" as a grid of big tiles (Text, Image, Logo, Variable, Choice, Live data, Shortcuts, Clear text) and a tidy Layers list. Middle: a floating toolbar (undo, redo, align left, centre, right, a zoom menu with Fit, and Fit the whole card), the card on a soft dotted floor, and an "Ask KeyDo to edit this card" bar where you type or speak a change. Right: **Style** and **Content** tabs for the chosen layer (Fixed or Dynamic, font, size, colour, alignment, box size), then Background colour swatches with a "+" for any colour, and the Templates. The top bar now shows WishStudio, your app's name with a pencil to rename it, Saved, the four steps joined by a line (Background, Design, Name the app, Preview), Back, Publish and Continue. The bottom Back and Continue bar is gone, since Continue is at the top.
