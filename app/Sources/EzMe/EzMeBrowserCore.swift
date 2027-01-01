@@ -52,6 +52,8 @@ import WebKit
     private(set) static var touched = Date.distantPast
     /// For the test: as if something was pressed.
     static func pressed() { touched = Date() }
+    /// Only for the test: as if nobody had pressed anything for a while.
+    static func untouched() { touched = .distantPast }
     private static var eyes: Any?
     private static func watch() {
         guard eyes == nil else { return }

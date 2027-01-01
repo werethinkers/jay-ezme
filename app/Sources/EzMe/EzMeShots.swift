@@ -299,7 +299,7 @@ import AVFoundation
     private static func aide() -> String {
         let does: [(String, String)] = [
             ("What's my morning brief?", "brief"), ("Brief me", "brief"), ("Give me my brief for today", "brief"), ("start my day", "brief"),
-            ("What meetings do I have today?", "agenda 0"), ("What do I have tomorrow?", "agenda 1"), ("Show my calendar", "agenda 0"), ("what's on my calendar tomorrow", "agenda 1"), ("my meetings today", "agenda 0"), ("do I have any meetings tomorrow", "agenda 1"),
+            ("What meetings do I have today?", "agenda 0"), ("What do I have tomorrow?", "agenda 1"), ("Show my calendar", "tray calendar"), ("what's on my calendar tomorrow", "agenda 1"), ("my meetings today", "agenda 0"), ("do I have any meetings tomorrow", "agenda 1"),
             ("When is my next meeting?", "next"), ("next meeting", "next"), ("join my next meeting", "next"),
             ("What's today's date?", "fact date"), ("today's date", "fact date"), ("what day is it today", "fact day"), ("What time is it?", "fact time"), ("what is tomorrow's date", "fact tomorrow"),
             ("What were my last mails?", "mail 8"), ("read my last five emails", "mail 5"), ("summarize my inbox", "mail 8"), ("show me my last 10 mails", "mail 10"), ("check my mail", "mail 8"),
@@ -401,6 +401,8 @@ import AVFoundation
         check(KDReplyMaker.clean("Sure, here is a reply:\n\n\"See you at six!\"") == "See you at six!", "clean reply: " + KDReplyMaker.clean("Sure, here is a reply:\n\n\"See you at six!\""))
         check(KDWatch.private_("com.1password.1password", "") && KDWatch.private_("com.apple.Safari", "My Bank") && !KDWatch.private_("com.tinyspeck.slackmacgap", "general"), "never read")
         check(KDTalk.pause("open slack", 2) < 1.2 && KDTalk.pause("send this to Leo and", 5) > 2.5, "pause")
+        for words in ["give me the live report of Ezyourlife", "Ezyourlife report", "what are the numbers for ezyourlife today", "Ezyourlife sales"] { check(KDBusiness.heard(words), "asks for the report: " + words) }
+        check(!KDBusiness.heard("open ezyourlife") && !KDBusiness.heard("write a report about cats"), "no report")
         var n = KDBizNumbers(newToday: 3, newWeek: 20)
         KDBizReader.fold(&n, runs: [["tool_id": "invoice-maker", "status": "succeeded", "user_id": "a", "started_at": KDBizReader.stamp(now)], ["tool_id": "invoice-maker", "status": "failed", "user_id": "b", "started_at": "2020-01-01T00:00:00+00:00"]], credits: nil, packs: [["user_id": "a", "inr_amount": 100, "paid_at": KDBizReader.stamp(now)]], orders: [], day: Calendar.current.startOfDay(for: now), names: { $0 })
         check(n.runs == 1 && n.runsWeek == 2 && n.failedWeek == 1 && n.sales == 100 && n.credits == nil && n.top == ["invoice-maker"] && KDBizReader.total("0-24/318") == 318, "live report: \(n)")

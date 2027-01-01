@@ -68,6 +68,7 @@ import Combine
         func title() async -> String { (try? await page.evaluateJavaScript("document.title")) as? String ?? "" }
 
         // Without a press a page opens nothing.
+        KDWeb.untouched()
         page.evaluateJavaScript("setTimeout(go,50)", completionHandler: nil)
         for _ in 0..<12 { await wait(0.3); if await title() != "Shop" { break } }
         let first = await title()

@@ -167,7 +167,7 @@ enum KDBizReader {
         let text = words.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: " .?!"))
         let name = "(?:ezyourlife|ezy your life|easy your life|ez your life)"
         let what = "(?:report|numbers|stats|statistics|sales|figures|status|update)"
-        return text.range(of: "^(?:hey keydo,? )?(?:please )?(?:(?:give|show|tell|send|read|get)(?: me)?|what(?:'s| is| are)|how(?:'s| is| are))?\\s*(?:the |my )?(?:live |daily |today's |latest )?(?:business )?(?:\(what)(?: (?:of|for|on|about|from) (?:the )?\(name)|\(name)(?:'s)?(?: (?:live |daily )?\(what))?)(?: (?:today|now|doing|going|doing today))*$", options: .regularExpression) != nil && text.range(of: "\(what)|how", options: .regularExpression) != nil
+        return text.range(of: "^(?:hey keydo,? )?(?:please )?(?:(?:give|show|tell|send|read|get)(?: me)?|what(?:'s| is| are)|how(?:'s| is| are))?\\s*(?:the |my )?(?:live |daily |today's |latest )?(?:business )?(?:\(what)(?: (?:of|for|on|about|from) (?:the )?\(name))|\(name)(?:'s)?(?: (?:live |daily )?\(what))?)(?: (?:today|now|doing|going|doing today))*$", options: .regularExpression) != nil && text.range(of: "\(what)|how", options: .regularExpression) != nil
     }
 
     static func report(aloud: Bool) {
