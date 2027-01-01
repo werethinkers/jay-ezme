@@ -663,6 +663,10 @@ final class KeyDoVoice: ObservableObject {
     }
 
     private func interpretWords(_ fresh: [String]) {
+        // "Organize" opens the popup that names the pictures and media that are still waiting.
+        if fresh.count <= 3, let first = fresh.first?.lowercased(), first == "organize" || first == "organise" || (first == "start" && fresh.contains { $0.lowercased().hasPrefix("organi") }) {
+            KDOrganizeTray.shared.show(); touch(); return
+        }
         var index = 0
         var gathered: [String] = []
         while index < fresh.count {

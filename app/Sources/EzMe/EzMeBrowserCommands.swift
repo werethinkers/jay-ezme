@@ -28,7 +28,7 @@ enum BrowserCommands {
     static func shouldIgnore(_ words: [String]) -> Bool {
         let list = clean(words)
         guard let first = list.first else { return true }
-        if ["open", "go", "close", "stop", "start", "show", "hide", "press", "click", "type", "scroll", "next", "previous", "pause", "resume", "switch"].contains(first) { return false }
+        if ["organize", "organise", "open", "go", "close", "stop", "start", "show", "hide", "press", "click", "type", "scroll", "next", "previous", "pause", "resume", "switch"].contains(first) { return false }
         var at = 0
         while at < words.count { if VoiceGrammar.match(words, at: at) != nil { return false }; at += 1 }
         return true

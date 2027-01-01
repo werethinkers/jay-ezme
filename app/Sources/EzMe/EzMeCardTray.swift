@@ -78,6 +78,12 @@ import WebKit
     @Published var card = KDCard()
     @Published private(set) var busy = false
     @Published private(set) var on = false
+    /// "Make one with AI": the person writes what the card should look like and the picture is made here, in this window.
+    @Published var aiOn = false
+    @Published var aiWords = ""
+    @Published private(set) var aiData: Data?
+    @Published private(set) var aiBusy = false
+    @Published private(set) var aiNote = ""
     private var app: NSRunningApplication?
     /// Who it is for, when it was asked for in one sentence.
     @Published private(set) var to = ""
@@ -104,6 +110,7 @@ import WebKit
         if next.tone == 0 { next.tone = store.integer(forKey: "keydoCardTone") }
         if next.from.isEmpty { next.from = store.string(forKey: "keydoCardFrom") ?? CelebrationCard.senderFirstName() }
         next.size = "post"
+        aiOn = false; aiWords = ""; aiData = nil; aiBusy = false; aiNote = ""
         card = next
         self.app = app
         self.more = more
@@ -129,7 +136,9 @@ import WebKit
         let writing = window.firstResponder is NSTextView
         switch event.keyCode {
         case 53: close(); return true
-        case 36, 76: if to.isEmpty { paste() } else { send() }; return true
+        case 36, 76:
+            if aiOn && aiData == nil { makeWithAI() } else if to.isEmpty { paste() } else { send() }
+            return true
         case 123 where !writing: step(-1); return true
         case 124 where !writing: step(1); return true
         default: return false
@@ -149,7 +158,8 @@ import WebKit
         busy = true
         let wanted = card, who = to, byMail = mail
         Task { @MainActor in
-            let data = await KDCardMaker.shared.png(wanted)
+            let data: Data?
+            if let drawn = aiData { data = drawn } else { data = await KDCardMaker.shared.png(wanted) }
             busy = false
             close(back: false)
             guard let data else { PillCenter.shared.say("The card could not be made. Try again."); return }
@@ -167,6 +177,38 @@ import WebKit
         if back { app?.activate(options: []) }
     }
 
+    /// Turns the AI box on or off. Turning it off brings back the designs.
+    func toggleAI() {
+        aiOn.toggle()
+        if !aiOn { aiData = nil; aiNote = "" }
+    }
+
+    /// Asks for another picture with the same words.
+    func againAI() { aiData = nil; makeWithAI() }
+
+    /// Makes the picture from the words, with the first way to make pictures that works on this Mac.
+    func makeWithAI() {
+        let asked = aiWords.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !aiBusy else { return }
+        guard !asked.isEmpty else { aiNote = "Write what the card should look like."; return }
+        aiBusy = true; aiNote = "Making your card\u{2026}"
+        let who = card.name.trimmingCharacters(in: .whitespacesAndNewlines), what = card.occasionTitle, from = card.from.trimmingCharacters(in: .whitespacesAndNewlines)
+        var words = "A beautiful greeting card as one picture, with clear readable lettering. Occasion: \(what). "
+        if !who.isEmpty { words += "Write the name \"\(who)\" on it. " }
+        if !from.isEmpty { words += "Sign it \"\(from)\". " }
+        words += "What it should look like: " + asked
+        Task { @MainActor in
+            var problem = ""
+            for way in KDPictureWay.all() {
+                do {
+                    if let data = try await way.make(words), !data.isEmpty { aiData = data; aiNote = ""; aiBusy = false; return }
+                } catch { problem = error.localizedDescription }
+            }
+            aiBusy = false
+            aiNote = problem.isEmpty ? "No way to make pictures is set up. Add a key in KeyDo settings." : "The picture could not be made. Try other words."
+        }
+    }
+
     func openPage() {
         let now = card, more = more
         close(back: false)
@@ -178,7 +220,8 @@ import WebKit
         busy = true
         let wanted = card
         Task { @MainActor in
-            let data = await KDCardMaker.shared.png(wanted)
+            let data: Data?
+            if let drawn = aiData { data = drawn } else { data = await KDCardMaker.shared.png(wanted) }
             busy = false
             if !wanted.from.isEmpty { UserDefaults.standard.set(wanted.from, forKey: "keydoCardFrom") }
             guard let ready = data else { PillCenter.shared.say("The card could not be made. Try again."); return }
@@ -214,6 +257,7 @@ struct KDCardTrayView: View {
                 TextField("Name", text: $tray.card.name).textFieldStyle(.plain).font(ZervaFonts.text(15, .semibold)).foregroundStyle(PillLook.cream)
                     .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityLabel("Name on the card")
+                round("sparkles", tray.aiOn ? "Back to the designs" : "Make a card with AI from your own words") { tray.toggleAI() }
                 round("slider.horizontal.3", "More choices in KeyDo") { tray.openPage() }
                 round("xmark", "Close") { tray.close() }
             }
@@ -235,12 +279,28 @@ struct KDCardTrayView: View {
             }
             HStack(spacing: 8) {
                 round("chevron.left", "Design before") { tray.step(-1) }
-                KDCardTrayPage(card: tray.card, page: tray.page)
-                    .frame(width: 236, height: 295)
-                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-                    .accessibilityLabel("The card, design \(design.title)")
+                    .opacity(tray.aiOn ? 0 : 1).disabled(tray.aiOn)
+                Group {
+                    if tray.aiOn { aiPreview } else { KDCardTrayPage(card: tray.card, page: tray.page) }
+                }
+                .frame(width: 236, height: 295)
+                .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .accessibilityLabel(tray.aiOn ? "Your AI card" : "The card, design \(design.title)")
                 round("chevron.right", "Next design") { tray.step(1) }
+                    .opacity(tray.aiOn ? 0 : 1).disabled(tray.aiOn)
             }
+            if tray.aiOn {
+                HStack(spacing: 9) {
+                    Label("Made with AI", systemImage: "sparkles").font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
+                    Spacer(minLength: 4)
+                    if !tray.aiNote.isEmpty { Text(tray.aiNote).font(ZervaFonts.text(12)).foregroundStyle(PillLook.cream.opacity(0.8)).lineLimit(1) }
+                    if tray.aiData != nil { round("arrow.triangle.2.circlepath", "Make another picture from the same words") { tray.againAI() } }
+                }
+                .frame(height: 34)
+                TextField("What should it look like", text: $tray.aiWords, prompt: Text("Describe the card, e.g. gold balloons on deep blue").foregroundColor(PillLook.cream.opacity(0.62))).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
+                    .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+                    .onSubmit { if tray.aiData == nil { tray.makeWithAI() } }
+            } else {
             HStack(spacing: 9) {
                 Text(design.title).font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
                 Spacer(minLength: 4)
@@ -252,15 +312,18 @@ struct KDCardTrayView: View {
             }
             TextField("Your own words", text: $tray.card.message, prompt: Text("Your own words, or leave it empty").foregroundColor(PillLook.cream.opacity(0.62))).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
                 .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-            Button { if tray.to.isEmpty { tray.paste() } else { tray.send() } } label: {
+            }
+            Button {
+                if tray.aiOn && tray.aiData == nil { tray.makeWithAI() } else if tray.to.isEmpty { tray.paste() } else { tray.send() }
+            } label: {
                 HStack(spacing: 8) {
-                    Text(tray.busy ? "Making it" : tray.to.isEmpty ? "Paste card" : "Send to " + tray.to).font(ZervaFonts.text(14.5, .bold))
-                    if !tray.busy { Image(systemName: "return").font(.system(size: 11, weight: .bold)) }
+                    Text(tray.busy ? "Making it" : tray.aiOn && tray.aiData == nil ? (tray.aiBusy ? "Making the picture" : "Create picture") : tray.to.isEmpty ? "Paste card" : "Send to " + tray.to).font(ZervaFonts.text(14.5, .bold))
+                    if !tray.busy && !tray.aiBusy { Image(systemName: "return").font(.system(size: 11, weight: .bold)) }
                 }
                 .foregroundStyle(Butter.onCoral).frame(maxWidth: .infinity).frame(height: 42)
                 .background(PillLook.coral, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
             }
-            .buttonStyle(.plain).disabled(tray.busy)
+            .buttonStyle(.plain).disabled(tray.busy || tray.aiBusy)
         }
         .padding(16)
         .background(PillLook.panel, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -270,6 +333,22 @@ struct KDCardTrayView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         .scaleEffect(tray.on ? 1 : 0.97, anchor: .bottom).opacity(tray.on ? 1 : 0)
         .preferredColorScheme(.dark)
+    }
+
+    @ViewBuilder private var aiPreview: some View {
+        ZStack {
+            Color.white.opacity(0.08)
+            if let data = tray.aiData, let image = NSImage(data: data) {
+                Image(nsImage: image).resizable().scaledToFit()
+            } else if tray.aiBusy {
+                VStack(spacing: 10) { ProgressView().controlSize(.large); Text("Making your card").font(ZervaFonts.text(13, .medium)).foregroundStyle(PillLook.cream) }
+            } else {
+                VStack(spacing: 8) {
+                    Image(systemName: "sparkles").font(.system(size: 30, weight: .semibold)).foregroundStyle(PillLook.coral)
+                    Text("Write below what the card should look like, then press Create.").font(ZervaFonts.text(13, .medium)).foregroundStyle(PillLook.cream.opacity(0.9)).multilineTextAlignment(.center).padding(.horizontal, 18)
+                }
+            }
+        }
     }
 
     private func round(_ symbol: String, _ name: String, _ action: @escaping () -> Void) -> some View {

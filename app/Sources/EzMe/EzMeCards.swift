@@ -255,6 +255,7 @@ private struct KDCardPreview: NSViewRepresentable {
     @State private var busy = false
     @State private var done = ""
     @State private var allOccasions = false
+    @State private var showShortcuts = false
     @AppStorage("keydoCardDesign") private var lastDesign = "calendar"
     @AppStorage("keydoCardTone") private var lastTone = 0
     @AppStorage("keydoCardFrom") private var lastFrom = ""
@@ -296,6 +297,7 @@ private struct KDCardPreview: NSViewRepresentable {
         .frame(maxWidth: 1240, maxHeight: .infinity)
         .frame(maxWidth: .infinity)
         .onAppear(perform: begin)
+        .sheet(isPresented: $showShortcuts) { AppShortcutsView() }
         .onReceive(NotificationCenter.default.publisher(for: .keydoOpenCard)) { _ in takeInbox() }
         .onChange(of: card.name) { _, value in
             // "Birthday card for Arjay" said or typed into the name box: take the occasion and the name out of it.
@@ -397,6 +399,8 @@ private struct KDCardPreview: NSViewRepresentable {
                     } }
                     Button("Greetings that open as a web page", action: openWebGreetings)
                         .buttonStyle(.kdPress).font(ZervaFonts.text(13, .medium)).foregroundStyle(Butter.inkMuted)
+                    Button { showShortcuts = true } label: { Label("Shortcuts and voice for card and poster apps", systemImage: "keyboard") }
+                        .buttonStyle(.kdBordered).help("Change the keyboard word and add voice phrases for each app")
                 }
                 .padding(18)
             }
