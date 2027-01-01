@@ -1,5 +1,8 @@
 # KeyDo 5.20
 
+- **Say it, and a popup opens.** "Organise" opens the Organize popup (now also plays films and sounds, with play and scrub controls). "My Calendar" shows a month over the popup: pick a day, see its events, add one (it goes to your jaykumarjain@gmail.com calendar when that is on this Mac) or remove one. "Apps" lists every KeyDo tool and your apps with their shortcut word in small letters; press one to open it (card apps open the card popup). "My Files" opens the My Files page. The first time, the calendar asks for the Mac's calendar permission.
+- **Card with AI now uses your ChatGPT (OpenAI) key first**, the same key and image model as Create image, then Google Gemini, with two minutes at most per picture maker so the popup never waits for ever. If it still fails, the popup now says why.
+
 - **One big file no longer stops your account syncing.** A file over 45 MB (for example a film) is now left on this Mac and skipped, instead of failing the whole sync with "Payload too large" every time. Any other file that cannot be sent is tried again next time, and only if three in a row fail does the sync stop and say so. Account shows a quiet note naming the files that stay on this Mac, and everything else keeps syncing both ways.
 - **Your account is always on the Settings list.** The bottom of the Settings menu shows the signed-in email with a green, orange or grey dot, the last sync time, and a Sync now button. Press it to open Account. Keyboard safety checked: the key tap, popup and voice are untouched.
 

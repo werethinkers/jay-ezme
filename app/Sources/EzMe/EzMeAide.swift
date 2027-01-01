@@ -51,6 +51,8 @@ enum KDAideJob: Equatable {
     case circle
     /// Zerva's writers: hooks, campaign, calendar or prompt, and what for.
     case zerva(String, String)
+    /// A small popup: organize, calendar, apps, or the My Files page.
+    case tray(String)
 
     var isAsk: Bool { if case .ask = self { return true }; return false }
 
@@ -92,6 +94,7 @@ enum KDAideJob: Equatable {
         case .replyHere: return "replyhere"
         case .circle: return "circle"
         case .zerva(let kind, let words): return "zerva " + kind + (words.isEmpty ? "" : " " + words)
+        case .tray(let which): return "tray " + which
         }
     }
 }
@@ -135,6 +138,12 @@ enum KDAide {
     static func read(_ spoken: String, strict: Bool, hasApp: (String) -> Bool = { _ in false }) -> KDAideJob? {
         let text = plain(spoken)
         guard !text.isEmpty, text.count < 600 else { return nil }
+
+        // The small popups: each is said in a word or two.
+        if parts("(?:open |show |start )?organi[sz]e(?: my)?(?: (?:shortcuts|pictures|images|media|photos|files|videos))?", text) != nil { return .tray("organize") }
+        if parts("(?:open |show )?my calendar|(?:open |show )calendar", text) != nil { return .tray("calendar") }
+        if parts("(?:open |show )?(?:my )?apps", text) != nil { return .tray("apps") }
+        if parts("(?:open |show )?my files", text) != nil { return .tray("files") }
 
         // Made and sent in one go
         if let hit = parts("((?:make|create|design|generate|draw)\\b.*?\\b(?:poster|card|image|picture|photo)\\b.*?),? (?:and|then|and then) (?:send|share|forward|whatsapp|e-?mail|mail) (?:it |this |that )?(?:to |with )?(.+?)( (?:on|over|via|by|through) (?:whatsapp|e-?mail))?", text), !hit[2].isEmpty, hit[2].split(separator: " ").count <= 4 {

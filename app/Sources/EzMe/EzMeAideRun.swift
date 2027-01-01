@@ -52,6 +52,13 @@ import WebKit
         case .replyHere: replyHere(app)
         case .circle: KDCircle.shared.begin()
         case .zerva(let kind, let words): zerva(kind, words)
+        case .tray(let which):
+            switch which {
+            case "organize": KDOrganizeTray.shared.show()
+            case "calendar": KDInfoTray.shared.show(.calendar)
+            case "apps": KDInfoTray.shared.show(.apps)
+            default: KDMainWindow.show(); NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": "My Files"])
+            }
         case .accounts: KDMainWindow.show(); NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": "Accounts"])
         case .brandPoster(let words): brand(KDBrandRead.host(words) ?? "") { _ in KDMadeTray.shared.show(.poster(KDPoster.read(words)), app: app) }
         }
@@ -947,14 +954,18 @@ struct KDPictureWay {
                 for model in models {
                     do { return try await BuilderMediaGenerator.generateImage(provider: provider, key: key, modelID: model, prompt: words, referencePaths: [], aspectRatio: "1:1", resolution: "1K") } catch {
                         problem = error
-                        let why = error.localizedDescription
-                        if !(why.contains("not found") || why.contains("404") || why.contains("not supported")) { break }
+                        // Another model may work where this one is not offered to this key. Only credits and a wrong key end the search.
+                        let why = error.localizedDescription.lowercased()
+                        if why.contains("not enough credits") || why.contains("cancelled") || why.contains("incorrect api key") || why.contains("invalid api key") { break }
                     }
                 }
                 throw problem ?? KDWriterProblem.empty
             }
         }
-        var list = [keyed("google", "Google Gemini", ["gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3.1-flash-image"]), keyed("openai", "OpenAI", ["gpt-image-1"])].compactMap { $0 }
+        // The same ChatGPT (OpenAI) key and image model as Create image, first; Gemini after it.
+        let saved = UserDefaults.standard.string(forKey: "ezmeImageModelOpenAI") ?? ""
+        let openAIModels = (saved.isEmpty ? [] : [saved]) + ["gpt-image-2.5-flare", "gpt-image-1"]
+        var list = [keyed("openai", "OpenAI", openAIModels), keyed("google", "Google Gemini", ["gemini-nano-banana-3", "gemini-nano-banana-2.1", "gemini-3.1-flash-image"])].compactMap { $0 }
         if KDGeminiPage.on { list.append(KDPictureWay(name: "Gemini page") { words in try await KDGeminiPage.shared.picture(words) }) }
         list.append(KDPictureWay(name: "This Mac") { words in await KDApplePicture.make(words) })
         return list

@@ -226,12 +226,19 @@ import WebKit
             var problem = ""
             for way in KDPictureWay.all() {
                 do {
-                    if let data = try await way.make(words), !data.isEmpty { ticker.cancel(); credits.approvedInPopup = false; approved = false; aiPercent = 100; aiData = data; aiNote = ""; aiBusy = false; return }
-                } catch { problem = error.localizedDescription }
+                    // Each way gets two minutes at most, so a slow one never leaves the popup waiting.
+                    let made: Data? = try await withThrowingTaskGroup(of: Data?.self) { group in
+                        group.addTask { @MainActor in try await way.make(words) }
+                        group.addTask { try await Task.sleep(nanoseconds: 120_000_000_000); throw KDPictureTimeout() }
+                        defer { group.cancelAll() }
+                        return try await group.next() ?? nil
+                    }
+                    if let data = made, !data.isEmpty { ticker.cancel(); credits.approvedInPopup = false; approved = false; aiPercent = 100; aiData = data; aiNote = ""; aiBusy = false; return }
+                } catch { if problem.isEmpty { problem = error.localizedDescription } }
             }
             ticker.cancel(); credits.approvedInPopup = false; approved = false
             aiBusy = false; aiPercent = 0
-            aiNote = problem.isEmpty ? "No way to make pictures is set up. Add a key in KeyDo settings." : "The picture could not be made. Try other words."
+            aiNote = problem.isEmpty ? "No picture maker is set up. Add your ChatGPT (OpenAI) key under Create image." : "Could not make it: " + String(problem.prefix(110))
         }
     }
 
@@ -319,7 +326,7 @@ struct KDCardTrayView: View {
                 HStack(spacing: 9) {
                     Label(tray.aiBusy ? "Making it \(tray.aiPercent)%" : tray.aiData != nil ? "Done 100%" : "Made with AI", systemImage: "sparkles").font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
                     Spacer(minLength: 4)
-                    if !tray.aiNote.isEmpty { Text(tray.aiNote).font(ZervaFonts.text(12)).foregroundStyle(PillLook.cream.opacity(0.8)).lineLimit(1) }
+                    if !tray.aiNote.isEmpty { Text(tray.aiNote).font(ZervaFonts.text(11.5)).foregroundStyle(PillLook.cream.opacity(0.85)).lineLimit(3).multilineTextAlignment(.trailing) }
                     if tray.aiData != nil { round("arrow.triangle.2.circlepath", "Make another picture from the same words") { tray.againAI() } }
                 }
                 .frame(height: 34)
@@ -409,3 +416,6 @@ struct KDCardTrayView: View {
         .buttonStyle(.plain).help(name).accessibilityLabel(name)
     }
 }
+
+
+struct KDPictureTimeout: LocalizedError { var errorDescription: String? { "The picture maker took too long." } }

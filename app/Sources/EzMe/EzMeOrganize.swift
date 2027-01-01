@@ -3,6 +3,7 @@
 // name, a shortcut word or some context. Save moves to the next. The file can be renamed with it (only files KeyDo keeps itself).
 import SwiftUI
 import AppKit
+import AVKit
 
 @MainActor final class KDOrganizeTray: ObservableObject {
     static let shared = KDOrganizeTray()
@@ -20,6 +21,8 @@ import AppKit
     @Published var renameFile = true
     @Published private(set) var note = ""
     @Published private(set) var preview: NSImage?
+    /// Set when the file is a film or a sound: the popup plays it.
+    @Published private(set) var playable: URL?
     @Published private(set) var fileLabel = ""
 
     private var read: () -> [Clip] = { [] }
@@ -109,6 +112,8 @@ import AppKit
         let files = mediaFiles(clip)
         fileLabel = files.first.map { URL(fileURLWithPath: $0).lastPathComponent } ?? ""
         preview = nil
+        playable = nil
+        if let path = files.first, ["mp4", "mov", "m4v", "mp3", "m4a", "wav"].contains(URL(fileURLWithPath: path).pathExtension.lowercased()) { playable = URL(fileURLWithPath: path) }
         if let path = files.first, Self.pictures.contains(URL(fileURLWithPath: path).pathExtension.lowercased()) { preview = EzMeImageCache.load(contentsOfFile: path) }
     }
 
@@ -164,6 +169,7 @@ import AppKit
     }
 
     func close(back: Bool = true) {
+        playable = nil
         if let keys { NSEvent.removeMonitor(keys) }
         keys = nil
         window.ignoresMouseEvents = true
@@ -189,7 +195,8 @@ struct KDOrganizeView: View {
             }
             ZStack {
                 Color.white.opacity(0.08)
-                if let image = tray.preview { Image(nsImage: image).resizable().scaledToFit() }
+                if let url = tray.playable { KDPlayer(url: url).id(url) }
+                else if let image = tray.preview { Image(nsImage: image).resizable().scaledToFit() }
                 else { Image(systemName: "film").font(.system(size: 34)).foregroundStyle(PillLook.cream.opacity(0.7)) }
             }
             .frame(height: 190).clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
@@ -234,4 +241,19 @@ struct KDOrganizeView: View {
             .padding(.horizontal, 12).frame(height: 36).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             .accessibilityLabel(label)
     }
+}
+
+
+/// Plays a film or sound in the popup, with the usual play, pause and scrub controls.
+struct KDPlayer: NSViewRepresentable {
+    let url: URL
+    func makeNSView(context: Context) -> AVPlayerView {
+        let view = AVPlayerView()
+        view.controlsStyle = .inline
+        view.player = AVPlayer(url: url)
+        view.player?.play()
+        return view
+    }
+    func updateNSView(_ view: AVPlayerView, context: Context) {}
+    static func dismantleNSView(_ view: AVPlayerView, coordinator: ()) { view.player?.pause(); view.player = nil }
 }
