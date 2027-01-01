@@ -269,6 +269,15 @@ import PDFKit
         _ = fill()
         _ = await job("sort-folder", [:], [play]) { _ in names() == ["Documents", "PDFs"] }
         _ = await job("undo-files", [:], []) { _ in names() == ["a.txt", "b.txt", "c.pdf"] }
+        _ = fill()
+        _ = await job("sort-month", [:], [play]) { _ in names().count == 1 && names()[0].hasPrefix("20") }
+        _ = await job("undo-files", [:], []) { _ in names() == ["a.txt", "b.txt", "c.pdf"] }
+        _ = await job("paths", [:], [note]) { $0.text?.contains(note.lastPathComponent) == true }
+        for (name, values) in [("new-text", ["text": "Hello", "name": "KeyDo test"]), ("new-folder", ["name": "KeyDo test"])] {
+            let made = await job(name, values, []) { _ in true }
+            // Taken away again. The test has a home folder of its own, so nothing of the person is near.
+            for file in made.files where file.path.contains("KeyDo test") { try? manager.removeItem(at: file) }
+        }
         // A small film with sound.
         if let film = await film(samples) {
             _ = await job("film-info", [:], [film]) { $0.text?.contains("320 \u{00D7} 240") == true }
@@ -284,6 +293,15 @@ import PDFKit
                 try await KDFilmWords.make(film, KDFilmEdit(), example: tall, to: again) { _ in }
                 let other = try await AVURLAsset(url: again).loadTracks(withMediaType: .video).first, like = try await other?.load(.naturalSize) ?? .zero
                 if like != size { wrong.append("like another video is \(like)") }
+                // The picture itself has to be there, not only the right size.
+                let before = await colour(film), grey = await colour(tall), plain = samples.appendingPathComponent("Plain.mp4"), warm = samples.appendingPathComponent("Warm.mp4")
+                try await KDFilmWords.make(film, KDFilmEdit.read("square"), to: plain) { _ in }
+                try await KDFilmWords.make(film, KDFilmEdit.read("warmer"), to: warm) { _ in }
+                let same = await colour(plain), warmer = await colour(warm)
+                print("video colours  before \(before), square \(same), warmer \(warmer), grey \(grey)")
+                if before.count < 3 || same.count < 3 || zip(before, same).contains(where: { abs($0 - $1) > 14 }) { wrong.append("a reshaped video changed colour") }
+                if grey.count < 3 || abs(grey[0] - grey[2]) > 8 || grey[1] < 70 || grey[1] > 170 { wrong.append("the black and white video is \(grey)") }
+                if warmer.count < 3 || before.count < 3 || warmer[0] < before[0] + 3 || warmer[2] > before[2] { wrong.append("the warmer video is \(warmer)") }
                 // One picture of it, to look at.
                 if let folder = ProcessInfo.processInfo.environment["EZME_SHOTS"] {
                     let maker = AVAssetImageGenerator(asset: AVURLAsset(url: tall)); maker.maximumSize = CGSize(width: 540, height: 960)
@@ -315,6 +333,18 @@ import PDFKit
     }
 
     /// Two seconds of moving colour, written frame by frame.
+    /// The middle colour of the lower part of a film, half a second in.
+    private static func colour(_ film: URL) async -> [Int] {
+        let maker = AVAssetImageGenerator(asset: AVURLAsset(url: film))
+        guard let frame = try? await maker.image(at: CMTime(seconds: 0.5, preferredTimescale: 600)).image,
+              let part = frame.cropping(to: CGRect(x: frame.width / 4, y: frame.height * 2 / 3, width: frame.width / 2, height: frame.height / 4)) else { return [] }
+        var bytes = [UInt8](repeating: 0, count: 4)
+        guard let page = CGContext(data: &bytes, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4, space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return [] }
+        page.interpolationQuality = .medium
+        page.draw(part, in: CGRect(x: 0, y: 0, width: 1, height: 1))
+        return bytes.prefix(3).map(Int.init)
+    }
+
     private static func film(_ folder: URL) async -> URL? {
         let url = folder.appendingPathComponent("Film.mov")
         guard let writer = try? AVAssetWriter(outputURL: url, fileType: .mov) else { return nil }
@@ -328,7 +358,11 @@ import PDFKit
             var made: CVPixelBuffer?
             guard let pool = room.pixelBufferPool, CVPixelBufferPoolCreatePixelBuffer(nil, pool, &made) == kCVReturnSuccess, let frame = made else { return nil }
             CVPixelBufferLockBaseAddress(frame, [])
-            if let base = CVPixelBufferGetBaseAddress(frame) { memset(base, Int32(40 + index * 3), CVPixelBufferGetBytesPerRow(frame) * 240) }
+            if let base = CVPixelBufferGetBaseAddress(frame)?.assumingMemoryBound(to: UInt8.self) {
+                // Orange that gets lighter: a picture that can be measured after a change.
+                let row = CVPixelBufferGetBytesPerRow(frame), more = UInt8(index)
+                for y in 0..<240 { for x in 0..<320 { let at = y * row + x * 4; base[at] = 40 + more; base[at + 1] = 90 + more; base[at + 2] = 180 + more; base[at + 3] = 255 } }
+            }
             CVPixelBufferUnlockBaseAddress(frame, [])
             room.append(frame, withPresentationTime: CMTime(value: CMTimeValue(index), timescale: 30))
         }

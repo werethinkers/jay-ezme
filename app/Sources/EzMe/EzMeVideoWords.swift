@@ -320,7 +320,11 @@ enum KDFilmWords {
     }
 
     private static func tone(_ image: CIImage, _ edit: KDFilmEdit) -> CIImage {
-        var made = image
+        guard !edit.look.isEmpty || edit.gains.count == 3 else { return image }
+        // Core Image works in linear light, where a little contrast turns every dark place black.
+        // The changes are made in the numbers a screen uses, as an editor does, and turned back after.
+        let screen = CIFilter.linearToSRGBToneCurve(); screen.inputImage = image
+        var made = screen.outputImage ?? image
         func control(_ colour: Float, _ light: Float, _ contrast: Float) { let filter = CIFilter.colorControls(); filter.inputImage = made; filter.saturation = colour; filter.brightness = light; filter.contrast = contrast; made = filter.outputImage ?? made }
         func gain(_ r: Double, _ g: Double, _ b: Double) { let filter = CIFilter.colorMatrix(); filter.inputImage = made; filter.rVector = CIVector(x: r, y: 0, z: 0, w: 0); filter.gVector = CIVector(x: 0, y: g, z: 0, w: 0); filter.bVector = CIVector(x: 0, y: 0, z: b, w: 0); made = filter.outputImage ?? made }
         if edit.gains.count == 3 { gain(edit.gains[0], edit.gains[1], edit.gains[2]); control(Float(edit.colour), 0, 1) }
@@ -333,7 +337,8 @@ enum KDFilmWords {
         case "bright": control(1.03, 0.06, 1.02)
         default: break
         }
-        return made
+        let back = CIFilter.sRGBToneCurveToLinear(); back.inputImage = made
+        return back.outputImage ?? made
     }
 
     /// When a wide film becomes a tall one, the person stays in the picture.
