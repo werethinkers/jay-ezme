@@ -653,6 +653,11 @@ final class KeyDoVoice: ObservableObject {
         // The cursor is in a text box on a web page: type there. Otherwise carry on as usual.
         Task { @MainActor in
             if await BrowserVoice.handle(words) { self.touch(); return }
+            if BrowserVoice.hasVisibleWebView {
+                if await BrowserCommands.handle(words) { self.touch(); return }
+                // Ordinary talk in the browser (for example about cards) is not a command: do nothing.
+                if BrowserCommands.shouldIgnore(words) { self.touch(); return }
+            }
             self.interpretWords(words)
         }
     }
@@ -778,6 +783,9 @@ final class KeyDoVoice: ObservableObject {
 
     // MARK: Feedback
     enum Cue { case start, pause, stop, enter }
+
+    /// A short line shown as feedback (used by the browser voice commands).
+    func note(_ text: String) { say(text, sound: nil) }
 
     private func say(_ text: String, sound: Cue?) {
         feedback = text
