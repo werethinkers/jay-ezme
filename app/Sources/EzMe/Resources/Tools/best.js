@@ -36,6 +36,9 @@
   var shops = { US: 'com', IN: 'in', GB: 'co.uk', DE: 'de', AT: 'de', CH: 'de', FR: 'fr', IT: 'it', ES: 'es', NL: 'nl', BE: 'com.be', SE: 'se', PL: 'pl', IE: 'ie', TR: 'com.tr', CA: 'ca', MX: 'com.mx', BR: 'com.br', AU: 'com.au', NZ: 'com.au', JP: 'co.jp', SG: 'sg', AE: 'ae', SA: 'sa', EG: 'eg', ZA: 'co.za' };
   old('amazon').run = function (v) { return { act: 'web', url: 'https://www.amazon.' + (shops[String(KD.host.region || 'US').toUpperCase()] || 'com') + '/s?k=' + KD.enc(KD.need(v.text, 'Type what to look for').trim()) }; };
 
+  // Already done by a tool above, or named like one of the big apps.
+  ['upper', 'lower', 'to-jpg', 'to-png', 'to-heic', 'to-tiff'].forEach(function (id) { KD.get(id).gone = true; });
+  [['maps', 'Search Google Maps'], ['x-search', 'Search X'], ['instagram', 'Search Instagram'], ['linkedin', 'Search LinkedIn'], ['facebook', 'Search Facebook']].forEach(function (x) { KD.get(x[0]).name = x[1]; });
   KD.best([
     ['Pictures', 'photo', [
       ['pic-cut-out', 'Remove background'], ['pic-smaller', 'Resize picture'], ['pic-light', 'Compress picture'], ['pic-convert', 'Convert picture'], ['pic-crop', 'Crop picture'],
@@ -47,7 +50,7 @@
       ['sort-folder', 'Tidy a folder', 'Each kind gets its own folder. You can undo it'], ['doubles', 'Find duplicates'], ['biggest', 'Biggest files'], ['oldest', 'Forgotten files'], ['rename', 'Rename files'],
       ['rename-words', 'Replace in names'], ['zip', 'Zip'], ['unzip', 'Unzip'], ['file-kind', 'Convert document'], ['undo-files', 'Undo file change']]],
     ['Video', 'film', [
-      ['film-small', 'Compress video'], ['film-gif', 'Video to GIF'], ['film-cut', 'Cut video'], ['film-sound', 'Sound from video'], ['film-mute', 'Remove sound'],
+      ['film-small', 'Compress video'], ['film-gif', 'Video to GIF'], ['film-cut', 'Cut video'], ['film-words', 'Edit video by words'], ['film-sound', 'Sound from video'], ['film-mute', 'Remove sound'],
       ['film-frame', 'Picture from video'], ['film-join', 'Join videos'], ['film-fast', 'Change speed'], ['film-mp4', 'Convert to MP4'], ['say-file', 'Text to speech']]],
     ['Screen', 'camera.viewfinder', [
       ['shot', 'Screenshot'], ['shot-window', 'Window screenshot'], ['shot-file', 'Screenshot to file'], ['shot-later', 'Screenshot in 5 seconds'], ['screen-film', 'Record screen'],

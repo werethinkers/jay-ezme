@@ -307,6 +307,7 @@ struct KDRoutine: Codable, Identifiable, Equatable {
 
     static let ideas: [KDRoutine] = [
         ready("Morning brief", at(8, 45), [("phrase", ["text": "brief me"])]),
+        ready("Post of the day", at(10), [("phrase", ["text": "make today's post"])]),
         ready("Start of work", at(9), [("open-apps", ["names": "Mail, Calendar, Notes"])]),
         ready("Tomorrow\u{2019}s meetings", at(17, 30, [1, 2, 3, 4, 5]), [("phrase", ["text": "my meetings tomorrow"])]),
         ready("Before a meeting", KDWhen(kind: "meeting", level: 2), [("music-stop", [:]), ("tell", ["text": "Your meeting starts in two minutes"])]),

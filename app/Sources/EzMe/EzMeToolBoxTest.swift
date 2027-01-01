@@ -275,10 +275,26 @@ import PDFKit
             for name in ["film-mp4", "film-mute", "film-frame", "film-gif", "film-small", "film-fast"] { _ = await job(name, name == "film-frame" ? ["at": "0:01"] : [:], [film]) { !$0.files.isEmpty && $0.files.allSatisfy { ((try? manager.attributesOfItem(atPath: $0.path)[.size] as? Int) ?? 0) ?? 0 > 200 } } }
             _ = await job("film-cut", ["from": "0:00", "to": "0:01"], [film]) { $0.files.count == 1 }
             _ = await job("film-join", [:], [film, film]) { $0.files.count == 1 }
+            _ = await job("film-words", ["words": "vertical, twice as fast, warmer, small zooms, title Hello there"], [film]) { $0.files.count == 1 }
+            let tall = samples.appendingPathComponent("Tall.mp4"), again = samples.appendingPathComponent("Like.mp4")
+            do {
+                try await KDFilmWords.make(film, KDFilmEdit.read("vertical, title Hello there, black and white"), to: tall) { _ in }
+                let track = try await AVURLAsset(url: tall).loadTracks(withMediaType: .video).first, size = try await track?.load(.naturalSize) ?? .zero
+                if size != CGSize(width: 1080, height: 1920) { wrong.append("video by words is \(size)") }
+                try await KDFilmWords.make(film, KDFilmEdit(), example: tall, to: again) { _ in }
+                let other = try await AVURLAsset(url: again).loadTracks(withMediaType: .video).first, like = try await other?.load(.naturalSize) ?? .zero
+                if like != size { wrong.append("like another video is \(like)") }
+                // One picture of it, to look at.
+                if let folder = ProcessInfo.processInfo.environment["EZME_SHOTS"] {
+                    let maker = AVAssetImageGenerator(asset: AVURLAsset(url: tall)); maker.maximumSize = CGSize(width: 540, height: 960)
+                    let frame = try await maker.image(at: CMTime(seconds: 0.5, preferredTimescale: 600)).image
+                    try NSBitmapImageRep(cgImage: frame).representation(using: .png, properties: [:])?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("90-video-words.png"))
+                }
+            } catch { wrong.append("video by words: " + error.localizedDescription) }
         } else { wrong.append("no sample film") }
         let spoken = await job("say-file", ["text": "Good morning"], []) { $0.files.first?.pathExtension == "m4a" }
         // The same film with a voice on it, and then only the voice.
-        if let sound = spoken.files.first, let voiced = await voiced(samples.appendingPathComponent("Film.mov"), sound, samples) { _ = await job("film-sound", [:], [voiced]) { $0.files.count == 1 } } else { wrong.append("no film with sound") }
+        if let sound = spoken.files.first, let voiced = await voiced(samples.appendingPathComponent("Film.mov"), sound, samples) { _ = await job("film-sound", [:], [voiced]) { $0.files.count == 1 }; _ = await job("film-words", ["words": "take out the pauses, captions, square"], [voiced]) { $0.files.count == 1 } } else { wrong.append("no film with sound") }
         if !spoken.files.isEmpty { for type in ["WAV", "AIFF"] { _ = await job("sound-type", ["type": type], spoken.files) { $0.files.first?.pathExtension == type.lowercased() } }; for file in spoken.files { try? manager.removeItem(at: file) } }
         let left = KDBoxStore.shared.tools.filter { $0.kind == "file" && !tried.contains($0.id) }.map(\.id)
         if !left.isEmpty { wrong.append("not tried: " + left.joined(separator: ", ")) }

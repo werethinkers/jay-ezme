@@ -24,7 +24,7 @@ import WebKit
         case .brief: brief()
         case .business: KDBusiness.report(aloud: true)
         case .pal(let words):
-            if let ask = KDMemory.heard(words) { KDMemory.shared.run(ask) } else if KDDiary.heard(words) { KDDiary.show() } else if let skill = KDSkillMaker.heard(words) { KDSkillMaker.propose(skill) }
+            if KDDailyPost.asked(words) { KDDailyPost.make() } else if KDFilmEdit.asked(words) { KDFilmDesk.open(words) } else if let ask = KDMemory.heard(words) { KDMemory.shared.run(ask) } else if KDDiary.heard(words) { KDDiary.show() } else if let skill = KDSkillMaker.heard(words) { KDSkillMaker.propose(skill) }
         case .agenda(let day): agenda(day)
         case .next: nextMeeting()
         case .mail(let count): mail(count)
@@ -386,6 +386,7 @@ import WebKit
             if !KDGeminiPage.on {
                 KDSheet.shared.show("Pictures need one more thing", text: (problem.isEmpty ? "" : problem + "\n\n") + "KeyDo can ask your own Gemini page in the background and bring the picture here. Google\u{2019}s free pictures are limited per day.\n\nOr connect a Google key. Google charges a few cents for each picture made with a key.", buttons: [
                     KDSheetButton(title: "Use my Gemini page", main: true, run: { self.gemini { self.image(words, app, then: then) } }),
+                    KDSheetButton(title: "Google Flow, by hand", run: { self.flow(words) }),
                     KDSheetButton(title: "Get a key", run: { self.freeKey() }),
                 ])
             } else if problem.contains("once") { openGemini(problem) } else { reply(problem.isEmpty ? "The picture could not be made" : String(problem.prefix(120))) }
@@ -402,6 +403,12 @@ import WebKit
     func openGemini(_ why: String) {
         reply(why)
         pill.offer(why, "Open Gemini", stay: 20) { KDAccount.open(KDGeminiPage.site) }
+    }
+    /// Google's own picture page, open in front of the person. The words are copied; making and saving the picture is done there by hand.
+    func flow(_ words: String) {
+        copy(words)
+        KDAccount.open("https://labs.google/fx/tools/flow")
+        pill.say("Your words are copied. Paste them in Flow and choose the picture model")
     }
     /// Google gives a key for free. KeyDo notices when it is copied and offers to use it.
     func freeKey() {
