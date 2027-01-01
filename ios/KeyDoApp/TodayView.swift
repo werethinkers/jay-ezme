@@ -69,7 +69,7 @@ struct TodayView: View {
     private func big(_ title: String, _ symbol: String, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
             VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundColor(Butter.coral)
+                Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundColor(Butter.coral).frame(height: 24, alignment: .leading)
                 Text(title).font(ZervaFonts.text(15, .bold)).foregroundColor(Butter.cocoa).lineLimit(1).minimumScaleFactor(0.7)
             }
             .frame(maxWidth: .infinity, alignment: .leading).kdCard(padding: 14, radius: 18)
@@ -117,9 +117,9 @@ struct TodayView: View {
     private var box: some View {
         HStack(spacing: 10) {
             Image(systemName: "sparkle.magnifyingglass").font(.system(size: 17, weight: .semibold)).foregroundColor(Butter.coral)
-            TextField("", text: $words, prompt: Text("Type a name").foregroundColor(Butter.inkMuted))
+            TextField("", text: $words, prompt: Text("Type or say anything").foregroundColor(Butter.inkMuted))
                 .font(ZervaFonts.text(18, .medium)).foregroundColor(Butter.cocoa)
-                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                .submitLabel(.send).onSubmit { let asked = query; guard !asked.isEmpty else { return }; words = ""; model.firstWords = asked; model.showDictation = true }
             if !query.isEmpty {
                 Button { words = "" } label: {
                     Image(systemName: "xmark.circle.fill").font(.system(size: 18)).foregroundColor(Butter.inkMuted)
@@ -177,7 +177,7 @@ struct TodayView: View {
     private var resultsBlock: some View {
         VStack(alignment: .leading, spacing: 10) {
             if matches.isEmpty {
-                Text("Nothing called \u{201C}\(query)\u{201D}").font(ZervaFonts.text(16, .semibold))
+                Text("Press Send and KeyDo does it").font(ZervaFonts.text(16, .semibold))
                 KDChip(title: "Make it a shortcut", symbol: "plus") { withAnimation { model.tab = .shortcuts } }
             } else {
                 KDHeading(text: "\(matches.count) found")

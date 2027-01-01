@@ -28,6 +28,8 @@ final class AppModel: ObservableObject {
     @Published var showDictation = false
     @Published var toast: String?
     @Published var dictateForKeyboard = false
+    /// Typed on Today and sent: the talk page answers it instead of listening.
+    var firstWords = ""
     @Published var card: Card?
     @Published var reply: String?
     /// What KeyDo was asked to remember, and today's one thing. Only on this phone.

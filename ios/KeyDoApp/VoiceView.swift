@@ -49,7 +49,7 @@ struct VoiceView: View {
             }
             .padding(20)
         }
-        .onAppear { listen() }
+        .onAppear { if model.firstWords.isEmpty { listen() } else { let asked = model.firstWords; model.firstWords = ""; hear(asked) } }
         .onDisappear { dictator.cancel(); Speaker.shared.stop() }
     }
 
