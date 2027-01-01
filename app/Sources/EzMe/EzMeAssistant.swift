@@ -67,9 +67,23 @@ struct KDOffer {
                 list.append(KDOffer(id: "chat-" + chat.name + "-" + String(chat.last.prefix(24)), ask: chat.name + ": \u{201C}" + String(chat.last.prefix(60)) + "\u{201D}. Should I write a reply?", button: "Write it") { KDAideRunner.shared.run(.answerChat(chat.name), into: nil) })
             }
         }
-        if let ad = adOffer() { list.append(ad) }
+        if let know = Self.knowYou() { list.append(know) } else if let ad = adOffer() { list.append(ad) }
         if !quick, day.focus.isEmpty { list.append(KDOffer(id: "focus", ask: "You have not picked today\u{2019}s one thing. Shall I plan the day with you?", button: "Plan it") { KDAssistant.shared.talk() }) }
         return list
+    }
+
+    /// Asked once: what the person does. A website gives the name, the colours and the logo; words go into KeyDo's memory. Both make everything after it fit.
+    static func knowYou() -> KDOffer? {
+        guard KDBrands.all.isEmpty, !UserDefaults.standard.bool(forKey: "keydoWorkKnown") else { return nil }
+        return KDOffer(id: "work", ask: KDPal.buddy ? "Quick one: what do you work on? I\u{2019}ll fit everything to it." : "What do you work on? KeyDo fits everything to it.", button: "Tell you") {
+            KDSheet.shared.show("What do you work on?", text: "Paste your website and I take the name, colours and logo from it. No website? Tell me in one sentence.", ask: "yourshop.com, or: I teach yoga", answered: { words in
+                KDSheet.shared.close()
+                let clean = words.trimmingCharacters(in: .whitespacesAndNewlines)
+                guard !clean.isEmpty else { return }
+                UserDefaults.standard.set(true, forKey: "keydoWorkKnown")
+                if !clean.contains(" "), KDBrandRead.host(clean) != nil { KDAideRunner.shared.run(.brand(clean), into: nil) } else if KDMemory.shared.keep("My work: " + clean) { PillCenter.shared.done("Got it. I\u{2019}ll remember") }
+            }, buttons: [KDSheetButton(title: "Not for work") { UserDefaults.standard.set(true, forKey: "keydoWorkKnown") }])
+        }
     }
 
     /// "Should I make an ad for you?", with the brand it is for. A different brand each day.
