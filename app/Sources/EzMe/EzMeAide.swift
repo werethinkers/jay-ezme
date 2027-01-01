@@ -9,6 +9,8 @@ import Foundation
 
 enum KDAideJob: Equatable {
     case brief
+    /// The live numbers of the person's business, Ezyourlife.
+    case business
     /// The day, counted from today.
     case agenda(Int)
     case next
@@ -59,6 +61,7 @@ enum KDAideJob: Equatable {
     var name: String {
         switch self {
         case .brief: return "brief"
+        case .business: return "business"
         case .agenda(let day): return "agenda \(day)"
         case .next: return "next"
         case .mail(let count): return "mail \(count)"
@@ -163,6 +166,7 @@ enum KDAide {
         if let hit = parts("(?:make|create|design|generate|build|give me)(?: me)?(?: an?| the)?(?: \\w+)? carousels?(?: post)?(?: (?:about|on|for|of) (.+))", text) { return .carousel(hit[1]) }
         if let hit = parts("(?:make|create|design)(?: me)?(?: an?| the| my)? (?:brand|logo|business|company) (?:card|poster)(?: (?:for|from|of|with) (.+))?", text) { return .brandCard(hit[1]) }
         if let hit = parts("(?:make|create|generate|shoot|give me)(?: me)?(?: an?| the)?(?: \\w+)? ?(?:video )?(?:ads?|advert|commercial|ugc(?: video| ad)?)(?: video)?(?: (?:about|on|for|of) (.+?))?(?: (?:with|in|on) zerva)?", text) { return .ad(hit[1]) }
+        if KDBusiness.heard(text) { return .business }
         if let hit = parts("(?:use|ask|run|open)(?: the)? (?:ezyourlife|easy your life|ezy your life)(?: apps?)? (?:to |for |and )?(.+)", text) { return .ezy(hit[1]) }
         if let hit = parts("(.+) (?:with|on|using|in) (?:ezyourlife|easy your life|ezy your life)", text) { return .ezy(hit[1]) }
 

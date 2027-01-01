@@ -678,6 +678,9 @@ final class EzMeCloud: ObservableObject {
         }
     }
 
+    /// For the live report only (EzMeBusiness.swift): the person's own sign-in, made fresh.
+    func reportAccess() async -> (token: String, person: String)? { (try? await freshSession()).flatMap { $0 }.map { ($0.accessToken, $0.userID) } }
+
     private func freshSession() async throws -> EzMeCloudSession? {
         guard var current = session else { return nil }
         if current.expiresAt - Date().timeIntervalSince1970 > 120 { return current }

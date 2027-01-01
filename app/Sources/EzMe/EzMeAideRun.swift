@@ -22,6 +22,7 @@ import WebKit
     func run(_ job: KDAideJob, into app: NSRunningApplication?) {
         switch job {
         case .brief: brief()
+        case .business: KDBusiness.report(aloud: true)
         case .agenda(let day): agenda(day)
         case .next: nextMeeting()
         case .mail(let count): mail(count)
