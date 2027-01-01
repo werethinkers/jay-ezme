@@ -21,7 +21,7 @@ import PDFKit
         await looks(open, save, wait)
         // Once is enough for the slow ones.
         guard !Butter.isDark else { return }
-        note("words " + (await words()))
+        await words(note)
         note("file tools " + (await files(folder)))
         note("web " + (await web()))
         let money = await KDBoxMac.run(["do": "currency", "amount": 100, "from": "USD", "to": "EUR"], app: nil)
@@ -118,16 +118,19 @@ import PDFKit
     }
 
     /// Spelling and translation, with what is on this Mac.
-    private static func words() async -> String {
-        var wrong: [String] = []
-        for (given, wanted) in [("I recieve teh mail tomorow and i will anwser it.", "I receive the mail tomorrow and I will answer it."), ("This is fine.", "This is fine."), ("Please send it to Arinjay and Zoya at keydo.app", "Please send it to Arinjay and Zoya at keydo.app"), ("The the shop opens at 9.", "The shop opens at 9.")] {
-            let got = KDWords.fix(given).0
+    private static func words(_ note: (String) -> Void) async {
+        var wrong: [String] = [], slow = 0.0
+        for (given, wanted) in [("I recieve teh mail tomorow and i will anwser it.", "I receive the mail tomorrow and I will answer it."), ("This is fine.", "This is fine."), ("Please send it to Arinjay and Zoya at keydo.app", "Please send it to Arinjay and Zoya at keydo.app"), ("The the shop opens at 9.", "The shop opens at 9."),
+            ("Je vous envoie le fichier demain matin.", "Je vous envoie le fichier demain matin."), ("kya kar rahe ho bhai aaj kal milte hain", "kya kar rahe ho bhai aaj kal milte hain"), ("bhai yeh wala poster kal tak bhej dena please", "bhai yeh wala poster kal tak bhej dena please"), ("\u{0928}\u{092E}\u{0938}\u{094D}\u{0924}\u{0947} \u{0926}\u{0941}\u{0928}\u{093F}\u{092F}\u{093E}", "\u{0928}\u{092E}\u{0938}\u{094D}\u{0924}\u{0947} \u{0926}\u{0941}\u{0928}\u{093F}\u{092F}\u{093E}")] {
+            note("spelling of: " + given)
+            let began = Date(), got = KDWords.fix(given).0
+            slow = max(slow, Date().timeIntervalSince(began))
             if got != wanted { wrong.append(given + " => " + got) }
         }
-        for hinglish in ["kya kar rahe ho bhai aaj kal milte hain", "bhai yeh wala poster kal tak bhej dena please"] { let got = KDWords.fix(hinglish); if got.0 != hinglish { wrong.append("Hinglish became " + got.0) } }
+        note((wrong.isEmpty ? "spelling all right" : "spelling WRONG: " + wrong.joined(separator: " | ")) + String(format: ", the slowest in %.2f s", slow))
         var tongues: [String] = []
         for (name, code) in KDWords.codes.sorted(by: { $0.key < $1.key }) where code != "en" { if let made = await KDWords.here("Good morning, the meeting is at three.", code) { tongues.append(name + ": " + made) } }
-        return (wrong.isEmpty ? "spelling right" : "spelling WRONG: " + wrong.joined(separator: " | ")) + ", translation on this Mac: " + (tongues.isEmpty ? "no languages yet, the web page is used" : tongues.joined(separator: " | "))
+        note("translation on this Mac: " + (tongues.isEmpty ? "no languages yet, KeyDo asks to fetch one" : tongues.joined(separator: " | ")))
     }
 
     private static func web() async -> String {

@@ -7,10 +7,27 @@ import NaturalLanguage
 import Translation
 #endif
 
+/// The first answer counts, whichever comes: the work or the time limit.
+private final class KDOnce<T: Sendable>: @unchecked Sendable {
+    private let lock = NSLock()
+    private var next: CheckedContinuation<T?, Never>?
+    init(_ next: CheckedContinuation<T?, Never>) { self.next = next }
+    func end(_ value: T?) { lock.lock(); let waiting = next; next = nil; lock.unlock(); waiting?.resume(returning: value) }
+}
+
 @MainActor enum KDWords {
     typealias Made = KDBoxDo.Made
 
     static func language(_ text: String) -> String? { NLLanguageRecognizer.dominantLanguage(for: text)?.rawValue }
+
+    /// Gives up after a while, so a service of the Mac that does not answer never holds KeyDo up.
+    static func within<T: Sendable>(_ seconds: Double, _ work: @escaping @Sendable () async -> T?) async -> T? {
+        await withCheckedContinuation { (next: CheckedContinuation<T?, Never>) in
+            let once = KDOnce(next)
+            Task.detached { once.end(await work()) }
+            Task.detached { try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)); once.end(nil) }
+        }
+    }
 
     // MARK: Spelling
 
@@ -20,43 +37,51 @@ import Translation
         return count == 0 ? Made(note: "No mistakes found") : Made(text: fixed)
     }
 
+    /// The languages whose spelling the Mac knows well. For others it can search for a suggestion for minutes.
+    private static let spelled = ["en", "es", "fr", "de", "it", "pt", "nl", "sv", "da", "nb"]
+
     /// The words with their mistakes corrected, how many there were, and whether the Mac knows the language at all.
     static func fix(_ text: String) -> (String, Int, Bool) {
-        let checker = NSSpellChecker.shared, whole = text as NSString, all = NSRange(location: 0, length: whole.length)
-        let code = language(text) ?? "en"
-        guard let tongue = checker.availableLanguages.first(where: { $0 == code }) ?? checker.availableLanguages.first(where: { $0.hasPrefix(code) }) else { return (text, 0, false) }
-        let tag = NSSpellChecker.uniqueSpellDocumentTag()
-        defer { checker.closeSpellDocument(withTag: tag) }
-        var count = 0, changes: [(range: NSRange, words: String)] = []
-        let types = NSTextCheckingResult.CheckingType.spelling.rawValue | NSTextCheckingResult.CheckingType.grammar.rawValue
-        let found = checker.check(text, range: all, types: types, options: [.orthography: NSOrthography.defaultOrthography(forLanguage: tongue)], inSpellDocumentWithTag: tag, orthography: nil, wordCount: nil)
-        var wrong = 0, words = 0
+        let whole = text as NSString, all = NSRange(location: 0, length: whole.length)
+        var words = 0
         text.enumerateSubstrings(in: text.startIndex..., options: .byWords) { _, _, _, _ in words += 1 }
-        for one in found {
-            if one.resultType == .spelling {
-                let word = whole.substring(with: one.range)
-                // A name in the middle of a sentence, a code or an address stays as it is.
-                guard word.count > 1, word.rangeOfCharacter(from: CharacterSet(charactersIn: "0123456789@/._")) == nil else { continue }
-                let before = whole.substring(to: one.range.location).trimmingCharacters(in: .whitespacesAndNewlines), opens = before.isEmpty || ".!?\n".contains(before.last ?? " ")
-                if word.first?.isUppercase == true, !opens || word.dropFirst().contains(where: \.isUppercase) { continue }
-                wrong += 1
-                var better = checker.correction(forWordRange: one.range, in: text, language: tongue, inSpellDocumentWithTag: tag)
-                if better == nil { better = checker.guesses(forWordRange: one.range, in: text, language: tongue, inSpellDocumentWithTag: tag)?.first { near($0.lowercased(), word.lowercased()) } }
-                guard var right = better, right != word else { continue }
-                if word.first?.isUppercase == true { right = right.prefix(1).uppercased() + right.dropFirst() }
-                changes.append((one.range, right))
-            } else if one.resultType == .grammar {
-                for detail in one.grammarDetails ?? [] {
-                    guard let inside = (detail["NSGrammarRange"] as? NSValue)?.rangeValue, let better = (detail["NSGrammarCorrections"] as? [String])?.first else { continue }
-                    changes.append((NSRange(location: one.range.location + inside.location, length: inside.length), better))
-                }
-            }
-        }
-        // Many words unknown: another language written with the same letters, such as Hinglish. Nothing is touched then.
+        guard words > 0 else { return (text, 0, true) }
         let judge = NLLanguageRecognizer()
         judge.processString(text)
-        let sure = judge.languageHypotheses(withMaximum: 1).first?.value ?? 0
-        if words > 3, wrong * 100 > words * (sure > 0.75 ? 50 : 25) { return (text, 0, false) }
+        let guess = judge.languageHypotheses(withMaximum: 1).first, sure = guess?.value ?? 0
+        // Two or three words say little about a language: then it is taken for the Mac's own, or for English.
+        let code = words < 4 ? (Locale.preferredLanguages.first.map { String($0.prefix(2)) }.flatMap { spelled.contains($0) ? $0 : nil } ?? "en") : guess?.key.rawValue ?? ""
+        let checker = NSSpellChecker.shared
+        guard spelled.contains(code), let tongue = checker.availableLanguages.first(where: { $0 == code }) ?? checker.availableLanguages.first(where: { $0.hasPrefix(code) }) else { return (text, 0, false) }
+        let tag = NSSpellChecker.uniqueSpellDocumentTag()
+        defer { checker.closeSpellDocument(withTag: tag) }
+        let types = NSTextCheckingResult.CheckingType.spelling.rawValue | NSTextCheckingResult.CheckingType.grammar.rawValue
+        let found = checker.check(text, range: all, types: types, options: [.orthography: NSOrthography.defaultOrthography(forLanguage: tongue)], inSpellDocumentWithTag: tag, orthography: nil, wordCount: nil)
+        // A name in the middle of a sentence, a code or an address stays as it is.
+        let wrong = found.filter { one in
+            guard one.resultType == .spelling else { return false }
+            let word = whole.substring(with: one.range)
+            guard word.count > 1, word.rangeOfCharacter(from: CharacterSet(charactersIn: "0123456789@/._")) == nil else { return false }
+            let before = whole.substring(to: one.range.location).trimmingCharacters(in: .whitespacesAndNewlines), opens = before.isEmpty || ".!?".contains(before.last ?? " ")
+            return word.first?.isUppercase != true || opens && !word.dropFirst().contains(where: \.isUppercase)
+        }
+        // Many words unknown: another language written with the same letters, such as Hinglish. Nothing is touched, and nothing is looked up.
+        if words > 3, wrong.count * 100 > words * (sure > 0.75 ? 50 : 25) { return (text, 0, false) }
+        var count = 0, changes: [(range: NSRange, words: String)] = []
+        for one in wrong.prefix(200) {
+            let word = whole.substring(with: one.range)
+            var better = checker.correction(forWordRange: one.range, in: text, language: tongue, inSpellDocumentWithTag: tag)
+            if better == nil { better = checker.guesses(forWordRange: one.range, in: text, language: tongue, inSpellDocumentWithTag: tag)?.first { near($0.lowercased(), word.lowercased()) } }
+            guard var right = better, right != word else { continue }
+            if word.first?.isUppercase == true { right = right.prefix(1).uppercased() + right.dropFirst() }
+            changes.append((one.range, right))
+        }
+        for one in found where one.resultType == .grammar {
+            for detail in one.grammarDetails ?? [] {
+                guard let inside = (detail["NSGrammarRange"] as? NSValue)?.rangeValue, let better = (detail["NSGrammarCorrections"] as? [String])?.first else { continue }
+                changes.append((NSRange(location: one.range.location + inside.location, length: inside.length), better))
+            }
+        }
         let made = NSMutableString(string: text)
         var end = Int.max
         for change in changes.sorted(by: { $0.range.location > $1.range.location }) where change.range.location + change.range.length <= min(end, made.length) {
@@ -88,7 +113,7 @@ import Translation
         if let made = await here(text, code) { return Made(text: made) }
         #if canImport(Translation)
         // The Mac fetches a language once, when the person agrees in Apple's own window. After that it works without the internet.
-        if #available(macOS 15.0, *), let from = language(text), await LanguageAvailability().status(from: Locale.Language(identifier: from), to: Locale.Language(identifier: code)) != .unsupported {
+        if #available(macOS 15.0, *), let from = language(text), await within(4, { await LanguageAvailability().status(from: Locale.Language(identifier: from), to: Locale.Language(identifier: code)) == .supported }) == true {
             switch await KDTranslateWindow.ask(text, from: from, to: code, name: name) {
             case .made(let words): return Made(text: words)
             case .closed: return Made(quiet: true)
@@ -107,10 +132,11 @@ import Translation
     static func here(_ text: String, _ code: String) async -> String? {
         #if canImport(Translation)
         if #available(macOS 26.0, *), let from = language(text) {
-            let one = Locale.Language(identifier: from), two = Locale.Language(identifier: code)
-            guard await LanguageAvailability().status(from: one, to: two) == .installed else { return nil }
-            let session = TranslationSession(installedSource: one, target: two)
-            return try? await session.translate(text).targetText
+            guard await within(4, { await LanguageAvailability().status(from: Locale.Language(identifier: from), to: Locale.Language(identifier: code)) == .installed }) == true else { return nil }
+            return await within(20) {
+                let session = TranslationSession(installedSource: Locale.Language(identifier: from), target: Locale.Language(identifier: code))
+                return try? await session.translate(text).targetText
+            }
         }
         #endif
         return nil
