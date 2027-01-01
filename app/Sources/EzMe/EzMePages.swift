@@ -462,6 +462,8 @@ import AppKit
     @AppStorage(PillLook.hoverKey) private var islandHover = true
     @AppStorage(PillPlace.key) private var islandPlace = PillPlace.bottom.rawValue
     @AppStorage(KDFnKey.key) private var fnTalk = true
+    @AppStorage(KDMenuBar.key) private var menuBar = true
+    @State private var atLogin = KDAtLogin.on
     @State private var reserved = false
     @State private var names = false
 
@@ -567,6 +569,8 @@ import AppKit
             row("Tour", "A walk through the window.") { Button("Start", action: actions.tour).buttonStyle(.kdBordered) }
             row("First steps", "The welcome screens again.") { Button("Show", action: actions.welcome).buttonStyle(.kdBordered) }
         default:
+            row("Start with the Mac", "KeyDo is there when you log in, and your routines run with its window closed.") { Toggle("", isOn: Binding(get: { atLogin }, set: { KDAtLogin.set($0); atLogin = KDAtLogin.on })).labelsHidden().toggleStyle(.kdSwitch) }
+            row("Icon in the menu bar", "Shows that KeyDo is working, and what it did.") { Toggle("", isOn: Binding(get: { menuBar }, set: { menuBar = $0; KDMenuBar.shared.update() })).labelsHidden().toggleStyle(.kdSwitch) }
             row("Your name", "What KeyDo calls you.") { HStack(spacing: 8) { TextField(CelebrationCard.senderFirstName(), text: $myName).textFieldStyle(.kdField).frame(width: 170); Button("Say it") { KDHearing.shared.again(); teach = true }.buttonStyle(.kdBordered) } }
             row("Accounts", "Gmail, WhatsApp, social, Zerva, and what KeyDo may do on this Mac.") { Button("Open") { actions.open("Accounts") }.buttonStyle(.kdBordered) }
             row("Don\u{2019}t interrupt me", "KeyDo shows up only when you call it, apart from what you leave on below. No repeated notices or bars over full-screen films and games.") { toggle($quiet) }

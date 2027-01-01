@@ -231,6 +231,11 @@ import AVFoundation
             card.design = item.id; card.name = ["Emma", "Leo", "Olivia & Noah", "Sofia"][index % 4]; card.from = "Clara"; card.tone = index % 3
             await draw(card, "40-card-" + item.id, folder)
         }
+        for (index, item) in KDCard.certificates.enumerated() {
+            var card = KDAsk.card("Certificate for Olivia Carter for finishing the design course from Clara") ?? KDCard()
+            card.design = item.id; card.tone = index
+            await draw(card, "40-card-" + item.id, folder)
+        }
         var other = KDCard()
         other.design = "pretzel"; other.name = "\u{0905}\u{0930}\u{094D}\u{091C}\u{0941}\u{0928}"; other.hindi = true; other.size = "square"
         await draw(other, "41-card-hindi", folder)
@@ -376,6 +381,13 @@ import AVFoundation
         let people = ["The new price list", "Re: Your Offer For Our New Office In Lisbon", "Can we meet on Tuesday?", "Your invoice for December", "Minutes of our call, and the next steps", "Start date for Clara", "Get well soon", "Add the date to the contract"]
         for one in adverts { check(KDMailSense.selling(one), "advert: " + one) }
         for one in people { check(!KDMailSense.selling(one), "not an advert: " + one) }
+        check(KDBestPhoto.same("Olivia", "Olivia Carter") && KDBestPhoto.same("Zoe", "Zo\u{00EB}") && !KDBestPhoto.same("Olivia Carter", "Olivia Brown") && !KDBestPhoto.same("Liv", "Olivia"), "the right person")
+        for (words, name, why, from) in [("Certificate for Olivia Carter for finishing the design course from Clara", "Olivia Carter", "for finishing the design course", "Clara"), ("make a certificate for leo", "Leo", "", ""), ("Create a certificate of appreciation to Mia for her kindness", "Mia", "for her kindness", "")] {
+            let made = KDAsk.card(words)
+            check(made?.isCertificate == true && made?.name == name && made?.message == why && made?.from == from && KDCard.certificates.contains { $0.id == made?.drawn }, "certificate: " + words + " => " + (made?.name ?? "nil") + " | " + (made?.message ?? "") + " | " + (made?.from ?? ""))
+        }
+        check(KDAsk.card("open my certificates folder") == nil, "no certificate")
+        check(KDCard.shown.count == KDCard.designs.count && KDCard.designs.allSatisfy { KDCard.tones[$0.id]?.count == 3 }, "card designs")
         // The buddy: skills from a sentence, memory, replies, the live report.
         let week = [2, 3, 4, 5, 6]
         for (words, kind, at, days, first) in [("Every weekday at 9 open Slack and Notion", "time", 540, week, "open-apps"), ("every day at 6 pm brief me", "time", 1080, [], "phrase"), ("10 minutes before a meeting tell me to get ready", "meeting", 540, week, "tell"), ("When a PDF lands in Downloads, tell me it is here", "file", 540, week, "tell"), ("when I open Slack tell me to answer Leo", "opens", 540, week, "tell"), ("every monday and thursday at 7:30 am remind me to call home", "time", 450, [2, 5], "tell"), ("every 45 minutes tell me to stand up", "every", 540, [], "tell")] as [(String, String, Int, [Int], String)] {

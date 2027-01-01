@@ -325,6 +325,7 @@ struct KDRoutine: Codable, Identifiable, Equatable {
 
 @MainActor struct KDRoutinesView: View {
     @ObservedObject private var routines = KDRoutines.shared
+    @State private var atLogin = KDAtLogin.on
 
     var body: some View {
         VStack(alignment: .leading, spacing: 26) {
@@ -338,6 +339,12 @@ struct KDRoutine: Codable, Identifiable, Equatable {
                 }
                 if !routines.all.isEmpty { VStack(spacing: 8) { ForEach(routines.all) { one in mine(one) } } }
                 KDSkillBox()
+                if !atLogin {
+                    HStack(spacing: 12) {
+                        Text("Routines run while KeyDo is open, also with its window closed.").font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted)
+                        Button("Start with the Mac") { KDAtLogin.set(true); atLogin = KDAtLogin.on }.buttonStyle(.kdBordered)
+                    }
+                }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10, alignment: .top)], spacing: 10) { ForEach(KDRoutines.ideas) { one in idea(one) } }
             }
         }

@@ -280,6 +280,7 @@ enum KDUnderstand {
             if KDMemory.heard(spoken) != nil || KDDiary.heard(spoken) { return .aide(.pal(spoken)) }
             if MainActor.assumeIsolated({ KDSkillMaker.heard(spoken) != nil }) { return .aide(.pal(spoken)) }
         }
+        if let card = KDCard.certificate(spoken) { return .card(card) }
         if let job = KDAide.read(spoken, strict: strict, hasApp: hasApp) { if case .ask = job { question = job } else { return .aide(job) } }
         let said = tidy(spoken)
         let words = said.split(separator: " ").map(String.init)

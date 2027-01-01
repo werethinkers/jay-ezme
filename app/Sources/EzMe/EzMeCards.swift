@@ -29,13 +29,16 @@ struct KDCard: Equatable {
     var photo = ""
     /// Where the face is on the photo, from 0 to 1, from the top left.
     var face: [Double] = []
+    /// The same person without the background, for the sticker card.
+    var cut = ""
 
     struct Choice: Identifiable, Hashable { let id: String; let title: String }
 
-    /// Eight ideas. Each one is drawn from the name, so no two people get the same card.
+    /// Twelve ideas. Each one is drawn from the name, so no two people get the same card.
     static let designs: [Choice] = [
         Choice(id: "calendar", title: "Red day"), Choice(id: "marker", title: "Marker"), Choice(id: "big", title: "Too big"), Choice(id: "draft", title: "Fourth try"),
         Choice(id: "pretzel", title: "Not cake"), Choice(id: "found", title: "Found you"), Choice(id: "report", title: "Report"), Choice(id: "ring", title: "Good ring"),
+        Choice(id: "bloom", title: "Flowers"), Choice(id: "booth", title: "Photo booth"), Choice(id: "cover", title: "Cover star"), Choice(id: "sticker", title: "Sticker"),
     ]
     /// Two colours of each version, for the dots.
     static let tones: [String: [(String, String)]] = [
@@ -43,6 +46,10 @@ struct KDCard: Equatable {
         "big": [("F6C21C", "0B4F3A"), ("F4A6B8", "7A1330"), ("BFE3EE", "C7330F")], "draft": [("F1F4F6", "1F3FA8"), ("FBF6C9", "C8321E"), ("E4EFE6", "1B4D3E")],
         "pretzel": [("CFE0C3", "C9742A"), ("F7C9CF", "541B12"), ("BBD6E8", "3E2110")], "found": [("A9C9DD", "D93A17"), ("F2B79A", "1F5FA8"), ("C9D6A3", "C22A57")],
         "report": [("DCEBDD", "5A3FA0"), ("F6DFE0", "1E5C8C"), ("E3E6F2", "B02A30")], "ring": [("EFE9DC", "6B2A12"), ("DDE7DA", "20402F"), ("E3DDEB", "3B2450")],
+        "bloom": [("FBEFE3", "E4572E"), ("DCE8F7", "2D4FA2"), ("F7D9E3", "B5174B")], "booth": [("F6D743", "E23D28"), ("F4B6C8", "7A1E48"), ("BFD8C2", "C7401F")],
+        "cover": [("D9482B", "F7D34A"), ("F3B8CB", "D81E5B"), ("27476E", "F6B93B")], "sticker": [("F58FA8", "D61F4E"), ("8DB7F0", "2447B8"), ("F7CE46", "E4501E")],
+        "certseal": [("FBF6EA", "C9992E"), ("FFFFFF", "1B2A57"), ("F9EFEA", "5A1A2B")], "certposter": [("F4B6C8", "D33A2C"), ("BFE0D2", "1C4B8F"), ("F7CF46", "1E6B52")],
+        "certribbon": [("FFFFFF", "F0532D"), ("F5F1E6", "2F4FC2"), ("F3F6EF", "1F7A57")],
     ]
     static let people: [Choice] = [
         Choice(id: "", title: "Anyone"), Choice(id: "friend", title: "Friend"), Choice(id: "partner", title: "Partner"),
@@ -51,7 +58,7 @@ struct KDCard: Equatable {
     static let occasions: [Choice] = [
         Choice(id: "birthday", title: "Birthday"), Choice(id: "thanks", title: "Thank you"), Choice(id: "congrats", title: "Congratulations"),
         Choice(id: "anniversary", title: "Anniversary"), Choice(id: "wedding", title: "Wedding"), Choice(id: "baby", title: "New baby"),
-        Choice(id: "graduation", title: "Graduation"), Choice(id: "getwell", title: "Get well"), Choice(id: "newhome", title: "New home"),
+        Choice(id: "graduation", title: "Graduation"), Choice(id: "certificate", title: "Certificate"), Choice(id: "getwell", title: "Get well"), Choice(id: "newhome", title: "New home"),
         Choice(id: "work", title: "Work anniversary"), Choice(id: "welcome", title: "Welcome"), Choice(id: "farewell", title: "Farewell"), Choice(id: "love", title: "Just because"),
         Choice(id: "valentine", title: "Valentine\u{2019}s Day"), Choice(id: "mother", title: "Mother\u{2019}s Day"), Choice(id: "father", title: "Father\u{2019}s Day"),
         Choice(id: "newyear", title: "New Year"), Choice(id: "easter", title: "Easter"), Choice(id: "halloween", title: "Halloween"), Choice(id: "thanksgiving", title: "Thanksgiving"),
@@ -66,7 +73,7 @@ struct KDCard: Equatable {
     }
     static let sizes: [Choice] = [Choice(id: "post", title: "Post"), Choice(id: "status", title: "Status"), Choice(id: "square", title: "Square")]
 
-    var height: CGFloat { size == "status" ? 1920 : size == "square" ? 1080 : 1350 }
+    var height: CGFloat { isCertificate ? 764 : size == "status" ? 1920 : size == "square" ? 1080 : 1350 }
     var occasionTitle: String { KDCard.occasions.first { $0.id == occasion }?.title ?? "Card" }
     var fileName: String {
         let who = name.trimmingCharacters(in: .whitespacesAndNewlines).components(separatedBy: CharacterSet.alphanumerics.union(.whitespaces).inverted).joined()
@@ -74,8 +81,9 @@ struct KDCard: Equatable {
     }
     var values: [String: Any] {
         let parts = Calendar(identifier: .gregorian).dateComponents([.year, .month, .day], from: day ?? KDHoliday.date(occasion) ?? Date())
+        let design = drawn
         var all: [String: Any] = ["design": design, "occasion": occasion, "name": name, "message": message, "from": from, "size": size, "tone": tone, "lang": hindi ? "hi" : "en",
-                                  "photo": design == "marker" ? photo : "", "who": who, "seed": seed,
+                                  "photo": !KDCard.withPhoto.contains(design) ? "" : design == "sticker" && !cut.isEmpty ? cut : photo, "cut": design == "sticker" && !cut.isEmpty, "who": who, "seed": seed,
                                   "date": String(format: "%04d-%02d-%02d", parts.year ?? 2027, parts.month ?? 1, parts.day ?? 1), "moves": day == nil && KDHoliday.moves.contains(occasion)]
         // The week begins on Monday in most of Europe and on Sunday in the United States and India.
         all["week"] = Calendar.current.firstWeekday == 2 ? 1 : 0
@@ -218,7 +226,7 @@ extension Notification.Name {
         if let number, KDCard.designs.indices.contains(number - 1) { card.design = KDCard.designs[number - 1].id }
         if let photo, let address = KDCard.dataAddress(URL(fileURLWithPath: photo)) {
             card.photo = address
-            card.design = "marker"
+            if !KDCard.withPhoto.contains(card.design) { card.design = "bloom" }
         }
         card.tone = UserDefaults.standard.integer(forKey: "keydoCardTone")
         return card
@@ -253,6 +261,7 @@ private struct KDCardPreview: NSViewRepresentable {
     var openWebGreetings: () -> Void
     @State private var card = KDCard()
     @State private var busy = false
+    @State private var looking = false
     @State private var done = ""
     @State private var allOccasions = false
     @State private var showShortcuts = false
@@ -268,7 +277,7 @@ private struct KDCardPreview: NSViewRepresentable {
                 KDCardPreview(card: card)
                     .background {
                         // The small picture of the design stands in while the page loads the first time.
-                        if let path = KDCard.folder?.appendingPathComponent("thumbs/\(card.design).jpg").path, let image = EzMeImageCache.load(contentsOfFile: path) {
+                        if let path = KDCard.folder?.appendingPathComponent("thumbs/\(card.drawn).jpg").path, let image = EzMeImageCache.load(contentsOfFile: path) {
                             Image(nsImage: image).resizable().scaledToFill().blur(radius: 6)
                         }
                     }
@@ -328,17 +337,18 @@ private struct KDCardPreview: NSViewRepresentable {
         if next.design != KDCard().design { card.design = next.design; card.tone = next.tone }
         card.who = ""
         card.seed = 0
-        card.photo = ""
-        card.face = []
+        card.photo = next.photo
+        card.face = next.face
+        card.cut = next.cut
     }
 
-    // The eight ideas, one press each.
+    // The ideas, one press each.
     private var designs: some View {
         ScrollViewReader { strip in
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 10) {
-                    ForEach(KDCard.designs) { item in
-                        KDDesignThumb(item: item, active: card.design == item.id) { card.design = item.id }.id(item.id)
+                    ForEach(card.choices) { item in
+                        KDDesignThumb(item: item, active: card.drawn == item.id) { card.design = item.id }.id(item.id)
                     }
                 }
                 .padding(3)
@@ -365,30 +375,31 @@ private struct KDCardPreview: NSViewRepresentable {
                             KDFlow(spacing: 6) { ForEach(KDCard.people) { item in KDChoice(title: item.title, active: card.who == item.id) { card.who = item.id } } }
                         }
                     }
-                    if card.design == "calendar" {
+                    if card.design == "calendar" || card.isCertificate {
                         group("The day") {
                             DatePicker("The day", selection: Binding(get: { card.day ?? KDHoliday.date(card.occasion) ?? Date() }, set: { card.day = $0 }), displayedComponents: .date)
                                 .labelsHidden().datePickerStyle(.field).font(ZervaFonts.text(15))
                         }
                     }
-                    if card.design == "marker" {
+                    if KDCard.withPhoto.contains(card.drawn) {
                         group("Photo") {
                             HStack(spacing: 8) {
-                                Button(card.photo.isEmpty ? "Draw on a photo" : "Change photo", action: choosePhoto).buttonStyle(.kdBordered)
-                                if !card.photo.isEmpty { Button("Remove") { card.photo = ""; card.face = [] }.buttonStyle(.kdPress).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.inkMuted) }
+                                Button(card.photo.isEmpty ? "Choose" : "Change", action: choosePhoto).buttonStyle(.kdBordered)
+                                if !card.name.isEmpty, card.photo.isEmpty { Button(looking ? "Looking" : "Find the best one", action: findPhoto).buttonStyle(.kdBordered).disabled(looking) }
+                                if !card.photo.isEmpty { Button("Remove") { card.noPhoto() }.buttonStyle(.kdPress).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.inkMuted) }
                             }
                         }
                     }
-                    group("Message") { KDField(prompt: "Leave empty for a ready one", text: $card.message, lines: 2) }
+                    group(card.isCertificate ? "What for" : "Message") { KDField(prompt: card.isCertificate ? "For finishing the course" : "Leave empty for a ready one", text: $card.message, lines: 2) }
                     group("From") { KDField(prompt: "Your name", text: $card.from) }
-                    group("Size") {
+                    if !card.isCertificate { group("Size") {
                         HStack(spacing: 6) {
                             ForEach(KDCard.sizes) { item in KDChoice(title: item.title, active: card.size == item.id, wide: true) { card.size = item.id } }
                         }
-                    }
+                    } }
                     group("Colours") {
                         HStack(spacing: 6) {
-                            ForEach(0..<3, id: \.self) { index in KDToneDot(colours: KDCard.tones[card.design]?[index] ?? ("FFFFFF", "000000"), active: card.tone % 3 == index, name: ["First", "Second", "Third"][index] + " colours") { card.tone = index } }
+                            ForEach(0..<3, id: \.self) { index in KDToneDot(colours: KDCard.tones[card.drawn]?[index] ?? ("FFFFFF", "000000"), active: card.tone % 3 == index, name: ["First", "Second", "Third"][index] + " colours") { card.tone = index } }
                         }
                     }
                     if KDCard.offersHindi { group("Words") {
@@ -491,8 +502,20 @@ private struct KDCardPreview: NSViewRepresentable {
         guard let address = KDCard.dataAddress(url) else { done = "That picture could not be opened."; return }
         Task { @MainActor in
             // The crown needs to know where the head is, so the face is found first.
-            card.face = await KDCard.findFace(url)
-            card.photo = address
+            let face = await KDCard.findFace(url), cut = await KDBestPhoto.cutOut(address)
+            card.use(KDBestPhoto.Found(address: address, face: face), cut: cut)
+        }
+    }
+    /// The photo in Contacts, or the sharpest one of this person in My Files.
+    private func findPhoto() {
+        looking = true
+        let name = card.name
+        Task { @MainActor in
+            let found = await KDBestPhoto.find(name)
+            let cut = found == nil ? "" : await KDBestPhoto.cutOut(found?.address ?? "")
+            looking = false
+            guard name == card.name else { return }
+            if let found { card.use(found, cut: cut) } else { done = "No photo of " + name + " in Contacts or in the people of My Files. Choose one." }
         }
     }
 }
@@ -630,13 +653,13 @@ struct KDFlow: Layout {
             HStack(spacing: 24) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Want a picture to send?").font(ZervaFonts.text(23, .bold)).tracking(-0.6).foregroundStyle(.white)
-                    Text("Eight ideas, drawn for one name.").font(ZervaFonts.text(15)).foregroundStyle(Color.white.opacity(0.84))
+                    Text("Twelve ideas, drawn for one name, with their photo if you like.").font(ZervaFonts.text(15)).foregroundStyle(Color.white.opacity(0.84))
                     Text("Make a card").font(ZervaFonts.text(14, .bold)).foregroundStyle(Butter.onCoral)
                         .padding(.horizontal, 16).frame(height: 36).background(Butter.coral, in: RoundedRectangle(cornerRadius: 10, style: .continuous)).padding(.top, 8)
                 }
                 Spacer(minLength: 0)
                 HStack(spacing: -26) {
-                    ForEach(Array(["found", "marker", "calendar", "pretzel", "big"].enumerated()), id: \.offset) { item in
+                    ForEach(Array(["found", "cover", "bloom", "sticker", "big"].enumerated()), id: \.offset) { item in
                         if let path = KDCard.folder?.appendingPathComponent("thumbs/\(item.element).jpg").path, let image = EzMeImageCache.load(contentsOfFile: path) {
                             Image(nsImage: image).resizable().scaledToFill().frame(width: 104, height: 130)
                                 .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))

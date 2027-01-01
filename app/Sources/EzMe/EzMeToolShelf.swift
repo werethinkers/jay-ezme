@@ -1,7 +1,7 @@
 // EzMeToolShelf.swift
-// Forty tools on the Tools page. Twenty open one of the world's biggest apps at its most useful spot, twenty do the work in KeyDo.
+// The Tools page: forty best ones first, twenty big apps and twenty that do the work here, and every other one a press away in its group.
 // A tile has a picture, a name and two or three words. A press uses the tool; the three dots, or a right click, change it.
-// Another hundred have no tile. Typing or saying what you need finds them.
+// What only makes sense by voice has no tile. Typing or saying what you need finds everything.
 import SwiftUI
 import AppKit
 
@@ -9,6 +9,7 @@ import AppKit
     @ObservedObject private var library = KDLibrary.shared
     @ObservedObject private var store = KDBoxStore.shared
     @State private var keying = false
+    @State private var group = ""
 
     static let apps = "Apps", here = "KeyDo"
     private static let coral = Color(red: 0.988, green: 0.467, blue: 0.302), sky = Color(red: 0.749, green: 0.878, blue: 0.925), sun = Color(red: 0.965, green: 0.761, blue: 0.110), mint = Color(red: 0.757, green: 0.890, blue: 0.780), rose = Color(red: 0.965, green: 0.776, blue: 0.800)
@@ -17,12 +18,13 @@ import AppKit
     }
     static func place(_ name: String, _ tools: [KDBoxTool]) -> [KDBoxTool] { tools.filter { $0.place == name }.sorted { ($0.rank ?? 0) < ($1.rank ?? 0) } }
     /// What a person made, and what got a star and has no tile of its own here.
+    private var groups: [String] { var seen: [String] = []; for tool in store.tools where !tool.own && !seen.contains(tool.group) { seen.append(tool.group) }; return seen }
     private var yours: [KDBoxTool] { store.tools.filter(\.own) + store.favourites.filter { !$0.own && $0.place == nil } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 10) {
-                Text("40 tools").font(ZervaFonts.display(30)).tracking(-1.3).foregroundStyle(Butter.cocoa)
+                Text("\(store.tools.filter { !$0.own }.count) tools").font(ZervaFonts.display(30)).tracking(-1.3).foregroundStyle(Butter.cocoa)
                 Button { keying = true } label: {
                     Text(KDBoxHotKeys.open?.label ?? "Set a key").font(ZervaFonts.text(14, .bold)).foregroundStyle(Butter.cocoa).padding(.horizontal, 11).frame(height: 32)
                         .background(Butter.surface, in: RoundedRectangle(cornerRadius: 9, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Butter.cocoa.opacity(0.35), lineWidth: 1))
@@ -39,9 +41,15 @@ import AppKit
                 Button("Make your own") { library.making = KDBoxOwn(name: "", kind: "chain") }.buttonStyle(.kdBordered)
                 Button("Routines") { NotificationCenter.default.post(name: .keydoOpenSection, object: nil, userInfo: ["section": KDLibrary.routines]) }.buttonStyle(.kdBordered)
             }
-            if !yours.isEmpty { part("Yours", yours) }
-            part("Your apps, one press", Self.place(Self.apps, store.tools))
-            part("Done right here", Self.place(Self.here, store.tools))
+            KDFlow(spacing: 6) {
+                KDChoice(title: "Best", active: group.isEmpty) { group = "" }
+                ForEach(groups, id: \.self) { name in KDChoice(title: name, active: group == name) { group = name } }
+            }
+            if group.isEmpty {
+                if !yours.isEmpty { part("Yours", yours) }
+                part("Your apps, one press", Self.place(Self.apps, store.tools))
+                part("Done right here", Self.place(Self.here, store.tools))
+            } else { part(group, store.tools.filter { $0.group == group && !$0.own }) }
         }
         .sheet(isPresented: Binding(get: { library.making != nil || library.chosen != nil }, set: { if !$0 { library.making = nil; library.chosen = nil } })) {
             VStack(spacing: 0) {

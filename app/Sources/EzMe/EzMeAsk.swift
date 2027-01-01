@@ -19,6 +19,7 @@ enum KDAsk {
 
     /// "Make a birthday card for Emma", "happy birthday Olivia", "diwali wish for the team".
     static func card(_ spoken: String) -> KDCard? {
+        if let made = KDCard.certificate(spoken) { return made }
         let text = " " + spoken.lowercased().replacingOccurrences(of: "\u{2019}", with: "'").trimmingCharacters(in: CharacterSet(charactersIn: " .!?")) + " "
         guard let hit = occasions.first(where: { item in item.words.contains { text.contains(" " + $0 + " ") || text.contains(" " + $0 + "s ") } }),
               let word = hit.words.first(where: { text.contains(" " + $0) }) else { return nil }

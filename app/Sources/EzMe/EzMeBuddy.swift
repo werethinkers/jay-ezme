@@ -349,7 +349,7 @@ struct KDDid: Codable, Equatable { var day = Date(); var words: String; var fine
     static var open: Bool {
         let now = Date()
         if KDDay.shared.allowed, KDDay.shared.today.contains(where: { !$0.allDay && $0.start <= now && $0.end > now && !$0.people.isEmpty }) { return false }
-        return true
+        return !KDFullScreen.busy
     }
 }
 
@@ -362,7 +362,7 @@ struct KDDid: Codable, Equatable { var day = Date(); var words: String; var fine
     static let key = "keydoWatchScreen", offKey = "keydoWatchNot"
     @Published private(set) var on = UserDefaults.standard.bool(forKey: key)
     private var seen: NSObjectProtocol?
-    private var turn = 0
+    private var round = 0
     private var last = Date.distantPast, refused = 0
     private var known: Set<String> = []
 
@@ -378,16 +378,16 @@ struct KDDid: Codable, Equatable { var day = Date(); var words: String; var fine
         seen = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main) { [weak self] _ in MainActor.assumeIsolated { self?.plan() } }
         plan()
     }
-    func stop() { if let seen { NSWorkspace.shared.notificationCenter.removeObserver(seen) }; seen = nil; turn += 1 }
+    func stop() { if let seen { NSWorkspace.shared.notificationCenter.removeObserver(seen) }; seen = nil; round += 1 }
 
     /// Looks when the person has paused, never in the middle of typing.
     private func plan() {
-        turn += 1
-        let mine = turn
+        round += 1
+        let mine = round
         Task { @MainActor in
             for wait in [12.0, 45, 90] {
                 try? await Task.sleep(nanoseconds: UInt64(wait * 1_000_000_000))
-                guard mine == turn, on else { return }
+                guard mine == round, on else { return }
                 if await look() { return }
             }
         }

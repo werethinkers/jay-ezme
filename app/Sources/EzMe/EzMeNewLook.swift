@@ -433,7 +433,7 @@ enum KDCatalog {
             KDTool(title: "Browser", line: "Tabs, split view, side panel", symbol: "globe", also: "web internet safari chrome website search google", target: .page("Browser")),
             KDTool(title: "Apps and links", line: "Open anything you saved", symbol: "link", also: "website bookmark", target: .page("Apps & links")),
             KDTool(title: "Mac apps", line: "All the apps on this Mac", symbol: "macwindow", also: "desktop launch", target: .page("Desktop apps")),
-            KDTool(title: "40 tools", line: "Your apps and KeyDo, with one key", symbol: "square.grid.3x3", code: "\u{2303}\u{2318}K", also: "all tools utilities more list convert pdf window", target: .page(KDLibrary.page)),
+            KDTool(title: "All tools", line: "Your apps and KeyDo, with one key", symbol: "square.grid.3x3", code: "\u{2303}\u{2318}K", also: "all tools utilities more list convert pdf window", target: .page(KDLibrary.page)),
             KDTool(title: "Ask KeyDo", line: "Which tool does what", symbol: "questionmark.bubble", also: "help", target: .page("Ask KeyDo")),
         ]),
         KDJob(title: "Organise", symbol: "tray.full", tools: [
