@@ -22,13 +22,17 @@
 - **Four new birthday cards for a photo**: Flowers, Sticker, Cover star and Photo booth. KeyDo finds the best photo of that person in Contacts or in the people of My Files, or you choose one.
 - **Certificates by voice**: "Certificate for Olivia Carter for finishing the design course, from Clara". Three designs.
 
+- **Edit a video by saying what should change**: "vertical, cut the first 5 seconds, take out the pauses, captions, warmer, title Summer Sale". Or **"make this video like another video"**: it takes the shape, the colours and the rhythm of the other one, never its pictures or sound. The original stays as it is.
+- **A post for every day**: say "make today's post", or turn on Post of the day in Routines. The picture has your brand's colours, each weekday has its own kind of post, and Instagram, LinkedIn, X and Facebook are one press away. You press Post yourself.
+- **Pictures with Google Flow**: when no picture maker is set up, KeyDo copies your words and opens Flow for you.
+
 **Ezyourlife**
 - **"Give me the live report of Ezyourlife"**: people, runs, credits, sales and what needs you, read live and said aloud. Only for an admin account. It reads and never changes anything.
 
 **Faster**
 - The list after `\` opens more than twice as soon. Pages do not bounce any more. Sync reads only what changed.
 - **Browser**: Read shows only the article (Shift Command E), and KeyDo can read it aloud.
-- **Every tool has a tile now**, in eleven groups. The best forty come first.
+- **More than 600 tools.** The best 121 have a tile, in eleven groups. The others stay out of the way: type or say what you need and KeyDo finds them.
 - Writing uses Apple's model on this Mac first, or Ollama when it runs. No key is needed.
 
 **iPhone** (1.0, not in the App Store yet): talk or type, photo cards and certificates, replies, birthdays, the main plan of the day, Siri, and the keyboard.
