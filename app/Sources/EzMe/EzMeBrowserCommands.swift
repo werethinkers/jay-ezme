@@ -16,7 +16,7 @@ enum BrowserCommands {
         "google": "https://www.google.com", "gmail": "https://mail.google.com", "youtube": "https://www.youtube.com", "whatsapp": "https://web.whatsapp.com",
         "linkedin": "https://www.linkedin.com", "facebook": "https://www.facebook.com", "instagram": "https://www.instagram.com", "chatgpt": "https://chatgpt.com",
         "claude": "https://claude.ai", "gemini": "https://gemini.google.com", "github": "https://github.com", "amazon": "https://www.amazon.in", "flipkart": "https://www.flipkart.com",
-        "zoho": "https://www.zoho.com", "drive": "https://drive.google.com", "google drive": "https://drive.google.com", "docs": "https://docs.google.com", "maps": "https://maps.google.com",
+        "crm": "https://kundkund.com/crm/", "my crm": "https://kundkund.com/crm/", "sampark": "https://kundkund.com/crm/", "zoho": "https://www.zoho.com", "drive": "https://drive.google.com", "google drive": "https://drive.google.com", "docs": "https://docs.google.com", "maps": "https://maps.google.com",
         "calendar": "https://calendar.google.com", "twitter": "https://x.com", "x": "https://x.com", "wikipedia": "https://www.wikipedia.org", "news": "https://news.google.com"]
 
     private static let fillers: Set<String> = ["please", "now", "keydo", "hey", "ok", "okay", "and", "then"]

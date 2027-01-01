@@ -348,6 +348,8 @@ enum KDToolTarget {
     case ask(String)
     /// Opens the small timer card.
     case timer
+    /// A website, opened in KeyDo's own browser.
+    case site(String)
 }
 
 struct KDTool: Identifiable {
@@ -430,6 +432,7 @@ enum KDCatalog {
             KDTool(title: "Ask KeyDo", line: "Which tool does what", symbol: "questionmark.bubble", also: "help", target: .page("Ask KeyDo")),
         ]),
         KDJob(title: "Organise", symbol: "tray.full", tools: [
+            KDTool(title: "CRM", line: "People, companies, deals and meetings", symbol: "person.text.rectangle", also: "sampark kundkund customers leads", target: .site("https://kundkund.com/crm/")),
             KDTool(title: "Collections", line: "Group what belongs together", symbol: "square.stack.3d.up", also: "folder customers products", target: .page("Collections")),
             KDTool(title: "Media", line: "Pictures, video and sound", symbol: "photo.on.rectangle.angled", also: "audio images", target: .page("Sound & media")),
             KDTool(title: "File shelf", line: "Drop files on the island", symbol: "tray", also: "drag hold airdrop", target: .how("Drag files to the island and let go. They wait there until you drag them out, copy them or send them with AirDrop. KeyDo never moves the files.")),

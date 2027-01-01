@@ -1,5 +1,7 @@
 # KeyDo 5.20
 
+- **CRM is in Tools.** Open Tools, Every day, CRM (or say "open CRM" or "open Sampark") and your CRM opens in the KeyDo browser. Sign in with your own CRM login; KeyDo stores no CRM data. Keyboard safety checked: the key tap, the popup and the way keys are swallowed are not touched.
+
 - **Browser toolbar is tidier.** The New tab button moved from the tab row to the right side of the address bar, next to the bookmark, media and More buttons, and there is now a clear "Hide address bar" arrow beside it. With the bar hidden, move the cursor to the top edge of the page to bring it back (or choose pin). Only the browser layout changed; the key tap, popup and voice are not touched.
 
 - **Voice in the KeyDo browser listens for browser commands only.** Say "open youtube", "open kundkund.com", "search red shoes", "research solar panels" (opens in the side panel AI and searches), "analyse this page" (sends the page to the AI in the side panel), "save this page" or "save the selection" (each becomes a shortcut), "go back", "reload", or "what can I say". Ordinary talk, for example about cards, is now ignored in the browser and no longer opens websites by accident. "Open cards", "open clipboard" and the other KeyDo names still open KeyDo's own screens, and the usual voice commands such as stop listening still work.

@@ -50,6 +50,7 @@ enum KDToolRows {
             KDToolRow(title: "Timer", line: "And reminders", symbol: "timer", parts: ["Timer and reminders"]),
             KDToolRow(title: "File shelf", line: "Hold files on the island", symbol: "tray", parts: ["File shelf"]),
             KDToolRow(title: "Your day", line: "Brief, meetings, mail", symbol: "sunrise", parts: ["Talk to KeyDo", "Morning brief", "Meetings", "Mail", "Daily Brief"], picks: true),
+            KDToolRow(title: "CRM", line: "People, deals and meetings", symbol: "person.text.rectangle", parts: ["CRM"]),
             KDToolRow(title: "Accounts", line: "Gmail, WhatsApp, social, Zerva", symbol: "person.2", parts: ["Accounts"]),
             KDToolRow(title: "Add-ons and help", line: "Packs, links to other apps", symbol: "ellipsis", parts: ["Marketplace", "Connectors", "Cloud Share", "Ask KeyDo"], picks: true),
         ]),

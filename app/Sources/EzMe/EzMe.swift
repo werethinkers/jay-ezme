@@ -557,7 +557,7 @@ struct MainView:View {
  /// The Home of version 5.20, one press away at the bottom of Today while people get used to the new window.
  private var classicHomeSwitch:some View{HStack{Spacer();Button(classicHome ? "Back to the new Today":"Show the old Home"){classicHome.toggle()}.buttonStyle(.kdPress).font(ZervaFonts.text(13,.medium)).foregroundStyle(Butter.inkMuted);Spacer()}}
  /// Opens a page or tool from the dock, Today or Tools.
- func openTool(_ target:KDToolTarget){switch target{case .page(let id):if id=="AppBuilder"{UserDefaults.standard.set("Home",forKey:"ezmeAIBuilderApp");UserDefaults.standard.set(true,forKey:"ezmeAppBuilderHasSeenHome")};studioOpenTool="";section=id;case .builder(let name):UserDefaults.standard.set(name,forKey:"ezmeAIBuilderApp");UserDefaults.standard.set(true,forKey:"ezmeAppBuilderHasSeenHome");section="AppBuilder";case .studio(let name):studioOpenTool=name;section="Ez Studio";case .speak:KDTalk.shared.toggle();case .phrase(let words):openVoiceDestination(words);case .ask(let words):KDTodayWords.shared.words=words;section="Dashboard";case .myWords,.how,.timer:break}}
+ func openTool(_ target:KDToolTarget){switch target{case .page(let id):if id=="AppBuilder"{UserDefaults.standard.set("Home",forKey:"ezmeAIBuilderApp");UserDefaults.standard.set(true,forKey:"ezmeAppBuilderHasSeenHome")};studioOpenTool="";section=id;case .builder(let name):UserDefaults.standard.set(name,forKey:"ezmeAIBuilderApp");UserDefaults.standard.set(true,forKey:"ezmeAppBuilderHasSeenHome");section="AppBuilder";case .studio(let name):studioOpenTool=name;section="Ez Studio";case .speak:KDTalk.shared.toggle();case .phrase(let words):openVoiceDestination(words);case .ask(let words):KDTodayWords.shared.words=words;section="Dashboard";case .site(let address):KDAccount.open(address);case .myWords,.how,.timer:break}}
  func openFromHome(_ clip:Clip){if db.clips.contains(where:{$0.id==clip.id}){chosen=clip;editorDefaultGroup="";editorDefaultName="";editor=true}else{section="My shortcuts";db.search=clip.name}}
  func newShortcut(named phrase:String){chosen=nil;editorDefaultGroup="";editorDefaultName=phrase;editor=true}
  var dashboardContent:some View {
@@ -889,7 +889,7 @@ func expandTokens(_ source:String,clipboardValue:String?=nil)->String{LiveValues
    return KDMake.title(kind)
   case .tool(let tool):
    switch tool.target{
-   case .page,.builder,.studio,.ask:comeForward();openTool(tool.target);return tool.title
+   case .page,.builder,.studio,.ask,.site:comeForward();openTool(tool.target);return tool.title
    case .how(let line):PillCenter.shared.say(line);return nil
    case .phrase(let words):return KDHandyRunner.run(words)
    case .speak:KDTalk.shared.begin(.open);return nil
