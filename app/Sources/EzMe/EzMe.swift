@@ -3892,6 +3892,8 @@ private let keydoCompactPopupSize=CGSize(width:460,height:62)
     private var idleTimer:Timer?
     private var idleMonitor:Any?
     private var idleSince=Date()
+    private var touchSince=Date()
+    private var typedSignature=""
     private var idleSignature=""
     var isVisible:Bool{panel != nil}
     private var imageCommandWasActivated=false
@@ -4130,9 +4132,9 @@ private let keydoCompactPopupSize=CGSize(width:460,height:62)
     private func startIdleWatch(){
         idleTimer?.invalidate()
         if let monitor=idleMonitor{NSEvent.removeMonitor(monitor)}
-        idleSince=Date();idleSignature="";search.idleCountdown=nil
+        idleSince=Date();touchSince=Date();typedSignature="";idleSignature="";search.idleCountdown=nil
         idleMonitor=NSEvent.addLocalMonitorForEvents(matching:[.keyDown,.leftMouseDown,.rightMouseDown,.scrollWheel,.mouseMoved,.leftMouseDragged]){[weak self] event in
-            if let self,let window=event.window,window===self.panel{self.idleSince=Date();self.search.idleCountdown=nil}
+            if let self,let window=event.window,window===self.panel{self.idleSince=Date();self.touchSince=Date();self.search.idleCountdown=nil}
             return event
         }
         idleTimer=Timer.scheduledTimer(withTimeInterval:0.25,repeats:true){[weak self] _ in Task{@MainActor in self?.idleTick()}}
@@ -4141,6 +4143,16 @@ private let keydoCompactPopupSize=CGSize(width:460,height:62)
         guard let panel else{return}
         if isPill,PillCenter.shared.isListening{idleSince=Date();return}
         let voice=KeyDoVoice.shared
+        // Hard limit: nothing typed, no screen open, nobody touched the popup for 10 seconds. Listening noise in the background
+        // (partial words, feedback text) can no longer keep it on screen. Touching or typing starts the 10 seconds again.
+        let typedNow=[search.value,"\(search.imageMode)","\(search.rewriteMode)","\(search.promptMode)",search.imagePromptText,search.promptText,search.rewriteText,"\(voice.popupSettingsOpen)"].joined(separator:"§")
+        if typedNow != typedSignature{typedSignature=typedNow;touchSince=Date()}
+        let typedBlank=search.value.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && !search.imageMode && !search.rewriteMode && !search.promptMode && !voice.popupSettingsOpen
+        if typedBlank,search.builderBusySince==nil{
+            let quiet=Date().timeIntervalSince(touchSince)
+            if quiet>=10{hide();return}
+            if quiet>=7{let left=max(1,10-Int(quiet));if search.idleCountdown != left{search.idleCountdown=left}}else if search.idleCountdown != nil{search.idleCountdown=nil}
+        }
         let parts:[String]=[search.value,"\(search.imageMode)","\(search.rewriteMode)","\(search.promptMode)",search.imagePromptText,search.promptText,search.rewriteText,voice.partial,voice.phrase,voice.feedback,"\(voice.popupSettingsOpen)",search.collection,search.category,"\(search.showHiddenCollections)","\(search.showHiddenOnly)","\(Int(panel.frame.origin.x)),\(Int(panel.frame.origin.y))"]
         let signature=parts.joined(separator:"§")
         let compactNow=search.value.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty && !search.imageMode && !search.rewriteMode && !search.promptMode && !voice.wantsExpandedPopup && voice.phrase.isEmpty && voice.partial.isEmpty

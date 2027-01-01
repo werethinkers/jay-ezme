@@ -1,5 +1,7 @@
 # KeyDo 5.20
 
+- **The "Type or say anything" bar now always closes after 10 quiet seconds.** If nothing is typed, no screen is open and nobody touches it, a 3-2-1 count shows in the last three seconds and it closes. Background listening (words KeyDo hears but that are not for it) can no longer keep it open. Touching the bar, typing or pressing the mic starts the 10 seconds again, and it still waits while a card or document is being made. Keyboard safety checked: this is only the timer that closes the bar. The key tap is not touched, no key is ever swallowed, and Escape, the close button and the 60-quiet-second release still work.
+
 - **WishStudio Live data can be clicked and added.** The nested menu is now a clean KeyDo panel with Date and time, Where you are, Weather and sky, and Money and more. Every row is one big button that adds the value to the canvas, and the date and time rows show their value right now.
 - **The voice bar at the bottom is hidden until you need it.** Press the Fn key on its own to show or hide it, and it also appears by itself while you are listening (Fn + Space). WishStudio now has the whole bottom of the window for the design. Keyboard safety checked: the key tap and the popup are not touched; the Fn key is only watched while WishStudio is open, and no key is ever swallowed.
 
