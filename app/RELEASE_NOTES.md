@@ -1,5 +1,7 @@
 # KeyDo 5.20
 
+- **Browser toolbar is tidier.** The New tab button moved from the tab row to the right side of the address bar, next to the bookmark, media and More buttons, and there is now a clear "Hide address bar" arrow beside it. With the bar hidden, move the cursor to the top edge of the page to bring it back (or choose pin). Only the browser layout changed; the key tap, popup and voice are not touched.
+
 - **Voice in the KeyDo browser listens for browser commands only.** Say "open youtube", "open kundkund.com", "search red shoes", "research solar panels" (opens in the side panel AI and searches), "analyse this page" (sends the page to the AI in the side panel), "save this page" or "save the selection" (each becomes a shortcut), "go back", "reload", or "what can I say". Ordinary talk, for example about cards, is now ignored in the browser and no longer opens websites by accident. "Open cards", "open clipboard" and the other KeyDo names still open KeyDo's own screens, and the usual voice commands such as stop listening still work.
 - **The browser's top two rows take less room.** The tab row and the address row are slimmer (smaller buttons, no scroll bar under the tabs, tighter spacing), so the page gets more of the window. Keyboard safety checked: only what is done with words after they are heard changed. The key tap, the popup and the way keys are swallowed are not touched.
 

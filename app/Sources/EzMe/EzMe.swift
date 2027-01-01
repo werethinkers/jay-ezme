@@ -1327,8 +1327,8 @@ struct BrowserWorkspace:View {
     ScrollView(.horizontal,showsIndicators:false){HStack(spacing:6){ForEach(state.orderedGroups,id:\.self){group in tabGroup(group)}}.padding(.vertical,1)}
      .onChange(of:state.selectedID){id in withAnimation(.easeInOut(duration:0.18)){proxy.scrollTo(id)}}
    }
-   Button{state.newTab()}label:{Image(systemName:"plus").font(.system(size:12,weight:.semibold)).foregroundStyle(Butter.cocoa).frame(width:28,height:28).background(Butter.tile,in:RoundedRectangle(cornerRadius:8))}.buttonStyle(.kdPress).help("New tab")
-  }.frame(height:38)
+   Spacer(minLength:0)
+  }.frame(height:34)
  }
  /// A fixed-height row that scrolls sideways when the panel is narrower than the controls need.
  private func scrollRow<C:View>(height:CGFloat,minWidth:CGFloat,@ViewBuilder _ content:()->C)->some View{
@@ -1476,6 +1476,8 @@ struct BrowserWorkspace:View {
     if !state.splitEnabled,state.current?.url != EzMeBrowserTabs.homeURL{mediaMenu(state.current)}
     bookmarksMenu(icon:true)
    }
+   barButton("plus","New tab"){state.newTab()}
+   barButton("chevron.up","Hide the address bar for more room. Move the cursor to the top edge to bring it back."){withAnimation(.easeInOut(duration:0.18)){addressBarVisible=false}}
    Menu{
     if compact{
      Button{state.navigate()}label:{Label("Go to this address",systemImage:"arrow.right")}
