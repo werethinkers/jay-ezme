@@ -20,17 +20,17 @@ struct KDPressStyle: ButtonStyle {
     }
 }
 
-/// A filled coral button with charcoal text (the brand's text-on-coral rule) that presses like the rest.
+/// A filled coral button with dark text (the brand rule: text on coral is charcoal) that presses like the rest.
 struct KDProminentStyle: ButtonStyle {
     @Environment(\.isEnabled) private var enabled
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.body.weight(.semibold))
-            .foregroundColor(Brand.charcoal)
-            .padding(.horizontal, 18).padding(.vertical, 11)
-            .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Brand.coral))
+            .font(ZervaFonts.text(16, .bold))
+            .foregroundColor(Butter.onCoral)
+            .padding(.horizontal, 20).padding(.vertical, 12)
+            .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Butter.coral))
             .opacity(enabled ? 1 : 0.4)
             .scaleEffect(configuration.isPressed && !reduceMotion ? 0.94 : 1)
             .brightness(configuration.isPressed ? -0.08 : 0)

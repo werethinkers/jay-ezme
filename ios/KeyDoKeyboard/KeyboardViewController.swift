@@ -8,10 +8,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
 
     override func viewDidLoad() {
         super.viewDidLoad()
+        ZervaFonts.register()
         model.vc = self
 
         let hosting = UIHostingController(rootView: KeyboardRootView(model: model))
-        hosting.overrideUserInterfaceStyle = .light
+        hosting.overrideUserInterfaceStyle = .dark
         hosting.view.backgroundColor = .clear
         hosting.view.translatesAutoresizingMaskIntoConstraints = false
         addChild(hosting)
@@ -24,7 +25,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardHost {
         ])
         hosting.didMove(toParent: self)
 
-        let height = view.heightAnchor.constraint(equalToConstant: 292)
+        let height = view.heightAnchor.constraint(equalToConstant: 330)
         height.priority = .defaultHigh
         height.isActive = true
     }

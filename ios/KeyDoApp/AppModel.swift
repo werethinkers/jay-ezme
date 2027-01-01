@@ -1,26 +1,23 @@
 import SwiftUI
 import UIKit
 
-@main
-struct KeyDoApp: App {
-    @StateObject private var model = AppModel()
-    @Environment(\.scenePhase) private var scenePhase
+/// The app's state. Shortcuts and tool switches are saved to the shared store, so the keyboard sees them.
+final class AppModel: ObservableObject {
+    /// The four places in the dock, the same as the Mac app's dock.
+    enum Tab: String, CaseIterable {
+        case today = "Today", shortcuts = "Shortcuts", tools = "Tools", settings = "Settings"
 
-    var body: some Scene {
-        WindowGroup {
-            RootView()
-                .environmentObject(model)
-                .tint(Brand.coralDark)
-                .onOpenURL { model.handle($0) }
-                .onChange(of: scenePhase) { phase in
-                    if phase == .active { model.refreshInstalledApps() }
-                }
+        var symbol: String {
+            switch self {
+            case .today: return "sun.max.fill"
+            case .shortcuts: return "bolt.fill"
+            case .tools: return "square.grid.2x2.fill"
+            case .settings: return "gearshape.fill"
+            }
         }
     }
-}
 
-/// The app's state. Shortcuts and feature switches are saved to the shared store, so the keyboard sees them.
-final class AppModel: ObservableObject {
+    @Published var tab: Tab = .today
     @Published var shortcuts: [Shortcut] = SharedStore.shortcuts {
         didSet { SharedStore.shortcuts = shortcuts }
     }
@@ -29,6 +26,7 @@ final class AppModel: ObservableObject {
     }
     @Published var installedSchemes: Set<String> = SharedStore.installedSchemes
     @Published var showDictation = false
+    @Published var toast: String?
 
     init() {
         seedIfNeeded()
@@ -53,6 +51,20 @@ final class AppModel: ObservableObject {
         SharedStore.installedSchemes = found
     }
 
+    /// Copy a shortcut's text, so it can be pasted anywhere.
+    func copy(_ shortcut: Shortcut) {
+        UIPasteboard.general.string = shortcut.text
+        say("Copied \(shortcut.name)")
+    }
+
+    func say(_ message: String) {
+        toast = message
+        UIImpactFeedbackGenerator(style: .light).impactOccurred()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { [weak self] in
+            if self?.toast == message { self?.toast = nil }
+        }
+    }
+
     private func seedIfNeeded() {
         let flag = "keydo.seeded.shortcuts"
         guard !UserDefaults.standard.bool(forKey: flag), shortcuts.isEmpty else { return }
@@ -62,23 +74,5 @@ final class AppModel: ObservableObject {
             Shortcut(key: "brb", name: "Be right back", text: "Be right back, I will reply in a few minutes."),
         ]
         UserDefaults.standard.set(true, forKey: flag)
-    }
-}
-
-struct RootView: View {
-    @EnvironmentObject var model: AppModel
-
-    var body: some View {
-        TabView {
-            HomeView()
-                .tabItem { Label("Home", systemImage: "house.fill") }
-            FeaturesView()
-                .tabItem { Label("Features", systemImage: "square.grid.2x2.fill") }
-            ShortcutsView()
-                .tabItem { Label("Shortcuts", systemImage: "bolt.fill") }
-        }
-        .sheet(isPresented: $model.showDictation) {
-            DictationView()
-        }
     }
 }

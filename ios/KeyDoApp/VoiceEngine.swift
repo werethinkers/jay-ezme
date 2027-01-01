@@ -2,7 +2,7 @@ import AVFoundation
 import Speech
 import SwiftUI
 
-/// Keyboards cannot use the microphone, so the keyboard's Dictate button opens this screen.
+/// Listens and writes down what is said (Apple speech recognition).
 /// The text is left for the keyboard, which inserts it when the person switches back.
 final class Dictator: ObservableObject {
     @Published var transcript = ""
@@ -83,67 +83,3 @@ final class Dictator: ObservableObject {
     }
 }
 
-struct DictationView: View {
-    @Environment(\.dismiss) private var dismiss
-    @StateObject private var dictator = Dictator()
-    @State private var saved = false
-
-    var body: some View {
-        NavigationView {
-            VStack(spacing: 20) {
-                ScrollView {
-                    Text(dictator.transcript.isEmpty ? "Tap the microphone and speak." : dictator.transcript)
-                        .font(.title3)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding()
-                }
-                .background(Brand.cream)
-                .foregroundColor(Brand.charcoal)
-                .cornerRadius(12)
-
-                if let message = dictator.message {
-                    Text(message).font(.footnote)
-                }
-
-                Button {
-                    dictator.isRecording ? dictator.stop() : dictator.start()
-                } label: {
-                    Image(systemName: dictator.isRecording ? "stop.fill" : "mic.fill")
-                        .font(.system(size: 30))
-                        .foregroundColor(Brand.charcoal)
-                        .frame(width: 80, height: 80)
-                        .background(Brand.coral)
-                        .clipShape(Circle())
-                }
-                .buttonStyle(KDPressStyle(scale: 0.88))
-                .accessibilityLabel(dictator.isRecording ? "Stop" : "Start dictating")
-
-                if saved {
-                    Text("Saved. Go back to your other app (tap its name at the top left of the screen), open the KeyDo keyboard, and your text is inserted.")
-                        .font(.footnote)
-                }
-
-                Button("Use this text") {
-                    dictator.stop()
-                    SharedStore.savePendingDictation(dictator.transcript)
-                    saved = true
-                }
-                .buttonStyle(KDProminentStyle())
-                .disabled(dictator.transcript.isEmpty)
-            }
-            .padding()
-            .navigationTitle("Dictate")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") {
-                        dictator.stop()
-                        dismiss()
-                    }
-                }
-            }
-            .onAppear { dictator.start() }
-            .onDisappear { dictator.stop() }
-        }
-    }
-}

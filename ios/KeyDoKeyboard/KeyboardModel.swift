@@ -3,13 +3,20 @@ import UIKit
 
 /// The state behind the keyboard's screen.
 final class KeyboardModel: ObservableObject {
-    enum Mode { case type, shortcuts, features }
+    /// `.type` is the popup (the list of shortcuts, like the Mac popup) over the keys; `.tools` is the tools grid.
+    enum Mode { case type, tools }
 
     @Published var mode: Mode = .type
     @Published var shifted = true
     @Published var symbols = false
     @Published var shortcuts: [Shortcut] = []
-    @Published var suggestions: [Shortcut] = []
+    /// What the popup lists: the shortcuts that fit the word being typed.
+    @Published var results: [Shortcut] = []
+    /// The word being typed, which is what the popup searches for.
+    @Published var query = ""
+    @Published var groups: [String] = []
+    /// A group chosen in the popup, or nil for all.
+    @Published var group: String?
     @Published var features: [any KeyDoFeature] = []
     @Published var notice: String?
 
@@ -22,12 +29,11 @@ final class KeyboardModel: ObservableObject {
 
         let before = vc.textBefore
         let word = Self.currentWord(in: before)
-        if word.isEmpty {
-            suggestions = []
-        } else {
-            let lowered = word.lowercased()
-            suggestions = Array(shortcuts.filter { $0.key.lowercased().hasPrefix(lowered) }.prefix(6))
-        }
+        query = word
+        groups = Array(Set(shortcuts.map { $0.group })).sorted()
+        if let chosen = group, !groups.contains(chosen) { group = nil }
+        let pool = group == nil ? shortcuts : shortcuts.filter { $0.group == group }
+        results = Self.rank(pool, word: word)
 
         if before.isEmpty || before.hasSuffix(". ") || before.hasSuffix("? ") || before.hasSuffix("! ") || before.hasSuffix("\n") {
             shifted = true
@@ -47,6 +53,20 @@ final class KeyboardModel: ObservableObject {
         String(text.reversed().prefix(while: { !$0.isWhitespace }).reversed())
     }
 
+    /// The shortcuts that fit the word: those whose letters start with it first, then the rest that contain it.
+    static func rank(_ pool: [Shortcut], word: String) -> [Shortcut] {
+        guard !word.isEmpty else { return Array(pool.prefix(60)) }
+        let w = word.lowercased()
+        let starts = pool.filter { $0.key.lowercased().hasPrefix(w) }
+        let rest = pool.filter { !$0.key.lowercased().hasPrefix(w) && ($0.key.lowercased().contains(w) || $0.name.lowercased().contains(w)) }
+        return Array((starts + rest).prefix(60))
+    }
+
+    static func fits(_ shortcut: Shortcut, word: String) -> Bool {
+        let w = word.lowercased()
+        return shortcut.key.lowercased().contains(w) || shortcut.name.lowercased().contains(w)
+    }
+
     func type(_ text: String) {
         vc?.insert(text)
         if shifted, text.first?.isLetter == true { shifted = false }
@@ -61,12 +81,12 @@ final class KeyboardModel: ObservableObject {
     func space() { type(" ") }
     func newline() { type("\n") }
 
-    /// Replace the word being typed with the shortcut's text. If the word does not belong to
+    /// Replace the word being typed with the shortcut's text. If the word has nothing to do with
     /// this shortcut, the text is simply inserted.
     func expand(_ shortcut: Shortcut) {
         guard let vc = vc else { return }
         let word = Self.currentWord(in: vc.textBefore)
-        if !word.isEmpty, shortcut.key.lowercased().hasPrefix(word.lowercased()) {
+        if !word.isEmpty, Self.fits(shortcut, word: word) {
             vc.deleteBackward(count: word.count)
         }
         vc.insert(shortcut.text)

@@ -7,7 +7,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1"
+    MARKETING_VERSION: "0.2"
     CURRENT_PROJECT_VERSION: "1"
     # Set your Apple developer team here (or in Xcode, Signing & Capabilities) to run on a phone.
     DEVELOPMENT_TEAM: ""
