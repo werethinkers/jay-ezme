@@ -102,6 +102,7 @@ enum KDHello {
         if Self.kind == "here", KDVoiceHere.shared.state == .ready {
             // The next sentence is made while this one is heard.
             let parts = KDVoiceHere.sentences(String(text.prefix(2400)))
+            guard !parts.isEmpty else { return }
             var next: Task<Data?, Never>? = Task { @MainActor in await KDVoiceHere.shared.sound(parts[0]) }
             for (index, part) in parts.enumerated() {
                 let sound = await next?.value

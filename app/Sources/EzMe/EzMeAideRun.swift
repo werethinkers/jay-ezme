@@ -23,6 +23,8 @@ import WebKit
         switch job {
         case .brief: brief()
         case .business: KDBusiness.report(aloud: true)
+        case .pal(let words):
+            if let ask = KDMemory.heard(words) { KDMemory.shared.run(ask) } else if KDDiary.heard(words) { KDDiary.show() } else if let skill = KDSkillMaker.heard(words) { KDSkillMaker.propose(skill) }
         case .agenda(let day): agenda(day)
         case .next: nextMeeting()
         case .mail(let count): mail(count)
@@ -79,7 +81,7 @@ import WebKit
     func brief(aloud: Bool = false) {
         // The first words come at once, while the rest is being looked up.
         let loud = aloud && UserDefaults.standard.object(forKey: "keydoWelcomeAloud") as? Bool ?? true
-        let hello = Task { @MainActor in if loud { await KDVoiceOut.shared.say(KDHello.opening(Date(), name: KDMe.name) + ". This is your " + KDHello.part(Date()) + " brief.") } }
+        let hello = Task { @MainActor in if loud { await KDVoiceOut.shared.say(KDPal.buddy ? KDPal.hello(Date(), name: KDMe.name) + " Here\u{2019}s your day." : KDHello.opening(Date(), name: KDMe.name) + ". This is your " + KDHello.part(Date()) + " brief.") } }
         Task { @MainActor in
             // A greeting never stops to ask macOS for something. The brief that was asked for does.
             // Nor does it wait for the answer: the brief comes after two seconds, with or without the calendar.
@@ -767,7 +769,7 @@ import WebKit
     }
 
     private func ask(_ words: String, _ app: NSRunningApplication?) {
-        write(words.prefix(1).uppercased() + words.dropFirst(), "Answer in plain words, short and direct, in the language of the question. Say so when you are not sure or when the answer may have changed.\nToday is " + KDFacts.answer("date") + ".\n\n" + words)
+        write(words.prefix(1).uppercased() + words.dropFirst(), KDPal.who + "\n\n" + KDMemory.shared.about(words) + "Answer in plain words, short and direct, in the language of the question. Say so when you are not sure or when the answer may have changed.\nToday is " + KDFacts.answer("date") + ".\n\n" + words)
     }
     func write(_ title: String, _ prompt: String) {
         guard KDWriter.able else { cannotWrite { self.write(title, prompt) }; return }

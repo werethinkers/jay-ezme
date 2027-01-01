@@ -275,6 +275,11 @@ enum KDUnderstand {
     /// `strict` is for words spoken over another app. A long sentence there is meant for that app, so only short, clear commands count.
     static func decide(_ spoken: String, clips: [Clip], strict: Bool, hasApp: (String) -> Bool = { name in KDMacApps.match(name) != nil && !KDCatalog.all.contains { $0.title.caseInsensitiveCompare(name) == .orderedSame } }) -> KDHeard {
         var question: KDAideJob?
+        // A skill ("every day at nine open Notion"), something to remember, or what KeyDo did.
+        if !strict || spoken.lowercased().hasPrefix("hey keydo") || spoken.range(of: "^(?:make|create|new) (?:me )?(?:a )?(?:new )?(?:skill|routine)", options: [.regularExpression, .caseInsensitive]) != nil {
+            if KDMemory.heard(spoken) != nil || KDDiary.heard(spoken) { return .aide(.pal(spoken)) }
+            if MainActor.assumeIsolated({ KDSkillMaker.heard(spoken) != nil }) { return .aide(.pal(spoken)) }
+        }
         if let job = KDAide.read(spoken, strict: strict, hasApp: hasApp) { if case .ask = job { question = job } else { return .aide(job) } }
         let said = tidy(spoken)
         let words = said.split(separator: " ").map(String.init)
@@ -703,6 +708,8 @@ final class KDSound: @unchecked Sendable {
         self.called = called
         if lead != nil || !called { asked = false }
         if KeyDoVoice.shared.phase != .off { KeyDoVoice.shared.stop(announce: false) }
+        // Whoever starts to talk is listened to: KeyDo stops in the middle of its sentence, like a person would.
+        if KDVoiceOut.shared.speaking { KDVoiceOut.shared.stop() }
         NotificationCenter.default.post(name: .keydoDictationYield, object: self)
         self.way = way
         self.remove = remove
@@ -775,6 +782,12 @@ final class KDSound: @unchecked Sendable {
         keys = []
     }
 
+    /// How long a silence means "I am done". Nobody is done after "and", and nobody wants to wait after "open Slack".
+    nonisolated static func pause(_ words: String, _ length: Int) -> Double {
+        let last = words.lowercased().split { !$0.isLetter && $0 != "'" }.last.map(String.init) ?? ""
+        if ["and", "or", "but", "to", "the", "a", "an", "of", "for", "with", "um", "uh", "so", "because", "my", "is", "that", "then", "at", "on", "in", "aur", "ki", "ke"].contains(last) { return 3 }
+        return length > 24 ? 3.5 : length > 10 ? 2.2 : length < 5 ? 1.1 : 1.5
+    }
     private func tick() {
         guard on else { return }
         let now = Date()
@@ -786,7 +799,7 @@ final class KDSound: @unchecked Sendable {
             return
         }
         // Hands free ends by itself: two quiet seconds after a command, a longer pause for a longer message, or eight seconds without a word.
-        if heard, now.timeIntervalSince(max(lastWord, lastLoud)) > (length > 10 ? 4.5 : 2.0) { finish() }
+        if heard, now.timeIntervalSince(max(lastWord, lastLoud)) > Self.pause(KDBubbleModel.shared.words, length) { finish() }
         else if !heard, now.timeIntervalSince(max(began, lastLoud)) > 8 { finish() }
     }
 

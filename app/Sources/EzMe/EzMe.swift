@@ -831,6 +831,7 @@ func expandTokens(_ source:String,clipboardValue:String?=nil)->String{LiveValues
   // Corrections ("5 PM, no, make it 4 PM") and points are put right before the words are typed.
   let written=KDSpeech.clean(text),righted=KDSpeech.corrected(text) != text
   let type:(Int)->Void={count in
+   if talk.typing{KDMemory.shared.learn(reply:written)}
    if own{if let field{field.insertText(written+" ",replacementRange:field.selectedRange())};return}
    prepareClipboard(Clip(key:"/voice",name:"Voice",text:text,group:"Personal"),includeText:true,includeMedia:false,textOverride:written+" ")
    // Without the permission the words are still there: one Command V puts them in.
@@ -916,9 +917,17 @@ func expandTokens(_ source:String,clipboardValue:String?=nil)->String{LiveValues
  private func clipboardRewriteTone(_ raw:String)->String?{let value=raw.trimmingCharacters(in:CharacterSet(charactersIn:"/\\ ")).lowercased();let tones=["r":"Rephrase","paste.r":"Rephrase","paste.rephrase":"Rephrase","paste.p":"Professional","paste.pro":"Professional","paste.professional":"Professional","paste.f":"Friendly","paste.friendly":"Friendly","paste.casual":"Friendly","paste.pol":"Polite","paste.polite":"Polite","paste.res":"Respectful","paste.respectful":"Respectful","paste.c":"Concise","paste.short":"Concise","paste.concise":"Concise","paste.w":"Warm","paste.warm":"Warm","paste.kind":"Warm"];return tones[value]}
  /// \reply: the copied message is answered and the answer is pasted. Every step is said on the island, because the person is in another app.
  private func writeBusinessReply(_ style:BusinessReply.Style,removeCount:Int){
-  let source=NSPasteboard.general.string(forType:.string)?.trimmingCharacters(in:.whitespacesAndNewlines) ?? ""
-  let stale=ClipboardAge.seconds>ClipboardAge.limit
-  writeFromCopy(removeCount:removeCount,ready:!source.isEmpty && !stale,missing:source.isEmpty ? "Copy the message first, then type \\reply":"Copy the message again, then type \\reply",working:"Writing a \(style.label.lowercased()) reply",done:"Reply pasted",key:"/reply",name:"Reply · \(style.label)",suffix:"",prompt:BusinessReply.prompt(context:String(source.prefix(7000)),style:style))
+  floatingPanel?.hide();MiniJAppDelegate.current?.triggerTracking=false
+  KDWriter.warm()
+  let app=returnApp
+  // The typed command goes first, so it is never read as part of the chat.
+  removeTriggerFromReturnApp(removeCount){
+   PillCenter.shared.say("Reading the chat")
+   Task{@MainActor in
+    let source=await KDReplyMaker.source(for:app)
+    writeFromCopy(removeCount:0,ready:source != nil,missing:"I can\u{2019}t see a message here. Copy it, then type \\reply",working:"Writing a \(style.label.lowercased()) reply",done:"Reply pasted",key:"/reply",name:"Reply · \(style.label)",suffix:"",prompt:KDReplyMaker.prompt(source ?? "",style))
+   }
+  }
  }
  /// Takes the typed command away at once, writes, then pastes. Letters typed in the meantime are never deleted.
  private func writeFromCopy(removeCount:Int,ready:Bool,missing:String,working:String,done:String,key:String,name:String,suffix:String,prompt:String){
@@ -932,7 +941,8 @@ func expandTokens(_ source:String,clipboardValue:String?=nil)->String{LiveValues
    Task{@MainActor in
     defer{note.cancel()}
     do{
-     let result=try await KDWriter.write(prompt,maxTokens:1400,cheap:key=="/reply")
+     let made=try await KDWriter.write(prompt,maxTokens:key=="/reply" ? 500:1400,cheap:key=="/reply",free:key=="/reply")
+     let result=key=="/reply" ? KDReplyMaker.clean(made):made
      note.cancel()
      prepareClipboard(Clip(key:key,name:name,text:result,group:"Personal"),includeText:true,includeMedia:false,textOverride:result+suffix)
      notice=""
@@ -4361,12 +4371,12 @@ final class MiniJAppDelegate:NSObject,NSApplicationDelegate {
  func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool{if flag{return true};return MainActor.assumeIsolated{guard KDMainWindow.window != nil else{return true};KDMainWindow.show();return false}}
  override init(){super.init();Self.current=self}
  var lastExternalApp:NSRunningApplication?;var typedCleared=false;var pickerActive=false;var triggerTracking=false;var imagePromptMode=false;var triggerBuffer="";var queryBuffer="";var slashTap:CFMachPort?;var slashSource:CFRunLoopSource?;var permissionTimer:Timer?;var tapFailureReported=false
- func applicationDidFinishLaunching(_ notification:Notification){ZervaFonts.register();KeyDoPaste.install();KDToolBox.warm();NSApp.appearance=NSAppearance(named:Butter.isDark ? .darkAqua : .aqua);MainActor.assumeIsolated{KeyDoLookSync.start();if !KDShots.on{PillPreview.startIfAsked()}};if KDShots.on{return};DispatchQueue.main.asyncAfter(deadline:.now()+4){KeyStore.launching=false};DispatchQueue.main.asyncAfter(deadline:.now()+3){MainActor.assumeIsolated{KeyDoClipboard.shared.start();KDDay.shared.start();KDHabits.shared.start();KDAssistant.shared.start();KDBoxHotKeys.apply();KDRoutines.shared.start();KDBoxService.start();if !KDShots.on{KDWakeUp.run()}}};DispatchQueue.main.asyncAfter(deadline:.now()+1){MainActor.assumeIsolated{MoveToApplications.offerIfNeeded()}};DispatchQueue.main.asyncAfter(deadline:.now()+2){MainActor.assumeIsolated{SpeechPermission.askAtLaunch()}};DispatchQueue.main.asyncAfter(deadline:.now()+5){SiteIconStore.shared.prefetch(MyDatabaseStore.shared.records.filter{$0.kind=="link"}.map{$0.value})};NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(appActivated(_:)),name:NSWorkspace.didActivateApplicationNotification,object:nil);if AXIsProcessTrusted(){installSlashTap()}}
+ func applicationDidFinishLaunching(_ notification:Notification){ZervaFonts.register();KeyDoPaste.install();KDToolBox.warm();NSApp.appearance=NSAppearance(named:Butter.isDark ? .darkAqua : .aqua);MainActor.assumeIsolated{KeyDoLookSync.start();if !KDShots.on{PillPreview.startIfAsked()}};if KDShots.on{return};DispatchQueue.main.asyncAfter(deadline:.now()+4){KeyStore.launching=false};DispatchQueue.main.asyncAfter(deadline:.now()+3){MainActor.assumeIsolated{KeyDoClipboard.shared.start();KDDay.shared.start();KDHabits.shared.start();KDAssistant.shared.start();KDWatch.shared.start();KDBoxHotKeys.apply();KDRoutines.shared.start();KDBoxService.start();if !KDShots.on{KDWakeUp.run()}}};DispatchQueue.main.asyncAfter(deadline:.now()+1){MainActor.assumeIsolated{MoveToApplications.offerIfNeeded()}};DispatchQueue.main.asyncAfter(deadline:.now()+2){MainActor.assumeIsolated{SpeechPermission.askAtLaunch()}};DispatchQueue.main.asyncAfter(deadline:.now()+5){SiteIconStore.shared.prefetch(MyDatabaseStore.shared.records.filter{$0.kind=="link"}.map{$0.value})};NSWorkspace.shared.notificationCenter.addObserver(self,selector:#selector(appActivated(_:)),name:NSWorkspace.didActivateApplicationNotification,object:nil);if AXIsProcessTrusted(){installSlashTap()}}
  func requestSlashPermission(){if AXIsProcessTrusted(){installSlashTap();return};let options=[kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String:true] as CFDictionary;_ = AXIsProcessTrustedWithOptions(options);permissionTimer=Timer.scheduledTimer(withTimeInterval:1,repeats:true){[weak self] t in guard let self=self else{return};if AXIsProcessTrusted(){t.invalidate();self.permissionTimer=nil;self.installSlashTap()}}}
  func installSlashTap(){guard slashTap==nil else{return};let mask=CGEventMask(1)<<CGEventType.keyDown.rawValue;guard let tap=CGEvent.tapCreate(tap:.cgSessionEventTap,place:.headInsertEventTap,options:.defaultTap,eventsOfInterest:mask,callback:miniJSlashTap,userInfo:Unmanaged.passUnretained(self).toOpaque())else{if !tapFailureReported{tapFailureReported=true;DispatchQueue.main.async{NotificationCenter.default.post(name:.ezmeTapFailed,object:nil)}};if permissionTimer==nil{permissionTimer=Timer.scheduledTimer(withTimeInterval:2,repeats:true){[weak self] timer in guard let self else{return};if self.slashTap != nil{timer.invalidate();self.permissionTimer=nil}else{self.installSlashTap()}}};return};permissionTimer?.invalidate();permissionTimer=nil;tapFailureReported=false;slashTap=tap;slashSource=CFMachPortCreateRunLoopSource(kCFAllocatorDefault,tap,0);if let source=slashSource{CFRunLoopAddSource(CFRunLoopGetMain(),source,.commonModes)};CGEvent.tapEnable(tap:tap,enable:true);startTapWatchdog()}
  var tapWatchdog:DispatchSourceTimer?;var tapPausedByWatchdog=false
  /// If the app's main thread hangs, every key typed anywhere would wait for it. Switch the tap off from a background timer until the app answers again.
- func startTapWatchdog(){guard tapWatchdog==nil else{return};let timer=DispatchSource.makeTimerSource(queue:DispatchQueue.global(qos:.userInteractive));timer.schedule(deadline:.now()+0.4,repeating:0.4);timer.setEventHandler{[weak self] in guard let self,let tap=self.slashTap else{return};DispatchQueue.main.async{miniJMainBeat=CFAbsoluteTimeGetCurrent()};let silent=CFAbsoluteTimeGetCurrent()-miniJMainBeat;if silent>0.9{if !self.tapPausedByWatchdog{self.tapPausedByWatchdog=true;CGEvent.tapEnable(tap:tap,enable:false)}}else if self.tapPausedByWatchdog{self.tapPausedByWatchdog=false;CGEvent.tapEnable(tap:tap,enable:true)}};timer.resume();tapWatchdog=timer}
+ func startTapWatchdog(){guard tapWatchdog==nil else{return};let timer=DispatchSource.makeTimerSource(queue:DispatchQueue.global(qos:.userInteractive));timer.schedule(deadline:.now()+0.4,repeating:0.4);timer.setEventHandler{[weak self] in guard let self,let tap=self.slashTap else{return};let now=CFAbsoluteTimeGetCurrent();if miniJAsked==0{miniJAsked=now;DispatchQueue.main.async{miniJMainBeat=CFAbsoluteTimeGetCurrent();miniJAsked=0}};let asked=miniJAsked,silent=asked==0 ? 0:now-asked;if silent>0.7{if !self.tapPausedByWatchdog{self.tapPausedByWatchdog=true;CGEvent.tapEnable(tap:tap,enable:false)}}else if self.tapPausedByWatchdog{self.tapPausedByWatchdog=false;CGEvent.tapEnable(tap:tap,enable:true)}};timer.resume();tapWatchdog=timer}
  @objc func appActivated(_ note:Notification){guard let app=note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,app.bundleIdentifier != Bundle.main.bundleIdentifier else{return};lastExternalApp=app}
 }
 private var miniJTriggerStamp:CFAbsoluteTime=0
@@ -4375,6 +4385,8 @@ private var miniJPanelShowing=false
 private var miniJModeSince:CFAbsoluteTime=0
 private var miniJLastSwallow:CFAbsoluteTime=0
 private var miniJMainBeat:CFAbsoluteTime=CFAbsoluteTimeGetCurrent()
+/// When the main thread was asked for a sign of life that it has not given yet. 0 means it has answered. A timer that macOS runs late can no longer look like a hang.
+private var miniJAsked:CFAbsoluteTime=0
 private func miniJSlashTap(_ proxy:CGEventTapProxy,_ type:CGEventType,_ event:CGEvent,_ userInfo:UnsafeMutableRawPointer?)->Unmanaged<CGEvent>? {
  guard let p=userInfo else{return Unmanaged.passUnretained(event)}
  let app=Unmanaged<MiniJAppDelegate>.fromOpaque(p).takeUnretainedValue()
@@ -4430,7 +4442,7 @@ private func miniJSlashTap(_ proxy:CGEventTapProxy,_ type:CGEventType,_ event:CG
   if key == Int64(kVK_Tab){finishTrackedTrigger(app,suffix:"\t");return nil}
   if key == Int64(kVK_Space) && app.triggerBuffer.count == 1{app.triggerTracking=false;app.pickerActive=true;app.queryBuffer="";DispatchQueue.main.async{NotificationCenter.default.post(name:.miniJPhraseMode,object:nil)};postPickerQuery(app,query:"");return nil}
   var len=0;var chars=[UniChar](repeating:0,count:8);event.keyboardGetUnicodeString(maxStringLength:8,actualStringLength:&len,unicodeString:&chars)
-  if len>0{let str=String(utf16CodeUnits:chars,count:len);if let first=str.first,first.isWhitespace{if MathExpression.looksLikeExpression(app.triggerBuffer) && MathExpression.evaluate(app.triggerBuffer)==nil{app.triggerBuffer += str;postPickerQuery(app,query:String(app.triggerBuffer.dropFirst()));return Unmanaged.passUnretained(event)};finishTrackedTrigger(app,suffix:str);return nil};if let first=str.first,first.isPunctuation && !".-!&%+*/^(),@#$=>".contains(first){finishTrackedTrigger(app,suffix:str);return nil};app.triggerBuffer += str;postPickerQuery(app,query:String(app.triggerBuffer.dropFirst()));return Unmanaged.passUnretained(event)}
+  if len>0{let str=String(utf16CodeUnits:chars,count:len);if let first=str.first,first.isWhitespace{if MathExpression.looksLikeExpression(app.triggerBuffer) && MathExpression.evaluate(app.triggerBuffer)==nil{app.triggerBuffer += str;postPickerQuery(app,query:String(app.triggerBuffer.dropFirst()));return Unmanaged.passUnretained(event)};if app.triggerBuffer.hasPrefix("\\reply"),app.triggerBuffer=="\\reply" || app.triggerBuffer.hasPrefix("\\reply "),app.triggerBuffer != "\\reply ",!BusinessReply.whole(app.triggerBuffer),app.triggerBuffer.count<120,str==" "{app.triggerBuffer += str;return Unmanaged.passUnretained(event)};finishTrackedTrigger(app,suffix:str);return nil};if let first=str.first,!app.triggerBuffer.hasPrefix("\\reply "),first.isPunctuation && !".-!&%+*/^(),@#$=>".contains(first){finishTrackedTrigger(app,suffix:str);return nil};app.triggerBuffer += str;postPickerQuery(app,query:String(app.triggerBuffer.dropFirst()));return Unmanaged.passUnretained(event)}
   return Unmanaged.passUnretained(event)
  }
  var triggerLength=0;var triggerChars=[UniChar](repeating:0,count:8);event.keyboardGetUnicodeString(maxStringLength:8,actualStringLength:&triggerLength,unicodeString:&triggerChars);let actualTrigger=triggerLength>0 ? String(utf16CodeUnits:triggerChars,count:triggerLength):"";let isSlashKey=actualTrigger=="\\";guard isSlashKey else{return Unmanaged.passUnretained(event)}

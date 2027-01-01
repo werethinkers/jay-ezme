@@ -376,6 +376,22 @@ import AVFoundation
         let people = ["The new price list", "Re: Your Offer For Our New Office In Lisbon", "Can we meet on Tuesday?", "Your invoice for December", "Minutes of our call, and the next steps", "Start date for Clara", "Get well soon", "Add the date to the contract"]
         for one in adverts { check(KDMailSense.selling(one), "advert: " + one) }
         for one in people { check(!KDMailSense.selling(one), "not an advert: " + one) }
+        // The buddy: skills from a sentence, memory, replies, the live report.
+        let week = [2, 3, 4, 5, 6]
+        for (words, kind, at, days, first) in [("Every weekday at 9 open Slack and Notion", "time", 540, week, "open-apps"), ("every day at 6 pm brief me", "time", 1080, [], "phrase"), ("10 minutes before a meeting tell me to get ready", "meeting", 540, week, "tell"), ("When a PDF lands in Downloads, tell me it is here", "file", 540, week, "tell"), ("when I open Slack tell me to answer Leo", "opens", 540, week, "tell"), ("every monday and thursday at 7:30 am remind me to call home", "time", 450, [2, 5], "tell"), ("every 45 minutes tell me to stand up", "every", 540, [], "tell")] as [(String, String, Int, [Int], String)] {
+            let made = KDSkillMaker.read(words).routine
+            check(made?.when.kind == kind && made?.when.at == at && made?.when.days == days && made?.steps.first?.tool == first, "skill: " + words + " => " + (made?.sentence ?? KDSkillMaker.read(words).problem))
+            check(KDSkillMaker.heard(words) != nil, "heard as a skill: " + words)
+        }
+        for words in ["When is my next meeting?", "Open Slack", "What do I have every day?", "Tell me a joke"] { check(KDSkillMaker.heard(words) == nil, "not a skill: " + words) }
+        check(KDMemory.heard("Remember that my sister is called Clara") == .keep("my sister is called Clara") && KDMemory.heard("what do you know about me?") == .show && KDMemory.heard("remember to call Leo") == nil && !KDMemory.fit("my password is tea"), "memory")
+        check(BusinessReply.style(for: "\\reply friendly")?.label == "Friendly" && BusinessReply.style(for: "\\reply friendly say I come at six")?.guidance.contains("say i come at six") == true && BusinessReply.style(for: "\\reply")?.label == "Professional" && BusinessReply.style(for: "\\replying") == nil && BusinessReply.whole("\\reply friendly") && !BusinessReply.whole("\\reply tell"), "reply with a tone")
+        check(KDReplyMaker.clean("Sure, here is a reply:\n\n\"See you at six!\"") == "See you at six!", "clean reply: " + KDReplyMaker.clean("Sure, here is a reply:\n\n\"See you at six!\""))
+        check(KDWatch.private_("com.1password.1password", "") && KDWatch.private_("com.apple.Safari", "My Bank") && !KDWatch.private_("com.tinyspeck.slackmacgap", "general"), "never read")
+        check(KDTalk.pause("open slack", 2) < 1.2 && KDTalk.pause("send this to Leo and", 5) > 2.5, "pause")
+        var n = KDBizNumbers(newToday: 3, newWeek: 20)
+        KDBizReader.fold(&n, runs: [["tool_id": "invoice-maker", "status": "succeeded", "user_id": "a", "started_at": KDBizReader.stamp(now)], ["tool_id": "invoice-maker", "status": "failed", "user_id": "b", "started_at": "2020-01-01T00:00:00+00:00"]], credits: nil, packs: [["user_id": "a", "inr_amount": 100, "paid_at": KDBizReader.stamp(now)]], orders: [], day: Calendar.current.startOfDay(for: now), names: { $0 })
+        check(n.runs == 1 && n.runsWeek == 2 && n.failedWeek == 1 && n.sales == 100 && n.credits == nil && n.top == ["invoice-maker"] && KDBizReader.total("0-24/318") == 318, "live report: \(n)")
         let covered = KDSecrets.shown("my key is zrv_live_" + String(repeating: "a1", count: 12) + " thanks")
         check(covered == "my key is Zerva key, hidden thanks" && KDSecrets.shown("a task-list for Leo") == "a task-list for Leo" && KDSecrets.shown("risk-" + String(repeating: "b", count: 40)).hasPrefix("risk-"), "covered key: " + covered)
         check(KDAssistant.send("send it") && KDAssistant.send("Yes") && KDAssistant.send("yes, send it") && !KDAssistant.send("send it to Leo tomorrow") && !KDAssistant.send("what") && KDAssistant.change("no, change it") && KDAssistant.change("wait"), "should I send this")

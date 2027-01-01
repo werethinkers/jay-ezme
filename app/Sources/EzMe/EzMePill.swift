@@ -946,7 +946,7 @@ struct PillWaves: View {
     @ObservedObject var sound: PillSound
     var still = false
     var body: some View {
-        TimelineView(.animation) { time in
+        TimelineView(.animation(minimumInterval: 1 / 30, paused: still)) { time in
             let t = time.date.timeIntervalSinceReferenceDate
             HStack(spacing: 2.5) {
                 ForEach(0..<7, id: \.self) { i in

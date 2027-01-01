@@ -207,7 +207,7 @@ final class KDNewEar: KDEar, @unchecked Sendable {
             // Only the first choice and its near relatives: an English model must not write Hindi.
             if index > 0, id.prefix(2) != ids[0].prefix(2) { continue }
             if let locale = await SpeechTranscriber.supportedLocale(equivalentTo: Locale(identifier: id)) {
-                return SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults, .fastResults], attributeOptions: [])
+                return SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
             }
         }
         return nil

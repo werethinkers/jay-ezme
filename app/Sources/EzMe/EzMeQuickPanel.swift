@@ -26,12 +26,13 @@ extension Notification.Name {
     static func start() {
         guard timer == nil else { return }
         lastCount = NSPasteboard.general.changeCount
-        timer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { _ in
+        timer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
             Task { @MainActor in
                 let count = NSPasteboard.general.changeCount
                 if count != lastCount { lastCount = count; changedAt = Date() }
             }
         }
+        timer?.tolerance = 0.3
     }
 
     static var seconds: TimeInterval {

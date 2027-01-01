@@ -281,6 +281,7 @@ struct KDRoutine: Codable, Identifiable, Equatable {
             running.remove(one.id)
             let time = Date().formatted(date: .abbreviated, time: .shortened)
             write(one.id) { $0.note = done.problem.map { time + ": " + $0 } ?? time + ": done" }
+            KDDiary.add(one.name.isEmpty ? String(one.sentence.dropLast()) : one.name, fine: done.problem == nil)
             let pill = PillCenter.shared, title = one.name.isEmpty ? "Routine" : one.name
             if let problem = done.problem { pill.say(problem); return }
             if !done.files.isEmpty { KDBoxDo.filed(done) } else if let text = done.text, !text.isEmpty {
@@ -328,6 +329,7 @@ struct KDRoutine: Codable, Identifiable, Equatable {
                     Button("New routine") { routines.editing = KDRoutine(on: true) }.buttonStyle(.kdProminent)
                 }
                 if !routines.all.isEmpty { VStack(spacing: 8) { ForEach(routines.all) { one in mine(one) } } }
+                KDSkillBox()
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 320), spacing: 10, alignment: .top)], spacing: 10) { ForEach(KDRoutines.ideas) { one in idea(one) } }
             }
         }

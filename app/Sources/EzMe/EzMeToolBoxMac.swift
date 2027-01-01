@@ -99,9 +99,15 @@ import Vision
         case "say-file": return await sayFile(words("text"))
         // KeyDo itself
         case "shortcut": return await shortcut(words("name"), words("text"))
-        case "tell": PillCenter.shared.offer(words("text"), "OK", stay: 14) {}; return Made(quiet: true)
+        // Said and shown. A reminder that only flashes up is missed.
+        case "tell":
+            let said = words("text")
+            PillCenter.shared.offer(said, "OK", stay: 20) { KDVoiceOut.shared.stop() }
+            if UserDefaults.standard.object(forKey: "keydoRoutineAloud") as? Bool ?? true, !KDTalk.shared.on, KDQuietGate.open { Task { await KDVoiceOut.shared.say((KDPal.buddy ? KDPal.pick(["Hey. ", "Psst. ", ""]) : "") + said) } }
+            return Made(quiet: true)
         case "phrase":
             let said = words("text")
+            if KDAide.read(said, strict: false) == .brief { KDAideRunner.shared.brief(aloud: true); return Made(quiet: true) }
             if let job = KDAide.read(said, strict: false, hasApp: { KDMacApps.match($0) != nil }) { KDAideRunner.shared.run(job, into: app); return Made(quiet: true) }
             if let done = KDHandyRunner.run(said) { return Made(note: done) }
             if let heard = KDToolBox.hear(said, strict: false), heard.id != "phrase" { KDBoxDo.start(heard.id, values: heard.values, input: KDBoxInput.copied(), app: app); return Made(quiet: true) }

@@ -225,9 +225,9 @@ struct KDOffer {
             defer { if mine == self.session { self.talking = false } }
             let day = KDDay.shared, me = KDMe.name
             let meetings = day.meetings(on: 0).filter { !$0.allDay && $0.end > Date() }
-            let opening = KDHello.opening(Date(), name: me) + ". " + (meetings.first.map { "Next is " + $0.title + " at " + KDFacts.clock($0.start) + ". " } ?? "")
+            let opening = (KDPal.buddy ? KDPal.hello(Date(), name: me) + " " : KDHello.opening(Date(), name: me) + ". ") + (meetings.first.map { "Next is " + $0.title + " at " + KDFacts.clock($0.start) + ". " } ?? "")
             if day.focus.isEmpty {
-                let said = await self.ask(opening + "What is the one thing you want done today?")
+                let said = await self.ask(opening + KDPal.ask)
                 guard mine == self.session else { return }
                 if Self.over(said) { self.close("All right. I am here when you need me."); return }
                 if said.isEmpty { self.close("I did not hear you. Say \u{201C}let\u{2019}s talk\u{201D} to try again."); return }
@@ -253,10 +253,10 @@ struct KDOffer {
             var first = true
             for _ in 0..<8 {
                 guard mine == self.session else { return }
-                let said = await self.ask(first ? "What can I do for you?" : "Anything else?")
+                let said = await self.ask(first ? KDPal.first : KDPal.more)
                 first = false
                 guard mine == self.session else { return }
-                if said.isEmpty || Self.no(said) || Self.over(said) { self.close("Good. Have a good one" + (me.isEmpty ? "." : ", " + me + ".")); return }
+                if said.isEmpty || Self.no(said) || Self.over(said) { self.close(KDPal.bye); return }
                 if let job = KDAide.read(said, strict: false, hasApp: { KDMacApps.match($0) != nil }) {
                     // A question is answered aloud and the talk goes on. Anything else opens its own window.
                     if case .ask(let words) = job {

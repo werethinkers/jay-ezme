@@ -46,7 +46,7 @@ private final class KDVoiceHelper: @unchecked Sendable {
         DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 14, execute: limit)
         defer { limit.cancel() }
         let clean = words.replacingOccurrences(of: "\t", with: " ").replacingOccurrences(of: "\n", with: " ").decomposedStringWithCompatibilityMapping
-        do { try into.write(contentsOf: Data("\(voice)\t5\t1.06\t\(language)\t\(clean)\n".utf8)) } catch { close(); return nil }
+        do { try into.write(contentsOf: Data("\(voice)\t8\t1.04\t\(language)\t\(clean)\n".utf8)) } catch { close(); return nil }
         guard let head = line() else { close(); return nil }
         guard head.hasPrefix("ok "), let count = Int(head.dropFirst(3)), count > 0, count < 60_000_000 else { return nil }
         var sound = Data(capacity: count)
@@ -201,8 +201,26 @@ private final class KDVoiceHelper: @unchecked Sendable {
     func sound(_ words: String) async -> Data? {
         guard state == .ready, let language = Self.language(words) else { return nil }
         let clean = Self.speakable(words), voice = UserDefaults.standard.integer(forKey: Self.voiceKey)
+        // Short answers are said again and again. They are kept, so they come at once.
+        let mark = "\(voice)|" + clean
+        if let kept = short[mark] { return kept }
         guard !clean.isEmpty, let raw = await helper.say(clean, language: language, voice: (0...9).contains(voice) ? voice : 0), raw.count > 4000 else { return nil }
-        return KDVoiceOut.wav(raw, rate: 44100)
+        let made = KDVoiceOut.wav(Self.trimmed(raw), rate: 44100)
+        if clean.count < 40 { if short.count > 60 { short.removeAll() }; short[mark] = made }
+        return made
+    }
+
+    private var short: [String: Data] = [:]
+    /// Without the silence the model leaves before and after a sentence, and with one short breath at the end, sentences follow each other like speech.
+    nonisolated static func trimmed(_ raw: Data) -> Data {
+        let count = raw.count / 2
+        guard count > 8820 else { return raw }
+        return raw.withUnsafeBytes { (room: UnsafeRawBufferPointer) -> Data in
+            func loud(_ at: Int) -> Bool { abs(Int(Int16(littleEndian: room.loadUnaligned(fromByteOffset: at * 2, as: Int16.self)))) > 260 }
+            guard let first = stride(from: 0, to: count, by: 4).first(where: loud), let last = stride(from: count - 1, to: first, by: -4).first(where: loud) else { return raw }
+            let from = max(0, first - 900), to = min(count, last + 2200)
+            return Data(room[(from * 2)..<(to * 2)]) + Data(count: 44100 / 5 * 2)
+        }
     }
 
     nonisolated static func language(_ words: String) -> String? {

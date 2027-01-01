@@ -310,6 +310,9 @@ final class KeyDoVoice: ObservableObject {
     /// `yielding` is false for screens that borrow this microphone for their own sentences: they must not stop each other.
     func start(_ context: Context, yielding: Bool = true) {
         NotificationCenter.default.post(name: .keydoDictationYield, object: self)
+        // Never two at once, and never KeyDo listening to its own voice.
+        if KDTalk.shared.on { KDTalk.shared.cancel() }
+        if KDVoiceOut.shared.speaking { KDVoiceOut.shared.stop() }
         if phase == .off {
             if yielding { NotificationCenter.default.post(name: .keydoVoicePriority, object: self) }
         }

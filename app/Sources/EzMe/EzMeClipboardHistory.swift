@@ -148,6 +148,7 @@ struct ClipboardEntry: Identifiable, Codable, Equatable {
         timer = Timer.scheduledTimer(withTimeInterval: 0.6, repeats: true) { [weak self] _ in
             Task { @MainActor in self?.poll() }
         }
+        timer?.tolerance = 0.15
     }
 
     private func poll() {

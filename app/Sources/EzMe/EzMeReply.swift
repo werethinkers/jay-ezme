@@ -37,13 +37,26 @@ enum BusinessReply {
     /// The style for a typed command such as "\reply", "\reply-short" or "/reply.firm". Nil when it is not a reply command.
     static func style(for raw: String) -> Style? {
         let value = raw.trimmingCharacters(in: CharacterSet(charactersIn: "/\\ ")).lowercased()
-        guard value == "reply" || value.hasPrefix("reply-") || value.hasPrefix("reply.") else { return nil }
+        guard value == "reply" || value.hasPrefix("reply-") || value.hasPrefix("reply.") || value.hasPrefix("reply ") else { return nil }
+        // "\\reply friendly", or "\\reply friendly say that I come at six".
+        if value.hasPrefix("reply ") {
+            let words = value.dropFirst(6).split(separator: " ").map(String.init)
+            guard let first = words.first else { return styles[""] }
+            let wish = (styles[first] == nil ? words : Array(words.dropFirst())).joined(separator: " ")
+            let tone = styles[first] ?? Style(label: "Your", guidance: "Natural and easy, like the chat itself.")
+            if wish.isEmpty { return tone }
+            if words.count == 1 { return Style(label: first.prefix(1).uppercased() + first.dropFirst(), guidance: "The tone is: \(first.prefix(40)). Natural words, nothing exaggerated.") }
+            return Style(label: tone.label, guidance: tone.guidance + " What I want to say: " + String(wish.prefix(300)))
+        }
         let suffix = String(value.dropFirst(5)).trimmingCharacters(in: CharacterSet(charactersIn: "-."))
         if let known = styles[suffix] { return known }
         // A word that is not in the list, such as \reply-funny, is used as the tone itself.
         let word = suffix.replacingOccurrences(of: "-", with: " ")
         return Style(label: word.prefix(1).uppercased() + word.dropFirst(), guidance: "The tone is: \(word.prefix(40)). Natural words, nothing exaggerated.")
     }
+
+    /// One known tone after "\\reply " needs nothing more, so Space is enough to start.
+    static func whole(_ typed: String) -> Bool { typed.hasPrefix("\\reply ") && styles[String(typed.dropFirst(7)).lowercased()] != nil && typed.count > 7 }
 
     static func prompt(context: String, style: Style) -> String {
         """

@@ -450,6 +450,10 @@ import AppKit
     @AppStorage("keydoWelcomeAloud") private var welcomeAloud = true
     @AppStorage(KDAssistant.chatsKey) private var watchChats = true
     @AppStorage(KDCircle.key) private var circleKey = true
+    @AppStorage(KDPal.key) private var talkStyle = "buddy"
+    @AppStorage("keydoRoutineAloud") private var routineAloud = true
+    @ObservedObject private var watching = KDWatch.shared
+    @ObservedObject private var memory = KDMemory.shared
     @AppStorage(KDGeminiPage.key) private var geminiPage = false
     @State private var teach = false
     @AppStorage(KDAssistant.key) private var offersHelp = true
@@ -526,6 +530,8 @@ import AppKit
                     row("Get the voice now", "129 MB, once. Until then the Mac\u{2019}s own voice speaks.") { Button("Download") { voiceHere.fetch() }.buttonStyle(.kdProminent) }
                 }
             }
+            row("How KeyDo talks", "Like a friend, or calm and plain.") { choices([("buddy", "Buddy"), ("calm", "Calm")], $talkStyle) }
+            row("Routines talk", "A reminder is said, not only shown. Never during a meeting.") { toggle($routineAloud) }
             row("Say \u{201C}Hey KeyDo\u{201D}", wakeLine) { Toggle("", isOn: Binding(get: { heyKeyDo }, set: { KDWake.shared.set($0) })).labelsHidden().toggleStyle(.kdSwitch) }
             row("Voice bubble", "Press it and talk, in any app. Drag it where you like.") { choices([("always", "Always"), ("talking", "While talking"), ("off", "Off")], $bubble) }
             row("Language", earLine) { choices([("", "This Mac")] + KDLanguages.all.map { ($0.id, $0.name) }, $language) }
@@ -565,6 +571,9 @@ import AppKit
             row("Accounts", "Gmail, WhatsApp, social, Zerva, and what KeyDo may do on this Mac.") { Button("Open") { actions.open("Accounts") }.buttonStyle(.kdBordered) }
             row("Don\u{2019}t interrupt me", "KeyDo shows up only when you call it, apart from what you leave on below. No repeated notices or bars over full-screen films and games.") { toggle($quiet) }
             row("Offer help", "A mail or a chat to answer, a follow-up, a birthday card, an ad. One line you can ignore.") { HStack(spacing: 10) { if offersHelp { choices([("calm", "Calm"), ("normal", "Normal"), ("often", "Often")], $pace) }; toggle($offersHelp) } }
+            row("Help with what is on my screen", "When you pause, KeyDo reads the words of the window in front and may offer one thing: an answer, an error explained, a long page in short. Read on this Mac only, nothing is kept. Never banks, passwords or private windows.") { Toggle("", isOn: Binding(get: { watching.on }, set: { KDWatch.shared.turn($0) })).labelsHidden().toggleStyle(.kdSwitch) }
+            row("Memory", memory.facts.isEmpty ? "Say: remember that my sister is called Clara." : "\(memory.facts.count) things, only on this Mac.") { Button("See it") { KDMemory.shared.run(.show) }.buttonStyle(.kdBordered) }
+            row("What KeyDo did", "Every routine that ran, and whether it worked.") { Button("See it") { KDDiary.show() }.buttonStyle(.kdBordered) }
             row("Look for new WhatsApp messages", "Only the list of chats, about every half hour. No chat is opened, so nobody sees that you read it.") { toggle($watchChats) }
             row("Good morning", "Greets you and reads your brief when you open KeyDo.") { HStack(spacing: 10) { choices([("open", "Every time"), ("day", "Once a day"), ("off", "Off")], $welcome); if welcome != "off" { Toggle("Aloud", isOn: $welcomeAloud).toggleStyle(.kdSwitch).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(Butter.cocoa) } } }
             row("Morning line on the island", "One quiet line the first time you use this Mac in the morning, when KeyDo was already open.") { toggle($morning) }

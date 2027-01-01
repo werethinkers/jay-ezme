@@ -11,6 +11,8 @@ enum KDAideJob: Equatable {
     case brief
     /// The live numbers of the person's business, Ezyourlife.
     case business
+    /// Memory, a new skill, or what KeyDo did by itself: see EzMeBuddy.swift.
+    case pal(String)
     /// The day, counted from today.
     case agenda(Int)
     case next
@@ -62,6 +64,7 @@ enum KDAideJob: Equatable {
         switch self {
         case .brief: return "brief"
         case .business: return "business"
+        case .pal(let words): return "pal " + words
         case .agenda(let day): return "agenda \(day)"
         case .next: return "next"
         case .mail(let count): return "mail \(count)"
@@ -143,10 +146,13 @@ enum KDAide {
         guard !text.isEmpty, text.count < 600 else { return nil }
 
         // The small popups: each is said in a word or two.
+        // One bare word typed by voice into another app is meant for that app.
+        if strict, text.split(separator: " ").count < 2 || text == "my files" || text == "my calendar" || text == "my apps" {} else {
         if parts("(?:open |show |start )?organi[sz]e(?: my)?(?: (?:shortcuts|pictures|images|media|photos|files|videos))?", text) != nil { return .tray("organize") }
         if parts("(?:open |show )?my calendar|(?:open |show )calendar", text) != nil { return .tray("calendar") }
         if parts("(?:open |show )?(?:my )?apps", text) != nil { return .tray("apps") }
         if parts("(?:open |show )?my files", text) != nil { return .tray("files") }
+        }
 
         // Made and sent in one go
         if let hit = parts("((?:make|create|design|generate|draw)\\b.*?\\b(?:poster|card|image|picture|photo)\\b.*?),? (?:and|then|and then) (?:send|share|forward|whatsapp|e-?mail|mail) (?:it |this |that )?(?:to |with )?(.+?)( (?:on|over|via|by|through) (?:whatsapp|e-?mail))?", text), !hit[2].isEmpty, hit[2].split(separator: " ").count <= 4 {
