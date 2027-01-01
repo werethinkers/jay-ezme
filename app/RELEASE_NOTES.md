@@ -1,5 +1,8 @@
 # KeyDo 5.20
 
+- **WishStudio apps now start with ten fresh backgrounds, not one blank card.** KeyDo draws them itself in a paper-cut style: Paper waves, Rainbow sky, Confetti circles, Night lotus, Blossom night, Sunrise temple, Gold mandala, Sunshine arches, Sun and sea and Playful ribbons. Each has a soft cream writing panel, and the space around the artwork is the **base colour**, which you can change any time with the Background colour swatches (or by voice, like "background pink"). Every template of an app shares that one base colour. Text on a cream panel stays dark even when the base colour is dark. "Design with KeyDo" now draws the whole set; Blank is still there when you want a plain card.
+- Keyboard safety checked: the key tap, popup and voice are untouched.
+
 - **Create shortcuts with AI is now one simple page.** Shortcut Builder, "Research with AI": type or say what the shortcuts are about, pick the AI model from a drop-down, press Create. The name of the set and how many you want sit on one row. Prefix and suffix, attaching a list, file renaming and live updates are tucked under "More options". Ideas (People I know, Jain bhajans, Music discovery, Accounting standards) are in an Ideas menu, and "Improve my words" rewrites your description. The key box only shows when no key is saved yet.
 - **GPT-4.1 is now the default model.** A copy still on the old default (GPT-4.1 Mini) moves to GPT-4.1 once; a model you chose on purpose stays. Every ready-made model (GPT-4.1 Mini, GPT-4.1, GPT-6.1, Gemini, Claude, Grok) is in the drop-down, each with its own saved key; "Add another model" is at the bottom.
 - Keyboard safety checked: the key tap, popup and voice are untouched.

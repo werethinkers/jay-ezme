@@ -166,7 +166,7 @@ struct WishSimpleStudio: View {
             if designID != nil, lookFiles.count - 1 > (design?.variants?.count ?? 0) { syncTemplates(); republishIfActive() }
             // A new app starts with the Blank template selected, so the live preview shows at once and every change is seen as it happens.
             if designID == nil {
-                if lookFiles.isEmpty { UserDefaults.standard.set(true, forKey: "wishBlank." + appID); _ = addBlankLook() }
+                if lookFiles.isEmpty { addDefaultLooks() }
                 else if let first = lookFiles.first { pickLook(previewLook ?? first) }
             }
             refreshPreview()
@@ -238,7 +238,7 @@ struct WishSimpleStudio: View {
     /// Publish: make the app live (the same as Activate), from any tab.
     private func publishApp() {
         if designID == nil {
-            if lookFiles.isEmpty { UserDefaults.standard.set(true, forKey: "wishBlank." + appID); _ = addBlankLook() }
+            if lookFiles.isEmpty { addDefaultLooks() }
             if designID == nil { note = "Choose a background first."; step = 0; return }
         }
         go(2); activate()
@@ -255,7 +255,7 @@ struct WishSimpleStudio: View {
 
     private func go(_ index: Int) {
         if index >= 1 && designID == nil && !(index == 3 && model.app.builtIn) {
-            if lookFiles.isEmpty { UserDefaults.standard.set(true, forKey: "wishBlank." + appID); _ = addBlankLook() }
+            if lookFiles.isEmpty { addDefaultLooks() }
             if !lookFiles.isEmpty { createDesign() }
             if designID == nil {
                 note = "Could not start the design. Try step 1 again."
@@ -299,11 +299,11 @@ struct WishSimpleStudio: View {
 
     // MARK: Templates (looks), numbered 1, 2, 3 ...
 
-    /// The button: lets the screen show "Drawing..." first, so the window never looks frozen while the four backgrounds are painted.
+    /// The button: lets the screen show "Drawing..." first, so the window never looks frozen while the backgrounds are painted.
     private func designWithKeyDo() {
         guard !drawing else { return }
         drawing = true
-        note = "Drawing four backgrounds\u{2026}"
+        note = "Drawing \(WishPaperLooks.count) backgrounds\u{2026}"
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: 120_000_000)
             generate()
@@ -317,6 +317,24 @@ struct WishSimpleStudio: View {
         if designID == nil { UserDefaults.standard.set(true, forKey: "wishBlank." + appID) }
         guard addBlankLook() else { note = "Could not make a blank template."; return }
         note = "Blank card added. Add lines below, or press Continue to place things on the canvas."
+    }
+
+    /// Every new app starts with the whole set of KeyDo's own paper-cut backgrounds, not one blank card. The colour around the
+    /// artwork is the base colour and can be changed at any time.
+    private func addDefaultLooks() {
+        UserDefaults.standard.set(false, forKey: "wishBlank." + appID)
+        if UserDefaults.standard.string(forKey: "wishBackground." + appID) == nil { WishLookStore.setBackgroundHex(WishPaperLooks.defaultBase, appID: appID) }
+        var first: String?
+        for (index, image) in WishPaperLooks.makeAll().enumerated() {
+            guard let file = WishLookStore.add(image, appID: appID) else { continue }
+            let spec = WishPaperLooks.specs[index]
+            WishLookNames.set(spec.name, for: file)
+            if spec.panel { WishLookPanel.mark(file) }
+            if first == nil { first = file }
+        }
+        guard first != nil else { _ = addBlankLook(); return }
+        lookFiles = WishLookStore.files(appID)
+        afterLooksChanged(select: first)
     }
 
     /// Adds a plain background to the templates and selects it.
@@ -333,13 +351,18 @@ struct WishSimpleStudio: View {
 
     private func generate() {
         UserDefaults.standard.set(false, forKey: "wishBlank." + appID)
-        let made = WishLookMaker.make()
+        let made = WishPaperLooks.makeAll()
         guard !made.isEmpty else { note = "Could not draw the backgrounds."; return }
         var first: String?
-        for image in made { if let file = WishLookStore.add(image, appID: appID), first == nil { first = file } }
+        for (index, image) in made.enumerated() {
+            guard let file = WishLookStore.add(image, appID: appID) else { continue }
+            WishLookNames.set(WishPaperLooks.specs[index].name, for: file)
+            if WishPaperLooks.specs[index].panel { WishLookPanel.mark(file) }
+            if first == nil { first = file }
+        }
         lookFiles = WishLookStore.files(appID)
         afterLooksChanged(select: first)
-        note = "KeyDo drew 4 transparent backgrounds. They are templates 1 to \(lookFiles.count). Pick one, then continue."
+        note = "KeyDo drew \(made.count) backgrounds. Pick one, then change the base colour if you like."
     }
 
     private func useFromLibrary(_ images: [NSImage]) {
@@ -425,6 +448,11 @@ struct WishSimpleStudio: View {
         WishLookStore.select(file, appID: appID)
         previewLook = file
         if designID == nil { createDesign() }
+        if var page = draft ?? workingTemplate {
+            adjustInk(&page, hex: WishLookPanel.has(file) ? "#FFFFFF" : backgroundHex)
+            draft = page
+            TemplateStore.shared.save(page)
+        }
         refreshPreview()
     }
 
@@ -582,10 +610,13 @@ struct WishSimpleStudio: View {
         }
     }
 
+    /// Looks with a light writing panel keep dark text whatever the base colour is.
+    private var panelLookShowing: Bool { (previewLook ?? lookFiles.first).map { WishLookPanel.has($0) } ?? false }
+
     private func setBackground(_ hex: String) {
         WishLookStore.setBackgroundHex(hex, appID: appID)
         guard var page = draft ?? workingTemplate else { return }
-        adjustInk(&page, hex: hex)
+        adjustInk(&page, hex: panelLookShowing ? "#FFFFFF" : hex)
         draft = page
         TemplateStore.shared.save(page)
         refreshPreview()
@@ -1595,7 +1626,7 @@ private struct PromptStep: View {
                 .popover(isPresented: $showKeyDoPrompt, arrowEdge: .bottom) { Group {
                     VStack(alignment: .leading, spacing: 10) {
                         artworkPrompt
-                        Button { showKeyDoPrompt = false; onDesign() } label: { Label("Draw 4 backgrounds", systemImage: "wand.and.stars") }.buttonStyle(SimplePrimaryButton())
+                        Button { showKeyDoPrompt = false; onDesign() } label: { Label("Draw \(WishPaperLooks.count) backgrounds", systemImage: "wand.and.stars") }.buttonStyle(SimplePrimaryButton())
                     }
                     .padding(14).frame(width: 340)
                 }.background(WZ.bg) }
