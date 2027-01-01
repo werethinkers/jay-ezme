@@ -84,6 +84,11 @@ import WebKit
     @Published private(set) var aiData: Data?
     @Published private(set) var aiBusy = false
     @Published private(set) var aiNote = ""
+    /// Credits the picture will cost, while the popup waits for a yes. Nil when nothing is being asked.
+    @Published private(set) var askCredits: Int?
+    /// A rough share of the way through, from the time taken (the picture makers do not report real progress).
+    @Published private(set) var aiPercent = 0
+    private var approved = false
     private var app: NSRunningApplication?
     /// Who it is for, when it was asked for in one sentence.
     @Published private(set) var to = ""
@@ -110,7 +115,7 @@ import WebKit
         if next.tone == 0 { next.tone = store.integer(forKey: "keydoCardTone") }
         if next.from.isEmpty { next.from = store.string(forKey: "keydoCardFrom") ?? CelebrationCard.senderFirstName() }
         next.size = "post"
-        aiOn = false; aiWords = ""; aiData = nil; aiBusy = false; aiNote = ""
+        aiOn = false; aiWords = ""; aiData = nil; aiBusy = false; aiNote = ""; askCredits = nil; aiPercent = 0; approved = false
         card = next
         self.app = app
         self.more = more
@@ -137,7 +142,7 @@ import WebKit
         switch event.keyCode {
         case 53: close(); return true
         case 36, 76:
-            if aiOn && aiData == nil { makeWithAI() } else if to.isEmpty { paste() } else { send() }
+            if askCredits != nil { approveCredits() } else if aiOn && aiData == nil { makeWithAI() } else if to.isEmpty { paste() } else { send() }
             return true
         case 123 where !writing: step(-1); return true
         case 124 where !writing: step(1); return true
@@ -184,14 +189,34 @@ import WebKit
     }
 
     /// Asks for another picture with the same words.
-    func againAI() { aiData = nil; makeWithAI() }
+    func againAI() { aiData = nil; approved = false; makeWithAI() }
+
+    func approveCredits() { approved = true; askCredits = nil; makeWithAI() }
+    func declineCredits() { askCredits = nil; aiNote = "Cancelled. No credits were used." }
 
     /// Makes the picture from the words, with the first way to make pictures that works on this Mac.
     func makeWithAI() {
         let asked = aiWords.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !aiBusy else { return }
         guard !asked.isEmpty else { aiNote = "Write what the card should look like."; return }
-        aiBusy = true; aiNote = "Making your card\u{2026}"
+        // Spending more than the approval limit is asked here, in the popup, so no window opens behind it and waits.
+        let credits = CreditsCenter.shared
+        let price = credits.cost(.aiImage)
+        if price > credits.approvalLimit && !approved {
+            if credits.balance < price { aiNote = "Not enough credits: this needs \(price) and you have \(credits.balance)."; return }
+            askCredits = price; aiNote = ""; return
+        }
+        aiBusy = true; aiPercent = 0; aiNote = ""
+        credits.approvedInPopup = approved
+        let started = Date()
+        let ticker = Task { @MainActor [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                guard let self, self.aiBusy else { return }
+                let seconds = Date().timeIntervalSince(started)
+                self.aiPercent = min(95, Int(100 * (1 - exp(-seconds / 14))))
+            }
+        }
         let who = card.name.trimmingCharacters(in: .whitespacesAndNewlines), what = card.occasionTitle, from = card.from.trimmingCharacters(in: .whitespacesAndNewlines)
         var words = "A beautiful greeting card as one picture, with clear readable lettering. Occasion: \(what). "
         if !who.isEmpty { words += "Write the name \"\(who)\" on it. " }
@@ -201,10 +226,11 @@ import WebKit
             var problem = ""
             for way in KDPictureWay.all() {
                 do {
-                    if let data = try await way.make(words), !data.isEmpty { aiData = data; aiNote = ""; aiBusy = false; return }
+                    if let data = try await way.make(words), !data.isEmpty { ticker.cancel(); credits.approvedInPopup = false; approved = false; aiPercent = 100; aiData = data; aiNote = ""; aiBusy = false; return }
                 } catch { problem = error.localizedDescription }
             }
-            aiBusy = false
+            ticker.cancel(); credits.approvedInPopup = false; approved = false
+            aiBusy = false; aiPercent = 0
             aiNote = problem.isEmpty ? "No way to make pictures is set up. Add a key in KeyDo settings." : "The picture could not be made. Try other words."
         }
     }
@@ -291,7 +317,7 @@ struct KDCardTrayView: View {
             }
             if tray.aiOn {
                 HStack(spacing: 9) {
-                    Label("Made with AI", systemImage: "sparkles").font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
+                    Label(tray.aiBusy ? "Making it \(tray.aiPercent)%" : tray.aiData != nil ? "Done 100%" : "Made with AI", systemImage: "sparkles").font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
                     Spacer(minLength: 4)
                     if !tray.aiNote.isEmpty { Text(tray.aiNote).font(ZervaFonts.text(12)).foregroundStyle(PillLook.cream.opacity(0.8)).lineLimit(1) }
                     if tray.aiData != nil { round("arrow.triangle.2.circlepath", "Make another picture from the same words") { tray.againAI() } }
@@ -313,6 +339,18 @@ struct KDCardTrayView: View {
             TextField("Your own words", text: $tray.card.message, prompt: Text("Your own words, or leave it empty").foregroundColor(PillLook.cream.opacity(0.62))).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
                 .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
             }
+            if tray.askCredits != nil {
+                HStack(spacing: 8) {
+                    Button { tray.declineCredits() } label: {
+                        Text("Cancel").font(ZervaFonts.text(14, .semibold)).foregroundStyle(PillLook.cream).frame(width: 90, height: 42)
+                            .background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                    Button { tray.approveCredits() } label: {
+                        Text("Approve \(tray.askCredits ?? 0) credits").font(ZervaFonts.text(14.5, .bold)).foregroundStyle(Butter.onCoral).frame(maxWidth: .infinity).frame(height: 42)
+                            .background(PillLook.coral, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
+                    }.buttonStyle(.plain)
+                }
+            } else {
             Button {
                 if tray.aiOn && tray.aiData == nil { tray.makeWithAI() } else if tray.to.isEmpty { tray.paste() } else { tray.send() }
             } label: {
@@ -324,6 +362,7 @@ struct KDCardTrayView: View {
                 .background(PillLook.coral, in: RoundedRectangle(cornerRadius: 12, style: .continuous)).contentShape(Rectangle())
             }
             .buttonStyle(.plain).disabled(tray.busy || tray.aiBusy)
+            }
         }
         .padding(16)
         .background(PillLook.panel, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
@@ -341,7 +380,18 @@ struct KDCardTrayView: View {
             if let data = tray.aiData, let image = NSImage(data: data) {
                 Image(nsImage: image).resizable().scaledToFit()
             } else if tray.aiBusy {
-                VStack(spacing: 10) { ProgressView().controlSize(.large); Text("Making your card").font(ZervaFonts.text(13, .medium)).foregroundStyle(PillLook.cream) }
+                VStack(spacing: 10) {
+                    Text("\(tray.aiPercent)%").font(ZervaFonts.text(34, .bold)).foregroundStyle(PillLook.cream)
+                    ProgressView(value: Double(tray.aiPercent), total: 100).tint(PillLook.coral).frame(width: 150)
+                    Text("Making your card").font(ZervaFonts.text(13, .medium)).foregroundStyle(PillLook.cream)
+                    Text("Estimated progress").font(ZervaFonts.text(11)).foregroundStyle(PillLook.cream.opacity(0.6))
+                }
+            } else if let price = tray.askCredits {
+                VStack(spacing: 8) {
+                    Image(systemName: "bolt.fill").font(.system(size: 28)).foregroundStyle(PillLook.coral)
+                    Text("Use \(price) credits?").font(ZervaFonts.text(17, .bold)).foregroundStyle(PillLook.cream)
+                    Text("A picture made with AI costs \(price) credits. You have \(CreditsCenter.shared.balance).").font(ZervaFonts.text(13)).foregroundStyle(PillLook.cream.opacity(0.85)).multilineTextAlignment(.center).padding(.horizontal, 16)
+                }
             } else {
                 VStack(spacing: 8) {
                     Image(systemName: "sparkles").font(.system(size: 30, weight: .semibold)).foregroundStyle(PillLook.coral)

@@ -161,6 +161,8 @@ struct CreditError: LocalizedError {
     @Published private(set) var entries: [CreditEntry] = []
     @Published private(set) var costs: [String: Int] = [:]
     @Published private(set) var approvalLimit = CreditsCenter.defaultApprovalLimit
+    /// A small popup has already asked the person inside itself, so no window is opened over it.
+    var approvedInPopup = false
     /// Why the last charge did not go through, ready to show.
     var lastMessage = ""
 
@@ -242,7 +244,7 @@ struct CreditError: LocalizedError {
             lastMessage = "Not enough credits: this needs \(price) and you have \(balance)."
             return nil
         }
-        if price > approvalLimit && !askApproval(service: service, price: price, detail: detail) {
+        if price > approvalLimit && !approvedInPopup && !askApproval(service: service, price: price, detail: detail) {
             lastMessage = "Cancelled. \(price) credits were not used."
             return nil
         }
