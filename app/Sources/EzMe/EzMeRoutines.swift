@@ -34,8 +34,16 @@ struct KDRoutine: Codable, Identifiable, Equatable {
     var note = ""
 
     @MainActor var sentence: String {
-        let does = steps.compactMap { step in KDToolBox.tool(step.tool).map { Self.doing(step, $0) } }
-        return KDRoutine.words(when) + ", " + (does.isEmpty ? "do nothing yet" : does.count < 3 ? does.joined(separator: " and ") : does.dropLast().joined(separator: ", ") + " and " + (does.last ?? "")) + "."
+        var does: [String] = []
+        for step in steps { if let tool = KDToolBox.tool(step.tool) { does.append(Self.doing(step, tool)) } }
+        return KDRoutine.words(when) + ", " + (does.isEmpty ? "do nothing yet" : Self.list(does)) + "."
+    }
+
+    /// "a", "a and b", "a, b and c".
+    static func list(_ words: [String]) -> String {
+        guard let last = words.last, words.count > 1 else { return words.first ?? "" }
+        let start: String = words.dropLast().joined(separator: ", ")
+        return start + " and " + last
     }
 
     /// One step in words, as somebody would say it.
@@ -49,7 +57,7 @@ struct KDRoutine: Codable, Identifiable, Equatable {
                 return known[value("text").lowercased()] ?? "do \u{201C}" + value("text") + "\u{201D}"
             case "open-apps":
                 let names = value("names").split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
-                return names.isEmpty ? "open my apps" : "open " + (names.count < 2 ? names.joined() : names.dropLast().joined(separator: ", ") + " and " + (names.last ?? ""))
+                return names.isEmpty ? "open my apps" : "open " + Self.list(names)
             case "pic-convert": return "make it a " + (value("type").isEmpty ? "JPG" : value("type"))
             case "loudness" where !value("to").isEmpty: return "set the sound to " + value("to")
             case "dark" where !value("to").isEmpty: return "switch to the " + value("to").lowercased() + " look"
