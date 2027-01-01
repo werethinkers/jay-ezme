@@ -299,7 +299,7 @@ import PDFKit
                 try await KDFilmWords.make(film, KDFilmEdit.read("warmer"), to: warm) { _ in }
                 let same = await colour(plain), warmer = await colour(warm)
                 print("video colours  before \(before), square \(same), warmer \(warmer), grey \(grey)")
-                if before.count < 3 || same.count < 3 || zip(before, same).contains(where: { abs($0 - $1) > 14 }) { wrong.append("a reshaped video changed colour") }
+                if before.count < 3 || same.count < 3 || Swift.zip(before, same).contains(where: { abs($0 - $1) > 14 }) { wrong.append("a reshaped video changed colour") }
                 if grey.count < 3 || abs(grey[0] - grey[2]) > 8 || grey[1] < 70 || grey[1] > 170 { wrong.append("the black and white video is \(grey)") }
                 if warmer.count < 3 || before.count < 3 || warmer[0] < before[0] + 3 || warmer[2] > before[2] { wrong.append("the warmer video is \(warmer)") }
                 // One picture of it, to look at.
