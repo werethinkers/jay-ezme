@@ -93,7 +93,9 @@ import Combine
         if state.selectedID != shopTab { wrong.append("closing a tab did not lead back") }
         // A question of the page.
         page.evaluateJavaScript("setTimeout(sure,50)", completionHandler: nil)
-        await wait(0.9)
+        // Looked for often: on a busy Mac it comes late.
+        for _ in 0..<40 where window.attachedSheet == nil { await wait(0.1) }
+        await wait(0.3)
         if let sheet = window.attachedSheet { window.endSheet(sheet, returnCode: .alertFirstButtonReturn) } else { wrong.append("confirm was not shown") }
         await wait(0.6)
         let answer = await title()

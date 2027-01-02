@@ -336,6 +336,7 @@ import PDFKit
     /// The middle colour of the lower part of a film, half a second in.
     private static func colour(_ film: URL) async -> [Int] {
         let maker = AVAssetImageGenerator(asset: AVURLAsset(url: film))
+        maker.requestedTimeToleranceBefore = .zero; maker.requestedTimeToleranceAfter = .zero
         guard let frame = try? await maker.image(at: CMTime(seconds: 0.5, preferredTimescale: 600)).image,
               let part = frame.cropping(to: CGRect(x: frame.width / 4, y: frame.height * 2 / 3, width: frame.width / 2, height: frame.height / 4)) else { return [] }
         var bytes = [UInt8](repeating: 0, count: 4)
