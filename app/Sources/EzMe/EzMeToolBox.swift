@@ -41,6 +41,8 @@ struct KDBoxTool: Codable, Identifiable, Equatable {
     let live: Bool
     /// Only for the voice and for routines, such as "louder": it has no tile.
     let hidden: Bool
+    /// Found by name or sentence, but without a tile anywhere.
+    var deep: Bool?
     let own: Bool
     /// On the page: among the big apps ("Apps") or what KeyDo does itself ("KeyDo"), in this order, and the website whose icon it shows.
     let place: String?

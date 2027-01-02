@@ -97,7 +97,7 @@ var KD = (function () {
       var it = index[i], score = 0, ok = true;
       // Those without a place on the shelf only answer to a voice or a routine.
       if (it.tool.hidden && !every) continue;
-      if (it.code === q || it.flat === flat) score = 200; else if (it.name === flat) score = 180; else if (it.code.indexOf(q) === 0 || it.flat.indexOf(flat) === 0) score = 90; else if (it.name.indexOf(flat) === 0) score = 85;
+      if (it.code === q || it.flat === flat) score = 260; else if (it.name === flat) score = 180; else if (it.code.indexOf(q) === 0 || it.flat.indexOf(flat) === 0) score = 90; else if (it.name.indexOf(flat) === 0) score = 85;
       for (var k = 0; k < asked.length && ok; k++) {
         var a = asked[k], best = 0;
         for (var p = 0; p < it.parts.length; p++) { if (it.parts[p] === a) best = Math.max(best, 30); else if (it.parts[p].indexOf(a) === 0) best = Math.max(best, 22 - Math.min(8, it.parts[p].length - a.length)); }
@@ -107,7 +107,7 @@ var KD = (function () {
       }
       // "picture" and "pdf" first show the tools of that group.
       if (flat.length > 2 && it.tool.shelf && it.tool.group.toLowerCase().indexOf(flat) === 0) { score += 100; ok = true; }
-      if (score && (ok || score >= 85)) hits.push({ id: it.tool.id, score: score + (it.liked ? 12 : 0) + (it.tool.place ? 6 : 0) - it.parts.length * 0.4 });
+      if (score && (ok || score >= 85)) hits.push({ id: it.tool.id, score: score + (it.liked ? 12 : 0) + (it.tool.place ? 6 : 0) - (it.tool.deep ? 14 : 0) - it.parts.length * 0.4 });
     }
     hits.sort(function (a, b) { return b.score - a.score; });
     return hits.slice(0, most || 40);
@@ -145,6 +145,9 @@ var KD = (function () {
     var first = text.toLowerCase().split(' ')[0], best = null, order = /^[\d$\u20ac\u00a3]/.test(first) || orders.indexOf(' ' + first + ' ') >= 0;
     for (var i = 0; i < heard.length; i++) {
       var h = heard[i];
+      // Over another app only the tools with a place listen.
+      var deep = get(h.id).deep;
+      if (strict && deep) continue;
       if (h.first && h.first !== first && first.indexOf(h.first) !== 0) continue;
       if (strict && !h.own && (h.words < 2 && !(h.ids.length > 1) || !order && get(h.id).group !== 'Windows' && !(get(h.id).group === 'This Mac' && !h.ids.length && h.id !== 'sleep'))) continue;
       if (strict && !h.own && get(h.id).kind === 'ai' && get(h.id).out === 'show' && first !== 'write') continue;
@@ -153,7 +156,7 @@ var KD = (function () {
       var values = {}, open = 0;
       h.ids.forEach(function (id, k) { values[id] = hit[k + 1].trim(); open += values[id].length; });
       if (strict && open > 120) continue;
-      var score = (h.own ? 1000 : 0) + h.words * 10 - open * 0.05;
+      var score = (h.own ? 1000 : 0) + h.words * 10 - open * 0.05 - (deep ? 4 : 0);
       if (best && score <= best.score) continue;
       // "50 dollars to my brother" looks like changing money, until the tool looks at it.
       if (h.ids.length) { var tried = run(h.id, values); if (tried.error && !tried.missing) continue; }
@@ -225,7 +228,7 @@ var KD = (function () {
   }
   function card(tool) {
     var m = mineOf(tool);
-    return { id: tool.id, name: tool.name, line: tool.line, group: tool.group, symbol: tool.symbol, also: tool.also, say: tool.say.slice(0, 3), fields: tool.fields, out: tool.out, ask: tool.ask, kind: tool.kind, live: tool.live, hidden: !!tool.hidden, own: own.indexOf(tool) >= 0, place: tool.place, site: tool.site, rank: tool.rank };
+    return { id: tool.id, name: tool.name, line: tool.line, group: tool.group, symbol: tool.symbol, also: tool.also, say: tool.say.slice(0, 3), fields: tool.fields, out: tool.out, ask: tool.ask, kind: tool.kind, live: tool.live, hidden: !!tool.hidden, deep: !!tool.deep, own: own.indexOf(tool) >= 0, place: tool.place, site: tool.site, rank: tool.rank };
   }
 
   // Tools a person made: an instruction for AI, a website, words to paste, a few tools in a row, or one of their Apple Shortcuts.
@@ -283,6 +286,8 @@ var KD = (function () {
       });
     });
     quiet.forEach(function (id) { var tool = byId[id]; if (!tool) throw new Error('quiet: ' + id); tool.hidden = true; kept.push(tool); });
+    // The rest has no tile and is in no list. Typing its name or saying it clearly still finds it, after everything above.
+    tools.forEach(function (tool) { if (kept.indexOf(tool) < 0 && !tool.gone && tool.kind !== 'ai' && tool.fields.length + tool.say.length) { tool.deep = true; kept.push(tool); } });
     tools.length = 0;
     kept.forEach(function (tool) { tools.push(tool); });
     index = null; heard = null;

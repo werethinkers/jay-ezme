@@ -73,8 +73,8 @@ struct KDOffer {
     }
 
     /// Asked once: what the person does. A website gives the name, the colours and the logo; words go into KeyDo's memory. Both make everything after it fit.
-    static func knowYou() -> KDOffer? {
-        guard KDBrands.all.isEmpty, !UserDefaults.standard.bool(forKey: "keydoWorkKnown") else { return nil }
+    static func knowYou(force: Bool = false) -> KDOffer? {
+        guard force || KDBrands.all.isEmpty && !UserDefaults.standard.bool(forKey: "keydoWorkKnown") else { return nil }
         return KDOffer(id: "work", ask: KDPal.buddy ? "Quick one: what do you work on? I\u{2019}ll fit everything to it." : "What do you work on? KeyDo fits everything to it.", button: "Tell you") {
             KDSheet.shared.show("What do you work on?", text: "Paste your website and I take the name, colours and logo from it. No website? Tell me in one sentence.", ask: "yourshop.com, or: I teach yoga", answered: { words in
                 KDSheet.shared.close()

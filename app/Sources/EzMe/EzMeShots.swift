@@ -381,6 +381,13 @@ import AVFoundation
         let people = ["The new price list", "Re: Your Offer For Our New Office In Lisbon", "Can we meet on Tuesday?", "Your invoice for December", "Minutes of our call, and the next steps", "Start date for Clara", "Get well soon", "Add the date to the contract"]
         for one in adverts { check(KDMailSense.selling(one), "advert: " + one) }
         for one in people { check(!KDMailSense.selling(one), "not an advert: " + one) }
+        let edit = KDFilmEdit.read("vertical, cut the first 5 seconds, take out the pauses, captions, warmer, 1.5x, title Summer Sale")
+        check(edit.shape == "9:16" && edit.cuts == [KDFilmEdit.Cut(from: 0, to: 5)] && edit.pauses && edit.captions && edit.look == "warm" && edit.speed == 1.5 && edit.title == "Summer Sale", "video by words: \(edit)")
+        check(KDFilmEdit.read("cut from 0:10 to 0:20 and remove the last 3 seconds").kept(60) == [KDFilmEdit.Cut(from: 0, to: 10), KDFilmEdit.Cut(from: 20, to: 57)], "video cuts: \(KDFilmEdit.read("cut from 0:10 to 0:20 and remove the last 3 seconds").kept(60))")
+        check(KDFilmEdit.asked("make this video vertical with captions") && KDFilmEdit.asked("Edit my video") && KDFilmEdit.asked("make this clip like another video") && !KDFilmEdit.asked("make a video about tea") && !KDFilmEdit.asked("mute this video"), "asks for a video edit")
+        let hum = [Double](repeating: 0.2, count: 40) + [Double](repeating: 0.002, count: 30) + [Double](repeating: 0.2, count: 40)
+        check(KDFilmWords.quiet(hum, step: 0.05).count == 1 && KDFilmWords.quiet([Double](repeating: 0.2, count: 99), step: 0.05).isEmpty, "pauses: \(KDFilmWords.quiet(hum, step: 0.05))")
+        check(KDDailyPost.asked("make today's post") && KDDailyPost.asked("my daily post") && !KDDailyPost.asked("post this on LinkedIn") && KDPostPlan.read("HEADLINE: Warm hands\nLINE: Warmer hearts\nCAPTION: Winter is here. #cosy")?.line == "Warmer hearts" && KDPostPlan.read("Sure!") == nil, "post of the day")
         check(KDBestPhoto.same("Olivia", "Olivia Carter") && KDBestPhoto.same("Zoe", "Zo\u{00EB}") && !KDBestPhoto.same("Olivia Carter", "Olivia Brown") && !KDBestPhoto.same("Liv", "Olivia"), "the right person")
         for (words, name, why, from) in [("Certificate for Olivia Carter for finishing the design course from Clara", "Olivia Carter", "for finishing the design course", "Clara"), ("make a certificate for leo", "Leo", "", ""), ("Create a certificate of appreciation to Mia for her kindness", "Mia", "for her kindness", "")] {
             let made = KDAsk.card(words)

@@ -64,6 +64,8 @@ const forty = KD.list ? KD.list().filter(t => t.place) : KD.tools.filter(t => t.
 if (forty.length !== 40) fail('best', forty.length + ' tools on the page instead of 40');
 for (const t of forty) { if (!t.line || t.line.length > 30) fail(t.id, 'its line on the tile: ' + t.line); if (t.place === 'Apps' && !t.site) fail(t.id, 'no site for its icon'); }
 if (KD.tools.some(t => t.kind === 'ai')) fail('best', 'a tool needs a key');
+const deep = shown.filter(t => t.deep).length; if (shown.length - deep !== 121) fail("best", (shown.length - deep) + " tools on the page instead of 121");
+console.log(deep + " of them without a tile");
 console.log(shown.length + ' tools and ' + (KD.tools.length - shown.length) + ' for voice only, ' + done + ' examples, ' + bad + ' wrong' + (untried.length ? ', without an example: ' + untried.join(' ') : ''));
 if (process.argv.includes('-v')) for (const tool of KD.tools) console.log(tool.id + ' | ' + tool.name + ' | ' + tool.line);
 process.exit(bad ? 1 : 0);

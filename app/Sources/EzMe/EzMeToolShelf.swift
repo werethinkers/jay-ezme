@@ -18,13 +18,13 @@ import AppKit
     }
     static func place(_ name: String, _ tools: [KDBoxTool]) -> [KDBoxTool] { tools.filter { $0.place == name }.sorted { ($0.rank ?? 0) < ($1.rank ?? 0) } }
     /// What a person made, and what got a star and has no tile of its own here.
-    private var groups: [String] { var seen: [String] = []; for tool in store.tools where !tool.own && !seen.contains(tool.group) { seen.append(tool.group) }; return seen }
+    private var groups: [String] { var seen: [String] = []; for tool in store.tools where !tool.own && tool.deep != true && !seen.contains(tool.group) { seen.append(tool.group) }; return seen }
     private var yours: [KDBoxTool] { store.tools.filter(\.own) + store.favourites.filter { !$0.own && $0.place == nil } }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(alignment: .center, spacing: 10) {
-                Text("\(store.tools.filter { !$0.own }.count) tools").font(ZervaFonts.display(30)).tracking(-1.3).foregroundStyle(Butter.cocoa)
+                Text("\(store.tools.filter { !$0.own && $0.deep != true }.count) tools").font(ZervaFonts.display(30)).tracking(-1.3).foregroundStyle(Butter.cocoa)
                 Button { keying = true } label: {
                     Text(KDBoxHotKeys.open?.label ?? "Set a key").font(ZervaFonts.text(14, .bold)).foregroundStyle(Butter.cocoa).padding(.horizontal, 11).frame(height: 32)
                         .background(Butter.surface, in: RoundedRectangle(cornerRadius: 9, style: .continuous)).overlay(RoundedRectangle(cornerRadius: 9, style: .continuous).stroke(Butter.cocoa.opacity(0.35), lineWidth: 1))
@@ -45,11 +45,12 @@ import AppKit
                 KDChoice(title: "Best", active: group.isEmpty) { group = "" }
                 ForEach(groups, id: \.self) { name in KDChoice(title: name, active: group == name) { group = name } }
             }
+            Text("And \(store.tools.filter { $0.deep == true }.count) small ones without a tile. Type or say what you need and KeyDo finds them.").font(ZervaFonts.text(14)).foregroundStyle(Butter.inkMuted)
             if group.isEmpty {
                 if !yours.isEmpty { part("Yours", yours) }
                 part("Your apps, one press", Self.place(Self.apps, store.tools))
                 part("Done right here", Self.place(Self.here, store.tools))
-            } else { part(group, store.tools.filter { $0.group == group && !$0.own }) }
+            } else { part(group, store.tools.filter { $0.group == group && !$0.own && $0.deep != true }) }
         }
         .sheet(isPresented: Binding(get: { library.making != nil || library.chosen != nil }, set: { if !$0 { library.making = nil; library.chosen = nil } })) {
             VStack(spacing: 0) {

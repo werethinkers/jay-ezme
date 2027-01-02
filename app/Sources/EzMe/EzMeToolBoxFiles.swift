@@ -100,7 +100,7 @@ enum KDBoxFiles {
         var all: [String: String] = [:]
         for name in ["pic-type", "pic-size", "pic-light", "pic-crop", "pic-fit", "pic-cut-out", "pic-turn", "pic-mirror", "pic-look", "pic-round", "pic-clean", "pic-info", "pic-text", "pic-code", "pic-colours", "pic-join", "pic-sheet", "pic-icons", "pic-pdf", "pic-mark"] { all[name] = "image" }
         for name in ["pdf-join", "pdf-pages", "pdf-drop", "pdf-split", "pdf-turn", "pdf-back", "pdf-small", "pdf-words", "pdf-pictures", "pdf-lock", "pdf-open", "pdf-numbers", "pdf-mark", "pdf-info"] { all[name] = "pdf" }
-        for name in ["film-size", "film-mp4", "film-sound", "film-mute", "film-gif", "film-frame", "film-join", "film-fast"] { all[name] = "movie" }
+        for name in ["film-size", "film-mp4", "film-sound", "film-mute", "film-gif", "film-frame", "film-join", "film-fast", "film-words"] { all[name] = "movie" }
         for name in ["film-cut", "film-info", "sound-type"] { all[name] = "movie,audio" }
         for name in ["doubles", "biggest", "oldest", "sort-kind", "sort-month", "tree"] { all[name] = "folder" }
         for name in ["new-text", "new-folder", "undo"] { all[name] = "none" }
@@ -726,6 +726,11 @@ enum KDBoxFiles {
                 try await export(asset, sound(file) ? AVAssetExportPresetAppleM4A : AVAssetExportPresetHighestQuality, out, sound(file) ? .m4a : .mp4, range: range)
                 made.append(out)
             }
+        case "film-words":
+            let edit = KDFilmEdit.read(words("words"))
+            guard !edit.empty else { throw KDFileProblem("Say what should change, such as: vertical, captions, cut the first 5 seconds") }
+            for file in files { let out = beside(file, "edited", "mp4"); try await KDFilmWords.make(file, edit, to: out) { _ in }; made.append(out) }
+            return Made(files: made, note: edit.said.joined(separator: ", "))
         case "film-sound":
             for file in files { let asset = AVURLAsset(url: file); guard try await !asset.loadTracks(withMediaType: .audio).isEmpty else { throw KDFileProblem(file.lastPathComponent + " has no sound") }; let out = beside(file, "sound", "m4a"); try await export(asset, AVAssetExportPresetAppleM4A, out, .m4a); made.append(out) }
         case "film-mute", "film-fast":
