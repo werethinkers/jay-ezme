@@ -32,12 +32,15 @@ final class AppModel: ObservableObject {
     var firstWords = ""
     @Published var card: Card?
     @Published var reply: String?
+    @Published var poster: Poster?
+    var posterWish = ""
     /// What KeyDo was asked to remember, and today's one thing. Only on this phone.
     @Published var facts: [String] = UserDefaults.standard.stringArray(forKey: "keydo.facts") ?? [] { didSet { UserDefaults.standard.set(facts, forKey: "keydo.facts") } }
     @Published var plan: String = UserDefaults.standard.string(forKey: "keydo.plan." + AppModel.today) ?? "" { didSet { UserDefaults.standard.set(plan, forKey: "keydo.plan." + AppModel.today) } }
     static var today: String { let day = Calendar.current.dateComponents([.year, .month, .day], from: Date()); return "\(day.year ?? 0)-\(day.month ?? 0)-\(day.day ?? 0)" }
 
     func openCard(_ made: Card) { later { self.card = made } }
+    func openPoster(_ wish: String) { posterWish = wish; later { self.poster = Poster() } }
     func openReply(_ tone: String) { later { self.reply = tone } }
     /// One sheet has to be gone before the next can come.
     private func later(_ work: @escaping () -> Void) { showDictation = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.55, execute: work) }
@@ -58,6 +61,7 @@ final class AppModel: ObservableObject {
         if url.host == "dictate" { dictateForKeyboard = true; showDictation = true }
         if url.host == "reply" { reply = "friendly" }
         if url.host == "card" { card = Card() }
+        if url.host == "poster" { poster = Poster() }
     }
 
     /// Check which of the apps KeyDo can send to are installed, and leave the answer for the keyboard.

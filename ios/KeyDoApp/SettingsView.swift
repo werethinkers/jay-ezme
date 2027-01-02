@@ -41,6 +41,8 @@ struct SettingsView: View {
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .kdCard()
+                    KDHeading(text: "In the keyboard")
+                    KeyboardToolsView()
                     KDHeading(text: "Try it here")
                     KDTextField(placeholder: "Tap here and switch to KeyDo", text: $trial, lines: 2...4)
                     KDHeading(text: "About")

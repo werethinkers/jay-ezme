@@ -34,17 +34,16 @@ struct TodayView: View {
                         Spacer()
                     }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(greeting).font(ZervaFonts.text(36, .bold)).minimumScaleFactor(0.6).lineLimit(1)
+                        Text(greeting).font(ZervaFonts.text(40, .bold)).tracking(-1.7).minimumScaleFactor(0.6).lineLimit(1)
                         Text(Date().formatted(date: .complete, time: .omitted))
                             .font(ZervaFonts.text(16, .semibold)).foregroundColor(Butter.inkMuted)
                     }
                     box
                     if query.isEmpty {
                         plan
-                        HStack(spacing: 10) {
-                            big("Card", "gift.fill") { model.card = Card() }
-                            big("Reply", "arrowshape.turn.up.left.fill") { model.reply = "friendly" }
-                            big("Certificate", "rosette") { var card = Card(); card.occasion = "certificate"; model.card = card }
+                        HStack(spacing: 12) {
+                            KDTile(title: "Card", line: "With a photo", ground: KDTint.coral, prints: ["sticker", "bloom", "cover"]) { model.card = Card() }
+                            KDTile(title: "Reply", line: "In your tone", ground: KDTint.sun, bubbles: true) { model.reply = "friendly" }
                         }
                         birthdays
                         shortcutsBlock
@@ -65,16 +64,6 @@ struct TodayView: View {
             TextField("", text: $model.plan, prompt: Text("What\u{2019}s the main plan today?").foregroundColor(Butter.inkMuted)).font(ZervaFonts.text(17, .semibold)).foregroundColor(Butter.cocoa).submitLabel(.done)
         }
         .kdCard(padding: 15, radius: 18)
-    }
-    private func big(_ title: String, _ symbol: String, _ run: @escaping () -> Void) -> some View {
-        Button(action: run) {
-            VStack(alignment: .leading, spacing: 14) {
-                Image(systemName: symbol).font(.system(size: 20, weight: .semibold)).foregroundColor(Butter.coral).frame(height: 24, alignment: .leading)
-                Text(title).font(ZervaFonts.text(15, .bold)).foregroundColor(Butter.cocoa).lineLimit(1).minimumScaleFactor(0.7)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading).kdCard(padding: 14, radius: 18)
-        }
-        .buttonStyle(KDPressStyle(scale: 0.95))
     }
     private var birthdays: some View {
         VStack(alignment: .leading, spacing: 10) {

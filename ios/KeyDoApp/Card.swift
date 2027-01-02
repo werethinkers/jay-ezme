@@ -71,23 +71,34 @@ struct Card: Equatable {
     nonisolated func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) { Task { @MainActor in self.open() } }
     private func open() { ready = true; let all = waiting; waiting = []; all.forEach { $0.resume() } }
 
-    @discardableResult func draw(_ card: Card) async -> Bool {
+    @discardableResult func draw(_ card: Card) async -> Bool { await draw(card.values) }
+    @discardableResult func draw(_ values: [String: Any]) async -> Bool {
         if !ready { await withCheckedContinuation { (next: CheckedContinuation<Void, Never>) in waiting.append(next) } }
-        let result = try? await web.callAsyncJavaScript("return await KeyDoCard.set(card)", arguments: ["card": card.values], contentWorld: .page)
+        let result = try? await web.callAsyncJavaScript("return await KeyDoCard.set(card)", arguments: ["card": values], contentWorld: .page)
         return (result as? Bool) ?? false
     }
     /// The finished picture, 1080 points wide.
-    func picture(_ card: Card) async -> UIImage? {
+    func picture(_ card: Card) async -> UIImage? { await picture(card.values, height: card.height) }
+    func picture(_ values: [String: Any], height: CGFloat) async -> UIImage? {
         let before = web.frame
-        web.frame = CGRect(x: 0, y: 0, width: 360, height: 360 * card.height / 1080)
+        web.frame = CGRect(x: 0, y: 0, width: 360, height: 360 * height / 1080)
         defer { web.frame = before }
-        guard await draw(card) else { return nil }
+        guard await draw(values) else { return nil }
         try? await Task.sleep(nanoseconds: 180_000_000)
         let setup = WKSnapshotConfiguration()
         setup.rect = web.bounds
         setup.snapshotWidth = NSNumber(value: 1080 / Double(UIScreen.main.scale))
         return try? await web.takeSnapshot(configuration: setup)
     }
+}
+
+/// Any drawing of the card files. `mark` tells SwiftUI when it changed.
+struct DrawnPreview<Mark: Equatable>: UIViewRepresentable {
+    let page: CardPage
+    let values: [String: Any]
+    let mark: Mark
+    func makeUIView(context: Context) -> WKWebView { page.web }
+    func updateUIView(_ view: WKWebView, context: Context) { let next = values; Task { @MainActor in await page.draw(next) } }
 }
 
 private struct CardPreview: UIViewRepresentable {
@@ -143,7 +154,8 @@ struct CardView: View {
     @Environment(\.dismiss) private var dismiss
     @State var card: Card
     @StateObject private var page = CardPage()
-    @State private var chosen: PhotosPickerItem?
+    @State private var chosen: [PhotosPickerItem] = []
+    @State private var writing = false
     @State private var people = false
     @State private var ready: ShareImage?
     @State private var busy = false
@@ -169,12 +181,18 @@ struct CardView: View {
                     KDTextField(placeholder: "Name", text: $card.name)
                     Button { people = true } label: { Image(systemName: "person.crop.circle").font(.system(size: 20, weight: .semibold)).foregroundColor(Butter.cocoa).frame(width: 46, height: 46).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Butter.surface)) }
                         .buttonStyle(KDPressStyle()).accessibilityLabel("Choose from Contacts")
-                    PhotosPicker(selection: $chosen, matching: .images) {
+                    PhotosPicker(selection: $chosen, maxSelectionCount: 10, matching: .images) {
                         Image(systemName: card.photo.isEmpty ? "photo.badge.plus" : "photo.fill").font(.system(size: 19, weight: .semibold)).foregroundColor(Butter.cocoa).frame(width: 46, height: 46).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Butter.surface))
                     }
-                    .accessibilityLabel("Choose a photo")
+                    .accessibilityLabel("Choose a photo, or a few and KeyDo takes the best")
                 }
-                KDTextField(placeholder: card.isCertificate ? "What for" : "Your words, or leave it empty", text: $card.message)
+                HStack(spacing: 8) {
+                    KDTextField(placeholder: card.isCertificate ? "What for" : "Your words, or leave it empty", text: $card.message)
+                    if !card.isCertificate {
+                        Button(action: write) { HStack(spacing: 6) { Image(systemName: writing ? "ellipsis" : "sparkles"); Text("AI") }.font(ZervaFonts.text(15, .bold)).foregroundColor(Butter.onCoral).padding(.horizontal, 15).frame(height: 46).background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(Butter.coral)) }
+                            .buttonStyle(KDPressStyle()).disabled(writing).accessibilityLabel("AI writes the words")
+                    }
+                }
                 HStack(spacing: 8) {
                     KDTextField(placeholder: "From", text: $card.from)
                     KDChip(title: "Colours", symbol: "paintpalette") { card.tone = (card.tone + 1) % 3 }
@@ -184,9 +202,9 @@ struct CardView: View {
             }
             .padding(18)
         }
-        .onChange(of: chosen) { _, item in
-            guard let item else { return }
-            Task { @MainActor in if let data = try? await item.loadTransferable(type: Data.self) { await use(data) } else { model.say("That photo could not be opened") } }
+        .onChange(of: chosen) { _, items in
+            guard !items.isEmpty else { return }
+            Task { @MainActor in chosen = []; if let data = await BestPhoto.of(items) { await use(data) } else { model.say("That photo could not be opened") } }
         }
         .onChange(of: card.from) { _, name in UserDefaults.standard.set(name, forKey: "keydo.name") }
         .sheet(isPresented: $people) {
@@ -199,6 +217,15 @@ struct CardView: View {
         .sheet(item: $ready) { item in ShareSheet(items: [item.image]) }
     }
 
+    private func write() {
+        writing = true
+        let now = card
+        Task { @MainActor in
+            let text = await Writer.write("Occasion: " + now.title + ". For: " + (now.name.isEmpty ? "a friend" : now.name) + "." + (now.message.isEmpty ? "" : " What matters: " + now.message + ".") + " One or two short, warm, natural sentences, at most 22 words. No name, no greeting.", role: "You write the words inside greeting cards people keep.", most: 90)
+            writing = false
+            if let text, !text.isEmpty, text.count < 220 { card.message = text } else { model.say("Turn on Apple Intelligence, and I write it") }
+        }
+    }
     private func step(_ by: Int) {
         let all = card.choices.map(\.id), now = all.firstIndex(of: card.drawn) ?? 0
         withAnimation(.easeOut(duration: 0.15)) { card.design = all[(now + by + all.count) % all.count] }

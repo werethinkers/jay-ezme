@@ -12,7 +12,7 @@ struct VoiceView: View {
     var forKeyboard = false
 
     struct Line: Identifiable, Equatable { let id = UUID(); let mine: Bool; let words: String }
-    private let ideas = ["Birthday card for Mia", "Friendly reply", "Remind me to call Leo in 20 minutes", "Certificate for Olivia for finishing the course", "18% of 2400"]
+    private let ideas = ["Birthday card for Mia", "Friendly reply", "Poster for a summer sale", "Remind me to call Leo in 20 minutes", "Certificate for Olivia for finishing the course", "18% of 2400"]
 
     var body: some View {
         KDScreen {
@@ -73,6 +73,7 @@ struct VoiceView: View {
             card.occasion = occasion; card.name = name; card.message = message
             if !from.isEmpty { card.from = from }
             dismiss(); model.openCard(card)
+        case .poster(let wish): dismiss(); model.openPoster(wish)
         case .reply(let tone): dismiss(); model.openReply(tone.isEmpty ? "friendly" : tone)
         case .remind(let what, let date):
             Task { @MainActor in
