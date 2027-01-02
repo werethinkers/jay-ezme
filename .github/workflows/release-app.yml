@@ -20,6 +20,7 @@ jobs:
     env:
       HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
       HAS_NOTARIZATION: ${{ secrets.APPLE_ID != '' && secrets.NOTARIZATION_PASSWORD != '' }}
+      HAS_ASC_KEY: ${{ secrets.ASC_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
       HAS_RELEASE_TOKEN: ${{ secrets.EZME_RELEASE_TOKEN != '' }}
       SUPABASE_URL: https://vfmuqfbmklupzzqfhdjz.supabase.co
       SUPABASE_KEY: sb_publishable_tiCUvyFpz0GgyZJF6Ux4cQ_9LTKN3pq
@@ -72,7 +73,7 @@ jobs:
           echo "KCPASS=$KCPASS" >> "$GITHUB_ENV"
 
       - name: Store notarization credentials
-        if: env.HAS_NOTARIZATION == 'true' && env.HAS_CERT == 'true' && github.event_name != 'pull_request'
+        if: env.HAS_NOTARIZATION == 'true' && env.HAS_ASC_KEY != 'true' && env.HAS_CERT == 'true' && github.event_name != 'pull_request'
         env:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           NOTARIZATION_PASSWORD: ${{ secrets.NOTARIZATION_PASSWORD }}
@@ -82,6 +83,29 @@ jobs:
             --team-id "PY9D2VJ6VQ" \
             --password "$NOTARIZATION_PASSWORD" \
             --keychain "$KC"
+          echo "NOTARIZATION_PROFILE=KeyDoNotarization" >> "$GITHUB_ENV"
+
+      # Preferred: the App Store Connect API key (the same one the iPhone release uses). It does not expire like an app-specific password.
+      - name: Store notarization credentials (App Store Connect key)
+        if: env.HAS_ASC_KEY == 'true' && env.HAS_CERT == 'true' && github.event_name != 'pull_request'
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/asc"
+          # The secret can hold the .p8 text as it is, or base64 of it.
+          if echo "$ASC_KEY_P8" | grep -q "BEGIN PRIVATE KEY"; then
+            printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/asc/AuthKey.p8"
+          else
+            echo "$ASC_KEY_P8" | base64 --decode > "$RUNNER_TEMP/asc/AuthKey.p8"
+          fi
+          xcrun notarytool store-credentials "KeyDoNotarization" \
+            --key "$RUNNER_TEMP/asc/AuthKey.p8" \
+            --key-id "$ASC_KEY_ID" \
+            --issuer "$ASC_ISSUER_ID" \
+            --keychain "$KC"
+          rm -f "$RUNNER_TEMP/asc/AuthKey.p8"
           echo "NOTARIZATION_PROFILE=KeyDoNotarization" >> "$GITHUB_ENV"
 
       - name: Build
