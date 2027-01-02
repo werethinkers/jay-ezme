@@ -57,7 +57,7 @@ jobs:
           xcrun simctl status_bar "$ID" override --time 9:41 || true
           xcrun simctl install "$ID" /tmp/dd/Build/Products/Debug-iphonesimulator/KeyDo.app
           xcrun simctl privacy "$ID" grant all com.ezme.keydo.ios || true
-          for page in today tools poster card certificate reply talk settings; do
+          for page in today tools poster card certificate reply settings talk; do
             xcrun simctl terminate "$ID" com.ezme.keydo.ios 2>/dev/null || true
             xcrun simctl launch "$ID" com.ezme.keydo.ios -shot $page > /dev/null; sleep 9
             xcrun simctl io "$ID" screenshot /tmp/$page.png > /dev/null 2>&1
