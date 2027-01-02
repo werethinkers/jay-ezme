@@ -299,7 +299,7 @@ import PDFKit
                 try await KDFilmWords.make(film, KDFilmEdit.read("warmer"), to: warm) { _ in }
                 let same = await colour(plain), warmer = await colour(warm)
                 print("video colours  before \(before), square \(same), warmer \(warmer), grey \(grey)")
-                if before.count < 3 || same.count < 3 || Swift.zip(before, same).contains(where: { abs($0 - $1) > 14 }) { wrong.append("a reshaped video changed colour") }
+                if before.count < 3 || same.count < 3 || Swift.zip(before, same).contains(where: { abs($0 - $1) > 14 }) { wrong.append("a reshaped video changed colour from \(before) to \(same), warmer \(warmer), grey \(grey)") }
                 if grey.count < 3 || abs(grey[0] - grey[2]) > 8 || grey[1] < 70 || grey[1] > 170 { wrong.append("the black and white video is \(grey)") }
                 if warmer.count < 3 || before.count < 3 || warmer[0] < before[0] + 3 || warmer[2] > before[2] { wrong.append("the warmer video is \(warmer)") }
                 // One picture of it, to look at.
@@ -348,7 +348,8 @@ import PDFKit
     private static func film(_ folder: URL) async -> URL? {
         let url = folder.appendingPathComponent("Film.mov")
         guard let writer = try? AVAssetWriter(outputURL: url, fileType: .mov) else { return nil }
-        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 320, AVVideoHeightKey: 240])
+        let input = AVAssetWriterInput(mediaType: .video, outputSettings: [AVVideoCodecKey: AVVideoCodecType.h264, AVVideoWidthKey: 320, AVVideoHeightKey: 240,
+            AVVideoColorPropertiesKey: [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2, AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2, AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2]])
         let room = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: input, sourcePixelBufferAttributes: [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA, kCVPixelBufferWidthKey as String: 320, kCVPixelBufferHeightKey as String: 240])
         writer.add(input)
         guard writer.startWriting() else { return nil }

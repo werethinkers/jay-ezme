@@ -315,6 +315,7 @@ enum KDFilmWords {
             request.finish(with: image.cropped(to: CGRect(origin: .zero, size: target)), context: nil)
         })
         change.renderSize = target
+        change.colorPrimaries = AVVideoColorPrimaries_ITU_R_709_2; change.colorTransferFunction = AVVideoTransferFunction_ITU_R_709_2; change.colorYCbCrMatrix = AVVideoYCbCrMatrix_ITU_R_709_2
         change.frameDuration = CMTime(value: 1, timescale: 30)
         try await save(mix, AVAssetExportPresetHighestQuality, out, .mp4, change)
     }
