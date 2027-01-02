@@ -57,10 +57,7 @@ enum KeyDoEnhance {
         var image = source
         let origin = source.extent.origin
         if s.auto {
-            for filter in image.autoAdjustmentFilters(options: [.redEye: false]) {
-                filter.setValue(image, forKey: kCIInputImageKey)
-                image = filter.outputImage ?? image
-            }
+            image = KDAutoLook.better(image, redEye: false)
         }
         // AI enlarging four times adds real detail; the result is then brought to the size that was asked for.
         var usedAI = false
@@ -105,6 +102,33 @@ enum KeyDoEnhance {
             image = controls.outputImage ?? image
         }
         return image.cropped(to: area)
+    }
+}
+
+/// Apple's automatic correction, with a time limit. It asks a service of macOS, and that service sometimes never answers.
+enum KDAutoLook {
+    private final class Box: @unchecked Sendable { var image: CIImage?; var input: CIImage; let lock = NSLock(); init(_ image: CIImage) { input = image } }
+    /// After one silence it is not asked again until KeyDo starts anew, so a film does not wait for every picture.
+    nonisolated(unsafe) private static var silent = false
+
+    static func better(_ image: CIImage, redEye: Bool, seconds: Double = 8) -> CIImage {
+        if silent { return gentle(image) }
+        let box = Box(image), done = DispatchSemaphore(value: 0)
+        DispatchQueue.global(qos: .userInitiated).async {
+            var made = box.input
+            for filter in made.autoAdjustmentFilters(options: [.redEye: redEye]) { filter.setValue(made, forKey: kCIInputImageKey); made = filter.outputImage ?? made }
+            box.lock.lock(); box.image = made; box.lock.unlock()
+            done.signal()
+        }
+        guard done.wait(timeout: .now() + seconds) == .success else { silent = true; return gentle(image) }
+        box.lock.lock(); defer { box.lock.unlock() }
+        return box.image ?? image
+    }
+    /// A little more life in the colours and light in the shadows: safe for every photo.
+    static func gentle(_ image: CIImage) -> CIImage {
+        let life = CIFilter.vibrance(); life.inputImage = image; life.amount = 0.3
+        let light = CIFilter.highlightShadowAdjust(); light.inputImage = life.outputImage ?? image; light.shadowAmount = 0.25; light.highlightAmount = 0.95
+        return (light.outputImage ?? image).cropped(to: image.extent)
     }
 }
 

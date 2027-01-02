@@ -33,6 +33,7 @@
 - **"Give me the live report of Ezyourlife"**: people, runs, credits, sales and what needs you, read live and said aloud. Only for an admin account. It reads and never changes anything.
 
 **Faster**
+- **Enhance photo always finishes now.** When macOS does not answer, KeyDo improves the photo itself.
 - The list after `\` opens more than twice as soon. Pages do not bounce any more. Sync reads only what changed.
 - **Browser**: Read shows only the article (Shift Command E), and KeyDo can read it aloud.
 - **A new Tools page.** It shows what KeyDo does for you: cards, certificates, posters, videos, posts, replies and routines, each with the sentence that does it. No more rows of small utilities and apps. Everything small is still there: type or say it.

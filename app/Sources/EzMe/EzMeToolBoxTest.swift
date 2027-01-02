@@ -221,6 +221,7 @@ import PDFKit
         _ = await job("pic-fit", [:], [one]) { size($0) == CGSize(width: 1600, height: 1600) }
         _ = await job("pic-turn", [:], [one]) { size($0) == CGSize(width: 1000, height: 1600) }
         for name in ["pic-mirror", "pic-grey", "pic-better", "pic-blur", "pic-round", "pic-no-place"] { _ = await job(name, [:], [one]) { size($0) == CGSize(width: 1600, height: 1000) } }
+        if let plain = CIImage(contentsOf: one), KDAutoLook.gentle(plain).extent != plain.extent { wrong.append("the gentle correction changed the size") }
         _ = await job("pic-mark", ["words": "Clara"], [one]) { size($0).width == 1600 }
         _ = await job("pic-info", [:], [one]) { $0.text?.contains("1600 \u{00D7} 1000") == true }
         _ = await job("pic-text", [:], [one]) { $0.text?.lowercased().contains("summer") == true }
