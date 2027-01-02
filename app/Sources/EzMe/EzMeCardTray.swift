@@ -100,7 +100,7 @@ import WebKit
 
 @MainActor final class KDCardTray: ObservableObject {
     static let shared = KDCardTray()
-    static let size = CGSize(width: 390, height: 608)
+    static let size = CGSize(width: 390, height: 654)
 
     @Published var card = KDCard()
     @Published private(set) var busy = false
@@ -279,6 +279,18 @@ import WebKit
         }
     }
 
+    var level: NSWindow.Level { window.level }
+    /// A chosen photo: the face is found and the card changes to one that is made for it.
+    func use(_ file: URL) {
+        guard let address = KDCard.dataAddress(file) else { PillCenter.shared.say("That photo could not be opened"); return }
+        Task { @MainActor in
+            let face = await KDCard.findFace(file), cut = await KDBestPhoto.cutOut(address)
+            aiOn = false; aiData = nil
+            card.use(KDBestPhoto.Found(address: address, face: face), cut: cut)
+            if on { window.makeKeyAndOrderFront(nil) }
+        }
+    }
+
     func openPage() {
         let now = card, more = more
         close(back: false)
@@ -318,6 +330,7 @@ private struct KDCardTrayPage: NSViewRepresentable {
 
 struct KDCardTrayView: View {
     @ObservedObject var tray: KDCardTray
+    @ObservedObject private var ai = KDMakerAI.shared
 
     private var design: KDCard.Choice { tray.card.choices.first { $0.id == tray.card.drawn } ?? KDCard.designs[0] }
 
@@ -327,7 +340,6 @@ struct KDCardTrayView: View {
                 TextField("Name", text: $tray.card.name).textFieldStyle(.plain).font(ZervaFonts.text(15, .semibold)).foregroundStyle(PillLook.cream)
                     .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
                     .accessibilityLabel("Name on the card")
-                round("sparkles", tray.aiOn ? "Back to the designs" : "Make a card with AI from your own words") { tray.toggleAI() }
                 round("slider.horizontal.3", "More choices in KeyDo") { tray.openPage() }
                 round("xmark", "Close") { tray.close() }
             }
@@ -346,6 +358,10 @@ struct KDCardTrayView: View {
                 .menuStyle(.button).buttonStyle(.plain).menuIndicator(.hidden).accessibilityLabel("What the card is for")
                 TextField("From", text: $tray.card.from).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
                     .padding(.horizontal, 10).frame(width: 118, height: 30).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 9, style: .continuous)).accessibilityLabel("From")
+            }
+            HStack(spacing: 8) {
+                KDPhotoMenu(has: !tray.card.photo.isEmpty, name: tray.card.name, level: tray.level, use: { tray.use($0) }, remove: { tray.card.noPhoto() })
+                Button { tray.toggleAI() } label: { KDTrayLabel(title: tray.aiOn ? "Back to designs" : "Make with AI", symbol: tray.aiOn ? "chevron.left" : "sparkles", strong: !tray.aiOn) }.buttonStyle(.plain)
             }
             HStack(spacing: 8) {
                 round("chevron.left", "Design before") { tray.step(-1) }
@@ -380,8 +396,11 @@ struct KDCardTrayView: View {
                 }
                 round("arrow.triangle.2.circlepath", "Another version") { tray.card.seed += 1 }
             }
+            HStack(spacing: 8) {
             TextField("Your own words", text: $tray.card.message, prompt: Text(tray.card.isCertificate ? "What for, like: finishing the course" : "Your own words, or leave it empty").foregroundColor(PillLook.cream.opacity(0.62))).textFieldStyle(.plain).font(ZervaFonts.text(13.5, .medium)).foregroundStyle(PillLook.cream)
                 .padding(.horizontal, 12).frame(height: 34).background(Color.white.opacity(0.10), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+            round(ai.busy.isEmpty ? "sparkles" : "ellipsis", "AI writes the words") { ai.words() }
+            }
             }
             if tray.askCredits != nil {
                 HStack(spacing: 8) {

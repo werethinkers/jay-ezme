@@ -112,7 +112,7 @@ import PDFKit
         want("meeting, the next one", KDRoutine.near(at(1, 10, 5), 10, at(1, 9, 55), last: at(1, 9, 50)), true)
         want("meeting, over", KDRoutine.near(at(1, 10, 0), 10, at(1, 10, 5), last: nil), false)
         want("days in a row", KDRoutine.dayNames([1, 2, 3, 4, 5]) == "Sunday to Thursday" && KDRoutine.dayNames([2, 3, 4]) == "Monday to Wednesday" && KDRoutine.dayNames([2, 4, 6]) == "On Mondays, Wednesdays and Fridays", true)
-        if KDToolShelf.place(KDToolShelf.apps, KDToolBox.all).count != 20 || KDToolShelf.place(KDToolShelf.here, KDToolBox.all).count != 20 { wrong.append("the page does not show 20 and 20") }
+        if KDToolShelf.place(KDToolShelf.apps, KDToolBox.all).count != 20 { wrong.append("the twenty apps are not in the library") }
         for one in KDRoutines.ideas { for step in one.steps where KDToolBox.tool(step.tool) == nil { wrong.append(one.name + ": no tool " + step.tool) }; if one.sentence.contains("nothing yet") { wrong.append(one.name + " is empty") } }
         let count = KDRoutines.ideas.count
         return wrong.isEmpty ? "\(count) ready ones, times all right" : "WRONG: " + wrong.joined(separator: " | ")

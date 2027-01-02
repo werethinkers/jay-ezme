@@ -24,7 +24,7 @@ import WebKit
         case .brief: brief()
         case .business: KDBusiness.report(aloud: true)
         case .pal(let words):
-            if KDDailyPost.asked(words) { KDDailyPost.make() } else if KDFilmEdit.asked(words) { KDFilmDesk.open(words) } else if let ask = KDMemory.heard(words) { KDMemory.shared.run(ask) } else if KDDiary.heard(words) { KDDiary.show() } else if let skill = KDSkillMaker.heard(words) { KDSkillMaker.propose(skill) }
+            if KDBoard.asked(words) { KDBoard.run(words) } else if KDDailyPost.asked(words) { KDDailyPost.make() } else if KDFilmEdit.asked(words) { KDFilmDesk.open(words) } else if let ask = KDMemory.heard(words) { KDMemory.shared.run(ask) } else if KDDiary.heard(words) { KDDiary.show() } else if let skill = KDSkillMaker.heard(words) { KDSkillMaker.propose(skill) }
         case .agenda(let day): agenda(day)
         case .next: nextMeeting()
         case .mail(let count): mail(count)

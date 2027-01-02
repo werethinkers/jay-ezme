@@ -89,7 +89,7 @@ jobs:
           for look in light dark; do echo "=== LOG $look"; cat "$RUNNER_TEMP/shots/$look/log.txt" || true; echo; tail -20 "$RUNNER_TEMP/shots/$look.txt" || true; done
           ls ~/Library/Logs/DiagnosticReports 2>/dev/null | head
           cd "$RUNNER_TEMP/shots/light"
-          for f in 01-today 05-tools 06-shortcuts 30-island-list 50-brief 10-tool-Brands 90-video-words 72-panel-sum 74-panel-files 07-settings-0-General 07-settings-2-Voice 10-tool-Cards 10-tool-Routines 31-small-list 32-card-over-apps 40-card-bloom 40-card-sticker 40-card-certseal 64-routines 70-panel-empty 80-bubble 81-browser-start 83-browser-page; do
+          for f in 01-today 05-tools 05-tools-whole 11-board 06-shortcuts 30-island-list 50-brief 10-tool-Brands 90-video-words 72-panel-sum 74-panel-files 07-settings-0-General 07-settings-2-Voice 10-tool-Cards 10-tool-Routines 31-small-list 32-card-over-apps 40-card-bloom 40-card-sticker 40-card-certseal 64-routines 70-panel-empty 80-bubble 81-browser-start 83-browser-page; do
             [ -f $f.png ] && sips -s format jpeg -s formatOptions 55 --resampleWidth 900 $f.png --out /tmp/$f.jpg > /dev/null && echo "PICTURE $f $(base64 -i /tmp/$f.jpg | tr -d '\n')"
           done
-          cd ../dark; for f in 01-today 05-tools 64-routines 83-browser-page; do [ -f $f.png ] && sips -s format jpeg -s formatOptions 55 --resampleWidth 900 $f.png --out /tmp/$f-dark.jpg > /dev/null && echo "PICTURE $f-dark $(base64 -i /tmp/$f-dark.jpg | tr -d '\n')"; done
+          cd ../dark; for f in 01-today 05-tools 05-tools-whole 64-routines 83-browser-page; do [ -f $f.png ] && sips -s format jpeg -s formatOptions 55 --resampleWidth 900 $f.png --out /tmp/$f-dark.jpg > /dev/null && echo "PICTURE $f-dark $(base64 -i /tmp/$f-dark.jpg | tr -d '\n')"; done
