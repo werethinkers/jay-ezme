@@ -20,7 +20,7 @@ jobs:
     env:
       HAS_CERT: ${{ secrets.MAC_CERT_P12 != '' }}
       HAS_NOTARIZATION: ${{ secrets.APPLE_ID != '' && secrets.NOTARIZATION_PASSWORD != '' }}
-      HAS_ASC_KEY: ${{ secrets.ASC_KEY_P8 != '' && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
+      HAS_ASC_KEY: ${{ (secrets.ASC_KEY_P8 != '' || secrets.SC_KEY_P8 != '') && secrets.ASC_KEY_ID != '' && secrets.ASC_ISSUER_ID != '' }}
       HAS_RELEASE_TOKEN: ${{ secrets.EZME_RELEASE_TOKEN != '' }}
       SUPABASE_URL: https://vfmuqfbmklupzzqfhdjz.supabase.co
       SUPABASE_KEY: sb_publishable_tiCUvyFpz0GgyZJF6Ux4cQ_9LTKN3pq
@@ -89,7 +89,7 @@ jobs:
       - name: Store notarization credentials (App Store Connect key)
         if: env.HAS_ASC_KEY == 'true' && env.HAS_CERT == 'true' && github.event_name != 'pull_request'
         env:
-          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.SC_KEY_P8 }}
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
