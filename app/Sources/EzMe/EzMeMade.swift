@@ -653,7 +653,7 @@ struct KDMadeTrayView: View {
             }
             if !tray.custom {
             HStack(spacing: 8) {
-                box("What is it for? AI makes the poster", $tray.wish)
+                box("What is it for?", $tray.wish)
                 Button { tray.designIt() } label: { KDTrayLabel(title: ai.busy == "Designing it" ? "Designing" : "Make with AI", symbol: "sparkles", strong: true) }.buttonStyle(.plain).frame(width: 138).disabled(!ai.busy.isEmpty)
             }
             }

@@ -23,6 +23,9 @@
 - **Certificates by voice**: "Certificate for Olivia Carter for finishing the design course, from Clara". Three designs.
 
 - **Edit a video by saying what should change**: "vertical, cut the first 5 seconds, take out the pauses, captions, warmer, title Summer Sale". Or **"make this video like another video"**: it takes the shape, the colours and the rhythm of the other one, never its pictures or sound. The original stays as it is.
+- **AI in every poster and card.** Posters: say what it is for and press Make with AI, and the words, the colours and the picture are done. Cards: a clear Make with AI button, and a small one that writes the words. The words are made on your Mac, free.
+- **A good photo in two presses**: Apple Photos, Google Photos or a folder. Choose a few and KeyDo takes the best one: the sharpest face, or the nicest picture.
+- **Ideas board**: pictures you like, in one place. Drop them from any page, paste them, or say "save this to my board". KeyDo sees what is on them, so "red shoes" finds them.
 - **A post for every day**: say "make today's post", or turn on Post of the day in Routines. The picture has your brand's colours, each weekday has its own kind of post, and Instagram, LinkedIn, X and Facebook are one press away. You press Post yourself.
 - **Pictures with Google Flow**: when no picture maker is set up, KeyDo copies your words and opens Flow for you.
 
@@ -32,7 +35,7 @@
 **Faster**
 - The list after `\` opens more than twice as soon. Pages do not bounce any more. Sync reads only what changed.
 - **Browser**: Read shows only the article (Shift Command E), and KeyDo can read it aloud.
-- **More than 600 tools.** The best 121 have a tile, in eleven groups. The others stay out of the way: type or say what you need and KeyDo finds them.
+- **A new Tools page.** It shows what KeyDo does for you: cards, certificates, posters, videos, posts, replies and routines, each with the sentence that does it. No more rows of small utilities and apps. Everything small is still there: type or say it.
 - Writing uses Apple's model on this Mac first, or Ollama when it runs. No key is needed.
 
 **iPhone** (1.0, not in the App Store yet): talk or type, photo cards and certificates, replies, birthdays, the main plan of the day, Siri, and the keyboard.

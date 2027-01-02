@@ -19,12 +19,16 @@ import AppKit
 
     var body: some View {
         VStack(alignment: .leading, spacing: 34) {
-            Grid(horizontalSpacing: 14, verticalSpacing: 14) {
-                GridRow {
-                    KDTalkTile().gridCellColumns(2)
-                    KDFeature(title: "Live report", say: "live report of Ezyourlife", ground: Self.sun, art: .bars) { KDBusiness.report(aloud: KDAssistant.spoken) }
-                    KDFeature(title: "Your day", say: "brief me", ground: Self.sky, art: .day) { Self.say("brief me") }
+            // Two halves, so the edges meet the four columns below at every width.
+            HStack(spacing: 14) {
+                KDTalkTile().frame(maxWidth: .infinity)
+                HStack(spacing: 14) {
+                    if KDBusiness.owner { KDFeature(title: "Live report", say: "live report of Ezyourlife", ground: Self.sun, art: .bars) { KDBusiness.report(aloud: KDAssistant.spoken) }.frame(maxWidth: .infinity) } else {
+                        KDFeature(title: "Invoice", say: "make an invoice for Emma", ground: Self.sun, art: .prints(["invoice-side", "invoice-amount", "invoice-bold"], false)) { Self.say("make an invoice") }.frame(maxWidth: .infinity)
+                    }
+                    KDFeature(title: "Your day", say: "brief me", ground: Self.sky, art: .day) { Self.say("brief me") }.frame(maxWidth: .infinity)
                 }
+                .frame(maxWidth: .infinity)
             }
             part("Make") {
                 GridRow {
@@ -140,7 +144,7 @@ import AppKit
                     Text(title).font(ZervaFonts.display(22)).tracking(-0.8).lineLimit(1).minimumScaleFactor(0.8)
                     Text("\u{201C}" + say + "\u{201D}").font(ZervaFonts.text(13, .medium)).lineLimit(1)
                 }
-                .padding(.horizontal, 16).padding(.top, 8).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(ground)
+                .padding(.horizontal, 16).padding(.top, 12).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(ground)
             }
             .foregroundStyle(ink).frame(height: Self.height)
             .background(ground).clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))

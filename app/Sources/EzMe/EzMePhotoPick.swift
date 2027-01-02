@@ -13,6 +13,8 @@ import UniformTypeIdentifiers
     private var window: NSWindow?
     private var done: ((URL) -> Void)?
     private var waiting = 0
+    var shown: Bool { window?.isVisible == true }
+    func hide() { window?.close(); window = nil; done = nil }
 
     /// Apple Photos. Its search knows names, places and things.
     func photos(level: NSWindow.Level = .floating, _ done: @escaping (URL) -> Void) {
