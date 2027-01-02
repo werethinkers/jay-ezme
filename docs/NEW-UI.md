@@ -43,6 +43,10 @@ Quit the real KeyDo first, or both answer the backslash key.
 | `EzMeAlwaysOn.swift` | Menu bar icon, start with the Mac, whether a film or slides are on |
 | `EzMeBusiness.swift` | The live report of Ezyourlife: a closed list of reading requests, only for admins |
 | `EzMeCardPhoto.swift`, `Resources/Cards/photos.js`, `certificates.js` | The best photo of a person, photo cards, certificates |
+| `EzMeToolHome.swift` | The Tools page people see first |
+| `EzMeBoard.swift` | The ideas board |
+| `EzMePhotoPick.swift` | Apple Photos, Google Photos, folders, and the best of a few |
+| `EzMeMakerAI.swift` | AI inside the card and poster windows |
 | `EzMeVideoWords.swift` | A sentence becomes cuts, captions, shape, colours and a title; the style of another video |
 | `EzMeDailyPost.swift` | The post of the day: kinds, words, picture, and the page to post it |
 | `EzMeBrowserReader.swift` | Only the article, and reading it aloud |

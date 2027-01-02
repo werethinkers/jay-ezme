@@ -416,6 +416,9 @@ extension KDCardMaker {
     @Published var poster = KDPoster()
     @Published var invoice = KDInvoice()
     @Published private(set) var bill = false
+    /// What AI should make a poster of.
+    @Published var wish = ""
+    var level: NSWindow.Level { window.level }
     /// The poster window shows the choices for a poster of your own.
     @Published var custom = false
     @Published private(set) var busy = false
@@ -447,6 +450,7 @@ extension KDCardMaker {
             poster = next
             custom = false
             bill = false
+            wish = ""; KDMakerAI.shared.clear()
         case .invoice(let next):
             invoice = next
             bill = true
@@ -461,7 +465,7 @@ extension KDCardMaker {
         busy = false
         guard let screen = NSScreen.screens.first(where: { $0.frame.contains(NSEvent.mouseLocation) }) ?? NSScreen.main else { return }
         let room = screen.visibleFrame
-        let size = bill ? CGSize(width: 780, height: min(650, room.height - 24)) : CGSize(width: 440, height: min(custom ? 764 : 694, room.height - 24))
+        let size = bill ? CGSize(width: 780, height: min(650, room.height - 24)) : CGSize(width: 440, height: min(custom ? 764 : 758, room.height - 24))
         window.setFrame(NSRect(x: room.midX - size.width / 2, y: room.minY + max(12, (room.height - size.height) / 5), width: size.width, height: size.height), display: true)
         window.ignoresMouseEvents = false
         // The window takes keys only while it is the one in use, like any window. The key tap is not involved.
@@ -482,7 +486,7 @@ extension KDCardMaker {
         switch event.keyCode {
         case 53: close(); return true
         // In an invoice there is a lot to write, so Return pastes only with Command or when no box is in use.
-        case 36, 76: if bill, writing, !event.modifierFlags.contains(.command) { return false }; if to.isEmpty || bill { paste() } else { send() }; return true
+        case 36, 76: if !bill, writing, !wish.isEmpty, wish != asked { designIt(); return true }; if bill, writing, !event.modifierFlags.contains(.command) { return false }; if to.isEmpty || bill { paste() } else { send() }; return true
         case 123 where !writing: step(-1); return true
         case 124 where !writing: step(1); return true
         default: return false
@@ -505,6 +509,8 @@ extension KDCardMaker {
         poster.ground = ""; poster.main = ""; poster.photo = ""
         fit()
     }
+    private var asked = ""
+    func designIt() { asked = wish; custom = false; fit(); KDMakerAI.shared.poster(wish) }
     func own() {
         custom = true
         if poster.ground.isEmpty { poster.ground = "F2C14E"; poster.main = "2D2A4A" }
@@ -514,20 +520,15 @@ extension KDCardMaker {
         if let ground { poster.ground = ground; if poster.main == ground { poster.main = ground == "16181B" ? "F2C14E" : "16181B" } }
         if let main, main != poster.ground { poster.main = main }
     }
-    func picture() {
-        let ask = NSOpenPanel()
-        ask.allowedContentTypes = [.image]
-        ask.allowsMultipleSelection = false
-        ask.level = NSWindow.Level(rawValue: window.level.rawValue + 1)
-        NSApp.activate(ignoringOtherApps: true)
-        if ask.runModal() == .OK, let url = ask.url, let address = KDCard.dataAddress(url) { poster.photo = address }
-        window.makeKeyAndOrderFront(nil)
+    func picture(_ file: URL) {
+        if let address = KDCard.dataAddress(file) { poster.photo = address } else { PillCenter.shared.say("That photo could not be opened") }
+        if on { window.makeKeyAndOrderFront(nil) }
     }
     /// The window grows and shrinks with what it holds. Its lower edge stays where it is.
     private func fit() {
         guard on, let room = (window.screen ?? NSScreen.main)?.visibleFrame else { return }
         var frame = window.frame
-        frame.size.height = min(custom ? 764 : 694, room.height - 24)
+        frame.size.height = min(custom ? 764 : 758, room.height - 24)
         frame.origin.y = min(frame.origin.y, room.maxY - frame.height - 8)
         window.setFrame(frame, display: true)
     }
@@ -627,6 +628,7 @@ private struct KDMadePreview: NSViewRepresentable {
 
 struct KDMadeTrayView: View {
     @ObservedObject var tray: KDMadeTray
+    @ObservedObject private var ai = KDMakerAI.shared
 
     var body: some View {
         Group { if tray.bill { invoice } else { poster } }
@@ -648,6 +650,12 @@ struct KDMadeTrayView: View {
                 box("Title", $tray.poster.title, strong: true)
                 round("square.and.arrow.down", "Save as a picture") { tray.save() }
                 round("xmark", "Close") { tray.close() }
+            }
+            if !tray.custom {
+            HStack(spacing: 8) {
+                box("What is it for?", $tray.wish)
+                Button { tray.designIt() } label: { KDTrayLabel(title: ai.busy == "Designing it" ? "Designing" : "Make with AI", symbol: "sparkles", strong: true) }.buttonStyle(.plain).frame(width: 138).disabled(!ai.busy.isEmpty)
+            }
             }
             ScrollView(.horizontal) {
                 HStack(spacing: 6) {
@@ -672,11 +680,11 @@ struct KDMadeTrayView: View {
                 swatches("Colour", tray.poster.main) { tray.paint(main: $0) }
             }
             HStack(spacing: 8) {
-                Text("Picture").font(ZervaFonts.text(13, .medium)).foregroundStyle(PillLook.cream.opacity(0.78))
-                Picker("Picture", selection: $tray.poster.theme) { ForEach(KDPoster.themes, id: \.id) { Text($0.title).tag($0.id) } }.labelsHidden().fixedSize().disabled(!tray.poster.photo.isEmpty)
-                Spacer(minLength: 0)
-                chip(tray.poster.photo.isEmpty ? "Use a photo" : "Remove photo", false) { if tray.poster.photo.isEmpty { tray.picture() } else { tray.poster.photo = "" } }
+                KDPhotoMenu(has: !tray.poster.photo.isEmpty, name: tray.poster.title, level: tray.level, use: { tray.picture($0) }, remove: { tray.poster.photo = "" })
+                Button { ai.draw() } label: { KDTrayLabel(title: ai.busy == "Drawing it" ? "Drawing it" : ai.price.map { "Use \($0) credits" } ?? "AI picture", symbol: "sparkles") }.buttonStyle(.plain).disabled(!ai.busy.isEmpty)
+                Button { let words = ai.picture.isEmpty ? tray.poster.title : ai.picture; tray.close(back: false); KDAideRunner.shared.flow(words) } label: { KDTrayLabel(title: "Google Flow", symbol: "arrow.up.right") }.buttonStyle(.plain)
             }
+            if !ai.note.isEmpty { Text(ai.note).font(ZervaFonts.text(13)).foregroundStyle(PillLook.cream).lineLimit(2).frame(maxWidth: .infinity, alignment: .leading) }
             if tray.to.isEmpty { go("Paste poster") } else {
                 HStack(spacing: 8) {
                     go("Send to " + tray.to) { tray.send() }
@@ -778,6 +786,7 @@ struct KDMadeTrayView: View {
         HStack(spacing: 8) {
             Text(tray.designs.first { $0.id == tray.design }?.title ?? "").font(ZervaFonts.text(13.5, .semibold)).foregroundStyle(PillLook.cream).lineLimit(1)
             Spacer(minLength: 4)
+            if !tray.bill { Picker("Picture", selection: $tray.poster.theme) { ForEach(KDPoster.themes, id: \.id) { Text($0.title).tag($0.id) } }.labelsHidden().fixedSize().disabled(!tray.poster.photo.isEmpty).help("What is drawn on it") }
             ForEach(Array(tray.tones.enumerated()), id: \.offset) { index, pair in
                 KDToneDot(colours: pair, active: tray.tone % 3 == index && (tray.bill || tray.poster.ground.isEmpty), name: ["First", "Second", "Third"][index % 3] + " colours") { tray.colour(index) }
             }

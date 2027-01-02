@@ -66,6 +66,42 @@ import AVFoundation
             save(window.contentView, as: name, in: folder)
             note(String(format: "%@  opened in %.2f s", name, opened))
         }
+        // The whole Tools page on one picture, and the board with something on it.
+        let whole = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1160, height: 1420), styleMask: [.borderless], backing: .buffered, defer: false)
+        whole.isReleasedWhenClosed = false
+        whole.contentView = NSHostingView(rootView: KDToolHome(open: { _ in }).padding(24).frame(width: 1160, height: 1420, alignment: .top).background(Butter.butter))
+        whole.orderFrontRegardless()
+        await wait(1)
+        save(whole.contentView, as: "05-tools-whole", in: folder)
+        whole.close()
+        if let cards = KDCard.folder?.appendingPathComponent("thumbs") {
+            await KDBoard.shared.add(files: ["bloom", "poster-summer", "certseal", "sticker", "cover", "poster-sale", "booth"].map { cards.appendingPathComponent($0 + ".jpg") })
+            open(.page(KDBoard.page)); await wait(1)
+            save(window.contentView, as: "11-board", in: folder)
+            let all = KDBoard.shared.all
+            let named: Bool = all.allSatisfy { !$0.words.isEmpty }
+            if all.count == 7, named { note("board all right, such as " + all[0].words.prefix(4).joined(separator: " ")) } else { note("board WRONG: \(all.count) kept") }
+            let best = await KDPhotoPick.best(["booth", "poster-sale"].map { cards.appendingPathComponent($0 + ".jpg") })
+            note("best photo " + (best == nil ? "WRONG" : "all right"))
+            // Apple's picker opens. Nothing of it is kept as a picture, because it shows the photos of this Mac.
+            KDPhotoPick.shared.photos { _ in }
+            await wait(1.5)
+            note("photo picker " + (KDPhotoPick.shared.shown ? "all right" : "WRONG: it did not open"))
+            KDPhotoPick.shared.hide()
+            // Only Apple's model on this Mac, never a key: a test must not cost anything.
+            let wish = "fresh bread on Saturday at 9 am", asked = Date()
+            if let text = try? await KDWriter.onThisMac(KDPosterAI.prompt(wish), role: "You are a poster designer with great taste.", maxTokens: 260) {
+                let made = KDPosterAI.read(text, wish: wish, over: KDPoster())
+                let took: String = String(format: "AI poster in %.1f s: ", Date().timeIntervalSince(asked))
+                var told: String = "WRONG: " + String(text.prefix(200))
+                if let one = made?.poster { told = [one.title, one.line, one.foot, one.theme].joined(separator: " | ") }
+                note(took + told)
+                if let made {
+                    KDMadeTray.shared.show(.poster(made.poster), app: nil); KDMadeTray.shared.poster = made.poster
+                    await wait(1.2); save(KDMadeTray.shared.view, as: "33-poster-ai", in: folder); KDMadeTray.shared.close(back: false)
+                }
+            } else { note("AI poster: no Apple model on this Mac") }
+        }
         // A second visit shows what is slow every time and what only happens once.
         for (name, step) in steps where name.hasPrefix("10-") {
             let began = Date()
@@ -381,6 +417,11 @@ import AVFoundation
         let people = ["The new price list", "Re: Your Offer For Our New Office In Lisbon", "Can we meet on Tuesday?", "Your invoice for December", "Minutes of our call, and the next steps", "Start date for Clara", "Get well soon", "Add the date to the contract"]
         for one in adverts { check(KDMailSense.selling(one), "advert: " + one) }
         for one in people { check(!KDMailSense.selling(one), "not an advert: " + one) }
+        let drawn = KDPosterAI.read("TITLE: Warm Bread\nLINE: Straight from the oven\nFOOT: Saturday 9 am\nTHEME: food\nGROUND: F2C14E\nMAIN: FFFFFF\nPICTURE: a loaf on a table", wish: "fresh bread on Saturday at 9 am", over: KDPoster())
+        check(drawn?.poster.title == "Warm Bread" && drawn?.poster.foot == "Saturday 9 am" && drawn?.poster.theme == "food" && KDPosterAI.contrast(drawn?.poster.ground ?? "", drawn?.poster.main ?? "") >= 3 && drawn?.picture == "a loaf on a table", "AI poster: \(String(describing: drawn?.poster))")
+        check(KDPosterAI.read("TITLE: Warm Bread\nFOOT: Sunday 8 pm", wish: "fresh bread", over: KDPoster())?.poster.foot == "" && KDPosterAI.read("Of course! Here it is", wish: "bread", over: KDPoster()) == nil, "AI poster makes up a day")
+        check(KDBoard.asked("save this to my board") && KDBoard.asked("open my ideas board") && KDBoard.keeps("pin this picture on my mood board") && !KDBoard.asked("save this") && !KDBoard.asked("show the board of directors"), "ideas board, sentences")
+        check(KDBoard.name(0.9, 0.1, 0.1) == "red" && KDBoard.name(0.1, 0.3, 0.9) == "blue" && KDBoard.name(0.95, 0.95, 0.95) == "white" && KDBoard.columns((0..<9).map { _ in KDIdea(file: "a") }, 4).map(\.count) == [3, 2, 2, 2], "ideas board, colours and columns")
         let edit = KDFilmEdit.read("vertical, cut the first 5 seconds, take out the pauses, captions, warmer, 1.5x, title Summer Sale")
         check(edit.shape == "9:16" && edit.cuts == [KDFilmEdit.Cut(from: 0, to: 5)] && edit.pauses && edit.captions && edit.look == "warm" && edit.speed == 1.5 && edit.title == "Summer Sale", "video by words: \(edit)")
         check(KDFilmEdit.read("cut from 0:10 to 0:20 and remove the last 3 seconds").kept(60) == [KDFilmEdit.Cut(from: 0, to: 10), KDFilmEdit.Cut(from: 20, to: 57)], "video cuts: \(KDFilmEdit.read("cut from 0:10 to 0:20 and remove the last 3 seconds").kept(60))")

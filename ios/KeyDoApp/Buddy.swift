@@ -10,6 +10,7 @@ import FoundationModels
 enum Heard: Equatable {
     case card(occasion: String, name: String, message: String, from: String)
     case reply(tone: String)
+    case poster(String)
     case remind(words: String, at: Date)
     case sum(String)
     case day
@@ -39,6 +40,7 @@ enum Heard: Equatable {
             return .card(occasion: word.1, name: named(name), message: "", from: "")
         }
         if let hit = hits("^(?:write |make |give me )?(?:an? )?(?:(friendly|professional|short|funny|warm|firm|polite|casual) )?(?:reply|answer)\\b(?: to (?:this|that|it))?(?: (friendly|professional|short|funny|warm|firm|polite|casual))?$", text) { return .reply(tone: hit[1].isEmpty ? hit[2].lowercased() : hit[1].lowercased()) }
+        if let hit = hits("^(?:please )?(?:(?:make|create|design)(?: me)? )?(?:an? |the )?poster(?: (?:for|about|of) (.+))?$", text) { return .poster(hit[1]) }
         if let hit = hits("^(?:please )?remind me(?: to)? (.+)$", text) {
             if let found = date(in: hit[1], now: now) { return .remind(words: found.rest, at: found.date) }
             return .ask(text)

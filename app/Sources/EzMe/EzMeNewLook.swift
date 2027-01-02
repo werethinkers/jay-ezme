@@ -402,6 +402,7 @@ enum KDCatalog {
             KDTool(title: "Cards", line: "Birthdays, thanks, holidays", symbol: "birthday.cake", code: "\\hbd-Name", also: "birthday diwali anniversary card wish greeting holi eid christmas wedding thank congratulations", target: .page(KDPlaces.cards)),
             KDTool(title: "Poster", line: "Ready in a second", symbol: "photo.artframe", code: "\\poster-summer", also: "flyer sale event sign notice", target: .phrase("make a poster")),
             KDTool(title: "Brands", line: "Your logo and colours, from your website", symbol: "seal", also: "brand logo website colours kit company", target: .page("Brands")),
+            KDTool(title: "Ideas board", line: "Pictures you like, in one place", symbol: "photo.on.rectangle.angled", also: "pinterest inspiration mood board pin save picture style", target: .page(KDBoard.page)),
             KDTool(title: "Carousel", line: "Up to seven slides from one sentence", symbol: "rectangle.stack", also: "instagram linkedin slides post swipe", target: .ask("make a carousel about ")),
             KDTool(title: "Ad with Zerva", line: "A video ad from one sentence", symbol: "video", also: "zerva ugc commercial advert video ai", target: .ask("make an ad for ")),
             KDTool(title: "Hooks and captions", line: "First lines that stop a thumb", symbol: "text.quote", also: "zerva hook caption reels shorts tiktok instagram", target: .ask("give me hooks for ")),

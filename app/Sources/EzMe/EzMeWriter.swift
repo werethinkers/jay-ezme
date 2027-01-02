@@ -72,7 +72,7 @@ enum KDWriterProblem: LocalizedError {
     }
     private static var warmed = Date.distantPast
 
-    private static func onThisMac(_ prompt: String, role: String = "", maxTokens: Int = 700) async throws -> String {
+    static func onThisMac(_ prompt: String, role: String = "", maxTokens: Int = 700) async throws -> String {
         var failed: Error = KDWriterProblem.nothingToUse("Turn on Apple Intelligence in System Settings. It is free and writes on this Mac")
         #if canImport(FoundationModels)
         if #available(macOS 26.0, *), case .available = SystemLanguageModel.default.availability {

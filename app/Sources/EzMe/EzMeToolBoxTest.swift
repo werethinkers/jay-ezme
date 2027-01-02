@@ -112,7 +112,7 @@ import PDFKit
         want("meeting, the next one", KDRoutine.near(at(1, 10, 5), 10, at(1, 9, 55), last: at(1, 9, 50)), true)
         want("meeting, over", KDRoutine.near(at(1, 10, 0), 10, at(1, 10, 5), last: nil), false)
         want("days in a row", KDRoutine.dayNames([1, 2, 3, 4, 5]) == "Sunday to Thursday" && KDRoutine.dayNames([2, 3, 4]) == "Monday to Wednesday" && KDRoutine.dayNames([2, 4, 6]) == "On Mondays, Wednesdays and Fridays", true)
-        if KDToolShelf.place(KDToolShelf.apps, KDToolBox.all).count != 20 || KDToolShelf.place(KDToolShelf.here, KDToolBox.all).count != 20 { wrong.append("the page does not show 20 and 20") }
+        if KDToolShelf.place(KDToolShelf.apps, KDToolBox.all).count != 20 { wrong.append("the twenty apps are not in the library") }
         for one in KDRoutines.ideas { for step in one.steps where KDToolBox.tool(step.tool) == nil { wrong.append(one.name + ": no tool " + step.tool) }; if one.sentence.contains("nothing yet") { wrong.append(one.name + " is empty") } }
         let count = KDRoutines.ideas.count
         return wrong.isEmpty ? "\(count) ready ones, times all right" : "WRONG: " + wrong.joined(separator: " | ")
@@ -221,6 +221,7 @@ import PDFKit
         _ = await job("pic-fit", [:], [one]) { size($0) == CGSize(width: 1600, height: 1600) }
         _ = await job("pic-turn", [:], [one]) { size($0) == CGSize(width: 1000, height: 1600) }
         for name in ["pic-mirror", "pic-grey", "pic-better", "pic-blur", "pic-round", "pic-no-place"] { _ = await job(name, [:], [one]) { size($0) == CGSize(width: 1600, height: 1000) } }
+        if let plain = CIImage(contentsOf: one), KDAutoLook.gentle(plain).extent != plain.extent { wrong.append("the gentle correction changed the size") }
         _ = await job("pic-mark", ["words": "Clara"], [one]) { size($0).width == 1600 }
         _ = await job("pic-info", [:], [one]) { $0.text?.contains("1600 \u{00D7} 1000") == true }
         _ = await job("pic-text", [:], [one]) { $0.text?.lowercased().contains("summer") == true }

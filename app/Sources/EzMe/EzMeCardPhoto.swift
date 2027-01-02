@@ -40,7 +40,7 @@ import CoreImage
     nonisolated private static func stamp(_ url: URL) -> Date? { (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate }
 
     /// How good the face on a picture is, from 0 to 1. One clear face is better than a group.
-    nonisolated private static func score(_ url: URL) -> Double {
+    nonisolated static func score(_ url: URL) -> Double {
         let ask = VNDetectFaceCaptureQualityRequest()
         try? VNImageRequestHandler(url: url, options: [:]).perform([ask])
         let faces = ask.results ?? []

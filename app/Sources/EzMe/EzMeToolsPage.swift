@@ -1,5 +1,5 @@
 // EzMeToolsPage.swift
-// The Tools page. One box, three things to make shown as they really look, and four short lists.
+// The Tools page: the box, what it finds, and the short lists under More. What is seen first is in EzMeToolHome.swift.
 // Tools that belong together share one line here and one row of choices on their own page, so nothing is lost and nothing is shown twice.
 import SwiftUI
 import AppKit
@@ -128,18 +128,7 @@ struct KDToolPress: ViewModifier {
         VStack(alignment: .leading, spacing: 26) {
             box
             if query.isEmpty {
-                KDToolShelf()
-                HStack(spacing: 14) { ForEach(KDToolRows.makers.filter { $0.title != "Browser" }) { row in KDMakerTile(row: row, open: open) } }
-                HStack(alignment: .top, spacing: 22) {
-                    ForEach(KDToolRows.columns, id: \.title) { column in
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(column.title).font(ZervaFonts.display(24)).tracking(-0.9).foregroundStyle(Butter.cocoa).padding(.leading, 10).padding(.bottom, 8)
-                            Rectangle().fill(Butter.cocoa).frame(height: 2).padding(.horizontal, 10).padding(.bottom, 8).accessibilityHidden(true)
-                            ForEach(column.rows) { row in KDToolLine(row: row, open: open) }
-                        }
-                        .frame(maxWidth: .infinity, alignment: .topLeading)
-                    }
-                }
+                KDToolHome(open: open)
             } else { results }
         }
         .frame(maxWidth: 1120, alignment: .leading)
@@ -273,90 +262,5 @@ enum KDLately {
             .contentShape(Rectangle())
         }
         .buttonStyle(.kdPress).onHover { hovering = $0 }
-    }
-}
-
-// MARK: - What KeyDo makes
-
-/// A wide tile with real work on it. A press opens the maker; the small word under the name works in any app.
-@MainActor private struct KDMakerTile: View {
-    var row: KDToolRow
-    var open: (KDToolTarget) -> Void
-    @State private var hovering = false
-    @State private var pressed: KDTool?
-
-    private var look: (ground: Color, pictures: [String], code: String, size: CGSize) {
-        switch row.title {
-        case "Cards": return (Color(red: 0.988, green: 0.467, blue: 0.302), ["pretzel", "calendar", "marker"], "\\hbd-Emma", CGSize(width: 104, height: 130))
-        case "Poster": return (Color(red: 0.749, green: 0.878, blue: 0.925), ["poster-sale", "poster-summer", "poster-winter"], "\\poster-winter-sale", CGSize(width: 104, height: 130))
-        case "Browser": return (Color(red: 0.757, green: 0.890, blue: 0.784), [], "\u{21E7}\u{2318}N", .zero)
-        default: return (Color(red: 0.965, green: 0.761, blue: 0.110), ["invoice-side", "invoice-amount", "invoice-bold"], "\\invoice-Emma", CGSize(width: 98, height: 139))
-        }
-    }
-
-    var body: some View {
-        let look = look
-        Button { pressed = row.tools.first } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                ZStack {
-                    if look.pictures.isEmpty { KDBrowserPicture(open: hovering).offset(y: 24) }
-                    ForEach(Array(look.pictures.enumerated()), id: \.offset) { item in
-                        if let path = KDCard.folder?.appendingPathComponent("thumbs/\(item.element).jpg").path, let image = EzMeImageCache.load(contentsOfFile: path) {
-                            let side = CGFloat(item.offset - 1)
-                            Image(nsImage: image).resizable().scaledToFill().frame(width: look.size.width, height: look.size.height).clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
-                                .shadow(color: .black.opacity(0.28), radius: 7, y: 4)
-                                .rotationEffect(.degrees(Double(side) * (hovering ? 10 : 6))).offset(x: side * (hovering ? 72 : 62), y: abs(side) * 9 + 26)
-                                .zIndex(side == 0 ? 1 : 0)
-                        }
-                    }
-                }
-                .frame(maxWidth: .infinity).frame(height: 158).clipped()
-                HStack(alignment: .firstTextBaseline) {
-                    Text(row.title).font(ZervaFonts.display(24)).tracking(-0.9)
-                    Spacer(minLength: 8)
-                    Text(look.code).font(ZervaFonts.text(13, .semibold)).lineLimit(1)
-                }
-                .foregroundStyle(Butter.onCoral).padding(.horizontal, 16).frame(height: 52)
-                .background(look.ground)
-            }
-            .background(look.ground, in: RoundedRectangle(cornerRadius: 20, style: .continuous)).clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(hovering ? Butter.cocoa : Color.clear, lineWidth: 2))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.kdPress).onHover { hovering = $0 }
-        .animation(.spring(response: 0.32, dampingFraction: 0.72), value: hovering)
-        .modifier(KDToolPress(tool: $pressed, open: open))
-        .accessibilityLabel("\(row.title). \(row.line)")
-    }
-}
-
-/// Two pages side by side in a small window, drawn, so no website's picture is used.
-private struct KDBrowserPicture: View {
-    var open: Bool
-    private let ink = Butter.onCoral
-
-    var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 5) {
-                ForEach(0..<3, id: \.self) { _ in Circle().fill(Color.white.opacity(0.55)).frame(width: 6, height: 6) }
-                RoundedRectangle(cornerRadius: 5).fill(Color.white.opacity(0.22)).frame(height: 13).padding(.leading, 6)
-            }
-            .padding(.horizontal, 10).frame(height: 26).background(ink)
-            HStack(spacing: open ? 7 : 1) {
-                page(Color(red: 0.988, green: 0.467, blue: 0.302), wide: true)
-                page(Color(red: 0.110, green: 0.329, blue: 0.820), wide: false)
-            }
-            .padding(open ? 7 : 0).background(Color(red: 0.85, green: 0.87, blue: 0.89))
-        }
-        .frame(width: 206, height: 150).clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous)).shadow(color: .black.opacity(0.28), radius: 7, y: 4)
-    }
-
-    private func page(_ colour: Color, wide: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 7) {
-            Rectangle().fill(colour).frame(height: wide ? 46 : 28)
-            ForEach(0..<(wide ? 3 : 5), id: \.self) { line in RoundedRectangle(cornerRadius: 2).fill(ink.opacity(0.75)).frame(width: [70, 58, 74, 46, 64][line], height: 5).padding(.leading, 9) }
-            Spacer(minLength: 0)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading).background(Color.white)
     }
 }

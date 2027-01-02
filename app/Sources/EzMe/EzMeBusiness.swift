@@ -162,6 +162,9 @@ enum KDBizReader {
 @MainActor enum KDBusiness {
     private(set) static var last: (numbers: KDBizNumbers, at: Date)?
     private static var busy = false
+    /// Its tile is only there for somebody who runs the business: after the first report, or in a copy that is not the one customers get.
+    nonisolated static let ownerKey = "keydoRunsEzyourlife"
+    static var owner: Bool { UserDefaults.standard.bool(forKey: ownerKey) || Bundle.main.bundleIdentifier != "com.ezme.mac" }
 
     nonisolated static func heard(_ words: String) -> Bool {
         let text = words.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: " .?!"))
@@ -193,6 +196,7 @@ enum KDBizReader {
         guard try await KDBizReader.admin(token, person) else { throw KDBizReader.Problem.notAdmin }
         let n = await KDBizReader.read(token, names: { id in id.replacingOccurrences(of: "-", with: " ").replacingOccurrences(of: "_", with: " ").capitalized })
         last = (n, Date())
+        UserDefaults.standard.set(true, forKey: ownerKey)
         return n
     }
 

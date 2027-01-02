@@ -67,6 +67,7 @@ struct RootView: View {
         .sheet(isPresented: $model.showDictation, onDismiss: { model.dictateForKeyboard = false }) { VoiceView(forKeyboard: model.dictateForKeyboard) }
         .sheet(isPresented: Binding(get: { model.card != nil }, set: { if !$0 { model.card = nil } })) { CardView(card: model.card ?? Card()) }
         .sheet(isPresented: Binding(get: { model.reply != nil }, set: { if !$0 { model.reply = nil } })) { ReplyView(tone: model.reply ?? "friendly") }
+        .sheet(isPresented: Binding(get: { model.poster != nil }, set: { if !$0 { model.poster = nil; model.posterWish = "" } })) { PosterView(poster: model.poster ?? Poster(), wish: model.posterWish) }
         #if DEBUG
         .onAppear { Self.show(UserDefaults.standard.string(forKey: "shot") ?? "", model) }
         #endif
@@ -95,6 +96,7 @@ extension RootView {
         case "sticker": card.design = "sticker"; card.name = "Mia"; card.tone = 1; model.card = card
         case "certificate": card.occasion = "certificate"; card.name = "Olivia Carter"; card.message = "for finishing the design course"; model.card = card
         case "reply": model.reply = "friendly"
+        case "poster": var one = Poster(); one.title = "Coffee Morning"; one.line = "Come and say hello"; one.foot = "Saturday at 9"; one.theme = "coffee"; model.poster = one
         case "talk": model.showDictation = true
         case "tools": model.tab = .tools
         case "settings": model.tab = .settings

@@ -260,7 +260,7 @@ enum KDBoxFiles {
             return try each(work, look == "grey" ? "grey" : look == "blur" ? "blurred" : "better") { image, _ in
                 var made = CIImage(cgImage: image)
                 let box = made.extent
-                if look == "grey" { let filter = CIFilter.photoEffectNoir(); filter.inputImage = made; made = filter.outputImage ?? made } else if look == "blur" { let filter = CIFilter.gaussianBlur(); filter.inputImage = made.clampedToExtent(); filter.radius = Float(max(box.width, box.height) / 60); made = filter.outputImage ?? made } else { for filter in made.autoAdjustmentFilters(options: [.redEye: true]) { filter.setValue(made, forKey: kCIInputImageKey); made = filter.outputImage ?? made } }
+                if look == "grey" { let filter = CIFilter.photoEffectNoir(); filter.inputImage = made; made = filter.outputImage ?? made } else if look == "blur" { let filter = CIFilter.gaussianBlur(); filter.inputImage = made.clampedToExtent(); filter.radius = Float(max(box.width, box.height) / 60); made = filter.outputImage ?? made } else { made = KDAutoLook.better(made, redEye: true) }
                 return context.createCGImage(made.cropped(to: box), from: box)
             }
         case "pic-cut-out": return try each(work, "cut out", clear: true) { image, file in
