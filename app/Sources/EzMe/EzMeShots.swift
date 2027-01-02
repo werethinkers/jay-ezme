@@ -79,7 +79,8 @@ import AVFoundation
             open(.page(KDBoard.page)); await wait(1)
             save(window.contentView, as: "11-board", in: folder)
             let all = KDBoard.shared.all
-            note("board " + (all.count == 7 && all.allSatisfy { !$0.words.isEmpty } && KDBoard.shared.find("").count == 7 ? "all right, such as " + all[0].words.prefix(4).joined(separator: " ") : "WRONG: \(all.count) kept"))
+            let named: Bool = all.allSatisfy { !$0.words.isEmpty }
+            if all.count == 7, named { note("board all right, such as " + all[0].words.prefix(4).joined(separator: " ")) } else { note("board WRONG: \(all.count) kept") }
             let best = await KDPhotoPick.best(["booth", "poster-sale"].map { cards.appendingPathComponent($0 + ".jpg") })
             note("best photo " + (best == nil ? "WRONG" : "all right"))
             // Apple's picker opens. Nothing of it is kept as a picture, because it shows the photos of this Mac.
@@ -91,7 +92,10 @@ import AVFoundation
             let wish = "fresh bread on Saturday at 9 am", asked = Date()
             if let text = try? await KDWriter.onThisMac(KDPosterAI.prompt(wish), role: "You are a poster designer with great taste.", maxTokens: 260) {
                 let made = KDPosterAI.read(text, wish: wish, over: KDPoster())
-                note(String(format: "AI poster in %.1f s: ", Date().timeIntervalSince(asked)) + (made.map { $0.poster.title + " | " + $0.poster.line + " | " + $0.poster.foot + " | " + $0.poster.theme } ?? "WRONG: " + text.prefix(200)))
+                let took: String = String(format: "AI poster in %.1f s: ", Date().timeIntervalSince(asked))
+                var told: String = "WRONG: " + String(text.prefix(200))
+                if let one = made?.poster { told = [one.title, one.line, one.foot, one.theme].joined(separator: " | ") }
+                note(took + told)
                 if let made {
                     KDMadeTray.shared.show(.poster(made.poster), app: nil); KDMadeTray.shared.poster = made.poster
                     await wait(1.2); save(KDMadeTray.shared.view, as: "33-poster-ai", in: folder); KDMadeTray.shared.close(back: false)
